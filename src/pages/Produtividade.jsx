@@ -80,6 +80,7 @@ export default function Produtividade() {
         setCapa(folha.capa || '');
         setRetalho(folha.retalho || '');
         setObservacoes(folha.observacoes || '');
+        setTotalM3Mesclado(folha.totalM3Mesclado || null);
         setHasChanges(false);
     };
 
@@ -131,6 +132,27 @@ export default function Produtividade() {
         }
     });
 
+    const [totalM3Mesclado, setTotalM3Mesclado] = useState(null);
+
+    const calcularM3Folha = (folha) => {
+        if (!folha.producao || !folha.equipes) return 0;
+        
+        let totalM3 = 0;
+        EQUIPES_NUMS.forEach(eqNum => {
+            const config = folha.equipes?.find(e => e.numero === eqNum) || {};
+            const totalPecas = folha.producao.reduce((acc, row) => {
+                const val = row[`equipe${eqNum}`];
+                return acc + (val && !isNaN(val) ? val : 0);
+            }, 0);
+            
+            if (config.espessura_mm && config.largura_mm && config.comprimento_mm && totalPecas) {
+                const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
+                totalM3 += m3;
+            }
+        });
+        return totalM3;
+    };
+
     const mesclarFolhas = () => {
         if (folhasSelecionadas.length < 2) {
             toast.error('Selecione pelo menos 2 folhas para mesclar');
@@ -155,7 +177,7 @@ export default function Produtividade() {
             }
         });
         
-        // Recalcular totais
+        // Recalcular totais de peças
         producaoMesclada.forEach(row => {
             let total = 0;
             EQUIPES_NUMS.forEach(eq => {
@@ -165,18 +187,12 @@ export default function Produtividade() {
             row.total = total;
         });
 
-        // Mesclar equipes (pegar dimensões da primeira folha que tiver)
+        // Calcular TOTAL M³ somando o M³ de cada folha separadamente
+        const totalM3Somado = folhasParaMesclar.reduce((acc, folha) => acc + calcularM3Folha(folha), 0);
+        setTotalM3Mesclado(totalM3Somado);
+
+        // Limpar equipes (não faz sentido ter dimensão quando são materiais diferentes)
         const equipesMescladas = criarEquipesVazias();
-        folhasParaMesclar.forEach(folha => {
-            if (folha.equipes) {
-                folha.equipes.forEach(eq => {
-                    const idx = equipesMescladas.findIndex(e => e.numero === eq.numero);
-                    if (idx >= 0 && eq.dimensao && !equipesMescladas[idx].dimensao) {
-                        equipesMescladas[idx] = { ...eq };
-                    }
-                });
-            }
-        });
 
         // Criar descrição combinada
         const descricoes = folhasParaMesclar.map(f => f.descricao || `Folha ${f.numero_folha}`).join(' + ');
@@ -187,7 +203,7 @@ export default function Produtividade() {
         setObservacoes(obs);
         setCapa(folhasParaMesclar[0]?.capa || '');
         setRetalho(folhasParaMesclar[0]?.retalho || '');
-        setFolhaAtual({ ...folhasParaMesclar[0], descricao: `MESCLADO: ${descricoes}` });
+        setFolhaAtual({ ...folhasParaMesclar[0], descricao: `MESCLADO: ${descricoes}`, totalM3Mesclado: totalM3Somado });
         setHasChanges(true);
         setShowMesclarDialog(false);
         setFolhasSelecionadas([]);
@@ -315,6 +331,7 @@ export default function Produtividade() {
                                 equipes={equipes}
                                 onUpdateProducao={handleUpdateProducao}
                                 onUpdateEquipe={handleUpdateEquipe}
+                                totalM3Fixo={totalM3Mesclado}
                             />
                         </div>
 
