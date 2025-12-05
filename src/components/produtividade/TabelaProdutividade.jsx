@@ -1,10 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Pencil, X, Check } from "lucide-react";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 
 const HORAS = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 const EQUIPES = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
 
-export default function TabelaProdutividade({ producao, onUpdateProducao, readOnly = false }) {
+export default function TabelaProdutividade({ 
+    producao, 
+    equipes,
+    onUpdateProducao, 
+    onUpdateEquipe,
+    readOnly = false 
+}) {
+    const [editandoEquipe, setEditandoEquipe] = useState(null);
+    const [dimensaoTemp, setDimensaoTemp] = useState({ espessura: '', largura: '', comprimento: '' });
+
     const handleChange = (horaIdx, equipeKey, value) => {
         if (readOnly) return;
         const newProducao = [...producao];
@@ -37,10 +53,145 @@ export default function TabelaProdutividade({ producao, onUpdateProducao, readOn
         return producao.reduce((acc, row) => acc + (row.total || 0), 0);
     };
 
+    const getEquipeConfig = (numero) => {
+        return equipes?.find(e => e.numero === numero) || { numero, dimensao: '', espessura_mm: 0, largura_mm: 0, comprimento_mm: 0 };
+    };
+
+    const calcularM3Equipe = (equipeNum) => {
+        const config = getEquipeConfig(equipeNum);
+        const totalPecas = calcularTotalEquipe(`equipe${equipeNum}`);
+        
+        if (!config.espessura_mm || !config.largura_mm || !config.comprimento_mm || !totalPecas) {
+            return 0;
+        }
+        
+        // Converter mm para metros e calcular M³
+        const espessuraM = config.espessura_mm / 1000;
+        const larguraM = config.largura_mm / 1000;
+        const comprimentoM = config.comprimento_mm / 1000;
+        
+        return totalPecas * espessuraM * larguraM * comprimentoM;
+    };
+
+    const calcularTotalM3 = () => {
+        return EQUIPES.reduce((acc, eq) => acc + calcularM3Equipe(eq), 0);
+    };
+
+    const iniciarEdicao = (equipeNum) => {
+        const config = getEquipeConfig(equipeNum);
+        setDimensaoTemp({
+            espessura: config.espessura_mm || '',
+            largura: config.largura_mm || '',
+            comprimento: config.comprimento_mm || ''
+        });
+        setEditandoEquipe(equipeNum);
+    };
+
+    const salvarDimensao = (equipeNum) => {
+        const dimensaoStr = `${dimensaoTemp.espessura}x${dimensaoTemp.largura}x${dimensaoTemp.comprimento}`;
+        onUpdateEquipe(equipeNum, {
+            numero: equipeNum,
+            dimensao: dimensaoStr,
+            espessura_mm: Number(dimensaoTemp.espessura) || 0,
+            largura_mm: Number(dimensaoTemp.largura) || 0,
+            comprimento_mm: Number(dimensaoTemp.comprimento) || 0
+        });
+        setEditandoEquipe(null);
+    };
+
     return (
         <div className="overflow-x-auto">
             <table className="w-full border-collapse text-sm">
                 <thead>
+                    {/* Linha de dimensões por equipe */}
+                    <tr className="bg-blue-50">
+                        <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs">
+                            DIMENSÃO
+                        </th>
+                        {EQUIPES.map(eq => {
+                            const config = getEquipeConfig(eq);
+                            return (
+                                <th key={eq} className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
+                                    {readOnly ? (
+                                        <div className="text-xs text-blue-700 font-normal">
+                                            {config.dimensao || '-'}
+                                        </div>
+                                    ) : (
+                                        <Popover open={editandoEquipe === eq} onOpenChange={(open) => !open && setEditandoEquipe(null)}>
+                                            <PopoverTrigger asChild>
+                                                <button
+                                                    onClick={() => iniciarEdicao(eq)}
+                                                    className="w-full text-xs text-blue-700 font-normal hover:bg-blue-100 rounded px-1 py-0.5 flex items-center justify-center gap-1"
+                                                >
+                                                    {config.dimensao || <span className="text-slate-400">Definir</span>}
+                                                    <Pencil className="w-3 h-3 text-slate-400" />
+                                                </button>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="w-64 p-3">
+                                                <div className="space-y-2">
+                                                    <p className="font-medium text-sm">Dimensão Equipe {eq}</p>
+                                                    <p className="text-xs text-slate-500">Informe em milímetros (mm)</p>
+                                                    <div className="grid grid-cols-3 gap-2">
+                                                        <div>
+                                                            <label className="text-xs text-slate-600">Espessura</label>
+                                                            <Input
+                                                                type="number"
+                                                                value={dimensaoTemp.espessura}
+                                                                onChange={(e) => setDimensaoTemp({...dimensaoTemp, espessura: e.target.value})}
+                                                                placeholder="18"
+                                                                className="h-8 text-sm"
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-xs text-slate-600">Largura</label>
+                                                            <Input
+                                                                type="number"
+                                                                value={dimensaoTemp.largura}
+                                                                onChange={(e) => setDimensaoTemp({...dimensaoTemp, largura: e.target.value})}
+                                                                placeholder="1220"
+                                                                className="h-8 text-sm"
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-xs text-slate-600">Comprimento</label>
+                                                            <Input
+                                                                type="number"
+                                                                value={dimensaoTemp.comprimento}
+                                                                onChange={(e) => setDimensaoTemp({...dimensaoTemp, comprimento: e.target.value})}
+                                                                placeholder="2440"
+                                                                className="h-8 text-sm"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex justify-end gap-2 pt-2">
+                                                        <Button 
+                                                            size="sm" 
+                                                            variant="outline"
+                                                            onClick={() => setEditandoEquipe(null)}
+                                                        >
+                                                            <X className="w-3 h-3 mr-1" />
+                                                            Cancelar
+                                                        </Button>
+                                                        <Button 
+                                                            size="sm"
+                                                            onClick={() => salvarDimensao(eq)}
+                                                            className="bg-blue-600 hover:bg-blue-700"
+                                                        >
+                                                            <Check className="w-3 h-3 mr-1" />
+                                                            Salvar
+                                                        </Button>
+                                                    </div>
+                                                </div>
+                                            </PopoverContent>
+                                        </Popover>
+                                    )}
+                                </th>
+                            );
+                        })}
+                        <th className="border border-slate-300 px-2 py-1 bg-slate-200"></th>
+                    </tr>
+                    
+                    {/* Cabeçalho das equipes */}
                     <tr className="bg-slate-100">
                         <th className="border border-slate-300 px-2 py-2 text-left font-semibold text-slate-700 min-w-[60px]">
                             HORA
@@ -83,6 +234,8 @@ export default function TabelaProdutividade({ producao, onUpdateProducao, readOn
                             </td>
                         </tr>
                     ))}
+                    
+                    {/* Linha de TOTAL */}
                     <tr className="bg-slate-200 font-bold">
                         <td className="border border-slate-300 px-2 py-2 text-slate-800">
                             TOTAL:
@@ -94,6 +247,21 @@ export default function TabelaProdutividade({ producao, onUpdateProducao, readOn
                         ))}
                         <td className="border border-slate-300 px-2 py-2 text-center bg-blue-600 text-white">
                             {calcularTotalGeral()}
+                        </td>
+                    </tr>
+                    
+                    {/* Linha de TOTAL M³ */}
+                    <tr className="bg-green-100 font-bold">
+                        <td className="border border-slate-300 px-2 py-2 text-green-800">
+                            TOTAL M³:
+                        </td>
+                        {EQUIPES.map(eq => (
+                            <td key={eq} className="border border-slate-300 px-1 py-2 text-center text-green-800 text-xs">
+                                {calcularM3Equipe(eq).toFixed(3)}
+                            </td>
+                        ))}
+                        <td className="border border-slate-300 px-2 py-2 text-center bg-green-600 text-white">
+                            {calcularTotalM3().toFixed(3)}
                         </td>
                     </tr>
                 </tbody>

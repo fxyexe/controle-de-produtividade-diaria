@@ -41,13 +41,30 @@ export default function ArquivoMorto() {
     const folhasFiltradas = folhas.filter(folha => {
         if (!busca) return true;
         const dataFormatada = format(parseISO(folha.data), 'dd/MM/yyyy');
-        return dataFormatada.includes(busca) || 
-               (folha.dimensoes && folha.dimensoes.toLowerCase().includes(busca.toLowerCase()));
+        return dataFormatada.includes(busca);
     });
 
     const calcularTotalFolha = (producao) => {
         if (!producao || !Array.isArray(producao)) return 0;
         return producao.reduce((acc, row) => acc + (row.total || 0), 0);
+    };
+
+    const calcularTotalM3Folha = (producao, equipes) => {
+        if (!producao || !equipes) return 0;
+        
+        const EQUIPES_NUMS = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
+        
+        return EQUIPES_NUMS.reduce((acc, eq) => {
+            const config = equipes.find(e => e.numero === eq) || {};
+            const totalPecas = producao.reduce((sum, row) => sum + (row[`equipe${eq}`] || 0), 0);
+            
+            if (!config.espessura_mm || !config.largura_mm || !config.comprimento_mm || !totalPecas) {
+                return acc;
+            }
+            
+            const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
+            return acc + m3;
+        }, 0);
     };
 
     const handleImprimir = () => {
@@ -83,7 +100,7 @@ export default function ArquivoMorto() {
                 <div className="relative max-w-md">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <Input
-                        placeholder="Buscar por data (dd/mm/aaaa) ou dimensões..."
+                        placeholder="Buscar por data (dd/mm/aaaa)..."
                         value={busca}
                         onChange={(e) => setBusca(e.target.value)}
                         className="pl-10"
@@ -137,18 +154,19 @@ export default function ArquivoMorto() {
                                         </Button>
                                     </div>
                                     
-                                    {folha.dimensoes && (
-                                        <div className="mt-3 px-3 py-2 bg-slate-50 rounded-md">
-                                            <p className="text-xs text-slate-500">Dimensões:</p>
-                                            <p className="text-sm text-slate-700 truncate">{folha.dimensoes}</p>
+                                    <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                                        <div className="bg-slate-50 rounded-md p-2">
+                                            <span className="text-slate-500">Total peças:</span>
+                                            <span className="font-bold text-blue-600 ml-2">
+                                                {calcularTotalFolha(folha.producao)}
+                                            </span>
                                         </div>
-                                    )}
-                                    
-                                    <div className="mt-3 flex items-center justify-between text-sm">
-                                        <span className="text-slate-500">Total produzido:</span>
-                                        <span className="font-bold text-blue-600">
-                                            {calcularTotalFolha(folha.producao)}
-                                        </span>
+                                        <div className="bg-green-50 rounded-md p-2">
+                                            <span className="text-slate-500">Total M³:</span>
+                                            <span className="font-bold text-green-600 ml-2">
+                                                {calcularTotalM3Folha(folha.producao, folha.equipes).toFixed(3)}
+                                            </span>
+                                        </div>
                                     </div>
                                 </CardContent>
                             </Card>
@@ -159,7 +177,7 @@ export default function ArquivoMorto() {
 
             {/* Modal de visualização */}
             <Dialog open={!!folhaSelecionada} onOpenChange={() => setFolhaSelecionada(null)}>
-                <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+                <DialogContent className="max-w-[95vw] max-h-[90vh] overflow-y-auto">
                     <DialogHeader className="print:hidden">
                         <DialogTitle className="flex items-center justify-between">
                             <span>
@@ -174,17 +192,14 @@ export default function ArquivoMorto() {
                     
                     {folhaSelecionada && (
                         <div className="mt-4">
-                            <CabecalhoFolha
-                                data={folhaSelecionada.data}
-                                dimensoes={folhaSelecionada.dimensoes}
-                                onUpdateDimensoes={() => {}}
-                                readOnly
-                            />
+                            <CabecalhoFolha data={folhaSelecionada.data} />
                             
                             <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
                                 <TabelaProdutividade
                                     producao={folhaSelecionada.producao || []}
+                                    equipes={folhaSelecionada.equipes || []}
                                     onUpdateProducao={() => {}}
+                                    onUpdateEquipe={() => {}}
                                     readOnly
                                 />
                             </div>

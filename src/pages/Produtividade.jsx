@@ -13,6 +13,7 @@ import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
 import RodapeFolha from "@/components/produtividade/RodapeFolha";
 
 const HORAS = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
+const EQUIPES_NUMS = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
 
 const criarProducaoVazia = () => {
     return HORAS.map(hora => ({
@@ -24,13 +25,23 @@ const criarProducaoVazia = () => {
     }));
 };
 
+const criarEquipesVazias = () => {
+    return EQUIPES_NUMS.map(num => ({
+        numero: num,
+        dimensao: '',
+        espessura_mm: 0,
+        largura_mm: 0,
+        comprimento_mm: 0
+    }));
+};
+
 export default function Produtividade() {
     const queryClient = useQueryClient();
     const printRef = useRef();
     
     const [folhaAtual, setFolhaAtual] = useState(null);
     const [producao, setProducao] = useState(criarProducaoVazia());
-    const [dimensoes, setDimensoes] = useState('');
+    const [equipes, setEquipes] = useState(criarEquipesVazias());
     const [capa, setCapa] = useState('');
     const [retalho, setRetalho] = useState('');
     const [observacoes, setObservacoes] = useState('');
@@ -51,7 +62,7 @@ export default function Produtividade() {
         if (folhaHoje) {
             setFolhaAtual(folhaHoje);
             setProducao(folhaHoje.producao || criarProducaoVazia());
-            setDimensoes(folhaHoje.dimensoes || '');
+            setEquipes(folhaHoje.equipes || criarEquipesVazias());
             setCapa(folhaHoje.capa || '');
             setRetalho(folhaHoje.retalho || '');
             setObservacoes(folhaHoje.observacoes || '');
@@ -63,7 +74,7 @@ export default function Produtividade() {
             const novaFolha = await base44.entities.FolhaProdutividade.create({
                 data: hoje,
                 producao: criarProducaoVazia(),
-                dimensoes: '',
+                equipes: criarEquipesVazias(),
                 capa: '',
                 retalho: '',
                 observacoes: '',
@@ -74,7 +85,7 @@ export default function Produtividade() {
         onSuccess: (novaFolha) => {
             setFolhaAtual(novaFolha);
             setProducao(criarProducaoVazia());
-            setDimensoes('');
+            setEquipes(criarEquipesVazias());
             setCapa('');
             setRetalho('');
             setObservacoes('');
@@ -89,7 +100,7 @@ export default function Produtividade() {
             if (!folhaAtual) return;
             await base44.entities.FolhaProdutividade.update(folhaAtual.id, {
                 producao,
-                dimensoes,
+                equipes,
                 capa,
                 retalho,
                 observacoes
@@ -107,15 +118,18 @@ export default function Produtividade() {
         setHasChanges(true);
     };
 
+    const handleUpdateEquipe = (numero, config) => {
+        const newEquipes = equipes.map(eq => 
+            eq.numero === numero ? config : eq
+        );
+        setEquipes(newEquipes);
+        setHasChanges(true);
+    };
+
     const handleUpdateRodape = (campo, valor) => {
         if (campo === 'capa') setCapa(valor);
         if (campo === 'retalho') setRetalho(valor);
         if (campo === 'observacoes') setObservacoes(valor);
-        setHasChanges(true);
-    };
-
-    const handleUpdateDimensoes = (valor) => {
-        setDimensoes(valor);
         setHasChanges(true);
     };
 
@@ -135,7 +149,7 @@ export default function Produtividade() {
         <div className="min-h-screen bg-slate-50">
             {/* Header fixo */}
             <div className="bg-white border-b border-slate-200 sticky top-0 z-10 print:hidden">
-                <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="max-w-[1600px] mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h1 className="text-xl font-bold text-slate-800">Produtividade das Equipes</h1>
                         <p className="text-sm text-slate-500">
@@ -194,19 +208,17 @@ export default function Produtividade() {
             </div>
 
             {/* Conteúdo principal */}
-            <div className="max-w-7xl mx-auto px-4 py-6" ref={printRef}>
+            <div className="max-w-[1600px] mx-auto px-4 py-6" ref={printRef}>
                 {folhaAtual ? (
                     <>
-                        <CabecalhoFolha
-                            data={folhaAtual.data}
-                            dimensoes={dimensoes}
-                            onUpdateDimensoes={handleUpdateDimensoes}
-                        />
+                        <CabecalhoFolha data={folhaAtual.data} />
                         
                         <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
                             <TabelaProdutividade
                                 producao={producao}
+                                equipes={equipes}
                                 onUpdateProducao={handleUpdateProducao}
+                                onUpdateEquipe={handleUpdateEquipe}
                             />
                         </div>
 
