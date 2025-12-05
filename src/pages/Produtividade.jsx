@@ -111,7 +111,7 @@ export default function Produtividade() {
         mutationFn: async () => {
             if (!folhaAtual) return;
             await base44.entities.FolhaProdutividade.update(folhaAtual.id, {
-                producao, equipes, capa, retalho, observacoes
+                producao, equipes, capa, retalho, observacoes, totalM3Mesclado
             });
         },
         onSuccess: () => {
@@ -163,8 +163,33 @@ export default function Produtividade() {
         
         // Mesclar produção (somar valores)
         const producaoMesclada = criarProducaoVazia();
+        
+        // Mapear onde cada folha tem dados e qual a dimensão
+        const mudancasDimensao = {}; // horaIdx -> dimensaoString
+        
         folhasParaMesclar.forEach(folha => {
             if (folha.producao) {
+                // Encontrar primeira hora com dados nesta folha
+                let primeiraHoraComDados = -1;
+                folha.producao.forEach((row, idx) => {
+                    const temDados = EQUIPES_NUMS.some(eq => {
+                        const val = row[`equipe${eq}`];
+                        return val && !isNaN(val) && val > 0;
+                    });
+                    if (temDados && primeiraHoraComDados === -1) {
+                        primeiraHoraComDados = idx;
+                    }
+                });
+                
+                // Se encontrou dados e tem dimensão definida, registrar mudança
+                if (primeiraHoraComDados !== -1) {
+                    const dimensaoFolha = folha.equipes?.find(e => e.dimensao)?.dimensao || folha.descricao || '';
+                    if (dimensaoFolha && !mudancasDimensao[primeiraHoraComDados]) {
+                        mudancasDimensao[primeiraHoraComDados] = dimensaoFolha;
+                    }
+                }
+                
+                // Somar valores
                 folha.producao.forEach((row, idx) => {
                     EQUIPES_NUMS.forEach(eq => {
                         const key = `equipe${eq}`;
@@ -175,6 +200,11 @@ export default function Produtividade() {
                     });
                 });
             }
+        });
+        
+        // Aplicar mudanças de dimensão na produção mesclada
+        Object.entries(mudancasDimensao).forEach(([horaIdx, dimensao]) => {
+            producaoMesclada[parseInt(horaIdx)].dimensaoMudanca = dimensao;
         });
         
         // Recalcular totais de peças
