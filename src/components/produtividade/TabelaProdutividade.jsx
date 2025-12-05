@@ -20,7 +20,7 @@ export default function TabelaProdutividade({
     totalM3Fixo = null
 }) {
     const [editandoEquipe, setEditandoEquipe] = useState(null);
-    const [dimensaoTemp, setDimensaoTemp] = useState({ espessura: '', largura: '', comprimento: '' });
+    const [dimensaoTemp, setDimensaoTemp] = useState({ espessura: '', largura: '', comprimento: '', qualidade: '', contrato: '' });
 
     const handleChange = (horaIdx, equipeKey, value) => {
         if (readOnly) return;
@@ -81,7 +81,9 @@ export default function TabelaProdutividade({
         setDimensaoTemp({
             espessura: config.espessura_mm || '',
             largura: config.largura_mm || '',
-            comprimento: config.comprimento_mm || ''
+            comprimento: config.comprimento_mm || '',
+            qualidade: config.qualidade || '',
+            contrato: config.contrato || ''
         });
         setEditandoEquipe(equipeNum);
     };
@@ -93,7 +95,9 @@ export default function TabelaProdutividade({
             dimensao: dimensaoStr,
             espessura_mm: Number(dimensaoTemp.espessura) || 0,
             largura_mm: Number(dimensaoTemp.largura) || 0,
-            comprimento_mm: Number(dimensaoTemp.comprimento) || 0
+            comprimento_mm: Number(dimensaoTemp.comprimento) || 0,
+            qualidade: dimensaoTemp.qualidade || '',
+            contrato: dimensaoTemp.contrato || ''
         });
         setEditandoEquipe(null);
     };
@@ -125,7 +129,7 @@ export default function TabelaProdutividade({
                                                     <Pencil className="w-3 h-3 text-slate-400" />
                                                 </button>
                                             </PopoverTrigger>
-                                            <PopoverContent className="w-64 p-3">
+                                            <PopoverContent className="w-72 p-3">
                                                 <div className="space-y-2">
                                                     <p className="font-medium text-sm">Dimensão Equipe {eq}</p>
                                                     <p className="text-xs text-slate-500">Informe em milímetros (mm)</p>
@@ -157,6 +161,26 @@ export default function TabelaProdutividade({
                                                                 value={dimensaoTemp.comprimento}
                                                                 onChange={(e) => setDimensaoTemp({...dimensaoTemp, comprimento: e.target.value})}
                                                                 placeholder="2440"
+                                                                className="h-8 text-sm"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div className="grid grid-cols-2 gap-2 pt-2 border-t">
+                                                        <div>
+                                                            <label className="text-xs text-slate-600">Qualidade</label>
+                                                            <Input
+                                                                value={dimensaoTemp.qualidade}
+                                                                onChange={(e) => setDimensaoTemp({...dimensaoTemp, qualidade: e.target.value})}
+                                                                placeholder="Premium"
+                                                                className="h-8 text-sm"
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-xs text-slate-600">Contrato</label>
+                                                            <Input
+                                                                value={dimensaoTemp.contrato}
+                                                                onChange={(e) => setDimensaoTemp({...dimensaoTemp, contrato: e.target.value})}
+                                                                placeholder="Nº contrato"
                                                                 className="h-8 text-sm"
                                                             />
                                                         </div>
