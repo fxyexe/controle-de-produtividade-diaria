@@ -51,6 +51,8 @@ export default function Produtividade() {
     const [capa, setCapa] = useState('');
     const [retalho, setRetalho] = useState('');
     const [observacoes, setObservacoes] = useState('');
+    const [qualidade, setQualidade] = useState('');
+    const [contrato, setContrato] = useState('');
     const [hasChanges, setHasChanges] = useState(false);
     
     const [showNovaFolhaDialog, setShowNovaFolhaDialog] = useState(false);
@@ -80,6 +82,8 @@ export default function Produtividade() {
         setCapa(folha.capa || '');
         setRetalho(folha.retalho || '');
         setObservacoes(folha.observacoes || '');
+        setQualidade(folha.qualidade || '');
+        setContrato(folha.contrato || '');
         setTotalM3Mesclado(folha.totalM3Mesclado || null);
         setHasChanges(false);
     };
@@ -111,7 +115,7 @@ export default function Produtividade() {
         mutationFn: async () => {
             if (!folhaAtual) return;
             await base44.entities.FolhaProdutividade.update(folhaAtual.id, {
-                producao, equipes, capa, retalho, observacoes, totalM3Mesclado
+                producao, equipes, capa, retalho, observacoes, qualidade, contrato, totalM3Mesclado
             });
         },
         onSuccess: () => {
@@ -272,6 +276,8 @@ export default function Produtividade() {
         if (campo === 'capa') setCapa(valor);
         if (campo === 'retalho') setRetalho(valor);
         if (campo === 'observacoes') setObservacoes(valor);
+        if (campo === 'qualidade') setQualidade(valor);
+        if (campo === 'contrato') setContrato(valor);
         setHasChanges(true);
     };
 
@@ -381,7 +387,14 @@ export default function Produtividade() {
                             />
                         </div>
 
-                        <RodapeFolha capa={capa} retalho={retalho} observacoes={observacoes} onUpdate={handleUpdateRodape} />
+                        <RodapeFolha 
+                            capa={capa} 
+                            retalho={retalho} 
+                            observacoes={observacoes} 
+                            qualidade={qualidade}
+                            contrato={contrato}
+                            onUpdate={handleUpdateRodape} 
+                        />
                     </>
                 ) : (
                     <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
