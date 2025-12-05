@@ -443,8 +443,28 @@ export default function Produtividade() {
 
             <style>{`
                 @media print {
-                    body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+                    @page {
+                        size: A4 landscape;
+                        margin: 5mm;
+                    }
+                    body { 
+                        print-color-adjust: exact; 
+                        -webkit-print-color-adjust: exact; 
+                    }
                     .print\\:hidden { display: none !important; }
+                    table { 
+                        font-size: 9px !important; 
+                        width: 100% !important;
+                    }
+                    th, td { 
+                        padding: 2px 3px !important; 
+                    }
+                    input { 
+                        font-size: 9px !important; 
+                        padding: 1px !important;
+                        height: auto !important;
+                        min-height: 18px !important;
+                    }
                 }
             `}</style>
         </div>
