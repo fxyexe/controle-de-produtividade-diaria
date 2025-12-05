@@ -187,9 +187,25 @@ export default function Produtividade() {
             row.total = total;
         });
 
-        // Calcular TOTAL M³ somando o M³ de cada folha separadamente
-        const totalM3Somado = folhasParaMesclar.reduce((acc, folha) => acc + calcularM3Folha(folha), 0);
-        setTotalM3Mesclado(totalM3Somado);
+        // Calcular M³ por equipe somando de cada folha separadamente
+        const m3PorEquipe = {};
+        EQUIPES_NUMS.forEach(eqNum => {
+            m3PorEquipe[eqNum] = folhasParaMesclar.reduce((acc, folha) => {
+                const config = folha.equipes?.find(e => e.numero === eqNum) || {};
+                const totalPecas = folha.producao?.reduce((sum, row) => {
+                    const val = row[`equipe${eqNum}`];
+                    return sum + (val && !isNaN(val) ? val : 0);
+                }, 0) || 0;
+                
+                if (config.espessura_mm && config.largura_mm && config.comprimento_mm && totalPecas) {
+                    return acc + totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
+                }
+                return acc;
+            }, 0);
+        });
+        
+        const totalM3Somado = Object.values(m3PorEquipe).reduce((acc, val) => acc + val, 0);
+        setTotalM3Mesclado({ total: totalM3Somado, porEquipe: m3PorEquipe });
 
         // Limpar equipes (não faz sentido ter dimensão quando são materiais diferentes)
         const equipesMescladas = criarEquipesVazias();
@@ -203,7 +219,7 @@ export default function Produtividade() {
         setObservacoes(obs);
         setCapa(folhasParaMesclar[0]?.capa || '');
         setRetalho(folhasParaMesclar[0]?.retalho || '');
-        setFolhaAtual({ ...folhasParaMesclar[0], descricao: `MESCLADO: ${descricoes}`, totalM3Mesclado: totalM3Somado });
+        setFolhaAtual({ ...folhasParaMesclar[0], descricao: `MESCLADO: ${descricoes}`, totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe } });
         setHasChanges(true);
         setShowMesclarDialog(false);
         setFolhasSelecionadas([]);
