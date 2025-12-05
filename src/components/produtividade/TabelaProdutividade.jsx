@@ -116,17 +116,33 @@ export default function TabelaProdutividade({
                                 <th key={eq} className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
                                     {readOnly ? (
                                         <div className="text-xs text-blue-700 font-normal">
-                                            {config.dimensao || '-'}
+                                            <div>{config.dimensao || '-'}</div>
+                                            {(config.qualidade || config.contrato) && (
+                                                <div className="text-[10px] text-slate-500">
+                                                    {config.qualidade && <span>{config.qualidade}</span>}
+                                                    {config.qualidade && config.contrato && <span> | </span>}
+                                                    {config.contrato && <span>{config.contrato}</span>}
+                                                </div>
+                                            )}
                                         </div>
                                     ) : (
                                         <Popover open={editandoEquipe === eq} onOpenChange={(open) => !open && setEditandoEquipe(null)}>
                                             <PopoverTrigger asChild>
                                                 <button
                                                     onClick={() => iniciarEdicao(eq)}
-                                                    className="w-full text-xs text-blue-700 font-normal hover:bg-blue-100 rounded px-1 py-0.5 flex items-center justify-center gap-1"
+                                                    className="w-full text-xs text-blue-700 font-normal hover:bg-blue-100 rounded px-1 py-0.5 flex flex-col items-center justify-center"
                                                 >
-                                                    {config.dimensao || <span className="text-slate-400">Definir</span>}
-                                                    <Pencil className="w-3 h-3 text-slate-400" />
+                                                    <div className="flex items-center gap-1">
+                                                        {config.dimensao || <span className="text-slate-400">Definir</span>}
+                                                        <Pencil className="w-3 h-3 text-slate-400" />
+                                                    </div>
+                                                    {(config.qualidade || config.contrato) && (
+                                                        <div className="text-[10px] text-slate-500">
+                                                            {config.qualidade && <span>{config.qualidade}</span>}
+                                                            {config.qualidade && config.contrato && <span> | </span>}
+                                                            {config.contrato && <span>{config.contrato}</span>}
+                                                        </div>
+                                                    )}
                                                 </button>
                                             </PopoverTrigger>
                                             <PopoverContent className="w-72 p-3">
