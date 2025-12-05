@@ -1,18 +1,29 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
-import { Plus, Printer, Save, Archive, Loader2, CheckCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Plus, Printer, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogFooter,
+} from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 
 import TabelaProdutividade from "@/components/produtividade/TabelaProdutividade";
 import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
 import RodapeFolha from "@/components/produtividade/RodapeFolha";
 
 const HORAS = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
+const EQUIPES_NUMS = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
 
 const criarProducaoVazia = () => {
     return HORAS.map(hora => ({
@@ -24,63 +35,74 @@ const criarProducaoVazia = () => {
     }));
 };
 
+const criarEquipesVazias = () => {
+    return EQUIPES_NUMS.map(num => ({
+        numero: num, dimensao: '', espessura_mm: 0, largura_mm: 0, comprimento_mm: 0
+    }));
+};
+
 export default function Produtividade() {
     const queryClient = useQueryClient();
-    const printRef = useRef();
+    const hoje = format(new Date(), 'yyyy-MM-dd');
     
     const [folhaAtual, setFolhaAtual] = useState(null);
     const [producao, setProducao] = useState(criarProducaoVazia());
-    const [dimensoesPorHora, setDimensoesPorHora] = useState({});
+    const [equipes, setEquipes] = useState(criarEquipesVazias());
     const [capa, setCapa] = useState('');
     const [retalho, setRetalho] = useState('');
     const [observacoes, setObservacoes] = useState('');
     const [hasChanges, setHasChanges] = useState(false);
-
-    // Buscar folha do dia atual
-    const hoje = format(new Date(), 'yyyy-MM-dd');
     
-    const { data: folhaHoje, isLoading } = useQuery({
-        queryKey: ['folha-hoje', hoje],
+    const [showNovaFolhaDialog, setShowNovaFolhaDialog] = useState(false);
+    const [novaFolhaDescricao, setNovaFolhaDescricao] = useState('');
+    
+    const [showMesclarDialog, setShowMesclarDialog] = useState(false);
+    const [folhasSelecionadas, setFolhasSelecionadas] = useState([]);
+
+    const { data: folhasHoje = [], isLoading } = useQuery({
+        queryKey: ['folhas-hoje', hoje],
         queryFn: async () => {
-            const folhas = await base44.entities.FolhaProdutividade.filter({ data: hoje });
-            return folhas.length > 0 ? folhas[0] : null;
+            const folhas = await base44.entities.FolhaProdutividade.filter({ data: hoje }, 'numero_folha');
+            return folhas;
         }
     });
 
     useEffect(() => {
-        if (folhaHoje) {
-            setFolhaAtual(folhaHoje);
-            setProducao(folhaHoje.producao || criarProducaoVazia());
-            setDimensoesPorHora(folhaHoje.dimensoesPorHora || {});
-            setCapa(folhaHoje.capa || '');
-            setRetalho(folhaHoje.retalho || '');
-            setObservacoes(folhaHoje.observacoes || '');
+        if (folhasHoje.length > 0 && !folhaAtual) {
+            carregarFolha(folhasHoje[0]);
         }
-    }, [folhaHoje]);
+    }, [folhasHoje]);
+
+    const carregarFolha = (folha) => {
+        setFolhaAtual(folha);
+        setProducao(folha.producao || criarProducaoVazia());
+        setEquipes(folha.equipes || criarEquipesVazias());
+        setCapa(folha.capa || '');
+        setRetalho(folha.retalho || '');
+        setObservacoes(folha.observacoes || '');
+        setHasChanges(false);
+    };
 
     const criarFolhaMutation = useMutation({
-        mutationFn: async () => {
+        mutationFn: async (descricao) => {
+            const proximoNumero = folhasHoje.length + 1;
             const novaFolha = await base44.entities.FolhaProdutividade.create({
                 data: hoje,
+                numero_folha: proximoNumero,
+                descricao: descricao || `Folha ${proximoNumero}`,
                 producao: criarProducaoVazia(),
-                dimensoesPorHora: {},
-                capa: '',
-                retalho: '',
-                observacoes: '',
+                equipes: criarEquipesVazias(),
+                capa: '', retalho: '', observacoes: '',
                 status: 'em_andamento'
             });
             return novaFolha;
         },
         onSuccess: (novaFolha) => {
-            setFolhaAtual(novaFolha);
-            setProducao(criarProducaoVazia());
-            setDimensoesPorHora({});
-            setCapa('');
-            setRetalho('');
-            setObservacoes('');
-            setHasChanges(false);
-            queryClient.invalidateQueries(['folha-hoje']);
-            toast.success('Nova folha criada com sucesso!');
+            queryClient.invalidateQueries(['folhas-hoje']);
+            carregarFolha(novaFolha);
+            setShowNovaFolhaDialog(false);
+            setNovaFolhaDescricao('');
+            toast.success('Nova folha criada!');
         }
     });
 
@@ -88,31 +110,99 @@ export default function Produtividade() {
         mutationFn: async () => {
             if (!folhaAtual) return;
             await base44.entities.FolhaProdutividade.update(folhaAtual.id, {
-                producao,
-                dimensoesPorHora,
-                capa,
-                retalho,
-                observacoes
+                producao, equipes, capa, retalho, observacoes
             });
         },
         onSuccess: () => {
             setHasChanges(false);
-            queryClient.invalidateQueries(['folha-hoje']);
-            toast.success('Folha salva com sucesso!');
+            queryClient.invalidateQueries(['folhas-hoje']);
+            toast.success('Folha salva!');
         }
     });
+
+    const excluirFolhaMutation = useMutation({
+        mutationFn: async (id) => {
+            await base44.entities.FolhaProdutividade.delete(id);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['folhas-hoje']);
+            setFolhaAtual(null);
+            toast.success('Folha excluída!');
+        }
+    });
+
+    const mesclarFolhas = () => {
+        if (folhasSelecionadas.length < 2) {
+            toast.error('Selecione pelo menos 2 folhas para mesclar');
+            return;
+        }
+
+        const folhasParaMesclar = folhasHoje.filter(f => folhasSelecionadas.includes(f.id));
+        
+        // Mesclar produção (somar valores)
+        const producaoMesclada = criarProducaoVazia();
+        folhasParaMesclar.forEach(folha => {
+            if (folha.producao) {
+                folha.producao.forEach((row, idx) => {
+                    EQUIPES_NUMS.forEach(eq => {
+                        const key = `equipe${eq}`;
+                        const val = row[key];
+                        if (val && !isNaN(val)) {
+                            producaoMesclada[idx][key] = (producaoMesclada[idx][key] || 0) + val;
+                        }
+                    });
+                });
+            }
+        });
+        
+        // Recalcular totais
+        producaoMesclada.forEach(row => {
+            let total = 0;
+            EQUIPES_NUMS.forEach(eq => {
+                const val = row[`equipe${eq}`];
+                if (val) total += val;
+            });
+            row.total = total;
+        });
+
+        // Mesclar equipes (pegar dimensões da primeira folha que tiver)
+        const equipesMescladas = criarEquipesVazias();
+        folhasParaMesclar.forEach(folha => {
+            if (folha.equipes) {
+                folha.equipes.forEach(eq => {
+                    const idx = equipesMescladas.findIndex(e => e.numero === eq.numero);
+                    if (idx >= 0 && eq.dimensao && !equipesMescladas[idx].dimensao) {
+                        equipesMescladas[idx] = { ...eq };
+                    }
+                });
+            }
+        });
+
+        // Criar descrição combinada
+        const descricoes = folhasParaMesclar.map(f => f.descricao || `Folha ${f.numero_folha}`).join(' + ');
+        const obs = folhasParaMesclar.map(f => f.observacoes).filter(Boolean).join('\n---\n');
+
+        setProducao(producaoMesclada);
+        setEquipes(equipesMescladas);
+        setObservacoes(obs);
+        setCapa(folhasParaMesclar[0]?.capa || '');
+        setRetalho(folhasParaMesclar[0]?.retalho || '');
+        setFolhaAtual({ ...folhasParaMesclar[0], descricao: `MESCLADO: ${descricoes}` });
+        setHasChanges(true);
+        setShowMesclarDialog(false);
+        setFolhasSelecionadas([]);
+        
+        toast.success('Folhas mescladas! Clique em Salvar para criar a versão mesclada.');
+    };
 
     const handleUpdateProducao = (newProducao) => {
         setProducao(newProducao);
         setHasChanges(true);
     };
 
-    const handleUpdateDimensao = (equipeNum, hora, dimensao) => {
-        const key = `${equipeNum}_${hora}`;
-        setDimensoesPorHora(prev => ({
-            ...prev,
-            [key]: dimensao
-        }));
+    const handleUpdateEquipe = (numero, config) => {
+        const newEquipes = equipes.map(eq => eq.numero === numero ? config : eq);
+        setEquipes(newEquipes);
         setHasChanges(true);
     };
 
@@ -121,10 +211,6 @@ export default function Produtividade() {
         if (campo === 'retalho') setRetalho(valor);
         if (campo === 'observacoes') setObservacoes(valor);
         setHasChanges(true);
-    };
-
-    const handleImprimir = () => {
-        window.print();
     };
 
     if (isLoading) {
@@ -137,125 +223,195 @@ export default function Produtividade() {
 
     return (
         <div className="min-h-screen bg-slate-50">
-            {/* Header fixo */}
+            {/* Header */}
             <div className="bg-white border-b border-slate-200 sticky top-0 z-10 print:hidden">
-                <div className="max-w-[1600px] mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div>
-                        <h1 className="text-xl font-bold text-slate-800">Produtividade das Equipes</h1>
-                        <p className="text-sm text-slate-500">
-                            {folhaAtual ? 'Folha do dia atual' : 'Nenhuma folha criada para hoje'}
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                        {!folhaAtual && (
-                            <Button
-                                onClick={() => criarFolhaMutation.mutate()}
-                                disabled={criarFolhaMutation.isPending}
-                                className="bg-blue-600 hover:bg-blue-700"
-                            >
-                                {criarFolhaMutation.isPending ? (
-                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                ) : (
-                                    <Plus className="w-4 h-4 mr-2" />
-                                )}
-                                Nova Folha
+                <div className="max-w-[1600px] mx-auto px-4 py-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <h1 className="text-xl font-bold text-slate-800">Produtividade das Equipes</h1>
+                            <p className="text-sm text-slate-500">
+                                {format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} • {folhasHoje.length} folha(s) hoje
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+                                <Plus className="w-4 h-4 mr-2" /> Nova Folha
                             </Button>
-                        )}
-                        {folhaAtual && (
-                            <>
-                                <Button
-                                    onClick={() => salvarMutation.mutate()}
-                                    disabled={salvarMutation.isPending || !hasChanges}
-                                    variant={hasChanges ? "default" : "outline"}
-                                    className={hasChanges ? "bg-green-600 hover:bg-green-700" : ""}
-                                >
-                                    {salvarMutation.isPending ? (
-                                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                    ) : hasChanges ? (
-                                        <Save className="w-4 h-4 mr-2" />
-                                    ) : (
-                                        <CheckCircle className="w-4 h-4 mr-2" />
-                                    )}
-                                    {hasChanges ? 'Salvar' : 'Salvo'}
+                            {folhasHoje.length >= 2 && (
+                                <Button onClick={() => setShowMesclarDialog(true)} variant="outline">
+                                    <Merge className="w-4 h-4 mr-2" /> Mesclar Folhas
                                 </Button>
-                                <Button
-                                    onClick={handleImprimir}
-                                    variant="outline"
-                                >
-                                    <Printer className="w-4 h-4 mr-2" />
-                                    Imprimir
+                            )}
+                            {folhaAtual && (
+                                <>
+                                    <Button
+                                        onClick={() => salvarMutation.mutate()}
+                                        disabled={salvarMutation.isPending || !hasChanges}
+                                        variant={hasChanges ? "default" : "outline"}
+                                        className={hasChanges ? "bg-green-600 hover:bg-green-700" : ""}
+                                    >
+                                        {salvarMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : 
+                                         hasChanges ? <Save className="w-4 h-4 mr-2" /> : <CheckCircle className="w-4 h-4 mr-2" />}
+                                        {hasChanges ? 'Salvar' : 'Salvo'}
+                                    </Button>
+                                    <Button onClick={() => window.print()} variant="outline">
+                                        <Printer className="w-4 h-4 mr-2" /> Imprimir
+                                    </Button>
+                                </>
+                            )}
+                            <Link to={createPageUrl('ArquivoMorto')}>
+                                <Button variant="outline">
+                                    <Archive className="w-4 h-4 mr-2" /> Arquivo Morto
                                 </Button>
-                            </>
-                        )}
-                        <Link to={createPageUrl('ArquivoMorto')}>
-                            <Button variant="outline">
-                                <Archive className="w-4 h-4 mr-2" />
-                                Arquivo Morto
-                            </Button>
-                        </Link>
+                            </Link>
+                        </div>
                     </div>
+
+                    {/* Tabs das folhas do dia */}
+                    {folhasHoje.length > 0 && (
+                        <div className="flex gap-2 mt-4 overflow-x-auto pb-2">
+                            {folhasHoje.map(folha => (
+                                <button
+                                    key={folha.id}
+                                    onClick={() => carregarFolha(folha)}
+                                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                                        folhaAtual?.id === folha.id
+                                            ? 'bg-blue-600 text-white'
+                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                    }`}
+                                >
+                                    <FileText className="w-4 h-4" />
+                                    {folha.descricao || `Folha ${folha.numero_folha}`}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
 
-            {/* Conteúdo principal */}
-            <div className="max-w-[1600px] mx-auto px-4 py-6" ref={printRef}>
+            {/* Conteúdo */}
+            <div className="max-w-[1600px] mx-auto px-4 py-6">
                 {folhaAtual ? (
                     <>
-                        <CabecalhoFolha data={folhaAtual.data} />
+                        <div className="flex items-center justify-between mb-4">
+                            <CabecalhoFolha data={folhaAtual.data} descricao={folhaAtual.descricao} />
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                onClick={() => {
+                                    if (confirm('Tem certeza que deseja excluir esta folha?')) {
+                                        excluirFolhaMutation.mutate(folhaAtual.id);
+                                    }
+                                }}
+                            >
+                                <Trash2 className="w-4 h-4 mr-1" /> Excluir
+                            </Button>
+                        </div>
                         
                         <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
                             <TabelaProdutividade
                                 producao={producao}
-                                dimensoesPorHora={dimensoesPorHora}
+                                equipes={equipes}
                                 onUpdateProducao={handleUpdateProducao}
-                                onUpdateDimensao={handleUpdateDimensao}
+                                onUpdateEquipe={handleUpdateEquipe}
                             />
                         </div>
 
-                        <RodapeFolha
-                            capa={capa}
-                            retalho={retalho}
-                            observacoes={observacoes}
-                            onUpdate={handleUpdateRodape}
-                        />
+                        <RodapeFolha capa={capa} retalho={retalho} observacoes={observacoes} onUpdate={handleUpdateRodape} />
                     </>
                 ) : (
                     <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
                         <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
                             <Plus className="w-8 h-8 text-slate-400" />
                         </div>
-                        <h2 className="text-lg font-semibold text-slate-800 mb-2">
-                            Nenhuma folha para hoje
-                        </h2>
-                        <p className="text-slate-500 mb-4">
-                            Clique em "Nova Folha" para criar a folha de produtividade do dia
-                        </p>
-                        <Button
-                            onClick={() => criarFolhaMutation.mutate()}
-                            disabled={criarFolhaMutation.isPending}
-                            className="bg-blue-600 hover:bg-blue-700"
-                        >
-                            {criarFolhaMutation.isPending ? (
-                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            ) : (
-                                <Plus className="w-4 h-4 mr-2" />
-                            )}
-                            Criar Nova Folha
+                        <h2 className="text-lg font-semibold text-slate-800 mb-2">Nenhuma folha para hoje</h2>
+                        <p className="text-slate-500 mb-4">Clique em "Nova Folha" para começar</p>
+                        <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+                            <Plus className="w-4 h-4 mr-2" /> Criar Nova Folha
                         </Button>
                     </div>
                 )}
             </div>
 
-            {/* Estilos para impressão */}
+            {/* Dialog Nova Folha */}
+            <Dialog open={showNovaFolhaDialog} onOpenChange={setShowNovaFolhaDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Nova Folha de Produtividade</DialogTitle>
+                    </DialogHeader>
+                    <div className="py-4">
+                        <label className="text-sm font-medium text-slate-700">Descrição (opcional)</label>
+                        <Input
+                            value={novaFolhaDescricao}
+                            onChange={(e) => setNovaFolhaDescricao(e.target.value)}
+                            placeholder="Ex: Material 18mm, Turno da manhã..."
+                            className="mt-1"
+                        />
+                        <p className="text-xs text-slate-500 mt-2">
+                            Será a folha #{folhasHoje.length + 1} do dia
+                        </p>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setShowNovaFolhaDialog(false)}>Cancelar</Button>
+                        <Button 
+                            onClick={() => criarFolhaMutation.mutate(novaFolhaDescricao)}
+                            disabled={criarFolhaMutation.isPending}
+                            className="bg-blue-600 hover:bg-blue-700"
+                        >
+                            {criarFolhaMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                            Criar Folha
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog Mesclar */}
+            <Dialog open={showMesclarDialog} onOpenChange={setShowMesclarDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Mesclar Folhas do Dia</DialogTitle>
+                    </DialogHeader>
+                    <div className="py-4 space-y-3">
+                        <p className="text-sm text-slate-600">Selecione as folhas que deseja mesclar:</p>
+                        {folhasHoje.map(folha => (
+                            <div key={folha.id} className="flex items-center gap-3 p-3 border rounded-lg">
+                                <Checkbox
+                                    checked={folhasSelecionadas.includes(folha.id)}
+                                    onCheckedChange={(checked) => {
+                                        if (checked) {
+                                            setFolhasSelecionadas([...folhasSelecionadas, folha.id]);
+                                        } else {
+                                            setFolhasSelecionadas(folhasSelecionadas.filter(id => id !== folha.id));
+                                        }
+                                    }}
+                                />
+                                <div>
+                                    <p className="font-medium">{folha.descricao || `Folha ${folha.numero_folha}`}</p>
+                                    <p className="text-xs text-slate-500">
+                                        {folha.producao?.reduce((acc, row) => acc + (row.total || 0), 0) || 0} peças
+                                    </p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setShowMesclarDialog(false)}>Cancelar</Button>
+                        <Button 
+                            onClick={mesclarFolhas}
+                            disabled={folhasSelecionadas.length < 2}
+                            className="bg-blue-600 hover:bg-blue-700"
+                        >
+                            <Merge className="w-4 h-4 mr-2" /> Mesclar {folhasSelecionadas.length} folhas
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
             <style>{`
                 @media print {
-                    body {
-                        print-color-adjust: exact;
-                        -webkit-print-color-adjust: exact;
-                    }
-                    .print\\:hidden {
-                        display: none !important;
-                    }
+                    body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+                    .print\\:hidden { display: none !important; }
                 }
             `}</style>
         </div>

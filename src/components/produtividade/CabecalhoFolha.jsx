@@ -2,11 +2,11 @@ import React from 'react';
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-export default function CabecalhoFolha({ data }) {
+export default function CabecalhoFolha({ data, descricao }) {
     const dataFormatada = data ? format(new Date(data), "dd/MM/yyyy", { locale: ptBR }) : '';
     
     return (
-        <div className="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+        <div className="bg-white border border-slate-200 rounded-lg p-4 mb-4 flex-1">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center">
@@ -15,6 +15,7 @@ export default function CabecalhoFolha({ data }) {
                     <div>
                         <h1 className="text-lg font-bold text-slate-800">Brasnile Industrial Ltda</h1>
                         <p className="text-sm text-slate-500">PRODUTIVIDADE DAS EQUIPES POR HORA</p>
+                        {descricao && <p className="text-sm font-medium text-blue-600">{descricao}</p>}
                     </div>
                 </div>
                 <div className="flex items-center gap-6">
