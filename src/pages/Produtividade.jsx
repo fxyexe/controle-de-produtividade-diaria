@@ -13,7 +13,6 @@ import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
 import RodapeFolha from "@/components/produtividade/RodapeFolha";
 
 const HORAS = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
-const EQUIPES_NUMS = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
 
 const criarProducaoVazia = () => {
     return HORAS.map(hora => ({
@@ -25,23 +24,13 @@ const criarProducaoVazia = () => {
     }));
 };
 
-const criarEquipesVazias = () => {
-    return EQUIPES_NUMS.map(num => ({
-        numero: num,
-        dimensao: '',
-        espessura_mm: 0,
-        largura_mm: 0,
-        comprimento_mm: 0
-    }));
-};
-
 export default function Produtividade() {
     const queryClient = useQueryClient();
     const printRef = useRef();
     
     const [folhaAtual, setFolhaAtual] = useState(null);
     const [producao, setProducao] = useState(criarProducaoVazia());
-    const [equipes, setEquipes] = useState(criarEquipesVazias());
+    const [dimensoesPorHora, setDimensoesPorHora] = useState({});
     const [capa, setCapa] = useState('');
     const [retalho, setRetalho] = useState('');
     const [observacoes, setObservacoes] = useState('');
@@ -62,7 +51,7 @@ export default function Produtividade() {
         if (folhaHoje) {
             setFolhaAtual(folhaHoje);
             setProducao(folhaHoje.producao || criarProducaoVazia());
-            setEquipes(folhaHoje.equipes || criarEquipesVazias());
+            setDimensoesPorHora(folhaHoje.dimensoesPorHora || {});
             setCapa(folhaHoje.capa || '');
             setRetalho(folhaHoje.retalho || '');
             setObservacoes(folhaHoje.observacoes || '');
@@ -74,7 +63,7 @@ export default function Produtividade() {
             const novaFolha = await base44.entities.FolhaProdutividade.create({
                 data: hoje,
                 producao: criarProducaoVazia(),
-                equipes: criarEquipesVazias(),
+                dimensoesPorHora: {},
                 capa: '',
                 retalho: '',
                 observacoes: '',
@@ -85,7 +74,7 @@ export default function Produtividade() {
         onSuccess: (novaFolha) => {
             setFolhaAtual(novaFolha);
             setProducao(criarProducaoVazia());
-            setEquipes(criarEquipesVazias());
+            setDimensoesPorHora({});
             setCapa('');
             setRetalho('');
             setObservacoes('');
@@ -100,7 +89,7 @@ export default function Produtividade() {
             if (!folhaAtual) return;
             await base44.entities.FolhaProdutividade.update(folhaAtual.id, {
                 producao,
-                equipes,
+                dimensoesPorHora,
                 capa,
                 retalho,
                 observacoes
@@ -118,11 +107,12 @@ export default function Produtividade() {
         setHasChanges(true);
     };
 
-    const handleUpdateEquipe = (numero, config) => {
-        const newEquipes = equipes.map(eq => 
-            eq.numero === numero ? config : eq
-        );
-        setEquipes(newEquipes);
+    const handleUpdateDimensao = (equipeNum, hora, dimensao) => {
+        const key = `${equipeNum}_${hora}`;
+        setDimensoesPorHora(prev => ({
+            ...prev,
+            [key]: dimensao
+        }));
         setHasChanges(true);
     };
 
@@ -216,9 +206,9 @@ export default function Produtividade() {
                         <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
                             <TabelaProdutividade
                                 producao={producao}
-                                equipes={equipes}
+                                dimensoesPorHora={dimensoesPorHora}
                                 onUpdateProducao={handleUpdateProducao}
-                                onUpdateEquipe={handleUpdateEquipe}
+                                onUpdateDimensao={handleUpdateDimensao}
                             />
                         </div>
 

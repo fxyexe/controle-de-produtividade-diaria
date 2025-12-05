@@ -29,6 +29,9 @@ import TabelaProdutividade from "@/components/produtividade/TabelaProdutividade"
 import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
 import RodapeFolha from "@/components/produtividade/RodapeFolha";
 
+const HORAS = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
+const EQUIPES = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
+
 export default function ArquivoMorto() {
     const [busca, setBusca] = useState('');
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
@@ -49,22 +52,25 @@ export default function ArquivoMorto() {
         return producao.reduce((acc, row) => acc + (row.total || 0), 0);
     };
 
-    const calcularTotalM3Folha = (producao, equipes) => {
-        if (!producao || !equipes) return 0;
+    const calcularTotalM3Folha = (producao, dimensoesPorHora) => {
+        if (!producao || !dimensoesPorHora) return 0;
         
-        const EQUIPES_NUMS = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
+        let totalM3 = 0;
         
-        return EQUIPES_NUMS.reduce((acc, eq) => {
-            const config = equipes.find(e => e.numero === eq) || {};
-            const totalPecas = producao.reduce((sum, row) => sum + (row[`equipe${eq}`] || 0), 0);
-            
-            if (!config.espessura_mm || !config.largura_mm || !config.comprimento_mm || !totalPecas) {
-                return acc;
-            }
-            
-            const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
-            return acc + m3;
-        }, 0);
+        HORAS.forEach((hora, horaIdx) => {
+            EQUIPES.forEach(eq => {
+                const key = `${eq}_${hora}`;
+                const dim = dimensoesPorHora[key];
+                const qtd = producao[horaIdx]?.[`equipe${eq}`] || 0;
+                
+                if (dim && dim.espessura && dim.largura && dim.comprimento && qtd) {
+                    const m3 = qtd * (dim.espessura / 1000) * (dim.largura / 1000) * (dim.comprimento / 1000);
+                    totalM3 += m3;
+                }
+            });
+        });
+        
+        return totalM3;
     };
 
     const handleImprimir = () => {
@@ -164,7 +170,7 @@ export default function ArquivoMorto() {
                                         <div className="bg-green-50 rounded-md p-2">
                                             <span className="text-slate-500">Total M³:</span>
                                             <span className="font-bold text-green-600 ml-2">
-                                                {calcularTotalM3Folha(folha.producao, folha.equipes).toFixed(3)}
+                                                {calcularTotalM3Folha(folha.producao, folha.dimensoesPorHora).toFixed(3)}
                                             </span>
                                         </div>
                                     </div>
@@ -197,9 +203,9 @@ export default function ArquivoMorto() {
                             <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
                                 <TabelaProdutividade
                                     producao={folhaSelecionada.producao || []}
-                                    equipes={folhaSelecionada.equipes || []}
+                                    dimensoesPorHora={folhaSelecionada.dimensoesPorHora || {}}
                                     onUpdateProducao={() => {}}
-                                    onUpdateEquipe={() => {}}
+                                    onUpdateDimensao={() => {}}
                                     readOnly
                                 />
                             </div>
