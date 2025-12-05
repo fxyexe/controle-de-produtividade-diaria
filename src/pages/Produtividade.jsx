@@ -187,9 +187,18 @@ export default function Produtividade() {
                 
                 // Se encontrou dados e tem dimensão definida, registrar mudança
                 if (primeiraHoraComDados !== -1) {
-                    const dimensaoFolha = folha.equipes?.find(e => e.dimensao)?.dimensao || folha.descricao || '';
+                    const equipeComDimensao = folha.equipes?.find(e => e.dimensao);
+                    const dimensaoFolha = equipeComDimensao?.dimensao || folha.descricao || '';
+                    const qualidadeFolha = equipeComDimensao?.qualidade || '';
+                    const contratoFolha = equipeComDimensao?.contrato || '';
+                    
                     if (dimensaoFolha && !mudancasDimensao[primeiraHoraComDados]) {
-                        mudancasDimensao[primeiraHoraComDados] = dimensaoFolha;
+                        let descricaoCompleta = dimensaoFolha;
+                        if (qualidadeFolha || contratoFolha) {
+                            const extras = [qualidadeFolha, contratoFolha].filter(Boolean).join(' | ');
+                            descricaoCompleta += ` (${extras})`;
+                        }
+                        mudancasDimensao[primeiraHoraComDados] = descricaoCompleta;
                     }
                 }
                 
