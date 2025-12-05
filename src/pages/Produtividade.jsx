@@ -443,49 +443,10 @@ export default function Produtividade() {
 
             <style>{`
                 @media print {
-                    @page {
-                        size: A4 landscape;
-                        margin: 8mm;
-                    }
-                    * {
-                        background: white !important;
-                        -webkit-print-color-adjust: exact !important;
-                        print-color-adjust: exact !important;
-                    }
-                    html, body {
-                        background: white !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                    }
+                    @page { size: A4 landscape; margin: 10mm; }
                     .print\\:hidden { display: none !important; }
-                    .min-h-screen { min-height: auto !important; background: white !important; }
-                    .bg-slate-50 { background: white !important; }
-                    table { 
-                        font-size: 8px !important; 
-                        width: 100% !important;
-                        background: white !important;
-                    }
-                    th, td { 
-                        padding: 1px 2px !important;
-                        background: white !important;
-                    }
-                    .bg-slate-100, .bg-slate-200, .bg-slate-50 { background: #f8f8f8 !important; }
-                    .bg-blue-600 { background: #2563eb !important; color: white !important; }
-                    .bg-green-600 { background: #16a34a !important; color: white !important; }
-                    .bg-green-100 { background: #dcfce7 !important; }
-                    .bg-blue-50 { background: #eff6ff !important; }
-                    input { 
-                        font-size: 8px !important; 
-                        padding: 0 !important;
-                        height: 16px !important;
-                        border: none !important;
-                        background: transparent !important;
-                    }
-                    .rounded-lg { border-radius: 0 !important; }
-                    .border { border-width: 1px !important; }
-                    .p-4 { padding: 4px !important; }
-                    .mb-4 { margin-bottom: 4px !important; }
-                    .mt-4 { margin-top: 4px !important; }
+                    body { background: white; }
+                    table { font-size: 10px; }
                 }
             `}</style>
         </div>

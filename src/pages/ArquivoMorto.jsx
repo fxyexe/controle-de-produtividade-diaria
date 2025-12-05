@@ -224,42 +224,10 @@ export default function ArquivoMorto() {
 
             <style>{`
                 @media print {
-                    @page {
-                        size: A4 landscape;
-                        margin: 5mm;
-                    }
-                    body { 
-                        print-color-adjust: exact; 
-                        -webkit-print-color-adjust: exact; 
-                    }
+                    @page { size: A4 landscape; margin: 10mm; }
                     .print\\:hidden { display: none !important; }
-                    [role="dialog"] {
-                        position: static !important;
-                        max-width: 100% !important;
-                        max-height: 100% !important;
-                        width: 100% !important;
-                        height: auto !important;
-                        padding: 0 !important;
-                        margin: 0 !important;
-                        border: none !important;
-                        box-shadow: none !important;
-                        background: white !important;
-                        transform: none !important;
-                    }
-                    [data-radix-dialog-overlay] { display: none !important; }
-                    table { 
-                        font-size: 9px !important; 
-                        width: 100% !important;
-                    }
-                    th, td { 
-                        padding: 2px 3px !important; 
-                    }
-                    input { 
-                        font-size: 9px !important; 
-                        padding: 1px !important;
-                        height: auto !important;
-                        min-height: 18px !important;
-                    }
+                    body { background: white; }
+                    table { font-size: 10px; }
                 }
             `}</style>
             </div>
