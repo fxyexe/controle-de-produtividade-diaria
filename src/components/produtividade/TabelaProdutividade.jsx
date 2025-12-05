@@ -195,32 +195,44 @@ export default function TabelaProdutividade({
                     </tr>
                 </thead>
                 <tbody>
-                    {HORAS.map((hora, horaIdx) => (
-                        <tr key={hora} className="hover:bg-slate-50 transition-colors">
-                            <td className="border border-slate-300 px-2 py-1 font-medium text-slate-700 bg-slate-50">
-                                {hora}
-                            </td>
-                            {EQUIPES.map(eq => {
-                                const equipeKey = `equipe${eq}`;
-                                const value = producao[horaIdx]?.[equipeKey];
-                                return (
-                                    <td key={eq} className="border border-slate-300 p-0">
-                                        <Input
-                                            type="number"
-                                            value={value ?? ''}
-                                            onChange={(e) => handleChange(horaIdx, equipeKey, e.target.value)}
-                                            className="w-full h-9 text-center border-0 rounded-none focus:ring-2 focus:ring-blue-500 focus:z-10"
-                                            readOnly={readOnly}
-                                            min="0"
-                                        />
+                    {HORAS.map((hora, horaIdx) => {
+                        const dimensaoMudanca = producao[horaIdx]?.dimensaoMudanca;
+                        return (
+                            <React.Fragment key={hora}>
+                                {dimensaoMudanca && (
+                                    <tr className="bg-amber-100">
+                                        <td colSpan={EQUIPES.length + 2} className="border border-amber-300 px-2 py-1 text-amber-800 font-medium text-xs">
+                                            📐 Mudança de dimensão: <span className="font-bold">{dimensaoMudanca}</span>
+                                        </td>
+                                    </tr>
+                                )}
+                                <tr className="hover:bg-slate-50 transition-colors">
+                                    <td className="border border-slate-300 px-2 py-1 font-medium text-slate-700 bg-slate-50">
+                                        {hora}
                                     </td>
-                                );
-                            })}
-                            <td className="border border-slate-300 px-2 py-1 text-center font-semibold bg-slate-100 text-slate-800">
-                                {producao[horaIdx]?.total || 0}
-                            </td>
-                        </tr>
-                    ))}
+                                    {EQUIPES.map(eq => {
+                                        const equipeKey = `equipe${eq}`;
+                                        const value = producao[horaIdx]?.[equipeKey];
+                                        return (
+                                            <td key={eq} className="border border-slate-300 p-0">
+                                                <Input
+                                                    type="number"
+                                                    value={value ?? ''}
+                                                    onChange={(e) => handleChange(horaIdx, equipeKey, e.target.value)}
+                                                    className="w-full h-9 text-center border-0 rounded-none focus:ring-2 focus:ring-blue-500 focus:z-10"
+                                                    readOnly={readOnly}
+                                                    min="0"
+                                                />
+                                            </td>
+                                        );
+                                    })}
+                                    <td className="border border-slate-300 px-2 py-1 text-center font-semibold bg-slate-100 text-slate-800">
+                                        {producao[horaIdx]?.total || 0}
+                                    </td>
+                                </tr>
+                            </React.Fragment>
+                        );
+                    })}
                     
                     <tr className="bg-slate-200 font-bold">
                         <td className="border border-slate-300 px-2 py-2 text-slate-800">TOTAL:</td>
