@@ -473,10 +473,26 @@ export default function Produtividade() {
 
             <style>{`
                 @media print {
-                    @page { size: A4 landscape; margin: 10mm; }
+                    @page { size: A4 landscape; margin: 5mm; }
                     .print\\:hidden { display: none !important; }
                     body { background: white; }
-                    table { font-size: 10px; }
+                    .min-h-screen { min-height: auto; }
+                    .max-w-\\[1600px\\] { max-width: 100%; }
+                    .px-4 { padding-left: 2px; padding-right: 2px; }
+                    .py-6 { padding-top: 2px; padding-bottom: 2px; }
+                    .p-4 { padding: 2px; }
+                    .mb-4 { margin-bottom: 2px; }
+                    .mt-4 { margin-top: 2px; }
+                    table { font-size: 7px; width: 100%; }
+                    th, td { padding: 1px 2px !important; }
+                    input { font-size: 7px; height: 14px; padding: 0; border: none; background: transparent; }
+                    .rounded-lg { border-radius: 2px; }
+                    .text-lg { font-size: 11px; }
+                    .text-sm { font-size: 8px; }
+                    .text-xs { font-size: 7px; }
+                    .w-12, .h-12 { width: 24px; height: 24px; }
+                    .gap-3 { gap: 4px; }
+                    .gap-6 { gap: 8px; }
                 }
             `}</style>
         </div>
