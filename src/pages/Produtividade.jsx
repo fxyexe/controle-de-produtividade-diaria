@@ -413,11 +413,49 @@ export default function Produtividade() {
                                         </Button>
                                     <Button
                                         onClick={async () => {
-                                            if (confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto.')) {
+                                            if (confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto e será gerada a folha de colagem.')) {
+                                                // Gerar folha de colagem
+                                                const itensColagem = [];
+
+                                                EQUIPES_NUMS.forEach(eqNum => {
+                                                    const config = equipes.find(e => e.numero === eqNum);
+                                                    const totalPecas = producao.reduce((acc, row) => {
+                                                        const val = row[`equipe${eqNum}`];
+                                                        return acc + (val && !isNaN(val) ? val : 0);
+                                                    }, 0);
+
+                                                    if (totalPecas > 0 && config?.espessura_mm && config?.largura_mm && config?.comprimento_mm) {
+                                                        const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
+                                                        const dimensoes = `${config.largura_mm}x${config.comprimento_mm}`;
+
+                                                        itensColagem.push({
+                                                            pedido: config.contrato || contrato || 'S/N',
+                                                            espessura: config.espessura_mm,
+                                                            dimensoes: dimensoes,
+                                                            pcs: totalPecas,
+                                                            m3: m3
+                                                        });
+                                                    }
+                                                });
+
+                                                const totalM3 = itensColagem.reduce((acc, item) => acc + item.m3, 0);
+
+                                                // Criar folha de colagem
+                                                if (itensColagem.length > 0) {
+                                                    await base44.entities.FolhaColagem.create({
+                                                        data: folhaAtual.data,
+                                                        turno: 'dia',
+                                                        itens: itensColagem,
+                                                        total_m3: totalM3,
+                                                        folha_produtividade_id: folhaAtual.id
+                                                    });
+                                                }
+
+                                                // Fechar folha de produtividade
                                                 await base44.entities.FolhaProdutividade.update(folhaAtual.id, { status: 'finalizada' });
                                                 queryClient.invalidateQueries(['folhas-hoje']);
                                                 setFolhaAtual(null);
-                                                toast.success('Folha fechada e movida para arquivo morto!');
+                                                toast.success('Folha fechada, movida para arquivo morto e folha de colagem gerada!');
                                             }
                                         }}
                                         variant="outline"
@@ -430,6 +468,11 @@ export default function Produtividade() {
                             <Link to={createPageUrl('ArquivoMorto')}>
                                 <Button variant="outline">
                                     <Archive className="w-4 h-4 mr-2" /> Arquivo Morto
+                                </Button>
+                            </Link>
+                            <Link to={createPageUrl('ProducaoColagem')}>
+                                <Button variant="outline" className="border-green-300 text-green-700 hover:bg-green-50">
+                                    <FileText className="w-4 h-4 mr-2" /> Colagem
                                 </Button>
                             </Link>
                         </div>
