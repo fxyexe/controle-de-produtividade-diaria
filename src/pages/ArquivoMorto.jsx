@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
@@ -36,9 +36,15 @@ export default function ArquivoMorto() {
     const [busca, setBusca] = useState('');
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
 
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        base44.auth.me().then(setUser).catch(() => setUser(null));
+    }, []);
+
     const { data: folhas = [], isLoading } = useQuery({
         queryKey: ['arquivo-morto'],
-        queryFn: () => base44.entities.FolhaProdutividade.list('-data', 100)
+        queryFn: () => base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 100)
     });
 
     const folhasFiltradas = folhas.filter(folha => {
@@ -52,22 +58,23 @@ export default function ArquivoMorto() {
         return producao.reduce((acc, row) => acc + (row.total || 0), 0);
     };
 
-    const calcularTotalM3Folha = (producao, dimensoesPorHora) => {
-        if (!producao || !dimensoesPorHora) return 0;
+    const calcularTotalM3Folha = (folha) => {
+        if (folha.totalM3Mesclado?.total) return folha.totalM3Mesclado.total;
+        
+        if (!folha.producao || !folha.equipes) return 0;
         
         let totalM3 = 0;
-        
-        HORAS.forEach((hora, horaIdx) => {
-            EQUIPES.forEach(eq => {
-                const key = `${eq}_${hora}`;
-                const dim = dimensoesPorHora[key];
-                const qtd = producao[horaIdx]?.[`equipe${eq}`] || 0;
-                
-                if (dim && dim.espessura && dim.largura && dim.comprimento && qtd) {
-                    const m3 = qtd * (dim.espessura / 1000) * (dim.largura / 1000) * (dim.comprimento / 1000);
-                    totalM3 += m3;
-                }
-            });
+        EQUIPES.forEach(eqNum => {
+            const config = folha.equipes?.find(e => e.numero === eqNum) || {};
+            const totalPecas = folha.producao.reduce((acc, row) => {
+                const val = row[`equipe${eqNum}`];
+                return acc + (val && !isNaN(val) ? val : 0);
+            }, 0);
+            
+            if (config.espessura_mm && config.largura_mm && config.comprimento_mm && totalPecas) {
+                const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
+                totalM3 += m3;
+            }
         });
         
         return totalM3;
@@ -170,7 +177,7 @@ export default function ArquivoMorto() {
                                         <div className="bg-green-50 rounded-md p-2">
                                             <span className="text-slate-500">Total M³:</span>
                                             <span className="font-bold text-green-600 ml-2">
-                                                {calcularTotalM3Folha(folha.producao, folha.dimensoesPorHora).toFixed(3)}
+                                                {calcularTotalM3Folha(folha).toFixed(3)}
                                             </span>
                                         </div>
                                     </div>
@@ -198,15 +205,24 @@ export default function ArquivoMorto() {
                     
                     {folhaSelecionada && (
                         <div className="mt-4">
-                            <CabecalhoFolha data={folhaSelecionada.data} />
-                            
+                            {user?.role !== 'admin' && (
+                                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
+                                    <p className="text-sm text-amber-800">
+                                        📋 Esta folha está fechada. Apenas administradores podem editar folhas arquivadas.
+                                    </p>
+                                </div>
+                            )}
+
+                            <CabecalhoFolha data={folhaSelecionada.data} descricao={folhaSelecionada.descricao} />
+
                             <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
                                 <TabelaProdutividade
                                     producao={folhaSelecionada.producao || []}
-                                    dimensoesPorHora={folhaSelecionada.dimensoesPorHora || {}}
+                                    equipes={folhaSelecionada.equipes || []}
                                     onUpdateProducao={() => {}}
-                                    onUpdateDimensao={() => {}}
-                                    readOnly
+                                    onUpdateEquipe={() => {}}
+                                    readOnly={user?.role !== 'admin'}
+                                    totalM3Fixo={folhaSelecionada.totalM3Mesclado}
                                 />
                             </div>
 
@@ -214,8 +230,10 @@ export default function ArquivoMorto() {
                                 capa={folhaSelecionada.capa}
                                 retalho={folhaSelecionada.retalho}
                                 observacoes={folhaSelecionada.observacoes}
+                                qualidade={folhaSelecionada.qualidade}
+                                contrato={folhaSelecionada.contrato}
                                 onUpdate={() => {}}
-                                readOnly
+                                readOnly={user?.role !== 'admin'}
                             />
                         </div>
                     )}

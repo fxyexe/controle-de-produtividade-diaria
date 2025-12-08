@@ -64,7 +64,7 @@ export default function Produtividade() {
     const { data: folhasHoje = [], isLoading } = useQuery({
         queryKey: ['folhas-hoje', hoje],
         queryFn: async () => {
-            const folhas = await base44.entities.FolhaProdutividade.filter({ data: hoje }, 'numero_folha');
+            const folhas = await base44.entities.FolhaProdutividade.filter({ data: hoje, status: 'em_andamento' }, 'numero_folha');
             return folhas;
         }
     });
@@ -333,6 +333,20 @@ export default function Produtividade() {
                                     </Button>
                                     <Button onClick={() => window.print()} variant="outline">
                                         <Printer className="w-4 h-4 mr-2" /> Imprimir
+                                    </Button>
+                                    <Button
+                                        onClick={async () => {
+                                            if (confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto.')) {
+                                                await base44.entities.FolhaProdutividade.update(folhaAtual.id, { status: 'finalizada' });
+                                                queryClient.invalidateQueries(['folhas-hoje']);
+                                                setFolhaAtual(null);
+                                                toast.success('Folha fechada e movida para arquivo morto!');
+                                            }
+                                        }}
+                                        variant="outline"
+                                        className="border-orange-300 text-orange-700 hover:bg-orange-50"
+                                    >
+                                        <Archive className="w-4 h-4 mr-2" /> Fechar Produção
                                     </Button>
                                 </>
                             )}
