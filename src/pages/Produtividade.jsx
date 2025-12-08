@@ -17,6 +17,8 @@ import {
     DialogFooter,
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 import TabelaProdutividade from "@/components/produtividade/TabelaProdutividade";
 import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
@@ -290,6 +292,37 @@ export default function Produtividade() {
         setHasChanges(true);
     };
 
+    const gerarPDF = async () => {
+        const elemento = document.getElementById('folha-producao-print');
+        if (!elemento) return;
+        
+        toast.loading('Gerando PDF...');
+        
+        const canvas = await html2canvas(elemento, {
+            scale: 2,
+            useCORS: true,
+            logging: false
+        });
+        
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('l', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = canvas.width;
+        const imgHeight = canvas.height;
+        const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+        const imgX = (pdfWidth - imgWidth * ratio) / 2;
+        const imgY = 5;
+        
+        pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+        
+        const nomeArquivo = `producao_${format(new Date(folhaAtual.data), 'dd-MM-yyyy')}_${folhaAtual.descricao?.replace(/[^a-z0-9]/gi, '_') || folhaAtual.numero_folha}.pdf`;
+        pdf.save(nomeArquivo);
+        
+        toast.dismiss();
+        toast.success('PDF gerado com sucesso!');
+    };
+
     if (isLoading) {
         return (
             <div className="min-h-screen bg-slate-50 flex items-center justify-center">
@@ -332,8 +365,11 @@ export default function Produtividade() {
                                         {hasChanges ? 'Salvar' : 'Salvo'}
                                     </Button>
                                     <Button onClick={() => window.print()} variant="outline">
-                                        <Printer className="w-4 h-4 mr-2" /> Imprimir
-                                    </Button>
+                                            <Printer className="w-4 h-4 mr-2" /> Imprimir
+                                        </Button>
+                                        <Button onClick={gerarPDF} variant="outline">
+                                            <FileText className="w-4 h-4 mr-2" /> Gerar PDF
+                                        </Button>
                                     <Button
                                         onClick={async () => {
                                             if (confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto.')) {
@@ -389,7 +425,7 @@ export default function Produtividade() {
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                className="text-red-500 hover:text-red-700 hover:bg-red-50 print:hidden"
                                 onClick={() => {
                                     if (confirm('Tem certeza que deseja excluir esta folha?')) {
                                         excluirFolhaMutation.mutate(folhaAtual.id);
@@ -399,25 +435,29 @@ export default function Produtividade() {
                                 <Trash2 className="w-4 h-4 mr-1" /> Excluir
                             </Button>
                         </div>
-                        
-                        <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
-                            <TabelaProdutividade
-                                producao={producao}
-                                equipes={equipes}
-                                onUpdateProducao={handleUpdateProducao}
-                                onUpdateEquipe={handleUpdateEquipe}
-                                totalM3Fixo={totalM3Mesclado}
+
+                        <div id="folha-producao-print">
+                            <CabecalhoFolha data={folhaAtual.data} descricao={folhaAtual.descricao} />
+
+                            <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
+                                <TabelaProdutividade
+                                    producao={producao}
+                                    equipes={equipes}
+                                    onUpdateProducao={handleUpdateProducao}
+                                    onUpdateEquipe={handleUpdateEquipe}
+                                    totalM3Fixo={totalM3Mesclado}
+                                />
+                            </div>
+
+                            <RodapeFolha 
+                                capa={capa} 
+                                retalho={retalho} 
+                                observacoes={observacoes} 
+                                qualidade={qualidade}
+                                contrato={contrato}
+                                onUpdate={handleUpdateRodape} 
                             />
                         </div>
-
-                        <RodapeFolha 
-                            capa={capa} 
-                            retalho={retalho} 
-                            observacoes={observacoes} 
-                            qualidade={qualidade}
-                            contrato={contrato}
-                            onUpdate={handleUpdateRodape} 
-                        />
                     </>
                 ) : (
                     <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">

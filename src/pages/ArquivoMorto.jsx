@@ -24,6 +24,9 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+import { toast } from "sonner";
 
 import TabelaProdutividade from "@/components/produtividade/TabelaProdutividade";
 import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
@@ -82,6 +85,37 @@ export default function ArquivoMorto() {
 
     const handleImprimir = () => {
         window.print();
+    };
+
+    const gerarPDF = async () => {
+        const elemento = document.getElementById('folha-arquivo-print');
+        if (!elemento) return;
+        
+        toast.loading('Gerando PDF...');
+        
+        const canvas = await html2canvas(elemento, {
+            scale: 2,
+            useCORS: true,
+            logging: false
+        });
+        
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('l', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = canvas.width;
+        const imgHeight = canvas.height;
+        const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+        const imgX = (pdfWidth - imgWidth * ratio) / 2;
+        const imgY = 5;
+        
+        pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+        
+        const nomeArquivo = `producao_arquivo_${format(parseISO(folhaSelecionada.data), 'dd-MM-yyyy')}.pdf`;
+        pdf.save(nomeArquivo);
+        
+        toast.dismiss();
+        toast.success('PDF gerado com sucesso!');
     };
 
     return (
@@ -196,45 +230,53 @@ export default function ArquivoMorto() {
                             <span>
                                 Folha de {folhaSelecionada && format(parseISO(folhaSelecionada.data), "dd/MM/yyyy")}
                             </span>
-                            <Button onClick={handleImprimir} variant="outline" size="sm">
-                                <Printer className="w-4 h-4 mr-2" />
-                                Imprimir
-                            </Button>
+                            <div className="flex gap-2">
+                                <Button onClick={handleImprimir} variant="outline" size="sm">
+                                    <Printer className="w-4 h-4 mr-2" />
+                                    Imprimir
+                                </Button>
+                                <Button onClick={gerarPDF} variant="outline" size="sm">
+                                    <FileText className="w-4 h-4 mr-2" />
+                                    Gerar PDF
+                                </Button>
+                            </div>
                         </DialogTitle>
                     </DialogHeader>
                     
                     {folhaSelecionada && (
                         <div className="mt-4">
                             {user?.role !== 'admin' && (
-                                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
+                                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 print:hidden">
                                     <p className="text-sm text-amber-800">
                                         📋 Esta folha está fechada. Apenas administradores podem editar folhas arquivadas.
                                     </p>
                                 </div>
                             )}
 
-                            <CabecalhoFolha data={folhaSelecionada.data} descricao={folhaSelecionada.descricao} />
+                            <div id="folha-arquivo-print">
+                                <CabecalhoFolha data={folhaSelecionada.data} descricao={folhaSelecionada.descricao} />
 
-                            <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
-                                <TabelaProdutividade
-                                    producao={folhaSelecionada.producao || []}
-                                    equipes={folhaSelecionada.equipes || []}
-                                    onUpdateProducao={() => {}}
-                                    onUpdateEquipe={() => {}}
+                                <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
+                                    <TabelaProdutividade
+                                        producao={folhaSelecionada.producao || []}
+                                        equipes={folhaSelecionada.equipes || []}
+                                        onUpdateProducao={() => {}}
+                                        onUpdateEquipe={() => {}}
+                                        readOnly={user?.role !== 'admin'}
+                                        totalM3Fixo={folhaSelecionada.totalM3Mesclado}
+                                    />
+                                </div>
+
+                                <RodapeFolha
+                                    capa={folhaSelecionada.capa}
+                                    retalho={folhaSelecionada.retalho}
+                                    observacoes={folhaSelecionada.observacoes}
+                                    qualidade={folhaSelecionada.qualidade}
+                                    contrato={folhaSelecionada.contrato}
+                                    onUpdate={() => {}}
                                     readOnly={user?.role !== 'admin'}
-                                    totalM3Fixo={folhaSelecionada.totalM3Mesclado}
                                 />
                             </div>
-
-                            <RodapeFolha
-                                capa={folhaSelecionada.capa}
-                                retalho={folhaSelecionada.retalho}
-                                observacoes={folhaSelecionada.observacoes}
-                                qualidade={folhaSelecionada.qualidade}
-                                contrato={folhaSelecionada.contrato}
-                                onUpdate={() => {}}
-                                readOnly={user?.role !== 'admin'}
-                            />
                         </div>
                     )}
                 </DialogContent>
