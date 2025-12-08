@@ -117,22 +117,22 @@ export default function TabelaProdutividade({
     };
 
     return (
-        <div>
-            <table className="w-full border-collapse text-[10px]">
+        <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
                 <thead>
                     <tr className="bg-blue-50">
-                        <th className="border border-slate-300 px-1 py-1 text-left font-medium text-slate-600 text-xs w-[60px]">
-                            DIM
+                        <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs">
+                            DIMENSÃO
                         </th>
                         {EQUIPES.map(eq => {
                             const config = getEquipeConfig(eq);
                             return (
-                                <th key={eq} className="border border-slate-300 px-0.5 py-1 text-center w-[50px]">
+                                <th key={eq} className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
                                     {readOnly ? (
-                                        <div className="text-[9px] text-blue-700 font-normal">
+                                        <div className="text-xs text-blue-700 font-normal">
                                             <div>{config.dimensao || '-'}</div>
                                             {(config.qualidade || config.contrato) && (
-                                                <div className="text-[8px] text-slate-500">
+                                                <div className="text-[10px] text-slate-500">
                                                     {config.qualidade && <span>{config.qualidade}</span>}
                                                     {config.qualidade && config.contrato && <span> | </span>}
                                                     {config.contrato && <span>{config.contrato}</span>}
@@ -144,14 +144,14 @@ export default function TabelaProdutividade({
                                             <PopoverTrigger asChild>
                                                 <button
                                                     onClick={() => iniciarEdicao(eq)}
-                                                    className="w-full text-[9px] text-blue-700 font-normal hover:bg-blue-100 rounded px-0.5 py-0.5 flex flex-col items-center justify-center"
+                                                    className="w-full text-xs text-blue-700 font-normal hover:bg-blue-100 rounded px-1 py-0.5 flex flex-col items-center justify-center"
                                                 >
-                                                    <div className="flex items-center gap-0.5">
-                                                        {config.dimensao || <span className="text-slate-400">-</span>}
-                                                        <Pencil className="w-2 h-2 text-slate-400" />
+                                                    <div className="flex items-center gap-1">
+                                                        {config.dimensao || <span className="text-slate-400">Definir</span>}
+                                                        <Pencil className="w-3 h-3 text-slate-400" />
                                                     </div>
                                                     {(config.qualidade || config.contrato) && (
-                                                        <div className="text-[8px] text-slate-500 truncate max-w-full">
+                                                        <div className="text-[10px] text-slate-500">
                                                             {config.qualidade && <span>{config.qualidade}</span>}
                                                             {config.qualidade && config.contrato && <span> | </span>}
                                                             {config.contrato && <span>{config.contrato}</span>}
@@ -230,20 +230,20 @@ export default function TabelaProdutividade({
                                 </th>
                             );
                         })}
-                        <th className="border border-slate-300 px-1 py-1 bg-slate-200 w-[70px]"></th>
+                        <th className="border border-slate-300 px-2 py-1 bg-slate-200"></th>
                     </tr>
                     
                     <tr className="bg-slate-100">
-                        <th className="border border-slate-300 px-1 py-1 text-left font-semibold text-slate-700 w-[60px]">
+                        <th className="border border-slate-300 px-2 py-2 text-left font-semibold text-slate-700 min-w-[60px]">
                             HORA
                         </th>
                         {EQUIPES.map(eq => (
-                            <th key={eq} className="border border-slate-300 px-0.5 py-1 text-center font-semibold text-slate-700 w-[50px]">
-                                <div className="text-[8px] text-slate-500">Eq</div>
-                                <div className="text-[10px]">{eq}</div>
+                            <th key={eq} className="border border-slate-300 px-1 py-2 text-center font-semibold text-slate-700 min-w-[50px]">
+                                <div className="text-xs text-slate-500">Equipe</div>
+                                <div>{eq}</div>
                             </th>
                         ))}
-                        <th className="border border-slate-300 px-1 py-1 text-center font-semibold text-slate-700 bg-slate-200 w-[70px]">
+                        <th className="border border-slate-300 px-2 py-2 text-center font-semibold text-slate-700 bg-slate-200 min-w-[100px]">
                             Total
                         </th>
                     </tr>
@@ -261,7 +261,7 @@ export default function TabelaProdutividade({
                                     </tr>
                                 )}
                                 <tr className="hover:bg-slate-50 transition-colors">
-                                    <td className="border border-slate-300 px-1 py-0.5 font-medium text-slate-700 bg-slate-50 text-[10px]">
+                                    <td className="border border-slate-300 px-2 py-1 font-medium text-slate-700 bg-slate-50">
                                         {hora}
                                     </td>
                                     {EQUIPES.map(eq => {
@@ -273,16 +273,16 @@ export default function TabelaProdutividade({
                                                     type="number"
                                                     value={value ?? ''}
                                                     onChange={(e) => handleChange(horaIdx, equipeKey, e.target.value)}
-                                                    className="w-full h-7 text-center border-0 rounded-none focus:ring-2 focus:ring-blue-500 focus:z-10 text-[10px] px-0.5"
+                                                    className="w-full h-9 text-center border-0 rounded-none focus:ring-2 focus:ring-blue-500 focus:z-10"
                                                     readOnly={readOnly}
                                                     min="0"
                                                 />
                                             </td>
                                         );
                                     })}
-                                    <td className="border border-slate-300 px-1 py-0.5 text-center font-semibold bg-slate-100 w-[70px]">
-                                        <div className="text-slate-800 text-[10px]">{producao[horaIdx]?.total || 0} pç</div>
-                                        <div className="text-[9px] text-green-700 font-normal">
+                                    <td className="border border-slate-300 px-3 py-1 text-center font-semibold bg-slate-100 min-w-[100px]">
+                                        <div className="text-slate-800">{producao[horaIdx]?.total || 0} pç</div>
+                                        <div className="text-xs text-green-700 font-normal">
                                             {calcularM3Hora(horaIdx).toFixed(3)} m³
                                         </div>
                                     </td>
@@ -292,25 +292,25 @@ export default function TabelaProdutividade({
                     })}
                     
                     <tr className="bg-slate-200 font-bold">
-                        <td className="border border-slate-300 px-1 py-1 text-slate-800 text-[10px]">TOTAL:</td>
+                        <td className="border border-slate-300 px-2 py-2 text-slate-800">TOTAL:</td>
                         {EQUIPES.map(eq => (
-                            <td key={eq} className="border border-slate-300 px-0.5 py-1 text-center text-slate-800 text-[10px]">
+                            <td key={eq} className="border border-slate-300 px-1 py-2 text-center text-slate-800">
                                 {calcularTotalEquipe(`equipe${eq}`)}
                             </td>
                         ))}
-                        <td className="border border-slate-300 px-1 py-1 text-center bg-blue-600 text-white text-[10px]">
+                        <td className="border border-slate-300 px-2 py-2 text-center bg-blue-600 text-white">
                             {calcularTotalGeral()}
                         </td>
                     </tr>
                     
                     <tr className="bg-green-100 font-bold">
-                        <td className="border border-slate-300 px-1 py-1 text-green-800 text-[10px]">TOTAL M³:</td>
+                        <td className="border border-slate-300 px-2 py-2 text-green-800">TOTAL M³:</td>
                         {EQUIPES.map(eq => (
-                            <td key={eq} className="border border-slate-300 px-0.5 py-1 text-center text-green-800 text-[9px]">
+                            <td key={eq} className="border border-slate-300 px-1 py-2 text-center text-green-800 text-xs">
                                 {totalM3Fixo ? (totalM3Fixo.porEquipe?.[eq]?.toFixed(3) || '0.000') : calcularM3Equipe(eq).toFixed(3)}
                             </td>
                         ))}
-                        <td className="border border-slate-300 px-1 py-1 text-center bg-green-600 text-white text-[9px]">
+                        <td className="border border-slate-300 px-2 py-2 text-center bg-green-600 text-white">
                             {totalM3Fixo ? (totalM3Fixo.total?.toFixed(3) || '0.000') : calcularTotalM3().toFixed(3)}
                         </td>
                     </tr>
