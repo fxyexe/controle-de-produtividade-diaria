@@ -414,8 +414,8 @@ export default function Produtividade() {
                                     <Button
                                         onClick={async () => {
                                             if (confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto e será gerada a folha de colagem.')) {
-                                                // Gerar folha de colagem
-                                                const itensColagem = [];
+                                                // Gerar folha de colagem agrupada
+                                                const itensAgrupados = {};
 
                                                 EQUIPES_NUMS.forEach(eqNum => {
                                                     const config = equipes.find(e => e.numero === eqNum);
@@ -425,19 +425,26 @@ export default function Produtividade() {
                                                     }, 0);
 
                                                     if (totalPecas > 0 && config?.espessura_mm && config?.largura_mm && config?.comprimento_mm) {
-                                                        const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
                                                         const dimensoes = `${config.largura_mm}x${config.comprimento_mm}`;
+                                                        const chave = `${config.espessura_mm}_${dimensoes}`;
+                                                        const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
 
-                                                        itensColagem.push({
-                                                            pedido: config.contrato || contrato || 'S/N',
-                                                            espessura: config.espessura_mm,
-                                                            dimensoes: dimensoes,
-                                                            pcs: totalPecas,
-                                                            m3: m3
-                                                        });
+                                                        if (!itensAgrupados[chave]) {
+                                                            itensAgrupados[chave] = {
+                                                                pedido: contrato || config.contrato || 'S/N',
+                                                                espessura: config.espessura_mm,
+                                                                dimensoes: dimensoes,
+                                                                pcs: 0,
+                                                                m3: 0
+                                                            };
+                                                        }
+
+                                                        itensAgrupados[chave].pcs += totalPecas;
+                                                        itensAgrupados[chave].m3 += m3;
                                                     }
                                                 });
 
+                                                const itensColagem = Object.values(itensAgrupados);
                                                 const totalM3 = itensColagem.reduce((acc, item) => acc + item.m3, 0);
 
                                                 // Criar folha de colagem
