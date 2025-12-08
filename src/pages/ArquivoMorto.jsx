@@ -93,15 +93,25 @@ export default function ArquivoMorto() {
         
         toast.loading('Gerando PDF...');
         
+        const container = elemento.closest('.overflow-y-auto') || elemento.parentElement;
+        const originalOverflow = container.style.overflow;
+        const originalMaxWidth = container.style.maxWidth;
+        
+        container.style.overflow = 'visible';
+        container.style.maxWidth = 'none';
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
         const canvas = await html2canvas(elemento, {
-            scale: 2,
+            scale: 1.5,
             useCORS: true,
             logging: false,
-            width: elemento.scrollWidth,
-            height: elemento.scrollHeight,
-            windowWidth: elemento.scrollWidth,
-            windowHeight: elemento.scrollHeight
+            scrollX: 0,
+            scrollY: 0
         });
+        
+        container.style.overflow = originalOverflow;
+        container.style.maxWidth = originalMaxWidth;
         
         const imgData = canvas.toDataURL('image/png');
         const pdf = new jsPDF('l', 'mm', 'a4');
@@ -111,7 +121,36 @@ export default function ArquivoMorto() {
         const imgWidth = pdfWidth - 10;
         const imgHeight = (canvas.height * imgWidth) / canvas.width;
         
-        pdf.addImage(imgData, 'PNG', 5, 5, imgWidth, imgHeight);
+        let yPosition = 5;
+        
+        if (imgHeight > pdfHeight - 10) {
+            let remainingHeight = imgHeight;
+            let sourceY = 0;
+            
+            while (remainingHeight > 0) {
+                const pageHeight = Math.min(pdfHeight - 10, remainingHeight);
+                const sourceHeight = (pageHeight / imgHeight) * canvas.height;
+                
+                const pageCanvas = document.createElement('canvas');
+                pageCanvas.width = canvas.width;
+                pageCanvas.height = sourceHeight;
+                const ctx = pageCanvas.getContext('2d');
+                ctx.drawImage(canvas, 0, sourceY, canvas.width, sourceHeight, 0, 0, canvas.width, sourceHeight);
+                
+                const pageImg = pageCanvas.toDataURL('image/png');
+                
+                if (sourceY > 0) {
+                    pdf.addPage();
+                }
+                
+                pdf.addImage(pageImg, 'PNG', 5, 5, imgWidth, pageHeight);
+                
+                sourceY += sourceHeight;
+                remainingHeight -= pageHeight;
+            }
+        } else {
+            pdf.addImage(imgData, 'PNG', 5, 5, imgWidth, imgHeight);
+        }
         
         const nomeArquivo = `producao_arquivo_${format(parseISO(folhaSelecionada.data), 'dd-MM-yyyy')}.pdf`;
         pdf.save(nomeArquivo);
