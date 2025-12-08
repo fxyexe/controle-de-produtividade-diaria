@@ -283,7 +283,7 @@ export default function TabelaProdutividade({
                                     <td className="border border-slate-300 px-3 py-1 text-center font-semibold bg-slate-100 min-w-[100px]">
                                         <div className="text-slate-800">{producao[horaIdx]?.total || 0} pç</div>
                                         <div className="text-xs text-green-700 font-normal">
-                                            {totalM3Fixo !== null ? '-' : calcularM3Hora(horaIdx).toFixed(3)} m³
+                                            {totalM3Fixo ? '-' : calcularM3Hora(horaIdx).toFixed(3)} m³
                                         </div>
                                     </td>
                                 </tr>
@@ -307,11 +307,11 @@ export default function TabelaProdutividade({
                         <td className="border border-slate-300 px-2 py-2 text-green-800">TOTAL M³:</td>
                         {EQUIPES.map(eq => (
                             <td key={eq} className="border border-slate-300 px-1 py-2 text-center text-green-800 text-xs">
-                                {totalM3Fixo !== null ? (totalM3Fixo.porEquipe?.[eq]?.toFixed(3) || '0.000') : calcularM3Equipe(eq).toFixed(3)}
+                                {totalM3Fixo ? (totalM3Fixo.porEquipe?.[eq]?.toFixed(3) || '0.000') : calcularM3Equipe(eq).toFixed(3)}
                             </td>
                         ))}
                         <td className="border border-slate-300 px-2 py-2 text-center bg-green-600 text-white">
-                            {totalM3Fixo !== null ? (totalM3Fixo.total?.toFixed(3) || '0.000') : calcularTotalM3().toFixed(3)}
+                            {totalM3Fixo ? (totalM3Fixo.total?.toFixed(3) || '0.000') : calcularTotalM3().toFixed(3)}
                         </td>
                     </tr>
                 </tbody>
