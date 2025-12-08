@@ -458,8 +458,18 @@ export default function Produtividade() {
                                                     });
                                                 }
 
-                                                // Fechar folha de produtividade
-                                                await base44.entities.FolhaProdutividade.update(folhaAtual.id, { status: 'finalizada' });
+                                                // Fechar folha de produtividade (salvar tudo antes)
+                                                await base44.entities.FolhaProdutividade.update(folhaAtual.id, { 
+                                                    status: 'finalizada',
+                                                    producao,
+                                                    equipes,
+                                                    capa,
+                                                    retalho,
+                                                    observacoes,
+                                                    qualidade,
+                                                    contrato,
+                                                    totalM3Mesclado
+                                                });
                                                 queryClient.invalidateQueries(['folhas-hoje']);
                                                 setFolhaAtual(null);
                                                 toast.success('Folha fechada, movida para arquivo morto e folha de colagem gerada!');
