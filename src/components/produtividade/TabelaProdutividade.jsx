@@ -243,7 +243,7 @@ export default function TabelaProdutividade({
                                 <div>{eq}</div>
                             </th>
                         ))}
-                        <th className="border border-slate-300 px-2 py-2 text-center font-semibold text-slate-700 bg-slate-200 min-w-[60px]">
+                        <th className="border border-slate-300 px-2 py-2 text-center font-semibold text-slate-700 bg-slate-200 min-w-[100px]">
                             Total
                         </th>
                     </tr>
@@ -280,7 +280,7 @@ export default function TabelaProdutividade({
                                             </td>
                                         );
                                     })}
-                                    <td className="border border-slate-300 px-2 py-1 text-center font-semibold bg-slate-100">
+                                    <td className="border border-slate-300 px-3 py-1 text-center font-semibold bg-slate-100 min-w-[100px]">
                                         <div className="text-slate-800">{producao[horaIdx]?.total || 0} pç</div>
                                         <div className="text-xs text-green-700 font-normal">
                                             {totalM3Fixo !== null ? '-' : calcularM3Hora(horaIdx).toFixed(3)} m³
