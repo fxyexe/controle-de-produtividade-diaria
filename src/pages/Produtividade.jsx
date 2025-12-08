@@ -116,8 +116,16 @@ export default function Produtividade() {
     const salvarMutation = useMutation({
         mutationFn: async () => {
             if (!folhaAtual) return;
+            console.log('Salvando - qualidade:', qualidade, 'contrato:', contrato);
             await base44.entities.FolhaProdutividade.update(folhaAtual.id, {
-                producao, equipes, capa, retalho, observacoes, qualidade, contrato, totalM3Mesclado
+                producao, 
+                equipes, 
+                capa, 
+                retalho, 
+                observacoes, 
+                qualidade, 
+                contrato, 
+                totalM3Mesclado
             });
         },
         onSuccess: () => {
