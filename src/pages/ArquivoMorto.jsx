@@ -96,20 +96,22 @@ export default function ArquivoMorto() {
         const canvas = await html2canvas(elemento, {
             scale: 2,
             useCORS: true,
-            logging: false
+            logging: false,
+            width: elemento.scrollWidth,
+            height: elemento.scrollHeight,
+            windowWidth: elemento.scrollWidth,
+            windowHeight: elemento.scrollHeight
         });
         
         const imgData = canvas.toDataURL('image/png');
         const pdf = new jsPDF('l', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
-        const imgWidth = canvas.width;
-        const imgHeight = canvas.height;
-        const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
-        const imgX = (pdfWidth - imgWidth * ratio) / 2;
-        const imgY = 5;
         
-        pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+        const imgWidth = pdfWidth - 10;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        
+        pdf.addImage(imgData, 'PNG', 5, 5, imgWidth, imgHeight);
         
         const nomeArquivo = `producao_arquivo_${format(parseISO(folhaSelecionada.data), 'dd-MM-yyyy')}.pdf`;
         pdf.save(nomeArquivo);
