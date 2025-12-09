@@ -320,43 +320,29 @@ export default function TabelaProdutividade({
                                 <React.Fragment key={hora}>
                                     {mudancasEquipes && Object.keys(mudancasEquipes).length > 0 && (
                                         <tr className="bg-gradient-to-r from-orange-100 to-amber-100">
-                                            <td colSpan={EQUIPES.length + 2} className="border border-orange-300 px-3 py-2">
-                                                <div className="flex items-start gap-4 text-sm">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-2xl">📐</span>
-                                                        <span className="font-bold text-orange-800">MUDANÇA DE MATERIAL</span>
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-3">
-                                                        {Object.entries(mudancasEquipes).map(([equipe, info]) => (
-                                                            <div key={equipe} className="bg-white px-3 py-2 rounded-md border border-orange-300">
-                                                                <div className="text-xs font-bold text-orange-800 mb-1">Equipe {equipe}</div>
-                                                                <div className="space-y-0.5">
-                                                                    <div className="text-xs">
-                                                                        <span className="text-slate-500">Espessura: </span>
-                                                                        <span className="font-bold">{info.espessura}mm</span>
-                                                                    </div>
-                                                                    <div className="text-xs">
-                                                                        <span className="text-slate-500">Dimensão: </span>
-                                                                        <span className="font-bold">{info.dimensao}</span>
-                                                                    </div>
-                                                                    {info.qualidade && (
-                                                                        <div className="text-xs">
-                                                                            <span className="text-slate-500">Qualidade: </span>
-                                                                            <span className="font-bold">{info.qualidade}</span>
-                                                                        </div>
-                                                                    )}
-                                                                    {info.contrato && (
-                                                                        <div className="text-xs">
-                                                                            <span className="text-slate-500">Contrato: </span>
-                                                                            <span className="font-bold">{info.contrato}</span>
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                </div>
+                                            <td className="border border-orange-300 px-2 py-2 font-bold text-orange-800 text-xs text-center">
+                                                📐 MUDANÇA
                                             </td>
+                                            {EQUIPES.map(eq => {
+                                                const mudanca = mudancasEquipes[eq];
+                                                return (
+                                                    <td key={eq} className="border border-orange-300 px-1 py-2 text-center">
+                                                        {mudanca ? (
+                                                            <div className="text-xs">
+                                                                <div className="font-bold text-orange-800">{mudanca.dimensao}</div>
+                                                                {(mudanca.contrato || mudanca.qualidade) && (
+                                                                    <div className="text-slate-700 text-[10px] mt-0.5">
+                                                                        {[mudanca.contrato, mudanca.qualidade].filter(Boolean).join(' ')}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        ) : (
+                                                            <span className="text-slate-400">-</span>
+                                                        )}
+                                                    </td>
+                                                );
+                                            })}
+                                            <td className="border border-orange-300 px-2 py-2 bg-orange-200"></td>
                                         </tr>
                                     )}
                                 <tr className="hover:bg-slate-50 transition-colors">
