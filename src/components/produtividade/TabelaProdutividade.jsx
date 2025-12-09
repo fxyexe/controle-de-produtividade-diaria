@@ -93,9 +93,7 @@ export default function TabelaProdutividade({
     };
 
     const detectarMudancaDimensao = (horaIdx) => {
-        if (horaIdx === 0) return null;
-        
-        // Pegar equipes com produção na hora atual
+        // Sempre verificar desde a primeira hora se há produção e configuração
         const equipesComProducaoAtual = EQUIPES.filter(eq => {
             const val = producao[horaIdx]?.[`equipe${eq}`];
             return val && !isNaN(val) && val > 0;
@@ -103,37 +101,53 @@ export default function TabelaProdutividade({
         
         if (equipesComProducaoAtual.length === 0) return null;
         
-        // Pegar dimensão predominante da hora atual
-        const configAtual = getEquipeConfig(equipesComProducaoAtual[0]);
-        const dimensaoAtual = configAtual.dimensao;
-        const qualidadeAtual = configAtual.qualidade;
-        const contratoAtual = configAtual.contrato;
-        const espessuraAtual = configAtual.espessura_mm;
+        // Pegar todas as dimensões/configurações da hora atual
+        const configsAtuais = equipesComProducaoAtual.map(eq => getEquipeConfig(eq)).filter(c => c.dimensao);
+        if (configsAtuais.length === 0) return null;
         
-        if (!dimensaoAtual) return null;
+        // Usar a primeira configuração encontrada como referência
+        const configAtual = configsAtuais[0];
         
-        // Verificar horas anteriores para encontrar a última dimensão usada
-        for (let i = horaIdx - 1; i >= 0; i--) {
-            const equipesComProducaoAnterior = EQUIPES.filter(eq => {
-                const val = producao[i]?.[`equipe${eq}`];
-                return val && !isNaN(val) && val > 0;
-            });
-            
-            if (equipesComProducaoAnterior.length > 0) {
-                const configAnterior = getEquipeConfig(equipesComProducaoAnterior[0]);
-                const dimensaoAnterior = configAnterior.dimensao;
-                
-                // Se encontrou dimensão anterior e é diferente da atual
-                if (dimensaoAnterior && dimensaoAnterior !== dimensaoAtual) {
-                    return {
-                        espessura: espessuraAtual,
-                        dimensao: dimensaoAtual,
-                        qualidade: qualidadeAtual,
-                        contrato: contratoAtual
-                    };
-                }
-                break;
-            }
+        // Se for a primeira hora com produção, mostrar o indicador
+        if (horaIdx === 0) {
+            return {
+                espessura: configAtual.espessura_mm,
+                dimensao: configAtual.dimensao,
+                qualidade: configAtual.qualidade,
+                contrato: configAtual.contrato
+            };
+        }
+        
+        // Verificar hora imediatamente anterior
+        const equipesComProducaoAnterior = EQUIPES.filter(eq => {
+            const val = producao[horaIdx - 1]?.[`equipe${eq}`];
+            return val && !isNaN(val) && val > 0;
+        });
+        
+        if (equipesComProducaoAnterior.length === 0) {
+            // Se não tinha produção na hora anterior, mostrar o indicador
+            return {
+                espessura: configAtual.espessura_mm,
+                dimensao: configAtual.dimensao,
+                qualidade: configAtual.qualidade,
+                contrato: configAtual.contrato
+            };
+        }
+        
+        // Pegar configurações da hora anterior
+        const configsAnteriores = equipesComProducaoAnterior.map(eq => getEquipeConfig(eq)).filter(c => c.dimensao);
+        if (configsAnteriores.length === 0) return null;
+        
+        const configAnterior = configsAnteriores[0];
+        
+        // Verificar se houve mudança de dimensão OU espessura
+        if (configAnterior.dimensao !== configAtual.dimensao || configAnterior.espessura_mm !== configAtual.espessura_mm) {
+            return {
+                espessura: configAtual.espessura_mm,
+                dimensao: configAtual.dimensao,
+                qualidade: configAtual.qualidade,
+                contrato: configAtual.contrato
+            };
         }
         
         return null;
