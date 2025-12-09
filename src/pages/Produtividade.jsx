@@ -178,41 +178,29 @@ export default function Produtividade() {
         // Mesclar produção (somar valores)
         const producaoMesclada = criarProducaoVazia();
         
-        // Mapear onde cada folha tem dados e qual a dimensão
-        const mudancasDimensao = {}; // horaIdx -> dimensaoString
+        // Mesclar equipes mantendo as configurações individuais
+        const equipesMescladas = criarEquipesVazias();
         
-        folhasParaMesclar.forEach(folha => {
-            if (folha.producao) {
-                // Encontrar primeira hora com dados nesta folha
-                let primeiraHoraComDados = -1;
-                folha.producao.forEach((row, idx) => {
-                    const temDados = EQUIPES_NUMS.some(eq => {
-                        const val = row[`equipe${eq}`];
-                        return val && !isNaN(val) && val > 0;
-                    });
-                    if (temDados && primeiraHoraComDados === -1) {
-                        primeiraHoraComDados = idx;
-                    }
+        // Para cada equipe, pegar a configuração da primeira folha que tiver dados para ela
+        EQUIPES_NUMS.forEach(eqNum => {
+            for (const folha of folhasParaMesclar) {
+                const config = folha.equipes?.find(e => e.numero === eqNum);
+                const temProducao = folha.producao?.some(row => {
+                    const val = row[`equipe${eqNum}`];
+                    return val && !isNaN(val) && val > 0;
                 });
                 
-                // Se encontrou dados e tem dimensão definida, registrar mudança
-                if (primeiraHoraComDados !== -1) {
-                    const equipeComDimensao = folha.equipes?.find(e => e.dimensao);
-                    const dimensaoFolha = equipeComDimensao?.dimensao || folha.descricao || '';
-                    const qualidadeFolha = equipeComDimensao?.qualidade || '';
-                    const contratoFolha = equipeComDimensao?.contrato || '';
-                    
-                    if (dimensaoFolha && !mudancasDimensao[primeiraHoraComDados]) {
-                        let descricaoCompleta = dimensaoFolha;
-                        if (qualidadeFolha || contratoFolha) {
-                            const extras = [qualidadeFolha, contratoFolha].filter(Boolean).join(' | ');
-                            descricaoCompleta += ` (${extras})`;
-                        }
-                        mudancasDimensao[primeiraHoraComDados] = descricaoCompleta;
-                    }
+                // Se essa folha tem produção para essa equipe E tem configuração
+                if (temProducao && config?.dimensao) {
+                    equipesMescladas[parseInt(eqNum) - 1] = { ...config };
+                    break;
                 }
-                
-                // Somar valores
+            }
+        });
+        
+        // Somar valores de produção
+        folhasParaMesclar.forEach(folha => {
+            if (folha.producao) {
                 folha.producao.forEach((row, idx) => {
                     EQUIPES_NUMS.forEach(eq => {
                         const key = `equipe${eq}`;
@@ -225,11 +213,6 @@ export default function Produtividade() {
             }
         });
         
-        // Aplicar mudanças de dimensão na produção mesclada
-        Object.entries(mudancasDimensao).forEach(([horaIdx, dimensao]) => {
-            producaoMesclada[parseInt(horaIdx)].dimensaoMudanca = dimensao;
-        });
-        
         // Recalcular totais de peças
         producaoMesclada.forEach(row => {
             let total = 0;
@@ -240,28 +223,24 @@ export default function Produtividade() {
             row.total = total;
         });
 
-        // Calcular M³ por equipe somando de cada folha separadamente
+        // Calcular M³ por equipe usando as configurações mescladas
         const m3PorEquipe = {};
         EQUIPES_NUMS.forEach(eqNum => {
-            m3PorEquipe[eqNum] = folhasParaMesclar.reduce((acc, folha) => {
-                const config = folha.equipes?.find(e => e.numero === eqNum) || {};
-                const totalPecas = folha.producao?.reduce((sum, row) => {
-                    const val = row[`equipe${eqNum}`];
-                    return sum + (val && !isNaN(val) ? val : 0);
-                }, 0) || 0;
-                
-                if (config.espessura_mm && config.largura_mm && config.comprimento_mm && totalPecas) {
-                    return acc + totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
-                }
-                return acc;
+            const config = equipesMescladas.find(e => e.numero === eqNum);
+            const totalPecas = producaoMesclada.reduce((sum, row) => {
+                const val = row[`equipe${eqNum}`];
+                return sum + (val && !isNaN(val) ? val : 0);
             }, 0);
+            
+            if (config?.espessura_mm && config?.largura_mm && config?.comprimento_mm && totalPecas) {
+                m3PorEquipe[eqNum] = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
+            } else {
+                m3PorEquipe[eqNum] = 0;
+            }
         });
         
         const totalM3Somado = Object.values(m3PorEquipe).reduce((acc, val) => acc + val, 0);
         setTotalM3Mesclado({ total: totalM3Somado, porEquipe: m3PorEquipe });
-
-        // Limpar equipes (não faz sentido ter dimensão quando são materiais diferentes)
-        const equipesMescladas = criarEquipesVazias();
 
         // Criar descrição combinada
         const descricoes = folhasParaMesclar.map(f => f.descricao || `Folha ${f.numero_folha}`).join(' + ');
