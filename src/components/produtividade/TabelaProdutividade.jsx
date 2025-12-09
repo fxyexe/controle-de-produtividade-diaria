@@ -92,6 +92,52 @@ export default function TabelaProdutividade({
         return totalM3;
     };
 
+    const detectarMudancaDimensao = (horaIdx) => {
+        if (horaIdx === 0) return null;
+        
+        // Pegar equipes com produção na hora atual
+        const equipesComProducaoAtual = EQUIPES.filter(eq => {
+            const val = producao[horaIdx]?.[`equipe${eq}`];
+            return val && !isNaN(val) && val > 0;
+        });
+        
+        if (equipesComProducaoAtual.length === 0) return null;
+        
+        // Pegar dimensão predominante da hora atual
+        const configAtual = getEquipeConfig(equipesComProducaoAtual[0]);
+        const dimensaoAtual = configAtual.dimensao;
+        const qualidadeAtual = configAtual.qualidade;
+        const contratoAtual = configAtual.contrato;
+        
+        if (!dimensaoAtual) return null;
+        
+        // Verificar horas anteriores para encontrar a última dimensão usada
+        for (let i = horaIdx - 1; i >= 0; i--) {
+            const equipesComProducaoAnterior = EQUIPES.filter(eq => {
+                const val = producao[i]?.[`equipe${eq}`];
+                return val && !isNaN(val) && val > 0;
+            });
+            
+            if (equipesComProducaoAnterior.length > 0) {
+                const configAnterior = getEquipeConfig(equipesComProducaoAnterior[0]);
+                const dimensaoAnterior = configAnterior.dimensao;
+                
+                // Se encontrou dimensão anterior e é diferente da atual
+                if (dimensaoAnterior && dimensaoAnterior !== dimensaoAtual) {
+                    let descricao = dimensaoAtual;
+                    if (qualidadeAtual || contratoAtual) {
+                        const extras = [qualidadeAtual, contratoAtual].filter(Boolean).join(' | ');
+                        descricao += ` (${extras})`;
+                    }
+                    return descricao;
+                }
+                break;
+            }
+        }
+        
+        return null;
+    };
+
     const iniciarEdicao = (equipeNum) => {
         const config = getEquipeConfig(equipeNum);
         setDimensaoTemp({
@@ -312,16 +358,16 @@ export default function TabelaProdutividade({
                 </thead>
                 <tbody>
                     {HORAS.map((hora, horaIdx) => {
-                        const dimensaoMudanca = producao[horaIdx]?.dimensaoMudanca;
-                        return (
-                            <React.Fragment key={hora}>
-                                {dimensaoMudanca && (
-                                    <tr className="bg-amber-100">
-                                        <td colSpan={EQUIPES.length + 2} className="border border-amber-300 px-2 py-1 text-amber-800 font-medium text-xs">
-                                            📐 Mudança de dimensão: <span className="font-bold">{dimensaoMudanca}</span>
-                                        </td>
-                                    </tr>
-                                )}
+                            const dimensaoMudanca = producao[horaIdx]?.dimensaoMudanca || detectarMudancaDimensao(horaIdx);
+                            return (
+                                <React.Fragment key={hora}>
+                                    {dimensaoMudanca && (
+                                        <tr className="bg-amber-100">
+                                            <td colSpan={EQUIPES.length + 2} className="border border-amber-300 px-2 py-1 text-amber-800 font-medium text-xs">
+                                                📐 Mudança de dimensão: <span className="font-bold">{dimensaoMudanca}</span>
+                                            </td>
+                                        </tr>
+                                    )}
                                 <tr className="hover:bg-slate-50 transition-colors">
                                     <td className="border border-slate-300 px-2 py-1 font-medium text-slate-700 bg-slate-50">
                                         {hora}
