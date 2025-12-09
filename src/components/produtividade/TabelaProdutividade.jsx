@@ -131,13 +131,6 @@ export default function TabelaProdutividade({
                                     {readOnly ? (
                                         <div className="text-xs text-blue-700 font-normal">
                                             <div>{config.dimensao || '-'}</div>
-                                            {(config.qualidade || config.contrato) && (
-                                                <div className="text-[10px] text-slate-500">
-                                                    {config.qualidade && <span>{config.qualidade}</span>}
-                                                    {config.qualidade && config.contrato && <span> | </span>}
-                                                    {config.contrato && <span>{config.contrato}</span>}
-                                                </div>
-                                            )}
                                         </div>
                                     ) : (
                                         <Popover open={editandoEquipe === eq} onOpenChange={(open) => !open && setEditandoEquipe(null)}>
@@ -150,13 +143,6 @@ export default function TabelaProdutividade({
                                                         {config.dimensao || <span className="text-slate-400">Definir</span>}
                                                         <Pencil className="w-3 h-3 text-slate-400" />
                                                     </div>
-                                                    {(config.qualidade || config.contrato) && (
-                                                        <div className="text-[10px] text-slate-500">
-                                                            {config.qualidade && <span>{config.qualidade}</span>}
-                                                            {config.qualidade && config.contrato && <span> | </span>}
-                                                            {config.contrato && <span>{config.contrato}</span>}
-                                                        </div>
-                                                    )}
                                                 </button>
                                             </PopoverTrigger>
                                             <PopoverContent className="w-72 p-3">
@@ -227,6 +213,25 @@ export default function TabelaProdutividade({
                                             </PopoverContent>
                                         </Popover>
                                     )}
+                                </th>
+                            );
+                        })}
+                        <th className="border border-slate-300 px-2 py-1 bg-slate-200"></th>
+                    </tr>
+
+                    <tr className="bg-amber-50">
+                        <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs">
+                            PRODUTO
+                        </th>
+                        {EQUIPES.map(eq => {
+                            const config = getEquipeConfig(eq);
+                            return (
+                                <th key={eq} className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
+                                    <div className="text-[10px] text-slate-600">
+                                        {config.qualidade && <div>{config.qualidade}</div>}
+                                        {config.contrato && <div>{config.contrato}</div>}
+                                        {!config.qualidade && !config.contrato && <span className="text-slate-400">-</span>}
+                                    </div>
                                 </th>
                             );
                         })}
