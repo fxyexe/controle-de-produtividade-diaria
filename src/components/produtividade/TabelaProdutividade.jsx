@@ -263,7 +263,7 @@ export default function TabelaProdutividade({
                                                             <Input
                                                                 value={produtoTemp.qualidade}
                                                                 onChange={(e) => setProdutoTemp({...produtoTemp, qualidade: e.target.value})}
-                                                                placeholder="Premium, Standard..."
+                                                                placeholder="C+C, B+C..."
                                                                 className="h-8 text-sm"
                                                             />
                                                         </div>
