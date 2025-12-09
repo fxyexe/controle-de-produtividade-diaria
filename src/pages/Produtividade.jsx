@@ -174,13 +174,19 @@ export default function Produtividade() {
         }
 
         const folhasParaMesclar = folhasHoje.filter(f => folhasSelecionadas.includes(f.id));
-        
+
         // Mesclar produção (somar valores)
         const producaoMesclada = criarProducaoVazia();
-        
+
         // Mesclar equipes mantendo as configurações individuais
         const equipesMescladas = criarEquipesVazias();
-        
+
+        // Mapear qual folha tem produção para cada equipe em cada hora
+        const mapeamentoFolhasPorEquipeHora = {};
+        EQUIPES_NUMS.forEach(eqNum => {
+            mapeamentoFolhasPorEquipeHora[eqNum] = {};
+        });
+
         // Para cada equipe, pegar a configuração da primeira folha que tiver dados para ela
         EQUIPES_NUMS.forEach(eqNum => {
             for (const folha of folhasParaMesclar) {
@@ -189,7 +195,7 @@ export default function Produtividade() {
                     const val = row[`equipe${eqNum}`];
                     return val && !isNaN(val) && val > 0;
                 });
-                
+
                 // Se essa folha tem produção para essa equipe E tem configuração
                 if (temProducao && config?.dimensao) {
                     equipesMescladas[parseInt(eqNum) - 1] = { ...config };
@@ -197,8 +203,8 @@ export default function Produtividade() {
                 }
             }
         });
-        
-        // Somar valores de produção
+
+        // Somar valores de produção e mapear mudanças
         folhasParaMesclar.forEach(folha => {
             if (folha.producao) {
                 folha.producao.forEach((row, idx) => {
@@ -207,12 +213,68 @@ export default function Produtividade() {
                         const val = row[key];
                         if (val && !isNaN(val)) {
                             producaoMesclada[idx][key] = (producaoMesclada[idx][key] || 0) + val;
+
+                            // Registrar qual folha tem produção para essa equipe nessa hora
+                            if (!mapeamentoFolhasPorEquipeHora[eq][idx]) {
+                                mapeamentoFolhasPorEquipeHora[eq][idx] = [];
+                            }
+                            const config = folha.equipes?.find(e => e.numero === eq);
+                            if (config?.dimensao) {
+                                mapeamentoFolhasPorEquipeHora[eq][idx].push({
+                                    folhaId: folha.id,
+                                    espessura: config.espessura_mm,
+                                    dimensao: config.dimensao,
+                                    qualidade: config.qualidade,
+                                    contrato: config.contrato
+                                });
+                            }
                         }
                     });
                 });
             }
         });
-        
+
+        // Detectar mudanças de material por equipe
+        HORAS.forEach((hora, horaIdx) => {
+            const mudancasNaHora = {};
+
+            EQUIPES_NUMS.forEach(eq => {
+                const configsHoraAtual = mapeamentoFolhasPorEquipeHora[eq][horaIdx] || [];
+                const configsHoraAnterior = horaIdx > 0 ? (mapeamentoFolhasPorEquipeHora[eq][horaIdx - 1] || []) : [];
+
+                if (configsHoraAtual.length > 0) {
+                    const configAtual = configsHoraAtual[0];
+
+                    // Se é a primeira hora com produção ou mudou de configuração
+                    if (configsHoraAnterior.length === 0) {
+                        // Primeira vez que essa equipe produz algo
+                        mudancasNaHora[eq] = {
+                            espessura: configAtual.espessura,
+                            dimensao: configAtual.dimensao,
+                            qualidade: configAtual.qualidade,
+                            contrato: configAtual.contrato
+                        };
+                    } else {
+                        const configAnterior = configsHoraAnterior[0];
+                        // Verificar se houve mudança
+                        if (configAnterior.dimensao !== configAtual.dimensao || 
+                            configAnterior.espessura !== configAtual.espessura) {
+                            mudancasNaHora[eq] = {
+                                espessura: configAtual.espessura,
+                                dimensao: configAtual.dimensao,
+                                qualidade: configAtual.qualidade,
+                                contrato: configAtual.contrato
+                            };
+                        }
+                    }
+                }
+            });
+
+            if (Object.keys(mudancasNaHora).length > 0) {
+                producaoMesclada[horaIdx].mudancasEquipes = mudancasNaHora;
+            }
+        });
+
         // Recalcular totais de peças
         producaoMesclada.forEach(row => {
             let total = 0;

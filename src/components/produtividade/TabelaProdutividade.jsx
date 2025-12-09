@@ -92,66 +92,7 @@ export default function TabelaProdutividade({
         return totalM3;
     };
 
-    const detectarMudancaDimensao = (horaIdx) => {
-        // Sempre verificar desde a primeira hora se há produção e configuração
-        const equipesComProducaoAtual = EQUIPES.filter(eq => {
-            const val = producao[horaIdx]?.[`equipe${eq}`];
-            return val && !isNaN(val) && val > 0;
-        });
-        
-        if (equipesComProducaoAtual.length === 0) return null;
-        
-        // Pegar todas as dimensões/configurações da hora atual
-        const configsAtuais = equipesComProducaoAtual.map(eq => getEquipeConfig(eq)).filter(c => c.dimensao);
-        if (configsAtuais.length === 0) return null;
-        
-        // Usar a primeira configuração encontrada como referência
-        const configAtual = configsAtuais[0];
-        
-        // Se for a primeira hora com produção, mostrar o indicador
-        if (horaIdx === 0) {
-            return {
-                espessura: configAtual.espessura_mm,
-                dimensao: configAtual.dimensao,
-                qualidade: configAtual.qualidade,
-                contrato: configAtual.contrato
-            };
-        }
-        
-        // Verificar hora imediatamente anterior
-        const equipesComProducaoAnterior = EQUIPES.filter(eq => {
-            const val = producao[horaIdx - 1]?.[`equipe${eq}`];
-            return val && !isNaN(val) && val > 0;
-        });
-        
-        if (equipesComProducaoAnterior.length === 0) {
-            // Se não tinha produção na hora anterior, mostrar o indicador
-            return {
-                espessura: configAtual.espessura_mm,
-                dimensao: configAtual.dimensao,
-                qualidade: configAtual.qualidade,
-                contrato: configAtual.contrato
-            };
-        }
-        
-        // Pegar configurações da hora anterior
-        const configsAnteriores = equipesComProducaoAnterior.map(eq => getEquipeConfig(eq)).filter(c => c.dimensao);
-        if (configsAnteriores.length === 0) return null;
-        
-        const configAnterior = configsAnteriores[0];
-        
-        // Verificar se houve mudança de dimensão OU espessura
-        if (configAnterior.dimensao !== configAtual.dimensao || configAnterior.espessura_mm !== configAtual.espessura_mm) {
-            return {
-                espessura: configAtual.espessura_mm,
-                dimensao: configAtual.dimensao,
-                qualidade: configAtual.qualidade,
-                contrato: configAtual.contrato
-            };
-        }
-        
-        return null;
-    };
+
 
     const iniciarEdicao = (equipeNum) => {
         const config = getEquipeConfig(equipeNum);
@@ -373,46 +314,47 @@ export default function TabelaProdutividade({
                 </thead>
                 <tbody>
                     {HORAS.map((hora, horaIdx) => {
-                            const mudancaDetectada = detectarMudancaDimensao(horaIdx);
-                            const dimensaoMudancaLegacy = producao[horaIdx]?.dimensaoMudanca;
-                            const temMudanca = mudancaDetectada || dimensaoMudancaLegacy;
+                            const mudancasEquipes = producao[horaIdx]?.mudancasEquipes;
 
                             return (
                                 <React.Fragment key={hora}>
-                                    {temMudanca && (
+                                    {mudancasEquipes && Object.keys(mudancasEquipes).length > 0 && (
                                         <tr className="bg-gradient-to-r from-orange-100 to-amber-100">
                                             <td colSpan={EQUIPES.length + 2} className="border border-orange-300 px-3 py-2">
-                                                <div className="flex items-center gap-4 text-sm">
+                                                <div className="flex items-start gap-4 text-sm">
                                                     <div className="flex items-center gap-2">
                                                         <span className="text-2xl">📐</span>
                                                         <span className="font-bold text-orange-800">MUDANÇA DE MATERIAL</span>
                                                     </div>
-                                                    {mudancaDetectada ? (
-                                                        <div className="flex gap-4 text-slate-700">
-                                                            <div className="bg-white px-3 py-1 rounded-md border border-orange-200">
-                                                                <span className="text-xs text-slate-500">Espessura: </span>
-                                                                <span className="font-bold">{mudancaDetectada.espessura}mm</span>
-                                                            </div>
-                                                            <div className="bg-white px-3 py-1 rounded-md border border-orange-200">
-                                                                <span className="text-xs text-slate-500">Dimensão: </span>
-                                                                <span className="font-bold">{mudancaDetectada.dimensao}</span>
-                                                            </div>
-                                                            {mudancaDetectada.qualidade && (
-                                                                <div className="bg-white px-3 py-1 rounded-md border border-orange-200">
-                                                                    <span className="text-xs text-slate-500">Qualidade: </span>
-                                                                    <span className="font-bold">{mudancaDetectada.qualidade}</span>
+                                                    <div className="flex flex-wrap gap-3">
+                                                        {Object.entries(mudancasEquipes).map(([equipe, info]) => (
+                                                            <div key={equipe} className="bg-white px-3 py-2 rounded-md border border-orange-300">
+                                                                <div className="text-xs font-bold text-orange-800 mb-1">Equipe {equipe}</div>
+                                                                <div className="space-y-0.5">
+                                                                    <div className="text-xs">
+                                                                        <span className="text-slate-500">Espessura: </span>
+                                                                        <span className="font-bold">{info.espessura}mm</span>
+                                                                    </div>
+                                                                    <div className="text-xs">
+                                                                        <span className="text-slate-500">Dimensão: </span>
+                                                                        <span className="font-bold">{info.dimensao}</span>
+                                                                    </div>
+                                                                    {info.qualidade && (
+                                                                        <div className="text-xs">
+                                                                            <span className="text-slate-500">Qualidade: </span>
+                                                                            <span className="font-bold">{info.qualidade}</span>
+                                                                        </div>
+                                                                    )}
+                                                                    {info.contrato && (
+                                                                        <div className="text-xs">
+                                                                            <span className="text-slate-500">Contrato: </span>
+                                                                            <span className="font-bold">{info.contrato}</span>
+                                                                        </div>
+                                                                    )}
                                                                 </div>
-                                                            )}
-                                                            {mudancaDetectada.contrato && (
-                                                                <div className="bg-white px-3 py-1 rounded-md border border-orange-200">
-                                                                    <span className="text-xs text-slate-500">Contrato: </span>
-                                                                    <span className="font-bold">{mudancaDetectada.contrato}</span>
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    ) : (
-                                                        <span className="font-bold text-orange-800">{dimensaoMudancaLegacy}</span>
-                                                    )}
+                                                            </div>
+                                                        ))}
+                                                    </div>
                                                 </div>
                                             </td>
                                         </tr>
