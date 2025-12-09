@@ -321,7 +321,7 @@ export default function TabelaProdutividade({
                                     {mudancasEquipes && Object.keys(mudancasEquipes).length > 0 && (
                                         <tr className="bg-gradient-to-r from-orange-100 to-amber-100">
                                             <td className="border border-orange-300 px-2 py-2 font-bold text-orange-800 text-xs text-center">
-                                                📐 MUDANÇA
+                                                📐 MATERIAL
                                             </td>
                                             {EQUIPES.map(eq => {
                                                 const mudanca = mudancasEquipes[eq];
