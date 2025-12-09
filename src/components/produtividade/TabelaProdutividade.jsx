@@ -108,6 +108,7 @@ export default function TabelaProdutividade({
         const dimensaoAtual = configAtual.dimensao;
         const qualidadeAtual = configAtual.qualidade;
         const contratoAtual = configAtual.contrato;
+        const espessuraAtual = configAtual.espessura_mm;
         
         if (!dimensaoAtual) return null;
         
@@ -124,12 +125,12 @@ export default function TabelaProdutividade({
                 
                 // Se encontrou dimensão anterior e é diferente da atual
                 if (dimensaoAnterior && dimensaoAnterior !== dimensaoAtual) {
-                    let descricao = dimensaoAtual;
-                    if (qualidadeAtual || contratoAtual) {
-                        const extras = [qualidadeAtual, contratoAtual].filter(Boolean).join(' | ');
-                        descricao += ` (${extras})`;
-                    }
-                    return descricao;
+                    return {
+                        espessura: espessuraAtual,
+                        dimensao: dimensaoAtual,
+                        qualidade: qualidadeAtual,
+                        contrato: contratoAtual
+                    };
                 }
                 break;
             }
@@ -358,13 +359,47 @@ export default function TabelaProdutividade({
                 </thead>
                 <tbody>
                     {HORAS.map((hora, horaIdx) => {
-                            const dimensaoMudanca = producao[horaIdx]?.dimensaoMudanca || detectarMudancaDimensao(horaIdx);
+                            const mudancaDetectada = detectarMudancaDimensao(horaIdx);
+                            const dimensaoMudancaLegacy = producao[horaIdx]?.dimensaoMudanca;
+                            const temMudanca = mudancaDetectada || dimensaoMudancaLegacy;
+
                             return (
                                 <React.Fragment key={hora}>
-                                    {dimensaoMudanca && (
-                                        <tr className="bg-amber-100">
-                                            <td colSpan={EQUIPES.length + 2} className="border border-amber-300 px-2 py-1 text-amber-800 font-medium text-xs">
-                                                📐 Mudança de dimensão: <span className="font-bold">{dimensaoMudanca}</span>
+                                    {temMudanca && (
+                                        <tr className="bg-gradient-to-r from-orange-100 to-amber-100">
+                                            <td colSpan={EQUIPES.length + 2} className="border border-orange-300 px-3 py-2">
+                                                <div className="flex items-center gap-4 text-sm">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-2xl">📐</span>
+                                                        <span className="font-bold text-orange-800">MUDANÇA DE MATERIAL</span>
+                                                    </div>
+                                                    {mudancaDetectada ? (
+                                                        <div className="flex gap-4 text-slate-700">
+                                                            <div className="bg-white px-3 py-1 rounded-md border border-orange-200">
+                                                                <span className="text-xs text-slate-500">Espessura: </span>
+                                                                <span className="font-bold">{mudancaDetectada.espessura}mm</span>
+                                                            </div>
+                                                            <div className="bg-white px-3 py-1 rounded-md border border-orange-200">
+                                                                <span className="text-xs text-slate-500">Dimensão: </span>
+                                                                <span className="font-bold">{mudancaDetectada.dimensao}</span>
+                                                            </div>
+                                                            {mudancaDetectada.qualidade && (
+                                                                <div className="bg-white px-3 py-1 rounded-md border border-orange-200">
+                                                                    <span className="text-xs text-slate-500">Qualidade: </span>
+                                                                    <span className="font-bold">{mudancaDetectada.qualidade}</span>
+                                                                </div>
+                                                            )}
+                                                            {mudancaDetectada.contrato && (
+                                                                <div className="bg-white px-3 py-1 rounded-md border border-orange-200">
+                                                                    <span className="text-xs text-slate-500">Contrato: </span>
+                                                                    <span className="font-bold">{mudancaDetectada.contrato}</span>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    ) : (
+                                                        <span className="font-bold text-orange-800">{dimensaoMudancaLegacy}</span>
+                                                    )}
+                                                </div>
                                             </td>
                                         </tr>
                                     )}
