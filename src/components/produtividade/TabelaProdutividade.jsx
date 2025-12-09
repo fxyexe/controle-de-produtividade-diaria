@@ -20,7 +20,9 @@ export default function TabelaProdutividade({
     totalM3Fixo = null
 }) {
     const [editandoEquipe, setEditandoEquipe] = useState(null);
-    const [dimensaoTemp, setDimensaoTemp] = useState({ espessura: '', largura: '', comprimento: '', qualidade: '', contrato: '' });
+    const [editandoProduto, setEditandoProduto] = useState(null);
+    const [dimensaoTemp, setDimensaoTemp] = useState({ espessura: '', largura: '', comprimento: '' });
+    const [produtoTemp, setProdutoTemp] = useState({ qualidade: '', contrato: '' });
 
     const handleChange = (horaIdx, equipeKey, value) => {
         if (readOnly) return;
@@ -95,14 +97,13 @@ export default function TabelaProdutividade({
         setDimensaoTemp({
             espessura: config.espessura_mm || '',
             largura: config.largura_mm || '',
-            comprimento: config.comprimento_mm || '',
-            qualidade: config.qualidade || '',
-            contrato: config.contrato || ''
+            comprimento: config.comprimento_mm || ''
         });
         setEditandoEquipe(equipeNum);
     };
 
     const salvarDimensao = (equipeNum) => {
+        const config = getEquipeConfig(equipeNum);
         const dimensaoStr = `${dimensaoTemp.espessura}x${dimensaoTemp.largura}x${dimensaoTemp.comprimento}`;
         onUpdateEquipe(equipeNum, {
             numero: equipeNum,
@@ -110,10 +111,29 @@ export default function TabelaProdutividade({
             espessura_mm: Number(dimensaoTemp.espessura) || 0,
             largura_mm: Number(dimensaoTemp.largura) || 0,
             comprimento_mm: Number(dimensaoTemp.comprimento) || 0,
-            qualidade: dimensaoTemp.qualidade || '',
-            contrato: dimensaoTemp.contrato || ''
+            qualidade: config.qualidade || '',
+            contrato: config.contrato || ''
         });
         setEditandoEquipe(null);
+    };
+
+    const iniciarEdicaoProduto = (equipeNum) => {
+        const config = getEquipeConfig(equipeNum);
+        setProdutoTemp({
+            qualidade: config.qualidade || '',
+            contrato: config.contrato || ''
+        });
+        setEditandoProduto(equipeNum);
+    };
+
+    const salvarProduto = (equipeNum) => {
+        const config = getEquipeConfig(equipeNum);
+        onUpdateEquipe(equipeNum, {
+            ...config,
+            qualidade: produtoTemp.qualidade || '',
+            contrato: produtoTemp.contrato || ''
+        });
+        setEditandoProduto(null);
     };
 
     return (
@@ -181,26 +201,6 @@ export default function TabelaProdutividade({
                                                             />
                                                         </div>
                                                     </div>
-                                                    <div className="grid grid-cols-2 gap-2 pt-2 border-t">
-                                                        <div>
-                                                            <label className="text-xs text-slate-600">Qualidade</label>
-                                                            <Input
-                                                                value={dimensaoTemp.qualidade}
-                                                                onChange={(e) => setDimensaoTemp({...dimensaoTemp, qualidade: e.target.value})}
-                                                                placeholder="Premium"
-                                                                className="h-8 text-sm"
-                                                            />
-                                                        </div>
-                                                        <div>
-                                                            <label className="text-xs text-slate-600">Contrato</label>
-                                                            <Input
-                                                                value={dimensaoTemp.contrato}
-                                                                onChange={(e) => setDimensaoTemp({...dimensaoTemp, contrato: e.target.value})}
-                                                                placeholder="Nº contrato"
-                                                                className="h-8 text-sm"
-                                                            />
-                                                        </div>
-                                                    </div>
                                                     <div className="flex justify-end gap-2 pt-2">
                                                         <Button size="sm" variant="outline" onClick={() => setEditandoEquipe(null)}>
                                                             <X className="w-3 h-3 mr-1" /> Cancelar
@@ -227,11 +227,68 @@ export default function TabelaProdutividade({
                             const config = getEquipeConfig(eq);
                             return (
                                 <th key={eq} className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
-                                    <div className="text-[10px] text-slate-600">
-                                        {config.qualidade && <div>{config.qualidade}</div>}
-                                        {config.contrato && <div>{config.contrato}</div>}
-                                        {!config.qualidade && !config.contrato && <span className="text-slate-400">-</span>}
-                                    </div>
+                                    {readOnly ? (
+                                        <div className="text-[10px] text-slate-600">
+                                            {config.qualidade && <div>{config.qualidade}</div>}
+                                            {config.contrato && <div>{config.contrato}</div>}
+                                            {!config.qualidade && !config.contrato && <span className="text-slate-400">-</span>}
+                                        </div>
+                                    ) : (
+                                        <Popover open={editandoProduto === eq} onOpenChange={(open) => !open && setEditandoProduto(null)}>
+                                            <PopoverTrigger asChild>
+                                                <button
+                                                    onClick={() => iniciarEdicaoProduto(eq)}
+                                                    className="w-full text-[10px] text-slate-600 hover:bg-amber-100 rounded px-1 py-0.5"
+                                                >
+                                                    {config.qualidade || config.contrato ? (
+                                                        <div className="flex flex-col items-center gap-0.5">
+                                                            {config.qualidade && <div>{config.qualidade}</div>}
+                                                            {config.contrato && <div>{config.contrato}</div>}
+                                                            <Pencil className="w-3 h-3 text-slate-400" />
+                                                        </div>
+                                                    ) : (
+                                                        <div className="flex items-center justify-center gap-1">
+                                                            <span className="text-slate-400">Definir</span>
+                                                            <Pencil className="w-3 h-3 text-slate-400" />
+                                                        </div>
+                                                    )}
+                                                </button>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="w-64 p-3">
+                                                <div className="space-y-2">
+                                                    <p className="font-medium text-sm">Produto Equipe {eq}</p>
+                                                    <div className="space-y-2">
+                                                        <div>
+                                                            <label className="text-xs text-slate-600">Qualidade</label>
+                                                            <Input
+                                                                value={produtoTemp.qualidade}
+                                                                onChange={(e) => setProdutoTemp({...produtoTemp, qualidade: e.target.value})}
+                                                                placeholder="Premium, Standard..."
+                                                                className="h-8 text-sm"
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-xs text-slate-600">Contrato</label>
+                                                            <Input
+                                                                value={produtoTemp.contrato}
+                                                                onChange={(e) => setProdutoTemp({...produtoTemp, contrato: e.target.value})}
+                                                                placeholder="Nº do contrato"
+                                                                className="h-8 text-sm"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex justify-end gap-2 pt-2">
+                                                        <Button size="sm" variant="outline" onClick={() => setEditandoProduto(null)}>
+                                                            <X className="w-3 h-3 mr-1" /> Cancelar
+                                                        </Button>
+                                                        <Button size="sm" onClick={() => salvarProduto(eq)} className="bg-blue-600 hover:bg-blue-700">
+                                                            <Check className="w-3 h-3 mr-1" /> Salvar
+                                                        </Button>
+                                                    </div>
+                                                </div>
+                                            </PopoverContent>
+                                        </Popover>
+                                    )}
                                 </th>
                             );
                         })}
