@@ -45,7 +45,8 @@ const criarEquipesVazias = () => {
 
 export default function Produtividade() {
     const queryClient = useQueryClient();
-    const hoje = format(new Date(), 'yyyy-MM-dd');
+    const agora = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+    const hoje = format(agora, 'yyyy-MM-dd');
     
     const [folhaAtual, setFolhaAtual] = useState(null);
     const [producao, setProducao] = useState(criarProducaoVazia());
