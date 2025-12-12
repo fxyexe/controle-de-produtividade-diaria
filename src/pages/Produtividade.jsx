@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Printer, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2 } from "lucide-react";
+import { Plus, Printer, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { format } from "date-fns";
@@ -540,6 +540,11 @@ export default function Produtividade() {
                             <Link to={createPageUrl('ProducaoColagem')}>
                                 <Button variant="outline" className="border-green-300 text-green-700 hover:bg-green-50">
                                     <FileText className="w-4 h-4 mr-2" /> Colagem
+                                </Button>
+                            </Link>
+                            <Link to={createPageUrl('Apresentacao')}>
+                                <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50">
+                                    <Sparkles className="w-4 h-4 mr-2" /> Apresentação
                                 </Button>
                             </Link>
                         </div>
