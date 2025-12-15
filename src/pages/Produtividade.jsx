@@ -208,7 +208,7 @@ export default function Produtividade() {
         // Somar valores de produção e mapear mudanças
         folhasParaMesclar.forEach(folha => {
             if (folha.producao) {
-                folha.producao.forEach((row, idx) => {
+                folha.producao.forEach((row, idx) => 
                     EQUIPES_NUMS.forEach(eq => {
                         const key = `equipe${eq}`;
                         const val = row[key];
