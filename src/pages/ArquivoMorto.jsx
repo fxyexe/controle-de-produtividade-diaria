@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,8 @@ import {
     Loader2, 
     Eye,
     Printer,
-    Archive
+    Archive,
+    RotateCcw
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -40,6 +41,7 @@ export default function ArquivoMorto() {
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
 
     const [user, setUser] = useState(null);
+    const queryClient = useQueryClient();
 
     useEffect(() => {
         base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -48,6 +50,17 @@ export default function ArquivoMorto() {
     const { data: folhas = [], isLoading } = useQuery({
         queryKey: ['arquivo-morto'],
         queryFn: () => base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 100)
+    });
+
+    const reabrirMutation = useMutation({
+        mutationFn: async (id) => {
+            await base44.entities.FolhaProdutividade.update(id, { status: 'em_andamento' });
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['arquivo-morto']);
+            setFolhaSelecionada(null);
+            toast.success('Produção reaberta com sucesso!');
+        }
     });
 
     const folhasFiltradas = folhas.filter(folha => {
@@ -280,6 +293,26 @@ export default function ArquivoMorto() {
                                     <FileText className="w-4 h-4 mr-2" />
                                     Gerar PDF
                                 </Button>
+                                {user?.role === 'admin' && (
+                                    <Button 
+                                        onClick={() => {
+                                            if (confirm('Reabrir esta produção? Ela voltará para a lista de folhas em andamento.')) {
+                                                reabrirMutation.mutate(folhaSelecionada.id);
+                                            }
+                                        }}
+                                        variant="outline" 
+                                        size="sm"
+                                        className="border-green-300 text-green-700 hover:bg-green-50"
+                                        disabled={reabrirMutation.isPending}
+                                    >
+                                        {reabrirMutation.isPending ? (
+                                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                        ) : (
+                                            <RotateCcw className="w-4 h-4 mr-2" />
+                                        )}
+                                        Reabrir Produção
+                                    </Button>
+                                )}
                             </div>
                         </DialogTitle>
                     </DialogHeader>
