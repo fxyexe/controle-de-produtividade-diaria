@@ -208,7 +208,7 @@ export default function Produtividade() {
         // Somar valores de produção e mapear mudanças
         folhasParaMesclar.forEach(folha => {
             if (folha.producao) {
-                folha.producao.forEach((row, idx) => {
+                folha.producao.forEach((row, idx) => 
                     EQUIPES_NUMS.forEach(eq => {
                         const key = `equipe${eq}`;
                         const val = row[key];
@@ -322,7 +322,7 @@ export default function Produtividade() {
         toast.success('Folhas mescladas! Clique em Salvar para criar a versão mesclada.');
     };
 
-    const handleUpdateProducao = (newProducao) => {
+    const handleUpdateProducao = (newProducao) => 
         setProducao(newProducao);
         setHasChanges(true);
     };
