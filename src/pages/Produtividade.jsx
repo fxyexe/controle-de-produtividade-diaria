@@ -322,7 +322,7 @@ export default function Produtividade() {
         toast.success('Folhas mescladas! Clique em Salvar para criar a versão mesclada.');
     };
 
-    const handleUpdateProducao = (newProducao) => 
+    const handleUpdateProducao = (newProducao) => {
         setProducao(newProducao);
         setHasChanges(true);
     };
