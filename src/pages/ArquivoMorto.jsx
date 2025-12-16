@@ -88,6 +88,44 @@ export default function ArquivoMorto() {
         }
     });
 
+    const marcarMudancaDia15 = async () => {
+        const folhasDia15 = await base44.entities.FolhaProdutividade.filter({ data: '2024-12-15', status: 'finalizada' }, '-created_date', 10);
+        
+        for (const folha of folhasDia15) {
+            if (!folha.producao) continue;
+            
+            const producaoAtualizada = folha.producao.map(row => ({ ...row }));
+            const horaIdx = HORAS.indexOf('12:00');
+            
+            if (horaIdx !== -1) {
+                if (!producaoAtualizada[horaIdx].mudancasEquipes) {
+                    producaoAtualizada[horaIdx].mudancasEquipes = {};
+                }
+                
+                producaoAtualizada[horaIdx].mudancasEquipes['09'] = {
+                    espessura: 18,
+                    dimensao: '18x1220x2440',
+                    qualidade: '',
+                    contrato: ''
+                };
+                
+                producaoAtualizada[horaIdx].mudancasEquipes['10'] = {
+                    espessura: 18,
+                    dimensao: '18x1220x2440',
+                    qualidade: '',
+                    contrato: ''
+                };
+                
+                await base44.entities.FolhaProdutividade.update(folha.id, {
+                    producao: producaoAtualizada
+                });
+            }
+        }
+        
+        queryClient.invalidateQueries(['arquivo-morto']);
+        toast.success('Mudança de material marcada para o dia 15/12!');
+    };
+
     const processarMudancasMutation = useMutation({
         mutationFn: async () => {
             const todasFolhas = await base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 1000);
@@ -278,23 +316,37 @@ export default function ArquivoMorto() {
                             </p>
                         </div>
                         </div>
-                        <Button
-                            onClick={() => {
-                                if (confirm('Processar todas as folhas do arquivo morto para detectar mudanças de material?')) {
-                                    processarMudancasMutation.mutate();
-                                }
-                            }}
-                            disabled={processarMudancasMutation.isPending}
-                            variant="outline"
-                            className="border-purple-300 text-purple-700 hover:bg-purple-50"
-                        >
-                            {processarMudancasMutation.isPending ? (
-                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            ) : (
+                        <div className="flex gap-2">
+                            <Button
+                                onClick={() => {
+                                    if (confirm('Marcar mudança de material no dia 15/12 às 12:00 (equipes 9 e 10 para 18x1220x2440)?')) {
+                                        marcarMudancaDia15();
+                                    }
+                                }}
+                                variant="outline"
+                                className="border-orange-300 text-orange-700 hover:bg-orange-50"
+                            >
                                 <Sparkles className="w-4 h-4 mr-2" />
-                            )}
-                            Detectar Mudanças de Material
-                        </Button>
+                                Marcar Dia 15/12
+                            </Button>
+                            <Button
+                                onClick={() => {
+                                    if (confirm('Processar todas as folhas do arquivo morto para detectar mudanças de material?')) {
+                                        processarMudancasMutation.mutate();
+                                    }
+                                }}
+                                disabled={processarMudancasMutation.isPending}
+                                variant="outline"
+                                className="border-purple-300 text-purple-700 hover:bg-purple-50"
+                            >
+                                {processarMudancasMutation.isPending ? (
+                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                ) : (
+                                    <Sparkles className="w-4 h-4 mr-2" />
+                                )}
+                                Detectar Mudanças de Material
+                            </Button>
+                        </div>
                         </div>
                         </div>
 
