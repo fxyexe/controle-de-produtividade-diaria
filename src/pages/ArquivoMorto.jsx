@@ -14,7 +14,8 @@ import {
     Printer,
     Archive,
     RotateCcw,
-    Trash2
+    Trash2,
+    Sparkles
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -84,6 +85,66 @@ export default function ArquivoMorto() {
             queryClient.invalidateQueries(['arquivo-morto']);
             setFolhaSelecionada(null);
             toast.success('Produção excluída com sucesso!');
+        }
+    });
+
+    const processarMudancasMutation = useMutation({
+        mutationFn: async () => {
+            const todasFolhas = await base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 1000);
+            
+            for (const folha of todasFolhas) {
+                if (!folha.producao || !folha.equipes) continue;
+
+                const producaoAtualizada = folha.producao.map(row => ({ ...row }));
+                let houveAlteracao = false;
+
+                // Para cada hora, verificar cada equipe
+                EQUIPES.forEach(eq => {
+                    const key = `equipe${eq}`;
+                    let materialAnterior = null;
+
+                    for (let horaIdx = 0; horaIdx < HORAS.length; horaIdx++) {
+                        const row = producaoAtualizada[horaIdx];
+                        const valor = row[key];
+
+                        if (valor && !isNaN(valor) && valor > 0) {
+                            const config = folha.equipes.find(e => e.numero === eq);
+                            if (config?.dimensao) {
+                                const materialAtual = `${config.espessura_mm}x${config.dimensao}`;
+
+                                // Se não é a primeira hora e o material mudou
+                                if (materialAnterior && materialAnterior !== materialAtual) {
+                                    if (!producaoAtualizada[horaIdx].mudancasEquipes) {
+                                        producaoAtualizada[horaIdx].mudancasEquipes = {};
+                                    }
+
+                                    producaoAtualizada[horaIdx].mudancasEquipes[eq] = {
+                                        espessura: config.espessura_mm,
+                                        dimensao: config.dimensao,
+                                        qualidade: config.qualidade || '',
+                                        contrato: config.contrato || ''
+                                    };
+
+                                    houveAlteracao = true;
+                                }
+
+                                materialAnterior = materialAtual;
+                            }
+                        }
+                    }
+                });
+
+                // Salvar se houver alterações
+                if (houveAlteracao) {
+                    await base44.entities.FolhaProdutividade.update(folha.id, {
+                        producao: producaoAtualizada
+                    });
+                }
+            }
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['arquivo-morto']);
+            toast.success('Todas as folhas foram processadas e as mudanças de material foram detectadas!');
         }
     });
 
@@ -216,9 +277,28 @@ export default function ArquivoMorto() {
                                 {folhas.length} folha(s) arquivada(s)
                             </p>
                         </div>
-                    </div>
-                </div>
-            </div>
+                        </div>
+                        {user?.role === 'admin' && (
+                        <Button
+                            onClick={() => {
+                                if (confirm('Processar todas as folhas do arquivo morto para detectar mudanças de material?')) {
+                                    processarMudancasMutation.mutate();
+                                }
+                            }}
+                            disabled={processarMudancasMutation.isPending}
+                            variant="outline"
+                            className="border-purple-300 text-purple-700 hover:bg-purple-50"
+                        >
+                            {processarMudancasMutation.isPending ? (
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            ) : (
+                                <Sparkles className="w-4 h-4 mr-2" />
+                            )}
+                            Detectar Mudanças de Material
+                        </Button>
+                        )}
+                        </div>
+                        </div>
 
             {/* Busca */}
             <div className="max-w-7xl mx-auto px-4 py-4 print:hidden">
