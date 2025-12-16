@@ -325,7 +325,7 @@ export default function ArquivoMorto() {
                                         className="border-green-300 text-green-700 hover:bg-green-50"
                                     >
                                         <FileText className="w-4 h-4 mr-2" />
-                                        Ver Colagem
+                                        Folha Total
                                     </Button>
                                 )}
                                 {user?.role === 'admin' && (
