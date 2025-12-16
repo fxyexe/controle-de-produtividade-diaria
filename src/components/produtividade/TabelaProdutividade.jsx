@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Pencil, X, Check } from "lucide-react";
+import { Pencil, X, Check, Package } from "lucide-react";
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const HORAS = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 const EQUIPES = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
@@ -23,6 +24,8 @@ export default function TabelaProdutividade({
     const [editandoProduto, setEditandoProduto] = useState(null);
     const [dimensaoTemp, setDimensaoTemp] = useState({ espessura: '', largura: '', comprimento: '' });
     const [produtoTemp, setProdutoTemp] = useState({ qualidade: '', contrato: '' });
+    const [marcandoMudanca, setMarcandoMudanca] = useState(null);
+    const [equipesComMudanca, setEquipesComMudanca] = useState([]);
 
     const handleChange = (horaIdx, equipeKey, value) => {
         if (readOnly) return;
@@ -136,6 +139,42 @@ export default function TabelaProdutividade({
             contrato: produtoTemp.contrato || ''
         });
         setEditandoProduto(null);
+    };
+
+    const marcarMudancaMaterial = (horaIdx) => {
+        setEquipesComMudanca([]);
+        setMarcandoMudanca(horaIdx);
+    };
+
+    const salvarMudancaMaterial = (horaIdx) => {
+        if (equipesComMudanca.length === 0) {
+            setMarcandoMudanca(null);
+            return;
+        }
+
+        const newProducao = [...producao];
+        const mudancas = {};
+
+        equipesComMudanca.forEach(eq => {
+            const config = getEquipeConfig(eq);
+            if (config.dimensao) {
+                mudancas[eq] = {
+                    espessura: config.espessura_mm,
+                    dimensao: config.dimensao,
+                    qualidade: config.qualidade || '',
+                    contrato: config.contrato || ''
+                };
+            }
+        });
+
+        newProducao[horaIdx] = {
+            ...newProducao[horaIdx],
+            mudancasEquipes: mudancas
+        };
+
+        onUpdateProducao(newProducao);
+        setMarcandoMudanca(null);
+        setEquipesComMudanca([]);
     };
 
     return (
@@ -347,7 +386,58 @@ export default function TabelaProdutividade({
                                     )}
                                 <tr className="hover:bg-slate-50 transition-colors">
                                     <td className="border border-slate-300 px-2 py-1 font-medium text-slate-700 bg-slate-50">
-                                        {hora}
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span>{hora}</span>
+                                            {!readOnly && (
+                                                <Popover open={marcandoMudanca === horaIdx} onOpenChange={(open) => !open && setMarcandoMudanca(null)}>
+                                                    <PopoverTrigger asChild>
+                                                        <button
+                                                            onClick={() => marcarMudancaMaterial(horaIdx)}
+                                                            className="text-orange-600 hover:text-orange-800 hover:bg-orange-50 rounded p-1"
+                                                            title="Marcar mudança de material"
+                                                        >
+                                                            <Package className="w-3 h-3" />
+                                                        </button>
+                                                    </PopoverTrigger>
+                                                    <PopoverContent className="w-80 p-3">
+                                                        <div className="space-y-3">
+                                                            <p className="font-medium text-sm">Mudança de Material às {hora}</p>
+                                                            <p className="text-xs text-slate-500">Selecione as equipes que mudaram de material:</p>
+                                                            <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
+                                                                {EQUIPES.map(eq => (
+                                                                    <div key={eq} className="flex items-center gap-2">
+                                                                        <Checkbox
+                                                                            checked={equipesComMudanca.includes(eq)}
+                                                                            onCheckedChange={(checked) => {
+                                                                                if (checked) {
+                                                                                    setEquipesComMudanca([...equipesComMudanca, eq]);
+                                                                                } else {
+                                                                                    setEquipesComMudanca(equipesComMudanca.filter(e => e !== eq));
+                                                                                }
+                                                                            }}
+                                                                        />
+                                                                        <label className="text-sm">Equipe {eq}</label>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                            <div className="flex justify-end gap-2 pt-2">
+                                                                <Button size="sm" variant="outline" onClick={() => setMarcandoMudanca(null)}>
+                                                                    <X className="w-3 h-3 mr-1" /> Cancelar
+                                                                </Button>
+                                                                <Button 
+                                                                    size="sm" 
+                                                                    onClick={() => salvarMudancaMaterial(horaIdx)} 
+                                                                    className="bg-orange-600 hover:bg-orange-700"
+                                                                    disabled={equipesComMudanca.length === 0}
+                                                                >
+                                                                    <Check className="w-3 h-3 mr-1" /> Salvar
+                                                                </Button>
+                                                            </div>
+                                                        </div>
+                                                    </PopoverContent>
+                                                </Popover>
+                                            )}
+                                        </div>
                                     </td>
                                     {EQUIPES.map(eq => {
                                         const equipeKey = `equipe${eq}`;
