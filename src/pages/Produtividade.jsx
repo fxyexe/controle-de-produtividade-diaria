@@ -216,19 +216,19 @@ export default function Produtividade() {
             }
         });
 
-        // Para cada equipe, usar a configuração mais recente (última)
+        // Para cada equipe, usar a configuração da PRIMEIRA folha (para manter na coluna DIMENSÃO)
         EQUIPES_NUMS.forEach(eqNum => {
             const historico = historicoMaterialPorEquipe[eqNum];
             if (historico.length > 0) {
-                const ultimaConfig = historico[historico.length - 1];
+                const primeiraConfig = historico[0]; // Usar a primeira, não a última
                 equipesMescladas[parseInt(eqNum) - 1] = {
                     numero: eqNum,
-                    dimensao: ultimaConfig.dimensao,
-                    espessura_mm: ultimaConfig.espessura,
-                    largura_mm: parseInt(ultimaConfig.dimensao.split('x')[1]) || 0,
-                    comprimento_mm: parseInt(ultimaConfig.dimensao.split('x')[2]) || 0,
-                    qualidade: ultimaConfig.qualidade,
-                    contrato: ultimaConfig.contrato
+                    dimensao: primeiraConfig.dimensao,
+                    espessura_mm: primeiraConfig.espessura,
+                    largura_mm: parseInt(primeiraConfig.dimensao.split('x')[1]) || 0,
+                    comprimento_mm: parseInt(primeiraConfig.dimensao.split('x')[2]) || 0,
+                    qualidade: primeiraConfig.qualidade,
+                    contrato: primeiraConfig.contrato
                 };
             }
         });
