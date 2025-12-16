@@ -167,7 +167,7 @@ export default function Produtividade() {
         return totalM3;
     };
 
-    const mesclarFolhas = () => {
+    const mesclarFolhas = async () => {
         if (folhasSelecionadas.length < 2) {
             toast.error('Selecione pelo menos 2 folhas para mesclar');
             return;
@@ -295,24 +295,34 @@ export default function Produtividade() {
         });
 
         const totalM3Somado = Object.values(m3PorEquipe).reduce((acc, val) => acc + val, 0);
-        
-        setTotalM3Mesclado({ total: totalM3Somado, porEquipe: m3PorEquipe });
 
         // Criar descrição combinada
         const descricoes = folhasParaMesclar.map(f => f.descricao || `Folha ${f.numero_folha}`).join(' + ');
         const obs = folhasParaMesclar.map(f => f.observacoes).filter(Boolean).join('\n---\n');
 
-        setProducao(producaoMesclada);
-        setEquipes(equipesMescladas);
-        setObservacoes(obs);
-        setCapa(folhasParaMesclar[0]?.capa || '');
-        setRetalho(folhasParaMesclar[0]?.retalho || '');
-        setFolhaAtual({ ...folhasParaMesclar[0], descricao: `MESCLADO: ${descricoes}`, totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe } });
-        setHasChanges(true);
+        // Criar nova folha mesclada no banco de dados
+        const proximoNumero = folhasHoje.length + 1;
+        const novaFolhaMesclada = await base44.entities.FolhaProdutividade.create({
+            data: hoje,
+            numero_folha: proximoNumero,
+            descricao: `MESCLADO: ${descricoes}`,
+            producao: producaoMesclada,
+            equipes: equipesMescladas,
+            capa: folhasParaMesclar[0]?.capa || '',
+            retalho: folhasParaMesclar[0]?.retalho || '',
+            observacoes: obs,
+            qualidade: folhasParaMesclar[0]?.qualidade || '',
+            contrato: folhasParaMesclar[0]?.contrato || '',
+            status: 'em_andamento',
+            totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe }
+        });
+
+        queryClient.invalidateQueries(['folhas-hoje']);
+        carregarFolha(novaFolhaMesclada);
         setShowMesclarDialog(false);
         setFolhasSelecionadas([]);
         
-        toast.success('Folhas mescladas! Clique em Salvar para criar a versão mesclada.');
+        toast.success('Folhas mescladas e nova folha criada!');
     };
 
     const handleUpdateProducao = (newProducao) => {
