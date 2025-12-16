@@ -29,20 +29,26 @@ export default function TabelaProdutividade({
 
     const handleChange = (horaIdx, equipeKey, value) => {
         if (readOnly) return;
-        const newProducao = [...producao];
-        const numValue = value === '' ? null : Number(value);
-        newProducao[horaIdx] = {
-            ...newProducao[horaIdx],
-            [equipeKey]: numValue
-        };
-        
-        let total = 0;
-        EQUIPES.forEach(eq => {
-            const key = `equipe${eq}`;
-            const val = key === equipeKey ? numValue : newProducao[horaIdx][key];
-            if (val && !isNaN(val)) total += val;
+        const newProducao = producao.map((row, idx) => {
+            if (idx === horaIdx) {
+                const numValue = value === '' ? null : Number(value);
+                const updatedRow = {
+                    ...row,
+                    [equipeKey]: numValue
+                };
+                
+                let total = 0;
+                EQUIPES.forEach(eq => {
+                    const key = `equipe${eq}`;
+                    const val = key === equipeKey ? numValue : updatedRow[key];
+                    if (val && !isNaN(val)) total += val;
+                });
+                updatedRow.total = total;
+                
+                return updatedRow;
+            }
+            return row;
         });
-        newProducao[horaIdx].total = total;
         
         onUpdateProducao(newProducao);
     };
