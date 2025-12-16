@@ -272,20 +272,47 @@ export default function Produtividade() {
             row.total = total;
         });
 
-        // Calcular M³ por equipe usando as configurações mescladas
+        // Calcular M³ por equipe considerando mudanças de material
         const m3PorEquipe = {};
         EQUIPES_NUMS.forEach(eqNum => {
-            const config = equipesMescladas.find(e => e.numero === eqNum);
-            const totalPecas = producaoMesclada.reduce((sum, row) => {
-                const val = row[`equipe${eqNum}`];
-                return sum + (val && !isNaN(val) ? val : -);
-            }, 0);
+            const configInicial = equipesMescladas.find(e => e.numero === eqNum);
+            let totalM3 = 0;
             
-            if (config?.espessura_mm && config?.largura_mm && config?.comprimento_mm && totalPecas) {
-                m3PorEquipe[eqNum] = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
-            } else {
-                m3PorEquipe[eqNum] = 0;
+            // Detectar segmentos de material baseado nas mudanças
+            let materialAtual = configInicial;
+            let pecasSegmento = 0;
+            
+            producaoMesclada.forEach((row, idx) => {
+                const qtd = row[`equipe${eqNum}`] || 0;
+                
+                // Verificar se há mudança de material nessa hora
+                if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                    // Calcular o segmento anterior antes da mudança
+                    if (pecasSegmento > 0 && materialAtual?.espessura_mm && materialAtual?.largura_mm && materialAtual?.comprimento_mm) {
+                        const m3Segmento = pecasSegmento * (materialAtual.espessura_mm / 1000) * (materialAtual.largura_mm / 1000) * (materialAtual.comprimento_mm / 1000);
+                        totalM3 += m3Segmento;
+                    }
+                    
+                    // Novo material a partir dessa hora
+                    const mudanca = row.mudancasEquipes[eqNum];
+                    materialAtual = {
+                        espessura_mm: mudanca.espessura,
+                        largura_mm: parseInt(mudanca.dimensao.split('x')[1]) || 0,
+                        comprimento_mm: parseInt(mudanca.dimensao.split('x')[2]) || 0
+                    };
+                    pecasSegmento = qtd;
+                } else {
+                    pecasSegmento += qtd;
+                }
+            });
+            
+            // Calcular segmento final
+            if (pecasSegmento > 0 && materialAtual?.espessura_mm && materialAtual?.largura_mm && materialAtual?.comprimento_mm) {
+                const m3Segmento = pecasSegmento * (materialAtual.espessura_mm / 1000) * (materialAtual.largura_mm / 1000) * (materialAtual.comprimento_mm / 1000);
+                totalM3 += m3Segmento;
             }
+            
+            m3PorEquipe[eqNum] = totalM3;
         });
         
         const totalM3Somado = Object.values(m3PorEquipe).reduce((acc, val) => acc + val, 0);
