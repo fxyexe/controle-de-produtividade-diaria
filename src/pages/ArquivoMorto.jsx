@@ -278,7 +278,6 @@ export default function ArquivoMorto() {
                             </p>
                         </div>
                         </div>
-                        {user?.role === 'admin' && (
                         <Button
                             onClick={() => {
                                 if (confirm('Processar todas as folhas do arquivo morto para detectar mudanças de material?')) {
@@ -296,7 +295,6 @@ export default function ArquivoMorto() {
                             )}
                             Detectar Mudanças de Material
                         </Button>
-                        )}
                         </div>
                         </div>
 
