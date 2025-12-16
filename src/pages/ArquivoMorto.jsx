@@ -395,16 +395,6 @@ export default function ArquivoMorto() {
                                         totalM3Fixo={folhaSelecionada.totalM3Mesclado}
                                     />
                                 </div>
-
-                                <RodapeFolha
-                                    capa={folhaSelecionada.capa}
-                                    retalho={folhaSelecionada.retalho}
-                                    observacoes={folhaSelecionada.observacoes}
-                                    qualidade={folhaSelecionada.qualidade}
-                                    contrato={folhaSelecionada.contrato}
-                                    onUpdate={() => {}}
-                                    readOnly={user?.role !== 'admin'}
-                                />
                             </div>
                         </div>
                     )}

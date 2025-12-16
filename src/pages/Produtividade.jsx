@@ -594,15 +594,6 @@ export default function Produtividade() {
                                     totalM3Fixo={totalM3Mesclado}
                                 />
                             </div>
-
-                            <RodapeFolha 
-                                capa={capa} 
-                                retalho={retalho} 
-                                observacoes={observacoes} 
-                                qualidade={qualidade}
-                                contrato={contrato}
-                                onUpdate={handleUpdateRodape} 
-                            />
                         </div>
                     </>
                 ) : (
