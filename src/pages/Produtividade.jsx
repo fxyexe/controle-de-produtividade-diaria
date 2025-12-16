@@ -542,11 +542,6 @@ export default function Produtividade() {
                                     <FileText className="w-4 h-4 mr-2" /> Colagem
                                 </Button>
                             </Link>
-                            <Link to={createPageUrl('Apresentacao')}>
-                                <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50">
-                                    <Sparkles className="w-4 h-4 mr-2" /> Apresentação
-                                </Button>
-                            </Link>
                         </div>
                     </div>
 
