@@ -173,59 +173,41 @@ export default function Produtividade() {
             return;
         }
 
-        const folhasParaMesclar = folhasHoje.filter(f => folhasSelecionadas.includes(f.id));
+        const folhasParaMesclar = folhasHoje.filter(f => folhasSelecionadas.includes(f.id)).sort((a, b) => a.numero_folha - b.numero_folha);
 
         // Mesclar produção (somar valores)
         const producaoMesclada = criarProducaoVazia();
 
-        // Mesclar equipes mantendo as configurações individuais
+        // Mesclar equipes - usar a última configuração de cada equipe
         const equipesMescladas = criarEquipesVazias();
 
-        // Mapear qual folha tem produção para cada equipe em cada hora
-        const mapeamentoFolhasPorEquipeHora = {};
+        // Mapear histórico de materiais por equipe e hora
+        const historicoMaterialPorEquipe = {};
         EQUIPES_NUMS.forEach(eqNum => {
-            mapeamentoFolhasPorEquipeHora[eqNum] = {};
+            historicoMaterialPorEquipe[eqNum] = [];
         });
 
-        // Para cada equipe, pegar a configuração da primeira folha que tiver dados para ela
-        EQUIPES_NUMS.forEach(eqNum => {
-            for (const folha of folhasParaMesclar) {
-                const config = folha.equipes?.find(e => e.numero === eqNum);
-                const temProducao = folha.producao?.some(row => {
-                    const val = row[`equipe${eqNum}`];
-                    return val && !isNaN(val) && val > 0;
-                });
-
-                // Se essa folha tem produção para essa equipe E tem configuração
-                if (temProducao && config?.dimensao) {
-                    equipesMescladas[parseInt(eqNum) - 1] = { ...config };
-                    break;
-                }
-            }
-        });
-
-        // Somar valores de produção e mapear mudanças
+        // Processar cada folha em ordem
         folhasParaMesclar.forEach(folha => {
             if (folha.producao) {
                 folha.producao.forEach((row, idx) => {
                     EQUIPES_NUMS.forEach(eq => {
                         const key = `equipe${eq}`;
                         const val = row[key];
-                        if (val && !isNaN(val)) {
+                        if (val && !isNaN(val) && val > 0) {
+                            // Somar produção
                             producaoMesclada[idx][key] = (producaoMesclada[idx][key] || 0) + val;
 
-                            // Registrar qual folha tem produção para essa equipe nessa hora
-                            if (!mapeamentoFolhasPorEquipeHora[eq][idx]) {
-                                mapeamentoFolhasPorEquipeHora[eq][idx] = [];
-                            }
+                            // Registrar material usado nessa hora
                             const config = folha.equipes?.find(e => e.numero === eq);
                             if (config?.dimensao) {
-                                mapeamentoFolhasPorEquipeHora[eq][idx].push({
-                                    folhaId: folha.id,
+                                historicoMaterialPorEquipe[eq].push({
+                                    hora: HORAS[idx],
+                                    horaIdx: idx,
                                     espessura: config.espessura_mm,
                                     dimensao: config.dimensao,
-                                    qualidade: config.qualidade,
-                                    contrato: config.contrato
+                                    qualidade: config.qualidade || '',
+                                    contrato: config.contrato || ''
                                 });
                             }
                         }
@@ -234,45 +216,50 @@ export default function Produtividade() {
             }
         });
 
-        // Detectar mudanças de material por equipe
-        HORAS.forEach((hora, horaIdx) => {
-            const mudancasNaHora = {};
-
-            EQUIPES_NUMS.forEach(eq => {
-                const configsHoraAtual = mapeamentoFolhasPorEquipeHora[eq][horaIdx] || [];
-                const configsHoraAnterior = horaIdx > 0 ? (mapeamentoFolhasPorEquipeHora[eq][horaIdx - 1] || []) : [];
-
-                if (configsHoraAtual.length > 0) {
-                    const configAtual = configsHoraAtual[0];
-
-                    // Se é a primeira hora com produção ou mudou de configuração
-                    if (configsHoraAnterior.length === 0) {
-                        // Primeira vez que essa equipe produz algo
-                        mudancasNaHora[eq] = {
-                            espessura: configAtual.espessura,
-                            dimensao: configAtual.dimensao,
-                            qualidade: configAtual.qualidade,
-                            contrato: configAtual.contrato
-                        };
-                    } else {
-                        const configAnterior = configsHoraAnterior[0];
-                        // Verificar se houve mudança
-                        if (configAnterior.dimensao !== configAtual.dimensao || 
-                            configAnterior.espessura !== configAtual.espessura) {
-                            mudancasNaHora[eq] = {
-                                espessura: configAtual.espessura,
-                                dimensao: configAtual.dimensao,
-                                qualidade: configAtual.qualidade,
-                                contrato: configAtual.contrato
-                            };
-                        }
-                    }
-                }
-            });
-
-            if (Object.keys(mudancasNaHora).length > 0) {
-                producaoMesclada[horaIdx].mudancasEquipes = mudancasNaHora;
+        // Para cada equipe, usar a configuração mais recente (última)
+        EQUIPES_NUMS.forEach(eqNum => {
+            const historico = historicoMaterialPorEquipe[eqNum];
+            if (historico.length > 0) {
+                const ultimaConfig = historico[historico.length - 1];
+                equipesMescladas[parseInt(eqNum) - 1] = {
+                    numero: eqNum,
+                    dimensao: ultimaConfig.dimensao,
+                    espessura_mm: ultimaConfig.espessura,
+                    largura_mm: parseInt(ultimaConfig.dimensao.split('x')[1]) || 0,
+                    comprimento_mm: parseInt(ultimaConfig.dimensao.split('x')[2]) || 0,
+                    qualidade: ultimaConfig.qualidade,
+                    contrato: ultimaConfig.contrato
+                };
             }
+        });
+
+        // Detectar mudanças de material
+        EQUIPES_NUMS.forEach(eq => {
+            const historico = historicoMaterialPorEquipe[eq];
+
+            // Agrupar por dimensão para detectar mudanças
+            let materialAnterior = null;
+            historico.forEach(registro => {
+                const materialAtual = `${registro.espessura}x${registro.dimensao}`;
+
+                if (materialAnterior && materialAnterior !== materialAtual) {
+                    // Mudança detectada!
+                    const horaIdx = registro.horaIdx;
+
+                    if (!producaoMesclada[horaIdx].mudancasEquipes) {
+                        producaoMesclada[horaIdx].mudancasEquipes = {};
+                    }
+
+                    producaoMesclada[horaIdx].mudancasEquipes[eq] = {
+                        espessura: registro.espessura,
+                        dimensao: registro.dimensao,
+                        qualidade: registro.qualidade,
+                        contrato: registro.contrato
+                    };
+                }
+
+                materialAnterior = materialAtual;
+            });
         });
 
         // Recalcular totais de peças
