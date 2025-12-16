@@ -33,6 +33,7 @@ import { toast } from "sonner";
 import TabelaProdutividade from "@/components/produtividade/TabelaProdutividade";
 import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
 import RodapeFolha from "@/components/produtividade/RodapeFolha";
+import FolhaColagemView from "@/components/colagem/FolhaColagemView";
 
 const HORAS = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 const EQUIPES = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
@@ -430,6 +431,6 @@ export default function ArquivoMorto() {
                     table { font-size: 10px; }
                 }
             `}</style>
-            </div>
-            );
-            }
+        </div>
+    );
+}
