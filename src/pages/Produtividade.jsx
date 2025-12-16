@@ -273,13 +273,30 @@ export default function Produtividade() {
         });
 
         // Calcular M³ somando os totais de cada folha individual
-        let totalM3Somado = 0;
-        folhasParaMesclar.forEach(folha => {
-            const m3Folha = calcularM3Folha(folha);
-            totalM3Somado += m3Folha;
+        const m3PorEquipe = {};
+        EQUIPES_NUMS.forEach(eq => {
+            m3PorEquipe[eq] = 0;
         });
+
+        folhasParaMesclar.forEach(folha => {
+            // Para cada equipe, calcular o M³ dessa folha
+            EQUIPES_NUMS.forEach(eqNum => {
+                const config = folha.equipes?.find(e => e.numero === eqNum) || {};
+                const totalPecas = folha.producao.reduce((acc, row) => {
+                    const val = row[`equipe${eqNum}`];
+                    return acc + (val && !isNaN(val) ? val : 0);
+                }, 0);
+                
+                if (config.espessura_mm && config.largura_mm && config.comprimento_mm && totalPecas) {
+                    const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
+                    m3PorEquipe[eqNum] += m3;
+                }
+            });
+        });
+
+        const totalM3Somado = Object.values(m3PorEquipe).reduce((acc, val) => acc + val, 0);
         
-        setTotalM3Mesclado({ total: totalM3Somado });
+        setTotalM3Mesclado({ total: totalM3Somado, porEquipe: m3PorEquipe });
 
         // Criar descrição combinada
         const descricoes = folhasParaMesclar.map(f => f.descricao || `Folha ${f.numero_folha}`).join(' + ');
