@@ -13,7 +13,8 @@ import {
     Eye,
     Printer,
     Archive,
-    RotateCcw
+    RotateCcw,
+    Trash2
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -60,6 +61,17 @@ export default function ArquivoMorto() {
             queryClient.invalidateQueries(['arquivo-morto']);
             setFolhaSelecionada(null);
             toast.success('Produção reaberta com sucesso!');
+        }
+    });
+
+    const excluirMutation = useMutation({
+        mutationFn: async (id) => {
+            await base44.entities.FolhaProdutividade.delete(id);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['arquivo-morto']);
+            setFolhaSelecionada(null);
+            toast.success('Produção excluída com sucesso!');
         }
     });
 
@@ -294,24 +306,44 @@ export default function ArquivoMorto() {
                                     Gerar PDF
                                 </Button>
                                 {user?.role === 'admin' && (
-                                    <Button 
-                                        onClick={() => {
-                                            if (confirm('Reabrir esta produção? Ela voltará para a lista de folhas em andamento.')) {
-                                                reabrirMutation.mutate(folhaSelecionada.id);
-                                            }
-                                        }}
-                                        variant="outline" 
-                                        size="sm"
-                                        className="border-green-300 text-green-700 hover:bg-green-50"
-                                        disabled={reabrirMutation.isPending}
-                                    >
-                                        {reabrirMutation.isPending ? (
-                                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                        ) : (
-                                            <RotateCcw className="w-4 h-4 mr-2" />
-                                        )}
-                                        Reabrir Produção
-                                    </Button>
+                                    <>
+                                        <Button 
+                                            onClick={() => {
+                                                if (confirm('Reabrir esta produção? Ela voltará para a lista de folhas em andamento.')) {
+                                                    reabrirMutation.mutate(folhaSelecionada.id);
+                                                }
+                                            }}
+                                            variant="outline" 
+                                            size="sm"
+                                            className="border-green-300 text-green-700 hover:bg-green-50"
+                                            disabled={reabrirMutation.isPending}
+                                        >
+                                            {reabrirMutation.isPending ? (
+                                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                            ) : (
+                                                <RotateCcw className="w-4 h-4 mr-2" />
+                                            )}
+                                            Reabrir Produção
+                                        </Button>
+                                        <Button 
+                                            onClick={() => {
+                                                if (confirm('ATENÇÃO: Excluir esta produção permanentemente? Esta ação não pode ser desfeita!')) {
+                                                    excluirMutation.mutate(folhaSelecionada.id);
+                                                }
+                                            }}
+                                            variant="outline" 
+                                            size="sm"
+                                            className="border-red-300 text-red-700 hover:bg-red-50"
+                                            disabled={excluirMutation.isPending}
+                                        >
+                                            {excluirMutation.isPending ? (
+                                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                            ) : (
+                                                <Trash2 className="w-4 h-4 mr-2" />
+                                            )}
+                                            Excluir
+                                        </Button>
+                                    </>
                                 )}
                             </div>
                         </DialogTitle>
