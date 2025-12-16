@@ -40,6 +40,7 @@ const EQUIPES = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '
 export default function ArquivoMorto() {
     const [busca, setBusca] = useState('');
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
+    const [folhaColagemAberta, setFolhaColagemAberta] = useState(null);
 
     const [user, setUser] = useState(null);
     const queryClient = useQueryClient();
@@ -51,6 +52,16 @@ export default function ArquivoMorto() {
     const { data: folhas = [], isLoading } = useQuery({
         queryKey: ['arquivo-morto'],
         queryFn: () => base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 100)
+    });
+
+    const { data: folhaColagem = null } = useQuery({
+        queryKey: ['folha-colagem', folhaSelecionada?.data],
+        queryFn: async () => {
+            if (!folhaSelecionada?.data) return null;
+            const folhas = await base44.entities.FolhaColagem.filter({ data: folhaSelecionada.data }, '-created_date', 1);
+            return folhas[0] || null;
+        },
+        enabled: !!folhaSelecionada
     });
 
     const reabrirMutation = useMutation({
@@ -305,6 +316,17 @@ export default function ArquivoMorto() {
                                     <FileText className="w-4 h-4 mr-2" />
                                     Gerar PDF
                                 </Button>
+                                {folhaColagem && (
+                                    <Button 
+                                        onClick={() => setFolhaColagemAberta(folhaColagem)} 
+                                        variant="outline" 
+                                        size="sm"
+                                        className="border-green-300 text-green-700 hover:bg-green-50"
+                                    >
+                                        <FileText className="w-4 h-4 mr-2" />
+                                        Ver Colagem
+                                    </Button>
+                                )}
                                 {user?.role === 'admin' && (
                                     <>
                                         <Button 
@@ -385,6 +407,18 @@ export default function ArquivoMorto() {
                             </div>
                         </div>
                     )}
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog Folha de Colagem */}
+            <Dialog open={!!folhaColagemAberta} onOpenChange={() => setFolhaColagemAberta(null)}>
+                <DialogContent className="max-w-[95vw] max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>
+                            Folha de Colagem - {folhaColagemAberta && format(parseISO(folhaColagemAberta.data), "dd/MM/yyyy")}
+                        </DialogTitle>
+                    </DialogHeader>
+                    {folhaColagemAberta && <FolhaColagemView folha={folhaColagemAberta} />}
                 </DialogContent>
             </Dialog>
 

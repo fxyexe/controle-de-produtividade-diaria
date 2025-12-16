@@ -537,11 +537,6 @@ export default function Produtividade() {
                                     <Archive className="w-4 h-4 mr-2" /> Arquivo Morto
                                 </Button>
                             </Link>
-                            <Link to={createPageUrl('ProducaoColagem')}>
-                                <Button variant="outline" className="border-green-300 text-green-700 hover:bg-green-50">
-                                    <FileText className="w-4 h-4 mr-2" /> Colagem
-                                </Button>
-                            </Link>
                         </div>
                     </div>
 
