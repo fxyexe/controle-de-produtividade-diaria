@@ -307,7 +307,7 @@ export default function Produtividade() {
         setObservacoes(obs);
         setCapa(folhasParaMesclar[0]?.capa || '');
         setRetalho(folhasParaMesclar[0]?.retalho || '');
-        setFolhaAtual({ ...folhasParaMesclar[0], descricao: `MESCLADO: ${descricoes}`, totalM3Mesclado: { total: totalM3Somado } });
+        setFolhaAtual({ ...folhasParaMesclar[0], descricao: `MESCLADO: ${descricoes}`, totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe } });
         setHasChanges(true);
         setShowMesclarDialog(false);
         setFolhasSelecionadas([]);
