@@ -1,9 +1,9 @@
 import React from 'react';
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export default function CabecalhoFolha({ data, descricao }) {
-    const dataFormatada = data ? format(new Date(data), "dd/MM/yyyy", { locale: ptBR }) : '';
+    const dataFormatada = data ? format(parseISO(data + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR }) : '';
     
     return (
         <div className="bg-white border border-slate-200 rounded-lg p-4 mb-4 flex-1">
