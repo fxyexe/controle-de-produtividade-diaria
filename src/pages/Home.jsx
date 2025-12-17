@@ -41,9 +41,9 @@ export default function Home() {
                 {/* Logo */}
                 <div>
                     <img 
-                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d6b3cd22b_image.png"
+                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/b996ddffa_image.png"
                         alt="Brasnile Industrial LTDA"
-                        className="h-48 object-contain"
+                        className="h-40 object-contain"
                     />
                 </div>
             </div>
