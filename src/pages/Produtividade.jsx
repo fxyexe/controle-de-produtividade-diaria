@@ -426,23 +426,28 @@ export default function Produtividade() {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50">
+        <div className="min-h-screen">
             {/* Header */}
-            <div className="bg-white border-b border-slate-200 sticky top-0 z-10 print:hidden">
-                <div className="max-w-[1600px] mx-auto px-4 py-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="bg-white/90 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-10 print:hidden shadow-sm">
+                <div className="max-w-[1600px] mx-auto px-4 py-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
-                            <h1 className="text-xl font-bold text-slate-800">Produtividade das Equipes</h1>
-                            <p className="text-sm text-slate-500">
+                            <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                                <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                                    <span className="text-white text-sm">📊</span>
+                                </div>
+                                Produtividade das Equipes
+                            </h1>
+                            <p className="text-sm text-slate-500 mt-1">
                                 {format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} • {folhasHoje.length} folha(s) hoje
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+                            <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg shadow-blue-500/30">
                                 <Plus className="w-4 h-4 mr-2" /> Nova Folha
                             </Button>
                             {folhasHoje.length >= 2 && (
-                                <Button onClick={() => setShowMesclarDialog(true)} variant="outline">
+                                <Button onClick={() => setShowMesclarDialog(true)} variant="outline" className="border-blue-200 hover:bg-blue-50">
                                     <Merge className="w-4 h-4 mr-2" /> Mesclar Folhas
                                 </Button>
                             )}
@@ -596,10 +601,10 @@ export default function Produtividade() {
                                 <button
                                     key={folha.id}
                                     onClick={() => carregarFolha(folha)}
-                                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${
                                         folhaAtual?.id === folha.id
-                                            ? 'bg-blue-600 text-white'
-                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                            ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/40 scale-105'
+                                            : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 hover:border-blue-200 hover:shadow-md'
                                     }`}
                                 >
                                     <FileText className="w-4 h-4" />
@@ -634,7 +639,7 @@ export default function Produtividade() {
                         <div id="folha-producao-print">
                             <CabecalhoFolha data={folhaAtual.data} descricao={folhaAtual.descricao} />
 
-                            <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
+                            <div className="bg-white border border-slate-200 rounded-xl p-4 overflow-hidden shadow-sm">
                                 <TabelaProdutividade
                                     producao={producao}
                                     equipes={equipes}
@@ -646,13 +651,13 @@ export default function Produtividade() {
                         </div>
                     </>
                 ) : (
-                    <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
-                        <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <Plus className="w-8 h-8 text-slate-400" />
+                    <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center shadow-sm">
+                        <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <Plus className="w-10 h-10 text-blue-600" />
                         </div>
-                        <h2 className="text-lg font-semibold text-slate-800 mb-2">Nenhuma folha para hoje</h2>
-                        <p className="text-slate-500 mb-4">Clique em "Nova Folha" para começar</p>
-                        <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+                        <h2 className="text-xl font-bold text-slate-800 mb-2">Nenhuma folha para hoje</h2>
+                        <p className="text-slate-500 mb-6 max-w-sm mx-auto">Comece criando uma nova folha de produtividade para registrar as atividades do dia</p>
+                        <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg shadow-blue-500/30">
                             <Plus className="w-4 h-4 mr-2" /> Criar Nova Folha
                         </Button>
                     </div>

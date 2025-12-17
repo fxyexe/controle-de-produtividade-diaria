@@ -258,22 +258,24 @@ export default function ArquivoMorto() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50">
+        <div className="min-h-screen">
             {/* Header */}
-            <div className="bg-white border-b border-slate-200 sticky top-0 z-10 print:hidden">
-                <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div className="bg-white/90 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-10 print:hidden shadow-sm">
+                <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <Link to={createPageUrl('Produtividade')}>
-                            <Button variant="ghost" size="icon">
+                            <Button variant="ghost" size="icon" className="hover:bg-slate-100">
                                 <ArrowLeft className="w-5 h-5" />
                             </Button>
                         </Link>
                         <div>
-                            <h1 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                                <Archive className="w-5 h-5 text-slate-600" />
+                            <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-3">
+                                <div className="w-8 h-8 bg-gradient-to-br from-slate-600 to-slate-700 rounded-lg flex items-center justify-center">
+                                    <Archive className="w-4 h-4 text-white" />
+                                </div>
                                 Arquivo Morto
                             </h1>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-slate-500 mt-1">
                                 {folhas.length} folha(s) arquivada(s)
                             </p>
                         </div>
@@ -334,41 +336,41 @@ export default function ArquivoMorto() {
                         {folhasFiltradas.map(folha => (
                             <Card 
                                 key={folha.id} 
-                                className="hover:shadow-md transition-shadow cursor-pointer"
+                                className="hover:shadow-lg transition-all duration-200 cursor-pointer border-slate-200 hover:border-blue-300 hover:scale-[1.02]"
                                 onClick={() => setFolhaSelecionada(folha)}
                             >
-                                <CardContent className="p-4">
+                                <CardContent className="p-5">
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                                <Calendar className="w-5 h-5 text-blue-600" />
+                                            <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center">
+                                                <Calendar className="w-6 h-6 text-blue-600" />
                                             </div>
                                             <div>
-                                                <p className="font-semibold text-slate-800">
+                                                <p className="font-bold text-slate-800 text-lg">
                                                     {format(parseISO(folha.data), "dd/MM/yyyy", { locale: ptBR })}
                                                 </p>
-                                                <p className="text-sm text-slate-500">
+                                                <p className="text-sm text-slate-500 capitalize">
                                                     {format(parseISO(folha.data), "EEEE", { locale: ptBR })}
                                                 </p>
                                             </div>
                                         </div>
-                                        <Button variant="ghost" size="icon">
+                                        <Button variant="ghost" size="icon" className="text-blue-600 hover:bg-blue-50">
                                             <Eye className="w-4 h-4" />
                                         </Button>
                                     </div>
-                                    
-                                    <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                                        <div className="bg-slate-50 rounded-md p-2">
-                                            <span className="text-slate-500">Total peças:</span>
-                                            <span className="font-bold text-blue-600 ml-2">
+
+                                    <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                                        <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-3 border border-slate-200">
+                                            <p className="text-xs text-slate-500 mb-1">Total peças</p>
+                                            <p className="font-bold text-blue-600 text-lg">
                                                 {calcularTotalFolha(folha.producao)}
-                                            </span>
+                                            </p>
                                         </div>
-                                        <div className="bg-green-50 rounded-md p-2">
-                                            <span className="text-slate-500">Total M³:</span>
-                                            <span className="font-bold text-green-600 ml-2">
+                                        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+                                            <p className="text-xs text-slate-500 mb-1">Total M³</p>
+                                            <p className="font-bold text-green-600 text-lg">
                                                 {calcularTotalM3Folha(folha).toFixed(3)}
-                                            </span>
+                                            </p>
                                         </div>
                                     </div>
                                 </CardContent>
