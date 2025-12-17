@@ -65,7 +65,7 @@ export default function Layout({ children, currentPageName }) {
                         <div className="flex items-center gap-4">
                             <div className="flex items-center gap-3">
                                 <img 
-                                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/8b7a85b5e_image.png" 
+                                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/a3e113659_image.png" 
                                     alt="Brasnile Industrial LTDA" 
                                     className="h-16 object-contain"
                                 />
@@ -177,7 +177,7 @@ export default function Layout({ children, currentPageName }) {
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <img 
-                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/8b7a85b5e_image.png" 
+                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/a3e113659_image.png" 
                                 alt="Brasnile Industrial LTDA" 
                                 className="h-8 object-contain"
                             />
