@@ -81,7 +81,7 @@ export default function Layout({ children, currentPageName }) {
                                 <img 
                                     src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/a3e113659_image.png" 
                                     alt="Brasnile Industrial LTDA" 
-                                    className="h-8 object-contain"
+                                    className="h-5 object-contain"
                                 />
                                 <div className="hidden sm:block">
                                     <p className="text-lg font-semibold text-slate-700">Brasnile Industrial LTDA</p>
