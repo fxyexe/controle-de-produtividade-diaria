@@ -467,32 +467,78 @@ export default function Produtividade() {
                                     <Button
                                         onClick={async () => {
                                             if (confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto e será gerada a folha de colagem.')) {
-                                                // Gerar folha de colagem agrupada
+                                                // Gerar folha de colagem considerando mudanças de material
                                                 const itensAgrupados = {};
 
                                                 EQUIPES_NUMS.forEach(eqNum => {
                                                     const config = equipes.find(e => e.numero === eqNum);
-                                                    const totalPecas = producao.reduce((acc, row) => {
-                                                        const val = row[`equipe${eqNum}`];
-                                                        return acc + (val && !isNaN(val) ? val : 0);
-                                                    }, 0);
 
-                                                    if (totalPecas > 0 && config?.espessura_mm && config?.largura_mm && config?.comprimento_mm) {
-                                                        const dimensoes = `${config.largura_mm}x${config.comprimento_mm}`;
-                                                        const chave = `${config.espessura_mm}_${dimensoes}`;
-                                                        const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
+                                                    // Mapear materiais usados por esta equipe ao longo do dia
+                                                    let materialAtual = {
+                                                        espessura: config?.espessura_mm,
+                                                        largura: config?.largura_mm,
+                                                        comprimento: config?.comprimento_mm,
+                                                        contrato: config?.contrato || contrato || 'S/N'
+                                                    };
+
+                                                    let pecasSegmento = 0;
+
+                                                    producao.forEach((row, idx) => {
+                                                        const qtd = row[`equipe${eqNum}`] || 0;
+
+                                                        // Verificar se há mudança de material nesta hora
+                                                        if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                                                            // Salvar segmento anterior
+                                                            if (pecasSegmento > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
+                                                                const dimensoes = `${materialAtual.largura}x${materialAtual.comprimento}`;
+                                                                const chave = `${materialAtual.espessura}_${dimensoes}_${materialAtual.contrato}`;
+                                                                const m3 = pecasSegmento * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000);
+
+                                                                if (!itensAgrupados[chave]) {
+                                                                    itensAgrupados[chave] = {
+                                                                        pedido: materialAtual.contrato,
+                                                                        espessura: materialAtual.espessura,
+                                                                        dimensoes: dimensoes,
+                                                                        pcs: 0,
+                                                                        m3: 0
+                                                                    };
+                                                                }
+
+                                                                itensAgrupados[chave].pcs += pecasSegmento;
+                                                                itensAgrupados[chave].m3 += m3;
+                                                            }
+
+                                                            // Novo material
+                                                            const mudanca = row.mudancasEquipes[eqNum];
+                                                            materialAtual = {
+                                                                espessura: mudanca.espessura,
+                                                                largura: parseInt(mudanca.dimensao.split('x')[1]) || 0,
+                                                                comprimento: parseInt(mudanca.dimensao.split('x')[2]) || 0,
+                                                                contrato: mudanca.contrato || 'S/N'
+                                                            };
+                                                            pecasSegmento = qtd;
+                                                        } else {
+                                                            pecasSegmento += qtd;
+                                                        }
+                                                    });
+
+                                                    // Salvar segmento final
+                                                    if (pecasSegmento > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
+                                                        const dimensoes = `${materialAtual.largura}x${materialAtual.comprimento}`;
+                                                        const chave = `${materialAtual.espessura}_${dimensoes}_${materialAtual.contrato}`;
+                                                        const m3 = pecasSegmento * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000);
 
                                                         if (!itensAgrupados[chave]) {
                                                             itensAgrupados[chave] = {
-                                                                pedido: contrato || config.contrato || 'S/N',
-                                                                espessura: config.espessura_mm,
+                                                                pedido: materialAtual.contrato,
+                                                                espessura: materialAtual.espessura,
                                                                 dimensoes: dimensoes,
                                                                 pcs: 0,
                                                                 m3: 0
                                                             };
                                                         }
 
-                                                        itensAgrupados[chave].pcs += totalPecas;
+                                                        itensAgrupados[chave].pcs += pecasSegmento;
                                                         itensAgrupados[chave].m3 += m3;
                                                     }
                                                 });
