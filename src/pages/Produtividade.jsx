@@ -436,7 +436,7 @@ export default function Produtividade() {
                                 <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
                                     <span className="text-white text-sm">📊</span>
                                 </div>
-                                Produtividade das Equipes
+                                Produtividade Das Equipes - COLAGEM
                             </h1>
                             <p className="text-sm text-slate-500 mt-1">
                                 {format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} • {folhasHoje.length} folha(s) hoje

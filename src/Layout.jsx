@@ -70,7 +70,7 @@ export default function Layout({ children, currentPageName }) {
                                     className="h-10 object-contain"
                                 />
                                 <div className="hidden sm:block">
-                                    <p className="text-xs text-slate-500">Sistema de Produtividade</p>
+                                    <p className="text-xs text-slate-500">Brasnile Industrial LTDA</p>
                                 </div>
                             </div>
                         </div>
