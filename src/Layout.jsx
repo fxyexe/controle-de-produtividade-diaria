@@ -201,7 +201,7 @@ export default function Layout({ children, currentPageName }) {
                             </p>
                         </div>
                         <p className="text-xs text-slate-500">
-                            Sistema desenvolvido com Base44
+                            JavaScript (JS)
                         </p>
                     </div>
                 </div>
