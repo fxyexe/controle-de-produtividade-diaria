@@ -197,7 +197,7 @@ export default function Layout({ children, currentPageName }) {
                                 className="h-8 object-contain"
                             />
                             <p className="text-sm text-slate-600">
-                                © 2024 Brasnile Industrial LTDA - Todos os direitos reservados
+                                © 2026 Brasnile Industrial LTDA - Todos os direitos reservados
                             </p>
                         </div>
                         <p className="text-xs text-slate-500">
