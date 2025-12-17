@@ -620,23 +620,22 @@ export default function Produtividade() {
             <div className="max-w-[1600px] mx-auto px-4 py-6">
                 {folhaAtual ? (
                     <>
-                        <div className="flex items-center justify-between mb-4">
-                            <CabecalhoFolha data={folhaAtual.data} descricao={folhaAtual.descricao} />
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-red-500 hover:text-red-700 hover:bg-red-50 print:hidden"
-                                onClick={() => {
-                                    if (confirm('Tem certeza que deseja excluir esta folha?')) {
-                                        excluirFolhaMutation.mutate(folhaAtual.id);
-                                    }
-                                }}
-                            >
-                                <Trash2 className="w-4 h-4 mr-1" /> Excluir
-                            </Button>
-                        </div>
-
                         <div id="folha-producao-print">
+                            <div className="flex items-center justify-end mb-2 print:hidden">
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                    onClick={() => {
+                                        if (confirm('Tem certeza que deseja excluir esta folha?')) {
+                                            excluirFolhaMutation.mutate(folhaAtual.id);
+                                        }
+                                    }}
+                                >
+                                    <Trash2 className="w-4 h-4 mr-1" /> Excluir
+                                </Button>
+                            </div>
+                            
                             <CabecalhoFolha data={folhaAtual.data} descricao={folhaAtual.descricao} />
 
                             <div className="bg-white border border-slate-200 rounded-xl p-4 overflow-hidden shadow-sm">
