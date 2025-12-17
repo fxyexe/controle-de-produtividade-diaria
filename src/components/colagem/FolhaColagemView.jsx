@@ -8,16 +8,12 @@ export default function FolhaColagemView({ folha }) {
             {/* Cabeçalho */}
             <div className="border-4 border-black">
                 <div className="flex items-stretch">
-                    <div className="border-r-4 border-black p-4 flex items-center">
-                        <div className="flex flex-col items-center">
-                            <div className="w-16 h-16 bg-green-800 rounded flex items-center justify-center mb-2">
-                                <span className="text-white font-bold text-2xl">🌲</span>
-                            </div>
-                            <div className="text-center">
-                                <div className="font-bold text-lg">Brasnile®</div>
-                                <div className="text-xs">Industrial Ltda</div>
-                            </div>
-                        </div>
+                    <div className="border-r-4 border-black p-4 flex items-center justify-center">
+                        <img 
+                            src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d6b3cd22b_image.png" 
+                            alt="Brasnile Industrial LTDA" 
+                            className="h-20 object-contain"
+                        />
                     </div>
                     <div className="flex-1 flex items-center justify-center border-r-4 border-black p-4">
                         <h1 className="text-3xl font-bold">PRODUÇÃO DA COLAGEM</h1>

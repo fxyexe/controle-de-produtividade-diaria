@@ -9,11 +9,12 @@ export default function CabecalhoFolha({ data, descricao }) {
         <div className="bg-gradient-to-r from-white to-blue-50/50 border border-slate-200 rounded-xl p-6 mb-4 flex-1 shadow-sm">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
-                        <span className="text-white font-bold text-xl">B</span>
-                    </div>
+                    <img 
+                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d6b3cd22b_image.png" 
+                        alt="Brasnile Industrial LTDA" 
+                        className="h-16 object-contain"
+                    />
                     <div>
-                        <h1 className="text-xl font-bold text-slate-800">Brasnile Industrial Ltda</h1>
                         <p className="text-sm text-slate-600 font-medium">PRODUTIVIDADE DAS EQUIPES POR HORA</p>
                         {descricao && <p className="text-sm font-semibold text-blue-600 mt-1">{descricao}</p>}
                     </div>
