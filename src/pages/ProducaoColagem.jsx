@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { 
@@ -10,7 +10,8 @@ import {
     Eye,
     Printer,
     FileText,
-    Calendar
+    Calendar,
+    Trash2
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -32,10 +33,27 @@ import FolhaColagemView from "@/components/colagem/FolhaColagemView";
 export default function ProducaoColagem() {
     const [busca, setBusca] = useState('');
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
+    const [user, setUser] = useState(null);
+    const queryClient = useQueryClient();
+
+    useEffect(() => {
+        base44.auth.me().then(setUser).catch(() => setUser(null));
+    }, []);
 
     const { data: folhas = [], isLoading } = useQuery({
         queryKey: ['folhas-colagem'],
         queryFn: () => base44.entities.FolhaColagem.list('-data', 100)
+    });
+
+    const excluirMutation = useMutation({
+        mutationFn: async (id) => {
+            await base44.entities.FolhaColagem.delete(id);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['folhas-colagem']);
+            setFolhaSelecionada(null);
+            toast.success('Folha de colagem excluída!');
+        }
     });
 
     const folhasFiltradas = folhas.filter(folha => {
@@ -198,6 +216,26 @@ export default function ProducaoColagem() {
                                     <FileText className="w-4 h-4 mr-2" />
                                     Gerar PDF
                                 </Button>
+                                {user?.role === 'admin' && (
+                                    <Button 
+                                        onClick={() => {
+                                            if (confirm('ATENÇÃO: Excluir esta folha de colagem permanentemente? Esta ação não pode ser desfeita!')) {
+                                                excluirMutation.mutate(folhaSelecionada.id);
+                                            }
+                                        }}
+                                        variant="outline" 
+                                        size="sm"
+                                        className="border-red-300 text-red-700 hover:bg-red-50"
+                                        disabled={excluirMutation.isPending}
+                                    >
+                                        {excluirMutation.isPending ? (
+                                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                        ) : (
+                                            <Trash2 className="w-4 h-4 mr-2" />
+                                        )}
+                                        Excluir
+                                    </Button>
+                                )}
                             </div>
                         </DialogTitle>
                     </DialogHeader>
