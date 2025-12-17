@@ -37,18 +37,9 @@ export default function Home() {
     return (
         <div className="min-h-screen flex">
             {/* Lado Esquerdo - Branco com Logo */}
-            <div className="w-1/2 bg-white relative overflow-hidden flex items-center justify-center">
-                {/* Linhas decorativas */}
-                <div className="absolute inset-0 overflow-hidden">
-                    <svg className="absolute w-full h-full" viewBox="0 0 500 800" preserveAspectRatio="none">
-                        <path d="M 50,100 Q 150,200 100,400 T 80,700" stroke="#3b82f6" strokeWidth="2" fill="none" opacity="0.15"/>
-                        <path d="M 100,80 Q 200,180 150,380 T 130,680" stroke="#3b82f6" strokeWidth="2" fill="none" opacity="0.2"/>
-                        <path d="M 150,60 Q 250,160 200,360 T 180,660" stroke="#3b82f6" strokeWidth="2" fill="none" opacity="0.25"/>
-                    </svg>
-                </div>
-
+            <div className="w-1/2 bg-white flex items-center justify-center">
                 {/* Logo */}
-                <div className="relative z-10">
+                <div>
                     <img 
                         src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d6b3cd22b_image.png"
                         alt="Brasnile Industrial LTDA"
