@@ -65,12 +65,12 @@ export default function Layout({ children, currentPageName }) {
                         <div className="flex items-center gap-4">
                             <div className="flex items-center gap-3">
                                 <img 
-                                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d6b3cd22b_image.png" 
+                                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/8b7a85b5e_image.png" 
                                     alt="Brasnile Industrial LTDA" 
-                                    className="h-10 object-contain"
+                                    className="h-16 object-contain"
                                 />
                                 <div className="hidden sm:block">
-                                    <p className="text-xs text-slate-500">Brasnile Industrial LTDA</p>
+                                    <p className="text-lg font-semibold text-slate-700">Brasnile Industrial LTDA</p>
                                 </div>
                             </div>
                         </div>
@@ -177,7 +177,7 @@ export default function Layout({ children, currentPageName }) {
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <img 
-                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d6b3cd22b_image.png" 
+                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/8b7a85b5e_image.png" 
                                 alt="Brasnile Industrial LTDA" 
                                 className="h-8 object-contain"
                             />
