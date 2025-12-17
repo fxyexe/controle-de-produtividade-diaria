@@ -20,15 +20,23 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import LoadingScreen from '@/components/LoadingScreen';
 
 export default function Layout({ children, currentPageName }) {
     const location = useLocation();
     const [user, setUser] = React.useState(null);
     const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+    const [isNavigating, setIsNavigating] = React.useState(false);
     
     React.useEffect(() => {
         base44.auth.me().then(setUser).catch(() => setUser(null));
     }, []);
+
+    React.useEffect(() => {
+        setIsNavigating(true);
+        const timer = setTimeout(() => setIsNavigating(false), 300);
+        return () => clearTimeout(timer);
+    }, [location.pathname]);
     
     const navigation = [
         { 
@@ -55,8 +63,14 @@ export default function Layout({ children, currentPageName }) {
         base44.auth.logout();
     };
     
+    const handleNavClick = () => {
+        setMobileMenuOpen(false);
+        setIsNavigating(true);
+    };
+
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
+            {isNavigating && <LoadingScreen />}
             {/* Header profissional */}
             <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 shadow-sm">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -83,6 +97,7 @@ export default function Layout({ children, currentPageName }) {
                                     <Link
                                         key={item.name}
                                         to={item.href}
+                                        onClick={handleNavClick}
                                         className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                                             item.active
                                                 ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
@@ -147,18 +162,18 @@ export default function Layout({ children, currentPageName }) {
                                 const Icon = item.icon;
                                 return (
                                     <Link
-                                        key={item.name}
-                                        to={item.href}
-                                        onClick={() => setMobileMenuOpen(false)}
-                                        className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
-                                            item.active
-                                                ? 'bg-blue-600 text-white'
-                                                : 'text-slate-600 hover:bg-slate-100'
-                                        }`}
-                                    >
-                                        <Icon className="w-5 h-5" />
-                                        {item.name}
-                                    </Link>
+                                            key={item.name}
+                                            to={item.href}
+                                            onClick={handleNavClick}
+                                            className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
+                                                item.active
+                                                    ? 'bg-blue-600 text-white'
+                                                    : 'text-slate-600 hover:bg-slate-100'
+                                            }`}
+                                        >
+                                            <Icon className="w-5 h-5" />
+                                            {item.name}
+                                        </Link>
                                 );
                             })}
                         </nav>
