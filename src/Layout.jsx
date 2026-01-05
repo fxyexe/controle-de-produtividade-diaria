@@ -40,6 +40,12 @@ export default function Layout({ children, currentPageName }) {
     
     const navigation = [
         { 
+            name: 'Setores', 
+            href: createPageUrl('0Home'), 
+            icon: LayoutDashboard,
+            active: currentPageName === '0Home'
+        },
+        { 
             name: 'Produtividade', 
             href: createPageUrl('Produtividade'), 
             icon: LayoutDashboard,

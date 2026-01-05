@@ -1,17 +1,17 @@
-import Produtividade from './pages/Produtividade';
+import Apresentacao from './pages/Apresentacao';
 import ArquivoMorto from './pages/ArquivoMorto';
 import ProducaoColagem from './pages/ProducaoColagem';
-import Apresentacao from './pages/Apresentacao';
-import Home from './pages/Home';
+import Produtividade from './pages/Produtividade';
+import _0Home from './pages/0Home';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
-    "Produtividade": Produtividade,
+    "Apresentacao": Apresentacao,
     "ArquivoMorto": ArquivoMorto,
     "ProducaoColagem": ProducaoColagem,
-    "Apresentacao": Apresentacao,
-    "Home": Home,
+    "Produtividade": Produtividade,
+    "0Home": _0Home,
 }
 
 export const pagesConfig = {

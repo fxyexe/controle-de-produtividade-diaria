@@ -23,12 +23,15 @@ import html2canvas from 'html2canvas';
 import TabelaProdutividade from "@/components/produtividade/TabelaProdutividade";
 import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
 import RodapeFolha from "@/components/produtividade/RodapeFolha";
+import ResumoProducaoPorEquipe from "@/components/produtividade/ResumoProducaoPorEquipe";
 
-const HORAS = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
+const HORAS_DIA = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
+const HORAS_NOITE = ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00'];
 const EQUIPES_NUMS = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
 
-const criarProducaoVazia = () => {
-    return HORAS.map(hora => ({
+const criarProducaoVazia = (turno = 'dia') => {
+    const horas = turno === 'noite' ? HORAS_NOITE : HORAS_DIA;
+    return horas.map(hora => ({
         hora,
         equipe01: null, equipe02: null, equipe03: null, equipe04: null,
         equipe05: null, equipe06: null, equipe07: null, equipe08: null,
@@ -59,6 +62,7 @@ export default function Produtividade() {
     
     const [showNovaFolhaDialog, setShowNovaFolhaDialog] = useState(false);
     const [novaFolhaDescricao, setNovaFolhaDescricao] = useState('');
+    const [turnoSelecionado, setTurnoSelecionado] = useState(null);
     
     const [showMesclarDialog, setShowMesclarDialog] = useState(false);
     const [folhasSelecionadas, setFolhasSelecionadas] = useState([]);
@@ -91,16 +95,17 @@ export default function Produtividade() {
     };
 
     const criarFolhaMutation = useMutation({
-        mutationFn: async (descricao) => {
+        mutationFn: async ({ descricao, turno }) => {
             const proximoNumero = folhasHoje.length + 1;
             const novaFolha = await base44.entities.FolhaProdutividade.create({
                 data: hoje,
                 numero_folha: proximoNumero,
-                descricao: descricao || `Folha ${proximoNumero}`,
-                producao: criarProducaoVazia(),
+                descricao: descricao || `Folha ${proximoNumero} - ${turno === 'noite' ? 'Noite' : 'Dia'}`,
+                producao: criarProducaoVazia(turno),
                 equipes: criarEquipesVazias(),
                 capa: '', retalho: '', observacoes: '',
-                status: 'em_andamento'
+                status: 'em_andamento',
+                turno: turno
             });
             return novaFolha;
         },
@@ -109,6 +114,7 @@ export default function Produtividade() {
             carregarFolha(novaFolha);
             setShowNovaFolhaDialog(false);
             setNovaFolhaDescricao('');
+            setTurnoSelecionado(null);
             toast.success('Nova folha criada!');
         }
     });
@@ -647,6 +653,8 @@ export default function Produtividade() {
                                     totalM3Fixo={totalM3Mesclado}
                                 />
                             </div>
+
+                            <ResumoProducaoPorEquipe producao={producao} equipes={equipes} />
                         </div>
                     </>
                 ) : (
@@ -664,33 +672,69 @@ export default function Produtividade() {
             </div>
 
             {/* Dialog Nova Folha */}
-            <Dialog open={showNovaFolhaDialog} onOpenChange={setShowNovaFolhaDialog}>
+            <Dialog open={showNovaFolhaDialog} onOpenChange={() => {
+                setShowNovaFolhaDialog(false);
+                setTurnoSelecionado(null);
+                setNovaFolhaDescricao('');
+            }}>
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Nova Folha de Produtividade</DialogTitle>
                     </DialogHeader>
-                    <div className="py-4">
-                        <label className="text-sm font-medium text-slate-700">Descrição (opcional)</label>
-                        <Input
-                            value={novaFolhaDescricao}
-                            onChange={(e) => setNovaFolhaDescricao(e.target.value)}
-                            placeholder="Ex: Material 18mm, Turno da manhã..."
-                            className="mt-1"
-                        />
-                        <p className="text-xs text-slate-500 mt-2">
-                            Será a folha #{folhasHoje.length + 1} do dia
-                        </p>
-                    </div>
+                    
+                    {!turnoSelecionado ? (
+                        <div className="py-4 space-y-3">
+                            <p className="text-sm text-slate-600">Selecione o turno da folha:</p>
+                            <div className="grid grid-cols-2 gap-3">
+                                <button
+                                    onClick={() => setTurnoSelecionado('dia')}
+                                    className="p-6 border-2 border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all"
+                                >
+                                    <div className="text-4xl mb-2">☀️</div>
+                                    <p className="font-semibold text-slate-800">Folha Dia</p>
+                                    <p className="text-xs text-slate-500 mt-1">08:00 - 17:00</p>
+                                </button>
+                                <button
+                                    onClick={() => setTurnoSelecionado('noite')}
+                                    className="p-6 border-2 border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all"
+                                >
+                                    <div className="text-4xl mb-2">🌙</div>
+                                    <p className="font-semibold text-slate-800">Folha Noite</p>
+                                    <p className="text-xs text-slate-500 mt-1">17:00 - 02:00</p>
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="py-4">
+                            <label className="text-sm font-medium text-slate-700">Descrição (opcional)</label>
+                            <Input
+                                value={novaFolhaDescricao}
+                                onChange={(e) => setNovaFolhaDescricao(e.target.value)}
+                                placeholder={`Ex: Material 18mm, Turno ${turnoSelecionado === 'noite' ? 'da noite' : 'da manhã'}...`}
+                                className="mt-1"
+                            />
+                            <p className="text-xs text-slate-500 mt-2">
+                                Folha #{folhasHoje.length + 1} do dia - Turno {turnoSelecionado === 'noite' ? 'Noite 🌙' : 'Dia ☀️'}
+                            </p>
+                        </div>
+                    )}
+                    
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setShowNovaFolhaDialog(false)}>Cancelar</Button>
-                        <Button 
-                            onClick={() => criarFolhaMutation.mutate(novaFolhaDescricao)}
-                            disabled={criarFolhaMutation.isPending}
-                            className="bg-blue-600 hover:bg-blue-700"
-                        >
-                            {criarFolhaMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                            Criar Folha
-                        </Button>
+                        {turnoSelecionado ? (
+                            <>
+                                <Button variant="outline" onClick={() => setTurnoSelecionado(null)}>Voltar</Button>
+                                <Button 
+                                    onClick={() => criarFolhaMutation.mutate({ descricao: novaFolhaDescricao, turno: turnoSelecionado })}
+                                    disabled={criarFolhaMutation.isPending}
+                                    className="bg-blue-600 hover:bg-blue-700"
+                                >
+                                    {criarFolhaMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                    Criar Folha
+                                </Button>
+                            </>
+                        ) : (
+                            <Button variant="outline" onClick={() => setShowNovaFolhaDialog(false)}>Cancelar</Button>
+                        )}
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
