@@ -292,7 +292,6 @@ export default function Produtividade() {
         });
 
         // Calcular M³ somando os totais de cada folha individual
-        const equipesArray = turnoBase === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
         const m3PorEquipe = {};
         equipesArray.forEach(eq => {
             m3PorEquipe[eq] = 0;
