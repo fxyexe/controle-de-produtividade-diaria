@@ -181,8 +181,9 @@ export default function Produtividade() {
 
         const folhasParaMesclar = folhasHoje.filter(f => folhasSelecionadas.includes(f.id)).sort((a, b) => a.numero_folha - b.numero_folha);
 
-        // Mesclar produção (somar valores)
-        const producaoMesclada = criarProducaoVazia();
+        // Mesclar produção (somar valores) - usar turno da primeira folha
+        const turnoBase = folhasParaMesclar[0].turno || 'dia';
+        const producaoMesclada = criarProducaoVazia(turnoBase);
 
         // Mesclar equipes - usar a última configuração de cada equipe
         const equipesMescladas = criarEquipesVazias();
@@ -208,7 +209,7 @@ export default function Produtividade() {
                             const config = folha.equipes?.find(e => e.numero === eq);
                             if (config?.dimensao) {
                                 historicoMaterialPorEquipe[eq].push({
-                                    hora: HORAS[idx],
+                                    hora: row.hora,
                                     horaIdx: idx,
                                     espessura: config.espessura_mm,
                                     dimensao: config.dimensao,
