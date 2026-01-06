@@ -1,8 +1,8 @@
 import React from 'react';
 
-const EQUIPES_NUMS = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
-
 export default function ResumoProducaoPorEquipe({ producao, equipes }) {
+    const EQUIPES_NUMS = equipes.map(eq => eq.numero);
+    
     // Calcular resumo por equipe
     const calcularResumo = () => {
         const resumoPorEquipe = {};
