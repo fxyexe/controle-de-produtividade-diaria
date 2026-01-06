@@ -27,21 +27,29 @@ import ResumoProducaoPorEquipe from "@/components/produtividade/ResumoProducaoPo
 
 const HORAS_DIA = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 const HORAS_NOITE = ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00'];
-const EQUIPES_NUMS = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
+const EQUIPES_DIA = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
+const EQUIPES_NOITE = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '0'));
 
 const criarProducaoVazia = (turno = 'dia') => {
     const horas = turno === 'noite' ? HORAS_NOITE : HORAS_DIA;
-    return horas.map(hora => ({
+    const equipes = turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+    const producao = horas.map(hora => ({
         hora,
-        equipe01: null, equipe02: null, equipe03: null, equipe04: null,
-        equipe05: null, equipe06: null, equipe07: null, equipe08: null,
-        equipe09: null, equipe10: null, equipe11: null, equipe12: null,
-        equipe13: null, equipe14: null, total: 0
+        total: 0
     }));
+    
+    equipes.forEach(eq => {
+        producao.forEach(row => {
+            row[`equipe${eq}`] = null;
+        });
+    });
+    
+    return producao;
 };
 
-const criarEquipesVazias = () => {
-    return EQUIPES_NUMS.map(num => ({
+const criarEquipesVazias = (turno = 'dia') => {
+    const equipes = turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+    return equipes.map(num => ({
         numero: num, dimensao: '', espessura_mm: 0, largura_mm: 0, comprimento_mm: 0
     }));
 };
@@ -83,8 +91,9 @@ export default function Produtividade() {
 
     const carregarFolha = (folha) => {
         setFolhaAtual(folha);
-        setProducao(folha.producao || criarProducaoVazia());
-        setEquipes(folha.equipes || criarEquipesVazias());
+        const turnoFolha = folha.turno || 'dia';
+        setProducao(folha.producao || criarProducaoVazia(turnoFolha));
+        setEquipes(folha.equipes || criarEquipesVazias(turnoFolha));
         setCapa(folha.capa || '');
         setRetalho(folha.retalho || '');
         setObservacoes(folha.observacoes || '');
@@ -102,7 +111,7 @@ export default function Produtividade() {
                 numero_folha: proximoNumero,
                 descricao: descricao || `Folha ${proximoNumero} - ${turno === 'noite' ? 'Noite' : 'Dia'}`,
                 producao: criarProducaoVazia(turno),
-                equipes: criarEquipesVazias(),
+                equipes: criarEquipesVazias(turno),
                 capa: '', retalho: '', observacoes: '',
                 status: 'em_andamento',
                 turno: turno
@@ -157,8 +166,9 @@ export default function Produtividade() {
     const calcularM3Folha = (folha) => {
         if (!folha.producao || !folha.equipes) return 0;
         
+        const equipesArray = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
         let totalM3 = 0;
-        EQUIPES_NUMS.forEach(eqNum => {
+        equipesArray.forEach(eqNum => {
             const config = folha.equipes?.find(e => e.numero === eqNum) || {};
             const totalPecas = folha.producao.reduce((acc, row) => {
                 const val = row[`equipe${eqNum}`];
@@ -186,19 +196,21 @@ export default function Produtividade() {
         const producaoMesclada = criarProducaoVazia(turnoBase);
 
         // Mesclar equipes - usar a última configuração de cada equipe
-        const equipesMescladas = criarEquipesVazias();
+        const equipesMescladas = criarEquipesVazias(turnoBase);
+        const equipesArray = turnoBase === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
 
         // Mapear histórico de materiais por equipe e hora
         const historicoMaterialPorEquipe = {};
-        EQUIPES_NUMS.forEach(eqNum => {
+        equipesArray.forEach(eqNum => {
             historicoMaterialPorEquipe[eqNum] = [];
         });
 
         // Processar cada folha em ordem
         folhasParaMesclar.forEach(folha => {
             if (folha.producao) {
+                const folhaEquipes = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
                 folha.producao.forEach((row, idx) => {
-                    EQUIPES_NUMS.forEach(eq => {
+                    folhaEquipes.forEach(eq => {
                         const key = `equipe${eq}`;
                         const val = row[key];
                         if (val && !isNaN(val) && val > 0) {
@@ -224,7 +236,7 @@ export default function Produtividade() {
         });
 
         // Para cada equipe, usar a configuração da PRIMEIRA folha (para manter na coluna DIMENSÃO)
-        EQUIPES_NUMS.forEach(eqNum => {
+        equipesArray.forEach(eqNum => {
             const historico = historicoMaterialPorEquipe[eqNum];
             if (historico.length > 0) {
                 const primeiraConfig = historico[0]; // Usar a primeira, não a última
@@ -241,7 +253,7 @@ export default function Produtividade() {
         });
 
         // Detectar mudanças de material
-        EQUIPES_NUMS.forEach(eq => {
+        equipesArray.forEach(eq => {
             const historico = historicoMaterialPorEquipe[eq];
 
             // Agrupar por dimensão para detectar mudanças
@@ -272,7 +284,7 @@ export default function Produtividade() {
         // Recalcular totais de peças
         producaoMesclada.forEach(row => {
             let total = 0;
-            EQUIPES_NUMS.forEach(eq => {
+            equipesArray.forEach(eq => {
                 const val = row[`equipe${eq}`];
                 if (val) total += val;
             });
@@ -280,14 +292,16 @@ export default function Produtividade() {
         });
 
         // Calcular M³ somando os totais de cada folha individual
+        const equipesArray = turnoBase === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
         const m3PorEquipe = {};
-        EQUIPES_NUMS.forEach(eq => {
+        equipesArray.forEach(eq => {
             m3PorEquipe[eq] = 0;
         });
 
         folhasParaMesclar.forEach(folha => {
             // Para cada equipe, calcular o M³ dessa folha
-            EQUIPES_NUMS.forEach(eqNum => {
+            const folhaEquipes = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+            folhaEquipes.forEach(eqNum => {
                 const config = folha.equipes?.find(e => e.numero === eqNum) || {};
                 const totalPecas = folha.producao.reduce((acc, row) => {
                     const val = row[`equipe${eqNum}`];
@@ -481,8 +495,9 @@ export default function Produtividade() {
                                             if (confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto e será gerada a folha de colagem.')) {
                                                 // Gerar folha de colagem considerando mudanças de material
                                                 const itensAgrupados = {};
+                                                const equipesArray = folhaAtual.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
 
-                                                EQUIPES_NUMS.forEach(eqNum => {
+                                                equipesArray.forEach(eqNum => {
                                                     const config = equipes.find(e => e.numero === eqNum);
 
                                                     // Mapear materiais usados por esta equipe ao longo do dia

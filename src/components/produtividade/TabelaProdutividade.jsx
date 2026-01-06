@@ -9,9 +9,6 @@ import {
 } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 
-const HORAS = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
-const EQUIPES = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
-
 export default function TabelaProdutividade({ 
     producao, 
     equipes,
@@ -20,6 +17,9 @@ export default function TabelaProdutividade({
     readOnly = false,
     totalM3Fixo = null
 }) {
+    // Detectar horas e equipes do array de produção
+    const HORAS = producao.map(row => row.hora);
+    const EQUIPES = equipes.map(eq => eq.numero);
     const [editandoEquipe, setEditandoEquipe] = useState(null);
     const [editandoProduto, setEditandoProduto] = useState(null);
     const [dimensaoTemp, setDimensaoTemp] = useState({ espessura: '', largura: '', comprimento: '' });
