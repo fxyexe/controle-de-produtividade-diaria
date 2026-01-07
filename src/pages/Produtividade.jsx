@@ -321,6 +321,31 @@ export default function Produtividade() {
 
         const totalM3Somado = Object.values(m3PorEquipe).reduce((acc, val) => acc + val, 0);
 
+        // Mesclar pedidos - agrupar por material+contrato e somar totais
+        const pedidosMesclados = [];
+        const pedidosMap = new Map();
+
+        folhasParaMesclar.forEach(folha => {
+            if (folha.pedidos && Array.isArray(folha.pedidos)) {
+                folha.pedidos.forEach(pedido => {
+                    const chave = `${pedido.espessura}_${pedido.dimensao}_${pedido.contrato}_${pedido.qualidade}`;
+                    
+                    if (pedidosMap.has(chave)) {
+                        // Se já existe, manter o maior total_pedido (assumindo que é o mesmo pedido)
+                        const existente = pedidosMap.get(chave);
+                        if (pedido.total_pedido > existente.total_pedido) {
+                            existente.total_pedido = pedido.total_pedido;
+                        }
+                    } else {
+                        // Novo pedido
+                        pedidosMap.set(chave, { ...pedido });
+                    }
+                });
+            }
+        });
+
+        pedidosMesclados.push(...pedidosMap.values());
+
         // Criar descrição combinada
         const descricoes = folhasParaMesclar.map(f => f.descricao || `Folha ${f.numero_folha}`).join(' + ');
         const obs = folhasParaMesclar.map(f => f.observacoes).filter(Boolean).join('\n---\n');
@@ -339,7 +364,8 @@ export default function Produtividade() {
             qualidade: folhasParaMesclar[0]?.qualidade || '',
             contrato: folhasParaMesclar[0]?.contrato || '',
             status: 'em_andamento',
-            totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe }
+            totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe },
+            pedidos: pedidosMesclados
         });
 
         queryClient.invalidateQueries(['folhas-hoje']);
