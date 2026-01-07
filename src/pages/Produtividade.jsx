@@ -24,6 +24,7 @@ import TabelaProdutividade from "@/components/produtividade/TabelaProdutividade"
 import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
 import RodapeFolha from "@/components/produtividade/RodapeFolha";
 import ResumoProducaoPorEquipe from "@/components/produtividade/ResumoProducaoPorEquipe";
+import ControlePedidos from "@/components/produtividade/ControlePedidos";
 
 const HORAS_DIA = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 const HORAS_NOITE = ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00'];
@@ -74,6 +75,7 @@ export default function Produtividade() {
     
     const [showMesclarDialog, setShowMesclarDialog] = useState(false);
     const [folhasSelecionadas, setFolhasSelecionadas] = useState([]);
+    const [pedidos, setPedidos] = useState([]);
 
     const { data: folhasHoje = [], isLoading } = useQuery({
         queryKey: ['folhas-hoje', hoje],
@@ -100,6 +102,7 @@ export default function Produtividade() {
         setQualidade(folha.qualidade || '');
         setContrato(folha.contrato || '');
         setTotalM3Mesclado(folha.totalM3Mesclado || null);
+        setPedidos(folha.pedidos || []);
         setHasChanges(false);
     };
 
@@ -114,7 +117,8 @@ export default function Produtividade() {
                 equipes: criarEquipesVazias(turno),
                 capa: '', retalho: '', observacoes: '',
                 status: 'em_andamento',
-                turno: turno
+                turno: turno,
+                pedidos: []
             });
             return novaFolha;
         },
@@ -140,7 +144,8 @@ export default function Produtividade() {
                 observacoes, 
                 qualidade, 
                 contrato, 
-                totalM3Mesclado
+                totalM3Mesclado,
+                pedidos
             });
         },
         onSuccess: () => {
@@ -362,6 +367,11 @@ export default function Produtividade() {
         if (campo === 'observacoes') setObservacoes(valor);
         if (campo === 'qualidade') setQualidade(valor);
         if (campo === 'contrato') setContrato(valor);
+        setHasChanges(true);
+    };
+
+    const handleUpdatePedidos = (novosPedidos) => {
+        setPedidos(novosPedidos);
         setHasChanges(true);
     };
 
@@ -593,7 +603,8 @@ export default function Produtividade() {
                                                     observacoes,
                                                     qualidade,
                                                     contrato,
-                                                    totalM3Mesclado
+                                                    totalM3Mesclado,
+                                                    pedidos
                                                 });
                                                 queryClient.invalidateQueries(['folhas-hoje']);
                                                 setFolhaAtual(null);
@@ -670,6 +681,13 @@ export default function Produtividade() {
                             </div>
 
                             <ResumoProducaoPorEquipe producao={producao} equipes={equipes} />
+
+                            <ControlePedidos 
+                                pedidos={pedidos}
+                                onUpdatePedidos={handleUpdatePedidos}
+                                producao={producao}
+                                equipes={equipes}
+                            />
                         </div>
                     </>
                 ) : (
