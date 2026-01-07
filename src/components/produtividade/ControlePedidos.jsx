@@ -193,12 +193,21 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                         <div key={idx} className="border border-slate-300 rounded-lg overflow-hidden">
                             {/* Cabeçalho do Material */}
                             <div className="bg-gradient-to-r from-blue-50 to-slate-50 p-3 border-b border-slate-300">
-                                <h4 className="font-bold text-slate-800">
-                                    {material.espessura}x{material.dimensao}
-                                </h4>
-                                <div className="text-xs text-slate-600 mt-1">
-                                    {material.qualidade && <div>{material.qualidade}</div>}
-                                    {material.contrato && <div>Contrato: {material.contrato}</div>}
+                                <div className="flex items-start justify-between">
+                                    <div>
+                                        <h4 className="font-bold text-slate-800">
+                                            {material.espessura}x{material.dimensao}
+                                        </h4>
+                                        <div className="text-xs text-slate-600 mt-1">
+                                            {material.qualidade && <div>{material.qualidade}</div>}
+                                            {material.contrato && <div>Contrato: {material.contrato}</div>}
+                                        </div>
+                                    </div>
+                                    {totalPedido > 0 && produzidoTotal > totalPedido && (
+                                        <div className="bg-red-100 border border-red-300 rounded px-2 py-1">
+                                            <p className="text-xs font-semibold text-red-700">⚠️ QUANTIDADE ULTRAPASSADA</p>
+                                        </div>
+                                    )}
                                 </div>
                                 
                                 {/* Resumo Compacto */}
@@ -218,7 +227,7 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                         <p className="text-base font-bold text-green-600 mt-1">{produzidoTotal}</p>
                                     </div>
                                     <div className="bg-white rounded p-2 border border-slate-200">
-                                        <p className="text-[10px] text-slate-500">Faltante</p>
+                                        <p className="text-[10px] text-slate-500">Restante</p>
                                         <p className="text-base font-bold text-orange-600 mt-1">{faltante}</p>
                                     </div>
                                     <div className="bg-white rounded p-2 border border-slate-200">
@@ -247,7 +256,7 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                                 <th className="px-2 py-1 text-left font-semibold text-slate-700">Hora</th>
                                                 <th className="px-2 py-1 text-center font-semibold text-slate-700">Prod.</th>
                                                 <th className="px-2 py-1 text-center font-semibold text-slate-700">Total</th>
-                                                <th className="px-2 py-1 text-center font-semibold text-slate-700">Falta</th>
+                                                <th className="px-2 py-1 text-center font-semibold text-slate-700">Restante</th>
                                             </tr>
                                         </thead>
                                         <tbody>
