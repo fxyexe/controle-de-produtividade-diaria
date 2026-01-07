@@ -192,6 +192,24 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                     // Detectar o horário que começou a exceder
                     const horarioExcedido = detalhePorHora.find(linha => linha.acumulado > totalPedido)?.hora;
 
+                    // Calcular previsão de conclusão
+                    const horasComProducao = detalhePorHora.filter(linha => linha.produzido > 0);
+                    const mediaPorHora = horasComProducao.length > 0 
+                        ? horasComProducao.reduce((acc, linha) => acc + linha.produzido, 0) / horasComProducao.length 
+                        : 0;
+
+                    let previsaoConclusao = null;
+                    if (totalPedido > 0 && faltante > 0 && mediaPorHora > 0) {
+                        const horasFaltantes = Math.ceil(faltante / mediaPorHora);
+                        const ultimaHoraProducao = horasComProducao.length > 0 ? horasComProducao[horasComProducao.length - 1].hora : null;
+
+                        if (ultimaHoraProducao) {
+                            const [h, m] = ultimaHoraProducao.split(':').map(Number);
+                            const horaPrevisao = h + horasFaltantes;
+                            previsaoConclusao = `${String(horaPrevisao).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+                        }
+                    }
+
                     return (
                         <div key={idx} className="border border-slate-300 rounded-lg overflow-hidden">
                             {/* Cabeçalho do Material */}
@@ -250,6 +268,18 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                             className="bg-gradient-to-r from-green-500 to-green-600 h-full transition-all duration-300"
                                             style={{ width: `${Math.min(100, porcentagem)}%` }}
                                         />
+                                    </div>
+                                )}
+
+                                {/* Previsão de Conclusão */}
+                                {previsaoConclusao && faltante > 0 && (
+                                    <div className="mt-2 bg-blue-50 border border-blue-200 rounded-lg p-2">
+                                        <p className="text-[10px] text-blue-600 font-semibold">
+                                            📊 Produção média: {mediaPorHora.toFixed(0)} peças/hora
+                                        </p>
+                                        <p className="text-xs text-blue-700 font-bold mt-1">
+                                            ⏰ Previsão de conclusão: {previsaoConclusao}
+                                        </p>
                                     </div>
                                 )}
                             </div>
