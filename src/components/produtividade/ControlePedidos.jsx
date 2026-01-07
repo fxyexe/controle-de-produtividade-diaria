@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
+import { addHours, format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
-export default function ControlePedidos({ pedidos = [], onUpdatePedidos, producao, equipes }) {
+export default function ControlePedidos({ pedidos = [], onUpdatePedidos, producao, equipes, dataFolha }) {
     // Detectar automaticamente materiais únicos das equipes E das mudanças
     const detectarMateriais = () => {
         const materiaisUnicos = new Map();
@@ -199,14 +201,19 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                         : 0;
 
                     let previsaoConclusao = null;
-                    if (totalPedido > 0 && faltante > 0 && mediaPorHora > 0) {
+                    let dataHoraConclusao = null;
+                    if (totalPedido > 0 && faltante > 0 && mediaPorHora > 0 && dataFolha) {
                         const horasFaltantes = Math.ceil(faltante / mediaPorHora);
                         const ultimaHoraProducao = horasComProducao.length > 0 ? horasComProducao[horasComProducao.length - 1].hora : null;
 
                         if (ultimaHoraProducao) {
+                            // Criar data/hora base a partir da data da folha e última hora de produção
                             const [h, m] = ultimaHoraProducao.split(':').map(Number);
-                            const horaPrevisao = h + horasFaltantes;
-                            previsaoConclusao = `${String(horaPrevisao).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+                            const dataBase = new Date(dataFolha + 'T' + ultimaHoraProducao);
+
+                            // Adicionar as horas faltantes
+                            dataHoraConclusao = addHours(dataBase, horasFaltantes);
+                            previsaoConclusao = format(dataHoraConclusao, "dd/MM/yyyy 'às' HH:mm", { locale: ptBR });
                         }
                     }
 

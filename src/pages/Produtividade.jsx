@@ -713,6 +713,7 @@ export default function Produtividade() {
                                 onUpdatePedidos={handleUpdatePedidos}
                                 producao={producao}
                                 equipes={equipes}
+                                dataFolha={folhaAtual.data}
                             />
                         </div>
                     </>
