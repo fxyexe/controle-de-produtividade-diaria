@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
-import { addHours, format } from "date-fns";
+import { addHours, format, parseISO, getDay, differenceInMinutes } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export default function ControlePedidos({ pedidos = [], onUpdatePedidos, producao, equipes, dataFolha }) {
@@ -202,6 +202,9 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
 
                     let previsaoConclusao = null;
                     let dataHoraConclusao = null;
+                    let turnoPrevisao = null;
+                    let horasExtras = 0;
+
                     if (totalPedido > 0 && faltante > 0 && mediaPorHora > 0 && dataFolha) {
                         const horasFaltantes = Math.ceil(faltante / mediaPorHora);
                         const ultimaHoraProducao = horasComProducao.length > 0 ? horasComProducao[horasComProducao.length - 1].hora : null;
@@ -214,6 +217,38 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                             // Adicionar as horas faltantes
                             dataHoraConclusao = addHours(dataBase, horasFaltantes);
                             previsaoConclusao = format(dataHoraConclusao, "dd/MM/yyyy 'às' HH:mm", { locale: ptBR });
+
+                            // Detectar dia da semana (0=domingo, 1=segunda, 5=sexta, 6=sábado)
+                            const diaSemana = getDay(parseISO(dataFolha));
+                            const isSexta = diaSemana === 5;
+
+                            // Definir horários de fim de turno
+                            const fimTurnoDia = isSexta ? 16 : 17;
+                            const fimTurnoNoite = isSexta ? 0.63 : 2.63; // 00:38 ou 02:38
+
+                            // Determinar turno de conclusão
+                            const horaConclusao = dataHoraConclusao.getHours() + (dataHoraConclusao.getMinutes() / 60);
+
+                            if (horaConclusao >= 7 && horaConclusao < fimTurnoDia) {
+                                turnoPrevisao = 'Dia';
+                                // Verificar horas extras
+                                if (horaConclusao > fimTurnoDia) {
+                                    const fimTurnoDiaDate = new Date(dataFolha + `T${fimTurnoDia}:00:00`);
+                                    horasExtras = differenceInMinutes(dataHoraConclusao, fimTurnoDiaDate) / 60;
+                                }
+                            } else if (horaConclusao >= fimTurnoDia || horaConclusao < fimTurnoNoite) {
+                                turnoPrevisao = 'Noite';
+                                // Verificar horas extras (noite vai até 02:38 ou 00:38)
+                                const horaLimite = isSexta ? 0.63 : 2.63;
+                                if (horaConclusao > horaLimite && horaConclusao < 7) {
+                                    const [limiteH, limiteM] = isSexta ? [0, 38] : [2, 38];
+                                    let fimTurnoNoiteDate = new Date(dataFolha + `T${String(limiteH).padStart(2, '0')}:${limiteM}:00`);
+                                    if (limiteH < 7) fimTurnoNoiteDate = addHours(fimTurnoNoiteDate, 24); // próximo dia
+                                    horasExtras = differenceInMinutes(dataHoraConclusao, fimTurnoNoiteDate) / 60;
+                                }
+                            }
+
+                            horasExtras = Math.max(0, horasExtras);
                         }
                     }
 
@@ -287,6 +322,16 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                         <p className="text-xs text-blue-700 font-bold mt-1">
                                             ⏰ Previsão de conclusão: {previsaoConclusao}
                                         </p>
+                                        {turnoPrevisao && (
+                                            <p className="text-xs text-blue-600 font-semibold mt-1">
+                                                🌓 Turno: {turnoPrevisao}
+                                            </p>
+                                        )}
+                                        {horasExtras > 0 && (
+                                            <p className="text-xs text-orange-600 font-bold mt-1">
+                                                ⚠️ Hora extra necessária: {horasExtras.toFixed(1)}h
+                                            </p>
+                                        )}
                                     </div>
                                 )}
                             </div>
