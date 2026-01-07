@@ -206,6 +206,7 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                     {totalPedido > 0 && produzidoTotal > totalPedido && (
                                         <div className="bg-red-100 border border-red-300 rounded px-2 py-1">
                                             <p className="text-xs font-semibold text-red-700">⚠️ QUANTIDADE ULTRAPASSADA</p>
+                                            <p className="text-[10px] text-red-600 mt-0.5">+{produzidoTotal - totalPedido} peças excedentes</p>
                                         </div>
                                     )}
                                 </div>
