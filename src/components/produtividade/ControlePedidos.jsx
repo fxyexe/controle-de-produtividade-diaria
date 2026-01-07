@@ -189,6 +189,9 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                     const porcentagem = totalPedido > 0 ? ((produzidoTotal / totalPedido) * 100).toFixed(1) : 0;
                     const detalhePorHora = totalPedido > 0 ? calcularProduzidoPorHora(material, totalPedido) : [];
 
+                    // Detectar o horário que começou a exceder
+                    const horarioExcedido = detalhePorHora.find(linha => linha.acumulado > totalPedido)?.hora;
+
                     return (
                         <div key={idx} className="border border-slate-300 rounded-lg overflow-hidden">
                             {/* Cabeçalho do Material */}
@@ -207,6 +210,9 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                         <div className="bg-red-100 border border-red-300 rounded px-2 py-1">
                                             <p className="text-xs font-semibold text-red-700">⚠️ QUANTIDADE ULTRAPASSADA</p>
                                             <p className="text-[10px] text-red-600 mt-0.5">+{produzidoTotal - totalPedido} peças excedentes</p>
+                                            {horarioExcedido && (
+                                                <p className="text-[10px] text-red-600">Excedeu às {horarioExcedido}</p>
+                                            )}
                                         </div>
                                     )}
                                 </div>
