@@ -1,28 +1,41 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 
 export default function ControlePedidos({ pedidos = [], onUpdatePedidos, producao, equipes }) {
-    const [novoPedido, setNovoPedido] = useState({
-        dimensao: '',
-        qualidade: '',
-        contrato: '',
-        total_pedido: ''
-    });
-    const [mostrarForm, setMostrarForm] = useState(false);
+    // Detectar automaticamente materiais únicos das equipes
+    const detectarMateriais = () => {
+        const materiaisUnicos = new Map();
+        
+        equipes.forEach(eq => {
+            if (eq.espessura_mm && eq.dimensao) {
+                const chave = `${eq.espessura_mm}x${eq.dimensao}_${eq.contrato || ''}_${eq.qualidade || ''}`;
+                
+                if (!materiaisUnicos.has(chave)) {
+                    materiaisUnicos.set(chave, {
+                        espessura: eq.espessura_mm,
+                        dimensao: eq.dimensao,
+                        qualidade: eq.qualidade || '',
+                        contrato: eq.contrato || ''
+                    });
+                }
+            }
+        });
+        
+        return Array.from(materiaisUnicos.values());
+    };
 
     // Calcular quanto foi produzido de cada material
-    const calcularProduzido = (dimensao, espessura) => {
+    const calcularProduzido = (material) => {
         let totalProduzido = 0;
         
         equipes.forEach(eq => {
-            const config = eq;
-            const materialEquipe = `${config.espessura_mm}x${config.dimensao}`;
-            const materialPedido = `${espessura}x${dimensao}`;
+            const matchDimensao = eq.espessura_mm === material.espessura && eq.dimensao === material.dimensao;
+            const matchQualidade = eq.qualidade === material.qualidade || (!eq.qualidade && !material.qualidade);
+            const matchContrato = eq.contrato === material.contrato || (!eq.contrato && !material.contrato);
             
-            if (materialEquipe === materialPedido) {
-                // Somar tudo que essa equipe produziu
+            if (matchDimensao && matchQualidade && matchContrato) {
                 producao.forEach(row => {
                     const qtd = row[`equipe${eq.numero}`] || 0;
                     totalProduzido += qtd;
@@ -33,31 +46,37 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
         return totalProduzido;
     };
 
-    const adicionarPedido = () => {
-        if (!novoPedido.dimensao || !novoPedido.total_pedido) return;
-        
-        const [espessura, ...resto] = novoPedido.dimensao.split('x');
-        const larguraComprimento = resto.join('x');
-        
-        const pedido = {
-            id: Date.now(),
-            espessura: parseInt(espessura),
-            dimensao: larguraComprimento,
-            qualidade: novoPedido.qualidade,
-            contrato: novoPedido.contrato,
-            total_pedido: parseInt(novoPedido.total_pedido)
-        };
-        
-        onUpdatePedidos([...pedidos, pedido]);
-        setNovoPedido({ dimensao: '', qualidade: '', contrato: '', total_pedido: '' });
-        setMostrarForm(false);
+    const getPedidoParaMaterial = (material) => {
+        return pedidos.find(p => 
+            p.espessura === material.espessura &&
+            p.dimensao === material.dimensao &&
+            p.qualidade === material.qualidade &&
+            p.contrato === material.contrato
+        );
     };
 
-    const removerPedido = (id) => {
-        onUpdatePedidos(pedidos.filter(p => p.id !== id));
+    const atualizarTotalPedido = (material, totalPedido) => {
+        const pedidoExistente = getPedidoParaMaterial(material);
+        
+        if (pedidoExistente) {
+            const novosPedidos = pedidos.map(p => 
+                p === pedidoExistente ? { ...p, total_pedido: parseInt(totalPedido) || 0 } : p
+            );
+            onUpdatePedidos(novosPedidos);
+        } else {
+            const novoPedido = {
+                id: Date.now(),
+                espessura: material.espessura,
+                dimensao: material.dimensao,
+                qualidade: material.qualidade,
+                contrato: material.contrato,
+                total_pedido: parseInt(totalPedido) || 0
+            };
+            onUpdatePedidos([...pedidos, novoPedido]);
+        }
     };
 
-    const calcularProduzidoPorHora = (pedido) => {
+    const calcularProduzidoPorHora = (material, totalPedido) => {
         const resultado = [];
         let acumulado = 0;
         
@@ -65,18 +84,18 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
             let produzidoNaHora = 0;
             
             equipes.forEach(eq => {
-                const config = eq;
-                const materialEquipe = `${config.espessura_mm}x${config.dimensao}`;
-                const materialPedido = `${pedido.espessura}x${pedido.dimensao}`;
+                const matchDimensao = eq.espessura_mm === material.espessura && eq.dimensao === material.dimensao;
+                const matchQualidade = eq.qualidade === material.qualidade || (!eq.qualidade && !material.qualidade);
+                const matchContrato = eq.contrato === material.contrato || (!eq.contrato && !material.contrato);
                 
-                if (materialEquipe === materialPedido) {
+                if (matchDimensao && matchQualidade && matchContrato) {
                     const qtd = row[`equipe${eq.numero}`] || 0;
                     produzidoNaHora += qtd;
                 }
             });
             
             acumulado += produzidoNaHora;
-            const faltante = pedido.total_pedido - acumulado;
+            const faltante = totalPedido - acumulado;
             
             if (produzidoNaHora > 0 || idx === 0) {
                 resultado.push({
@@ -91,90 +110,51 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
         return resultado;
     };
 
+    const materiaisDetectados = detectarMateriais();
+
     return (
         <div className="mt-6 bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
+            <div className="mb-4">
                 <h3 className="text-lg font-bold text-slate-800">📋 Controle de Pedidos</h3>
-                <Button 
-                    size="sm" 
-                    onClick={() => setMostrarForm(!mostrarForm)}
-                    className="bg-blue-600 hover:bg-blue-700"
-                >
-                    <Plus className="w-4 h-4 mr-1" /> Novo Pedido
-                </Button>
+                <p className="text-xs text-slate-500 mt-1">Configure os materiais nas equipes acima e informe o total do pedido abaixo</p>
             </div>
 
-            {mostrarForm && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                        <Input
-                            placeholder="Dimensão (ex: 20x1250x2500)"
-                            value={novoPedido.dimensao}
-                            onChange={(e) => setNovoPedido({...novoPedido, dimensao: e.target.value})}
-                            className="bg-white"
-                        />
-                        <Input
-                            placeholder="Qualidade (ex: C+C)"
-                            value={novoPedido.qualidade}
-                            onChange={(e) => setNovoPedido({...novoPedido, qualidade: e.target.value})}
-                            className="bg-white"
-                        />
-                        <Input
-                            placeholder="Contrato (ex: 3433)"
-                            value={novoPedido.contrato}
-                            onChange={(e) => setNovoPedido({...novoPedido, contrato: e.target.value})}
-                            className="bg-white"
-                        />
-                        <Input
-                            type="number"
-                            placeholder="Total do Pedido"
-                            value={novoPedido.total_pedido}
-                            onChange={(e) => setNovoPedido({...novoPedido, total_pedido: e.target.value})}
-                            className="bg-white"
-                        />
-                        <Button onClick={adicionarPedido} className="bg-green-600 hover:bg-green-700">
-                            Adicionar
-                        </Button>
-                    </div>
-                </div>
-            )}
-
             <div className="space-y-6">
-                {pedidos.map(pedido => {
-                    const produzidoTotal = calcularProduzido(pedido.dimensao, pedido.espessura);
-                    const faltante = Math.max(0, pedido.total_pedido - produzidoTotal);
-                    const porcentagem = ((produzidoTotal / pedido.total_pedido) * 100).toFixed(1);
-                    const detalhePorHora = calcularProduzidoPorHora(pedido);
+                {materiaisDetectados.map((material, idx) => {
+                    const pedido = getPedidoParaMaterial(material);
+                    const totalPedido = pedido?.total_pedido || 0;
+                    const produzidoTotal = calcularProduzido(material);
+                    const faltante = Math.max(0, totalPedido - produzidoTotal);
+                    const porcentagem = totalPedido > 0 ? ((produzidoTotal / totalPedido) * 100).toFixed(1) : 0;
+                    const detalhePorHora = totalPedido > 0 ? calcularProduzidoPorHora(material, totalPedido) : [];
 
                     return (
-                        <div key={pedido.id} className="border border-slate-300 rounded-lg overflow-hidden">
-                            {/* Cabeçalho do Pedido */}
-                            <div className="bg-gradient-to-r from-slate-100 to-slate-50 p-4 border-b border-slate-300">
+                        <div key={idx} className="border border-slate-300 rounded-lg overflow-hidden">
+                            {/* Cabeçalho do Material */}
+                            <div className="bg-gradient-to-r from-blue-50 to-slate-50 p-4 border-b border-slate-300">
                                 <div className="flex items-start justify-between">
                                     <div>
                                         <h4 className="font-bold text-slate-800 text-lg">
-                                            {pedido.espessura}x{pedido.dimensao}
+                                            {material.espessura}x{material.dimensao}
                                         </h4>
                                         <div className="flex gap-4 mt-1 text-sm text-slate-600">
-                                            {pedido.qualidade && <span>Qualidade: {pedido.qualidade}</span>}
-                                            {pedido.contrato && <span>Contrato: {pedido.contrato}</span>}
+                                            {material.qualidade && <span>Qualidade: {material.qualidade}</span>}
+                                            {material.contrato && <span>Contrato: {material.contrato}</span>}
                                         </div>
                                     </div>
-                                    <Button 
-                                        variant="ghost" 
-                                        size="sm"
-                                        onClick={() => removerPedido(pedido.id)}
-                                        className="text-red-600 hover:bg-red-50"
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                    </Button>
                                 </div>
                                 
-                                {/* Resumo */}
+                                {/* Input Total Pedido + Resumo */}
                                 <div className="grid grid-cols-4 gap-3 mt-4">
-                                    <div className="bg-white rounded-lg p-3 border border-slate-200">
-                                        <p className="text-xs text-slate-500 mb-1">Total Pedido</p>
-                                        <p className="text-xl font-bold text-blue-600">{pedido.total_pedido}</p>
+                                    <div className="bg-white rounded-lg p-3 border-2 border-blue-300">
+                                        <p className="text-xs text-slate-500 mb-1 font-semibold">Total do Pedido</p>
+                                        <Input
+                                            type="number"
+                                            value={totalPedido || ''}
+                                            onChange={(e) => atualizarTotalPedido(material, e.target.value)}
+                                            placeholder="0"
+                                            className="h-8 text-lg font-bold text-blue-600 border-none p-0"
+                                        />
                                     </div>
                                     <div className="bg-white rounded-lg p-3 border border-slate-200">
                                         <p className="text-xs text-slate-500 mb-1">Produzido</p>
@@ -191,12 +171,14 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                 </div>
 
                                 {/* Barra de Progresso */}
-                                <div className="mt-3 bg-slate-200 rounded-full h-3 overflow-hidden">
-                                    <div 
-                                        className="bg-gradient-to-r from-green-500 to-green-600 h-full transition-all duration-300"
-                                        style={{ width: `${Math.min(100, porcentagem)}%` }}
-                                    />
-                                </div>
+                                {totalPedido > 0 && (
+                                    <div className="mt-3 bg-slate-200 rounded-full h-3 overflow-hidden">
+                                        <div 
+                                            className="bg-gradient-to-r from-green-500 to-green-600 h-full transition-all duration-300"
+                                            style={{ width: `${Math.min(100, porcentagem)}%` }}
+                                        />
+                                    </div>
+                                )}
                             </div>
 
                             {/* Tabela por Hora */}
@@ -234,9 +216,9 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                     );
                 })}
 
-                {pedidos.length === 0 && !mostrarForm && (
+                {materiaisDetectados.length === 0 && (
                     <div className="text-center py-8 text-slate-500">
-                        <p>Nenhum pedido cadastrado. Clique em "Novo Pedido" para começar.</p>
+                        <p>Configure as dimensões e produtos das equipes acima para ver o controle de pedidos.</p>
                     </div>
                 )}
             </div>
