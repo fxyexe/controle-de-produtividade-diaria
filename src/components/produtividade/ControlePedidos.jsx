@@ -80,7 +80,7 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
         const resultado = [];
         let acumulado = 0;
         
-        producao.forEach((row, idx) => {
+        producao.forEach((row) => {
             let produzidoNaHora = 0;
             
             equipes.forEach(eq => {
@@ -97,14 +97,12 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
             acumulado += produzidoNaHora;
             const faltante = totalPedido - acumulado;
             
-            if (produzidoNaHora > 0 || idx === 0) {
-                resultado.push({
-                    hora: row.hora,
-                    produzido: produzidoNaHora,
-                    acumulado: acumulado,
-                    faltante: Math.max(0, faltante)
-                });
-            }
+            resultado.push({
+                hora: row.hora,
+                produzido: produzidoNaHora,
+                acumulado: acumulado,
+                faltante: Math.max(0, faltante)
+            });
         });
         
         return resultado;
@@ -182,7 +180,7 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                             </div>
 
                             {/* Tabela por Hora */}
-                            {detalhePorHora.length > 0 && (
+                            {totalPedido > 0 && (
                                 <div className="p-4">
                                     <table className="w-full text-sm">
                                         <thead>
@@ -196,9 +194,9 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                         <tbody>
                                             {detalhePorHora.map((linha, idx) => (
                                                 <tr key={idx} className="border-b border-slate-200 hover:bg-slate-50">
-                                                    <td className="px-3 py-2 font-medium text-slate-700">{linha.hora}</td>
+                                                    <td className="px-3 py-2 font-medium text-slate-700 bg-slate-50">{linha.hora}</td>
                                                     <td className="px-3 py-2 text-center text-blue-600 font-semibold">
-                                                        {linha.produzido > 0 ? `+${linha.produzido}` : '-'}
+                                                        {linha.produzido > 0 ? linha.produzido : '-'}
                                                     </td>
                                                     <td className="px-3 py-2 text-center text-green-600 font-semibold">
                                                         {linha.acumulado}
