@@ -4,10 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 
 export default function ControlePedidos({ pedidos = [], onUpdatePedidos, producao, equipes }) {
-    // Detectar automaticamente materiais únicos das equipes
+    // Detectar automaticamente materiais únicos das equipes E das mudanças
     const detectarMateriais = () => {
         const materiaisUnicos = new Map();
         
+        // Materiais das equipes
         equipes.forEach(eq => {
             if (eq.espessura_mm && eq.dimensao) {
                 const chave = `${eq.espessura_mm}x${eq.dimensao}_${eq.contrato || ''}_${eq.qualidade || ''}`;
@@ -23,24 +24,63 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
             }
         });
         
+        // Materiais das mudanças marcadas
+        producao.forEach(row => {
+            if (row.mudancasEquipes) {
+                Object.values(row.mudancasEquipes).forEach(mudanca => {
+                    if (mudanca.espessura && mudanca.dimensao) {
+                        const chave = `${mudanca.espessura}x${mudanca.dimensao}_${mudanca.contrato || ''}_${mudanca.qualidade || ''}`;
+                        
+                        if (!materiaisUnicos.has(chave)) {
+                            materiaisUnicos.set(chave, {
+                                espessura: mudanca.espessura,
+                                dimensao: mudanca.dimensao,
+                                qualidade: mudanca.qualidade || '',
+                                contrato: mudanca.contrato || ''
+                            });
+                        }
+                    }
+                });
+            }
+        });
+        
         return Array.from(materiaisUnicos.values());
     };
 
-    // Calcular quanto foi produzido de cada material
+    // Calcular quanto foi produzido de cada material (considerando mudanças)
     const calcularProduzido = (material) => {
         let totalProduzido = 0;
         
         equipes.forEach(eq => {
-            const matchDimensao = eq.espessura_mm === material.espessura && eq.dimensao === material.dimensao;
-            const matchQualidade = eq.qualidade === material.qualidade || (!eq.qualidade && !material.qualidade);
-            const matchContrato = eq.contrato === material.contrato || (!eq.contrato && !material.contrato);
+            let materialAtual = {
+                espessura: eq.espessura_mm,
+                dimensao: eq.dimensao,
+                qualidade: eq.qualidade || '',
+                contrato: eq.contrato || ''
+            };
             
-            if (matchDimensao && matchQualidade && matchContrato) {
-                producao.forEach(row => {
+            producao.forEach(row => {
+                // Verificar se há mudança nesta hora
+                if (row.mudancasEquipes && row.mudancasEquipes[eq.numero]) {
+                    const mudanca = row.mudancasEquipes[eq.numero];
+                    materialAtual = {
+                        espessura: mudanca.espessura,
+                        dimensao: mudanca.dimensao,
+                        qualidade: mudanca.qualidade || '',
+                        contrato: mudanca.contrato || ''
+                    };
+                }
+                
+                // Verificar se o material atual corresponde ao material buscado
+                const matchDimensao = materialAtual.espessura === material.espessura && materialAtual.dimensao === material.dimensao;
+                const matchQualidade = materialAtual.qualidade === material.qualidade || (!materialAtual.qualidade && !material.qualidade);
+                const matchContrato = materialAtual.contrato === material.contrato || (!materialAtual.contrato && !material.contrato);
+                
+                if (matchDimensao && matchQualidade && matchContrato) {
                     const qtd = row[`equipe${eq.numero}`] || 0;
                     totalProduzido += qtd;
-                });
-            }
+                }
+            });
         });
         
         return totalProduzido;
@@ -80,13 +120,36 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
         const resultado = [];
         let acumulado = 0;
         
+        // Rastrear material de cada equipe ao longo do tempo
+        const materialPorEquipe = {};
+        equipes.forEach(eq => {
+            materialPorEquipe[eq.numero] = {
+                espessura: eq.espessura_mm,
+                dimensao: eq.dimensao,
+                qualidade: eq.qualidade || '',
+                contrato: eq.contrato || ''
+            };
+        });
+        
         producao.forEach((row) => {
             let produzidoNaHora = 0;
             
             equipes.forEach(eq => {
-                const matchDimensao = eq.espessura_mm === material.espessura && eq.dimensao === material.dimensao;
-                const matchQualidade = eq.qualidade === material.qualidade || (!eq.qualidade && !material.qualidade);
-                const matchContrato = eq.contrato === material.contrato || (!eq.contrato && !material.contrato);
+                // Atualizar material se houver mudança
+                if (row.mudancasEquipes && row.mudancasEquipes[eq.numero]) {
+                    const mudanca = row.mudancasEquipes[eq.numero];
+                    materialPorEquipe[eq.numero] = {
+                        espessura: mudanca.espessura,
+                        dimensao: mudanca.dimensao,
+                        qualidade: mudanca.qualidade || '',
+                        contrato: mudanca.contrato || ''
+                    };
+                }
+                
+                const materialAtual = materialPorEquipe[eq.numero];
+                const matchDimensao = materialAtual.espessura === material.espessura && materialAtual.dimensao === material.dimensao;
+                const matchQualidade = materialAtual.qualidade === material.qualidade || (!materialAtual.qualidade && !material.qualidade);
+                const matchContrato = materialAtual.contrato === material.contrato || (!materialAtual.contrato && !material.contrato);
                 
                 if (matchDimensao && matchQualidade && matchContrato) {
                     const qtd = row[`equipe${eq.numero}`] || 0;
@@ -117,7 +180,7 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                 <p className="text-xs text-slate-500 mt-1">Configure os materiais nas equipes acima e informe o total do pedido abaixo</p>
             </div>
 
-            <div className="space-y-6">
+            <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${Math.min(materiaisDetectados.length, 3)}, minmax(0, 1fr))` }}>
                 {materiaisDetectados.map((material, idx) => {
                     const pedido = getPedidoParaMaterial(material);
                     const totalPedido = pedido?.total_pedido || 0;
@@ -129,48 +192,44 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                     return (
                         <div key={idx} className="border border-slate-300 rounded-lg overflow-hidden">
                             {/* Cabeçalho do Material */}
-                            <div className="bg-gradient-to-r from-blue-50 to-slate-50 p-4 border-b border-slate-300">
-                                <div className="flex items-start justify-between">
-                                    <div>
-                                        <h4 className="font-bold text-slate-800 text-lg">
-                                            {material.espessura}x{material.dimensao}
-                                        </h4>
-                                        <div className="flex gap-4 mt-1 text-sm text-slate-600">
-                                            {material.qualidade && <span>Qualidade: {material.qualidade}</span>}
-                                            {material.contrato && <span>Contrato: {material.contrato}</span>}
-                                        </div>
-                                    </div>
+                            <div className="bg-gradient-to-r from-blue-50 to-slate-50 p-3 border-b border-slate-300">
+                                <h4 className="font-bold text-slate-800">
+                                    {material.espessura}x{material.dimensao}
+                                </h4>
+                                <div className="text-xs text-slate-600 mt-1">
+                                    {material.qualidade && <div>{material.qualidade}</div>}
+                                    {material.contrato && <div>Contrato: {material.contrato}</div>}
                                 </div>
                                 
-                                {/* Input Total Pedido + Resumo */}
-                                <div className="grid grid-cols-4 gap-3 mt-4">
-                                    <div className="bg-white rounded-lg p-3 border-2 border-blue-300">
-                                        <p className="text-xs text-slate-500 mb-1 font-semibold">Total do Pedido</p>
+                                {/* Resumo Compacto */}
+                                <div className="grid grid-cols-2 gap-2 mt-3">
+                                    <div className="bg-white rounded p-2 border-2 border-blue-300">
+                                        <p className="text-[10px] text-slate-500 font-semibold">Total Pedido</p>
                                         <Input
                                             type="number"
                                             value={totalPedido || ''}
                                             onChange={(e) => atualizarTotalPedido(material, e.target.value)}
                                             placeholder="0"
-                                            className="h-8 text-lg font-bold text-blue-600 border-none p-0"
+                                            className="h-7 text-base font-bold text-blue-600 border-none p-0 mt-1"
                                         />
                                     </div>
-                                    <div className="bg-white rounded-lg p-3 border border-slate-200">
-                                        <p className="text-xs text-slate-500 mb-1">Produzido</p>
-                                        <p className="text-xl font-bold text-green-600">{produzidoTotal}</p>
+                                    <div className="bg-white rounded p-2 border border-slate-200">
+                                        <p className="text-[10px] text-slate-500">Produzido</p>
+                                        <p className="text-base font-bold text-green-600 mt-1">{produzidoTotal}</p>
                                     </div>
-                                    <div className="bg-white rounded-lg p-3 border border-slate-200">
-                                        <p className="text-xs text-slate-500 mb-1">Faltante</p>
-                                        <p className="text-xl font-bold text-orange-600">{faltante}</p>
+                                    <div className="bg-white rounded p-2 border border-slate-200">
+                                        <p className="text-[10px] text-slate-500">Faltante</p>
+                                        <p className="text-base font-bold text-orange-600 mt-1">{faltante}</p>
                                     </div>
-                                    <div className="bg-white rounded-lg p-3 border border-slate-200">
-                                        <p className="text-xs text-slate-500 mb-1">Progresso</p>
-                                        <p className="text-xl font-bold text-purple-600">{porcentagem}%</p>
+                                    <div className="bg-white rounded p-2 border border-slate-200">
+                                        <p className="text-[10px] text-slate-500">Progresso</p>
+                                        <p className="text-base font-bold text-purple-600 mt-1">{porcentagem}%</p>
                                     </div>
                                 </div>
 
                                 {/* Barra de Progresso */}
                                 {totalPedido > 0 && (
-                                    <div className="mt-3 bg-slate-200 rounded-full h-3 overflow-hidden">
+                                    <div className="mt-2 bg-slate-200 rounded-full h-2 overflow-hidden">
                                         <div 
                                             className="bg-gradient-to-r from-green-500 to-green-600 h-full transition-all duration-300"
                                             style={{ width: `${Math.min(100, porcentagem)}%` }}
@@ -179,29 +238,29 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                 )}
                             </div>
 
-                            {/* Tabela por Hora */}
+                            {/* Tabela por Hora - Compacta */}
                             {totalPedido > 0 && (
-                                <div className="p-4">
-                                    <table className="w-full text-sm">
-                                        <thead>
-                                            <tr className="bg-slate-100 border-b border-slate-300">
-                                                <th className="px-3 py-2 text-left font-semibold text-slate-700">Hora</th>
-                                                <th className="px-3 py-2 text-center font-semibold text-slate-700">Produção</th>
-                                                <th className="px-3 py-2 text-center font-semibold text-slate-700">Produzido</th>
-                                                <th className="px-3 py-2 text-center font-semibold text-slate-700">Faltante</th>
+                                <div className="p-2 max-h-64 overflow-y-auto">
+                                    <table className="w-full text-xs">
+                                        <thead className="sticky top-0 bg-slate-100">
+                                            <tr className="border-b border-slate-300">
+                                                <th className="px-2 py-1 text-left font-semibold text-slate-700">Hora</th>
+                                                <th className="px-2 py-1 text-center font-semibold text-slate-700">Prod.</th>
+                                                <th className="px-2 py-1 text-center font-semibold text-slate-700">Total</th>
+                                                <th className="px-2 py-1 text-center font-semibold text-slate-700">Falta</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {detalhePorHora.map((linha, idx) => (
                                                 <tr key={idx} className="border-b border-slate-200 hover:bg-slate-50">
-                                                    <td className="px-3 py-2 font-medium text-slate-700 bg-slate-50">{linha.hora}</td>
-                                                    <td className="px-3 py-2 text-center text-blue-600 font-semibold">
+                                                    <td className="px-2 py-1 font-medium text-slate-700 bg-slate-50">{linha.hora}</td>
+                                                    <td className="px-2 py-1 text-center text-blue-600 font-semibold">
                                                         {linha.produzido > 0 ? linha.produzido : '-'}
                                                     </td>
-                                                    <td className="px-3 py-2 text-center text-green-600 font-semibold">
+                                                    <td className="px-2 py-1 text-center text-green-600 font-semibold">
                                                         {linha.acumulado}
                                                     </td>
-                                                    <td className="px-3 py-2 text-center text-orange-600 font-semibold">
+                                                    <td className="px-2 py-1 text-center text-orange-600 font-semibold">
                                                         {linha.faltante}
                                                     </td>
                                                 </tr>
@@ -215,7 +274,7 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                 })}
 
                 {materiaisDetectados.length === 0 && (
-                    <div className="text-center py-8 text-slate-500">
+                    <div className="col-span-full text-center py-8 text-slate-500">
                         <p>Configure as dimensões e produtos das equipes acima para ver o controle de pedidos.</p>
                     </div>
                 )}
