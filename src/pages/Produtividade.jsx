@@ -149,6 +149,18 @@ export default function Produtividade() {
             });
         },
         onSuccess: () => {
+            setFolhaAtual({
+                ...folhaAtual,
+                producao,
+                equipes,
+                capa,
+                retalho,
+                observacoes,
+                qualidade,
+                contrato,
+                totalM3Mesclado,
+                pedidos
+            });
             setHasChanges(false);
             queryClient.invalidateQueries(['folhas-hoje']);
             toast.success('Folha salva!');
