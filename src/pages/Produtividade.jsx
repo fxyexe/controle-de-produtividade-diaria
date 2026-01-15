@@ -253,11 +253,11 @@ export default function Produtividade() {
         });
 
         // Para cada equipe, usar a configuração da PRIMEIRA folha (para manter na coluna DIMENSÃO)
-        equipesArray.forEach(eqNum => {
+        equipesArray.forEach((eqNum, idx) => {
             const historico = historicoMaterialPorEquipe[eqNum];
             if (historico.length > 0) {
                 const primeiraConfig = historico[0]; // Usar a primeira, não a última
-                equipesMescladas[parseInt(eqNum) - 1] = {
+                equipesMescladas[idx] = {
                     numero: eqNum,
                     dimensao: primeiraConfig.dimensao,
                     espessura_mm: primeiraConfig.espessura,
