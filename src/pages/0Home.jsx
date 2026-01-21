@@ -21,36 +21,36 @@ export default function Home() {
                     <h1 className="text-white text-2xl font-bold mb-8">Brasnile Industrial LTDA</h1>
                     
                     {/* PCP com texto animado */}
-                    <div className="relative inline-block mb-8 h-32 flex items-center justify-center">
-                        <div className="absolute inset-0 flex items-center justify-center gap-2">
+                    <div className="mb-8 flex flex-col items-center justify-center">
+                        <h2 className="text-white text-6xl font-black tracking-widest mb-4">
+                            PCP
+                        </h2>
+                        <div className="relative h-8 flex items-center justify-center overflow-hidden">
                             <motion.span 
                                 initial={{ opacity: 0, x: 0 }}
-                                animate={{ opacity: 0.3, x: -180 }}
-                                transition={{ duration: 1.5, delay: 0.5 }}
-                                className="text-white text-xl font-light tracking-wide"
+                                animate={{ opacity: 1, x: -200 }}
+                                transition={{ duration: 1.5, delay: 0.3 }}
+                                className="absolute text-white text-xl font-light tracking-wide"
                             >
                                 Planejamento
                             </motion.span>
                             <motion.span 
                                 initial={{ opacity: 0, x: 0 }}
-                                animate={{ opacity: 0.3, x: 0 }}
-                                transition={{ duration: 1.5, delay: 0.5 }}
-                                className="text-white text-xl font-light tracking-wide"
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ duration: 1.5, delay: 0.3 }}
+                                className="absolute text-white text-xl font-light tracking-wide"
                             >
                                 e Controle de
                             </motion.span>
                             <motion.span 
                                 initial={{ opacity: 0, x: 0 }}
-                                animate={{ opacity: 0.3, x: 180 }}
-                                transition={{ duration: 1.5, delay: 0.5 }}
-                                className="text-white text-xl font-light tracking-wide"
+                                animate={{ opacity: 1, x: 200 }}
+                                transition={{ duration: 1.5, delay: 0.3 }}
+                                className="absolute text-white text-xl font-light tracking-wide"
                             >
                                 Produção
                             </motion.span>
                         </div>
-                        <h2 className="relative text-white text-6xl font-black tracking-widest">
-                            PCP
-                        </h2>
                     </div>
                 </div>
 
