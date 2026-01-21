@@ -96,7 +96,7 @@ export default function ProducaoColagem() {
     return (
         <div className="min-h-screen bg-slate-50">
             {/* Header */}
-            <div className="bg-white/90 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-10 print:hidden shadow-sm">
+            <div className="bg-zinc-900/90 backdrop-blur-sm border-b border-zinc-800 sticky top-0 z-10 print:hidden shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <Link to={createPageUrl('Produtividade')}>
@@ -105,13 +105,13 @@ export default function ProducaoColagem() {
                             </Button>
                         </Link>
                         <div>
-                            <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-3">
+                            <h1 className="text-2xl font-bold text-white flex items-center gap-3">
                                 <div className="w-8 h-8 bg-gradient-to-br from-green-600 to-green-700 rounded-lg flex items-center justify-center">
                                     <FileText className="w-4 h-4 text-white" />
                                 </div>
                                 Produção da Colagem
                             </h1>
-                            <p className="text-sm text-slate-500 mt-1">
+                            <p className="text-sm text-zinc-400 mt-1">
                                 {folhas.length} folha(s) de colagem
                             </p>
                         </div>
@@ -136,17 +136,17 @@ export default function ProducaoColagem() {
             <div className="max-w-7xl mx-auto px-4 pb-8 print:hidden">
                 {isLoading ? (
                     <div className="flex items-center justify-center py-12">
-                        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                        <Loader2 className="w-8 h-8 animate-spin text-white" />
                     </div>
                 ) : folhasFiltradas.length === 0 ? (
-                    <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
-                        <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <FileText className="w-8 h-8 text-slate-400" />
+                    <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-12 text-center">
+                        <div className="w-16 h-16 bg-zinc-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <FileText className="w-8 h-8 text-zinc-400" />
                         </div>
-                        <h2 className="text-lg font-semibold text-slate-800 mb-2">
+                        <h2 className="text-lg font-semibold text-white mb-2">
                             Nenhuma folha encontrada
                         </h2>
-                        <p className="text-slate-500">
+                        <p className="text-zinc-400">
                             {busca ? 'Tente outro termo de busca' : 'Ainda não há folhas de colagem'}
                         </p>
                     </div>

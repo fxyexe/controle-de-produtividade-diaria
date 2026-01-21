@@ -69,10 +69,10 @@ export default function Layout({ children, currentPageName }) {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
+        <div className="min-h-screen bg-black">
             {isNavigating && <LoadingScreen />}
             {/* Header profissional */}
-            <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+            <header className="bg-zinc-900/80 backdrop-blur-md border-b border-zinc-800 sticky top-0 z-50 shadow-sm">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-16">
                         {/* Logo e Brand */}
@@ -84,7 +84,7 @@ export default function Layout({ children, currentPageName }) {
                                     className="h-5 object-contain"
                                 />
                                 <div className="hidden sm:block">
-                                    <p className="text-lg font-semibold text-slate-700">Brasnile Industrial LTDA</p>
+                                    <p className="text-lg font-semibold text-white">Brasnile Industrial LTDA</p>
                                 </div>
                             </div>
                         </div>
@@ -100,8 +100,8 @@ export default function Layout({ children, currentPageName }) {
                                         onClick={handleNavClick}
                                         className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                                             item.active
-                                                ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
-                                                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-800'
+                                                ? 'bg-zinc-700 text-white shadow-lg shadow-zinc-700/30'
+                                                : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
                                         }`}
                                     >
                                         <Icon className="w-4 h-4" />
@@ -115,23 +115,23 @@ export default function Layout({ children, currentPageName }) {
                         <div className="flex items-center gap-3">
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" className="flex items-center gap-2 hover:bg-slate-100">
-                                        <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                                    <Button variant="ghost" className="flex items-center gap-2 hover:bg-zinc-800 text-white">
+                                        <div className="w-8 h-8 bg-gradient-to-br from-zinc-700 to-zinc-600 rounded-full flex items-center justify-center">
                                             <User className="w-4 h-4 text-white" />
                                         </div>
                                         <div className="hidden sm:block text-left">
-                                            <p className="text-sm font-medium text-slate-800 leading-none">
+                                            <p className="text-sm font-medium text-white leading-none">
                                                 {user?.full_name || 'Carregando...'}
                                             </p>
-                                            <p className="text-xs text-slate-500 capitalize">{user?.role || ''}</p>
+                                            <p className="text-xs text-zinc-400 capitalize">{user?.role || ''}</p>
                                         </div>
-                                        <ChevronDown className="w-4 h-4 text-slate-500 hidden sm:block" />
+                                        <ChevronDown className="w-4 h-4 text-zinc-400 hidden sm:block" />
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="w-56">
                                     <div className="px-2 py-2">
                                         <p className="text-sm font-medium text-slate-800">{user?.full_name}</p>
-                                        <p className="text-xs text-slate-500">{user?.email}</p>
+                                        <p className="text-xs text-zinc-500">{user?.email}</p>
                                     </div>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600 cursor-pointer">
@@ -156,7 +156,7 @@ export default function Layout({ children, currentPageName }) {
                 
                 {/* Mobile menu */}
                 {mobileMenuOpen && (
-                    <div className="md:hidden border-t border-slate-200 bg-white">
+                    <div className="md:hidden border-t border-zinc-800 bg-zinc-900">
                         <nav className="px-4 py-3 space-y-1">
                             {navigation.map((item) => {
                                 const Icon = item.icon;
@@ -167,8 +167,8 @@ export default function Layout({ children, currentPageName }) {
                                             onClick={handleNavClick}
                                             className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
                                                 item.active
-                                                    ? 'bg-blue-600 text-white'
-                                                    : 'text-slate-600 hover:bg-slate-100'
+                                                    ? 'bg-zinc-700 text-white'
+                                                    : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
                                             }`}
                                         >
                                             <Icon className="w-5 h-5" />
@@ -187,7 +187,7 @@ export default function Layout({ children, currentPageName }) {
             </main>
             
             {/* Footer profissional */}
-            <footer className="bg-white border-t border-slate-200 mt-auto">
+            <footer className="bg-zinc-900 border-t border-zinc-800 mt-auto">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
@@ -196,7 +196,7 @@ export default function Layout({ children, currentPageName }) {
                                 alt="Brasnile Industrial LTDA" 
                                 className="h-8 object-contain"
                             />
-                            <p className="text-sm text-slate-600">
+                            <p className="text-sm text-zinc-400">
                                 © 2026 Brasnile Industrial LTDA - Todos os direitos reservados
                             </p>
                         </div>
