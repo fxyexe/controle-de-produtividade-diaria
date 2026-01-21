@@ -84,6 +84,11 @@ export default function Home() {
                         })}
                     </div>
                 </div>
+
+                {/* Logo/Título - Embaixo */}
+                <div className="text-center mt-12">
+                    <h1 className="text-white text-2xl font-bold">Brasnile Industrial LTDA</h1>
+                </div>
             </div>
         </div>
     );
