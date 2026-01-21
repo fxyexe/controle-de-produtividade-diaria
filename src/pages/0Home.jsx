@@ -16,23 +16,22 @@ export default function Home() {
         <div className="min-h-screen bg-black flex items-center justify-center px-4">
             {/* Container principal */}
             <div className="w-full max-w-md">
-                    {/* PCP com texto animado */}
-                    <div className="mb-8 flex flex-col items-center justify-center">
-                        <h2 className="text-white text-6xl font-black tracking-widest mb-4">
-                            PCP
-                        </h2>
-                        <div className="relative w-full h-8 flex items-center justify-center">
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                transition={{ duration: 1.5, delay: 0.3 }}
-                                className="flex gap-2 text-white text-xl font-light tracking-wide"
-                            >
-                                <span>Planejamento</span>
-                                <span>e Controle de</span>
-                                <span>Produção</span>
-                            </motion.div>
-                        </div>
+                {/* PCP com texto animado */}
+                <div className="mb-8 flex flex-col items-center justify-center">
+                    <h2 className="text-white text-6xl font-black tracking-widest mb-4">
+                        PCP
+                    </h2>
+                    <div className="relative w-full h-8 flex items-center justify-center">
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 1.5, delay: 0.3 }}
+                            className="flex gap-2 text-white text-xl font-light tracking-wide"
+                        >
+                            <span>Planejamento</span>
+                            <span>e Controle de</span>
+                            <span>Produção</span>
+                        </motion.div>
                     </div>
                 </div>
 
