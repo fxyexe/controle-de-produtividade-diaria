@@ -40,7 +40,7 @@ export default function Colagem() {
                 <div className="bg-zinc-800/50 backdrop-blur-xl rounded-3xl p-6 border border-zinc-700/50">
                     {/* Botão Voltar */}
                     <button 
-                        onClick={() => navigate(createPageUrl('0Home'))}
+                        onClick={() => navigate(createPageUrl('AAAHome'))}
                         className="flex items-center gap-2 text-white/70 hover:text-white mb-6 transition-colors"
                     >
                         <ArrowLeft className="w-4 h-4" />

@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { Package, Archive } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-export default function Home() {
+export default function AAAHome() {
     const navigate = useNavigate();
 
     const setores = [
