@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { ArrowLeft, ClipboardList, Droplet, Layers } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export default function Colagem() {
     const navigate = useNavigate();
@@ -20,16 +21,35 @@ export default function Colagem() {
                 <div className="text-center mb-8">
                     <h1 className="text-white text-2xl font-bold mb-8">Brasnile Industrial LTDA</h1>
                     
-                    {/* PCP com texto por trás */}
-                    <div className="relative inline-block mb-8">
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <span className="text-white/20 text-3xl font-light tracking-wider">
-                                <span>Planejamento</span>
-                                <span className="mx-8">Controle</span>
-                                <span>Produção</span>
-                            </span>
+                    {/* PCP com texto animado */}
+                    <div className="relative inline-block mb-8 h-32 flex items-center justify-center">
+                        <div className="absolute inset-0 flex items-center justify-center gap-2">
+                            <motion.span 
+                                initial={{ opacity: 0, x: 0 }}
+                                animate={{ opacity: 0.3, x: -180 }}
+                                transition={{ duration: 1.5, delay: 0.5 }}
+                                className="text-white text-xl font-light tracking-wide"
+                            >
+                                Planejamento
+                            </motion.span>
+                            <motion.span 
+                                initial={{ opacity: 0, x: 0 }}
+                                animate={{ opacity: 0.3, x: 0 }}
+                                transition={{ duration: 1.5, delay: 0.5 }}
+                                className="text-white text-xl font-light tracking-wide"
+                            >
+                                e Controle de
+                            </motion.span>
+                            <motion.span 
+                                initial={{ opacity: 0, x: 0 }}
+                                animate={{ opacity: 0.3, x: 180 }}
+                                transition={{ duration: 1.5, delay: 0.5 }}
+                                className="text-white text-xl font-light tracking-wide"
+                            >
+                                Produção
+                            </motion.span>
                         </div>
-                        <h2 className="relative text-white text-7xl font-black tracking-widest">
+                        <h2 className="relative text-white text-6xl font-black tracking-widest">
                             PCP
                         </h2>
                     </div>
