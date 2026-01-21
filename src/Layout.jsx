@@ -46,12 +46,6 @@ export default function Layout({ children, currentPageName }) {
             active: currentPageName === 'AAAHome'
         },
         { 
-            name: 'Produtividade', 
-            href: createPageUrl('Produtividade'), 
-            icon: LayoutDashboard,
-            active: currentPageName === 'Produtividade'
-        },
-        { 
             name: 'Arquivo Morto', 
             href: createPageUrl('ArquivoMorto'), 
             icon: Archive,
