@@ -16,10 +16,6 @@ export default function Home() {
         <div className="min-h-screen bg-black flex items-center justify-center px-4">
             {/* Container principal */}
             <div className="w-full max-w-md">
-                {/* Logo/Título */}
-                <div className="text-center mb-8">
-                    <h1 className="text-white text-2xl font-bold mb-8">Brasnile Industrial LTDA</h1>
-                    
                     {/* PCP com texto animado */}
                     <div className="mb-8 flex flex-col items-center justify-center">
                         <h2 className="text-white text-6xl font-black tracking-widest mb-4">
