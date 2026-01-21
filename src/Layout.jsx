@@ -40,7 +40,7 @@ export default function Layout({ children, currentPageName }) {
     
     const navigation = [
         { 
-            name: 'Setores', 
+            name: 'Início', 
             href: createPageUrl('0Home'), 
             icon: LayoutDashboard,
             active: currentPageName === '0Home'
