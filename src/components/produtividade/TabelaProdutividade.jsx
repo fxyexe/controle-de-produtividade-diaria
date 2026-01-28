@@ -22,8 +22,10 @@ export default function TabelaProdutividade({
     const EQUIPES = equipes.map(eq => eq.numero);
     const [editandoEquipe, setEditandoEquipe] = useState(null);
     const [editandoProduto, setEditandoProduto] = useState(null);
+    const [editandoInsumo, setEditandoInsumo] = useState(null);
     const [dimensaoTemp, setDimensaoTemp] = useState({ espessura: '', largura: '', comprimento: '' });
     const [produtoTemp, setProdutoTemp] = useState({ qualidade: '', contrato: '' });
+    const [insumoTemp, setInsumoTemp] = useState({ inicio: '', fim: '' });
     const [marcandoMudanca, setMarcandoMudanca] = useState(null);
     const [equipesComMudanca, setEquipesComMudanca] = useState([]);
 
@@ -200,6 +202,42 @@ export default function TabelaProdutividade({
         setEditandoProduto(null);
     };
 
+    const iniciarEdicaoInsumo = (equipeNum) => {
+        const config = getEquipeConfig(equipeNum);
+        setInsumoTemp({
+            inicio: config.retalho_inicio || '',
+            fim: config.retalho_fim || ''
+        });
+        setEditandoInsumo(equipeNum);
+    };
+
+    const calcularHorasRetalho = (inicio, fim) => {
+        if (!inicio || !fim) return 0;
+        const [hInicio, mInicio] = inicio.split(':').map(Number);
+        const [hFim, mFim] = fim.split(':').map(Number);
+        
+        let minutosInicio = hInicio * 60 + mInicio;
+        let minutosFim = hFim * 60 + mFim;
+        
+        // Se fim é menor que inicio, passou da meia-noite
+        if (minutosFim < minutosInicio) {
+            minutosFim += 24 * 60;
+        }
+        
+        const totalMinutos = minutosFim - minutosInicio;
+        return totalMinutos / 60;
+    };
+
+    const salvarInsumo = (equipeNum) => {
+        const config = getEquipeConfig(equipeNum);
+        onUpdateEquipe(equipeNum, {
+            ...config,
+            retalho_inicio: insumoTemp.inicio || '',
+            retalho_fim: insumoTemp.fim || ''
+        });
+        setEditandoInsumo(null);
+    };
+
     const marcarMudancaMaterial = (horaIdx) => {
         setEquipesComMudanca([]);
         setMarcandoMudanca(horaIdx);
@@ -244,89 +282,174 @@ export default function TabelaProdutividade({
                         <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs">
                             DIMENSÃO
                         </th>
+                        <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs">
+                            INSUMO
+                        </th>
                         {EQUIPES.map(eq => {
                             const config = getEquipeConfig(eq);
                             return (
-                                <th key={eq} className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
-                                    {readOnly ? (
-                                        <div className="text-xs text-blue-700 font-normal">
-                                            <div>{config.dimensao || '-'}</div>
-                                        </div>
-                                    ) : (
-                                        <Popover open={editandoEquipe === eq} onOpenChange={(open) => !open && setEditandoEquipe(null)}>
-                                            <PopoverTrigger asChild>
-                                                <button
-                                                    onClick={() => iniciarEdicao(eq)}
-                                                    className="w-full text-xs text-blue-700 font-normal hover:bg-blue-100 rounded px-1 py-0.5 flex flex-col items-center justify-center"
-                                                >
-                                                    <div className="flex items-center gap-1">
-                                                        {config.dimensao || <span className="text-slate-400">Definir</span>}
-                                                        <Pencil className="w-3 h-3 text-slate-400" />
-                                                    </div>
-                                                </button>
-                                            </PopoverTrigger>
-                                            <PopoverContent className="w-72 p-3">
-                                                <div className="space-y-2">
-                                                    <p className="font-medium text-sm">Dimensão Equipe {eq}</p>
-                                                    <p className="text-xs text-slate-500">Informe em milímetros (mm)</p>
-                                                    <div className="grid grid-cols-3 gap-2">
-                                                        <div>
-                                                            <label className="text-xs text-slate-600">Espessura</label>
-                                                            <Input
-                                                                type="number"
-                                                                value={dimensaoTemp.espessura}
-                                                                onChange={(e) => setDimensaoTemp({...dimensaoTemp, espessura: e.target.value})}
-                                                                placeholder="18"
-                                                                className="h-8 text-sm"
-                                                            />
+                                <React.Fragment key={eq}>
+                                    <th className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
+                                        {readOnly ? (
+                                            <div className="text-xs text-blue-700 font-normal">
+                                                <div>{config.dimensao || '-'}</div>
+                                            </div>
+                                        ) : (
+                                            <Popover open={editandoEquipe === eq} onOpenChange={(open) => !open && setEditandoEquipe(null)}>
+                                                <PopoverTrigger asChild>
+                                                    <button
+                                                        onClick={() => iniciarEdicao(eq)}
+                                                        className="w-full text-xs text-blue-700 font-normal hover:bg-blue-100 rounded px-1 py-0.5 flex flex-col items-center justify-center"
+                                                    >
+                                                        <div className="flex items-center gap-1">
+                                                            {config.dimensao || <span className="text-slate-400">Definir</span>}
+                                                            <Pencil className="w-3 h-3 text-slate-400" />
                                                         </div>
-                                                        <div>
-                                                            <label className="text-xs text-slate-600">Largura</label>
-                                                            <Input
-                                                                type="number"
-                                                                value={dimensaoTemp.largura}
-                                                                onChange={(e) => setDimensaoTemp({...dimensaoTemp, largura: e.target.value})}
-                                                                placeholder="1220"
-                                                                className="h-8 text-sm"
-                                                            />
+                                                    </button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-72 p-3">
+                                                    <div className="space-y-2">
+                                                        <p className="font-medium text-sm">Dimensão Equipe {eq}</p>
+                                                        <p className="text-xs text-slate-500">Informe em milímetros (mm)</p>
+                                                        <div className="grid grid-cols-3 gap-2">
+                                                            <div>
+                                                                <label className="text-xs text-slate-600">Espessura</label>
+                                                                <Input
+                                                                    type="number"
+                                                                    value={dimensaoTemp.espessura}
+                                                                    onChange={(e) => setDimensaoTemp({...dimensaoTemp, espessura: e.target.value})}
+                                                                    placeholder="18"
+                                                                    className="h-8 text-sm"
+                                                                />
+                                                            </div>
+                                                            <div>
+                                                                <label className="text-xs text-slate-600">Largura</label>
+                                                                <Input
+                                                                    type="number"
+                                                                    value={dimensaoTemp.largura}
+                                                                    onChange={(e) => setDimensaoTemp({...dimensaoTemp, largura: e.target.value})}
+                                                                    placeholder="1220"
+                                                                    className="h-8 text-sm"
+                                                                />
+                                                            </div>
+                                                            <div>
+                                                                <label className="text-xs text-slate-600">Comprimento</label>
+                                                                <Input
+                                                                    type="number"
+                                                                    value={dimensaoTemp.comprimento}
+                                                                    onChange={(e) => setDimensaoTemp({...dimensaoTemp, comprimento: e.target.value})}
+                                                                    placeholder="2440"
+                                                                    className="h-8 text-sm"
+                                                                />
+                                                            </div>
                                                         </div>
-                                                        <div>
-                                                            <label className="text-xs text-slate-600">Comprimento</label>
-                                                            <Input
-                                                                type="number"
-                                                                value={dimensaoTemp.comprimento}
-                                                                onChange={(e) => setDimensaoTemp({...dimensaoTemp, comprimento: e.target.value})}
-                                                                placeholder="2440"
-                                                                className="h-8 text-sm"
-                                                            />
+                                                        <div className="flex justify-end gap-2 pt-2">
+                                                            <Button size="sm" variant="outline" onClick={() => setEditandoEquipe(null)}>
+                                                                <X className="w-3 h-3 mr-1" /> Cancelar
+                                                            </Button>
+                                                            <Button size="sm" onClick={() => salvarDimensao(eq)} className="bg-blue-600 hover:bg-blue-700">
+                                                                <Check className="w-3 h-3 mr-1" /> Salvar
+                                                            </Button>
                                                         </div>
                                                     </div>
-                                                    <div className="flex justify-end gap-2 pt-2">
-                                                        <Button size="sm" variant="outline" onClick={() => setEditandoEquipe(null)}>
-                                                            <X className="w-3 h-3 mr-1" /> Cancelar
-                                                        </Button>
-                                                        <Button size="sm" onClick={() => salvarDimensao(eq)} className="bg-blue-600 hover:bg-blue-700">
-                                                            <Check className="w-3 h-3 mr-1" /> Salvar
-                                                        </Button>
+                                                </PopoverContent>
+                                            </Popover>
+                                        )}
+                                    </th>
+                                    <th className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
+                                        {readOnly ? (
+                                            <div className="text-xs text-purple-700 font-normal">
+                                                {config.retalho_inicio && config.retalho_fim ? (
+                                                    <div>{config.retalho_inicio} - {config.retalho_fim}</div>
+                                                ) : (
+                                                    <div>-</div>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <Popover open={editandoInsumo === eq} onOpenChange={(open) => !open && setEditandoInsumo(null)}>
+                                                <PopoverTrigger asChild>
+                                                    <button
+                                                        onClick={() => iniciarEdicaoInsumo(eq)}
+                                                        className="w-full text-xs text-purple-700 font-normal hover:bg-purple-100 rounded px-1 py-0.5 flex flex-col items-center justify-center"
+                                                    >
+                                                        {config.retalho_inicio && config.retalho_fim ? (
+                                                            <div className="flex flex-col items-center gap-0.5">
+                                                                <div>{config.retalho_inicio} - {config.retalho_fim}</div>
+                                                                <Pencil className="w-3 h-3 text-slate-400" />
+                                                            </div>
+                                                        ) : (
+                                                            <div className="flex items-center gap-1">
+                                                                <span className="text-slate-400">Definir</span>
+                                                                <Pencil className="w-3 h-3 text-slate-400" />
+                                                            </div>
+                                                        )}
+                                                    </button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-80 p-3">
+                                                    <div className="space-y-3">
+                                                        <p className="font-medium text-sm">USO DE RETALHO - Equipe {eq}</p>
+                                                        <div className="grid grid-cols-2 gap-3">
+                                                            <div>
+                                                                <label className="text-xs text-slate-600 font-medium">Inicio</label>
+                                                                <Input
+                                                                    type="time"
+                                                                    value={insumoTemp.inicio}
+                                                                    onChange={(e) => setInsumoTemp({...insumoTemp, inicio: e.target.value})}
+                                                                    className="h-8 text-sm"
+                                                                />
+                                                            </div>
+                                                            <div>
+                                                                <label className="text-xs text-slate-600 font-medium">Fim</label>
+                                                                <Input
+                                                                    type="time"
+                                                                    value={insumoTemp.fim}
+                                                                    onChange={(e) => setInsumoTemp({...insumoTemp, fim: e.target.value})}
+                                                                    className="h-8 text-sm"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        {insumoTemp.inicio && insumoTemp.fim && (
+                                                            <div className="bg-purple-50 border border-purple-200 rounded p-2">
+                                                                <div className="text-xs text-purple-800">
+                                                                    <div className="font-medium">Total RT: {calcularHorasRetalho(insumoTemp.inicio, insumoTemp.fim).toFixed(2)}h</div>
+                                                                    <div className="mt-1 text-slate-600">
+                                                                        Total Capa: {(9 - calcularHorasRetalho(insumoTemp.inicio, insumoTemp.fim)).toFixed(2)}h
+                                                                        <span className="text-[10px] ml-1">(seg-qui)</span>
+                                                                    </div>
+                                                                    <div className="text-slate-600">
+                                                                        Total Capa: {(8 - calcularHorasRetalho(insumoTemp.inicio, insumoTemp.fim)).toFixed(2)}h
+                                                                        <span className="text-[10px] ml-1">(sexta)</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                        <div className="flex justify-end gap-2 pt-2">
+                                                            <Button size="sm" variant="outline" onClick={() => setEditandoInsumo(null)}>
+                                                                <X className="w-3 h-3 mr-1" /> Cancelar
+                                                            </Button>
+                                                            <Button size="sm" onClick={() => salvarInsumo(eq)} className="bg-purple-600 hover:bg-purple-700">
+                                                                <Check className="w-3 h-3 mr-1" /> Salvar
+                                                            </Button>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            </PopoverContent>
-                                        </Popover>
-                                    )}
-                                </th>
+                                                </PopoverContent>
+                                            </Popover>
+                                        )}
+                                    </th>
+                                </React.Fragment>
                             );
                         })}
                         <th className="border border-slate-300 px-2 py-1 bg-slate-200"></th>
                     </tr>
 
                     <tr className="bg-amber-50">
-                        <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs">
+                        <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs" colspan="2">
                             PRODUTO
                         </th>
                         {EQUIPES.map(eq => {
                             const config = getEquipeConfig(eq);
                             return (
-                                <th key={eq} className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
+                                <th key={eq} colspan="2" className="border border-slate-300 px-1 py-1 text-center min-w-[140px]">
                                     {readOnly ? (
                                         <div className="text-[10px] text-slate-600">
                                             {config.qualidade && <div>{config.qualidade}</div>}
@@ -396,11 +519,11 @@ export default function TabelaProdutividade({
                     </tr>
                     
                     <tr className="bg-slate-100">
-                        <th className="border border-slate-300 px-2 py-2 text-left font-semibold text-slate-700 min-w-[60px]">
+                        <th className="border border-slate-300 px-2 py-2 text-left font-semibold text-slate-700 min-w-[60px]" colspan="2">
                             HORA
                         </th>
                         {EQUIPES.map(eq => (
-                            <th key={eq} className="border border-slate-300 px-1 py-2 text-center font-semibold text-slate-700 min-w-[50px]">
+                            <th key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center font-semibold text-slate-700 min-w-[100px]">
                                 <div className="text-xs text-slate-500">Equipe</div>
                                 <div>{eq}</div>
                             </th>
@@ -418,13 +541,13 @@ export default function TabelaProdutividade({
                                 <React.Fragment key={hora}>
                                     {mudancasEquipes && Object.keys(mudancasEquipes).length > 0 && (
                                         <tr className="bg-gradient-to-r from-orange-100 to-amber-100">
-                                            <td className="border border-orange-300 px-2 py-2 font-bold text-orange-800 text-xs text-center">
+                                            <td colspan="2" className="border border-orange-300 px-2 py-2 font-bold text-orange-800 text-xs text-center">
                                                 📐 MATERIAL
                                             </td>
                                             {EQUIPES.map(eq => {
                                                 const mudanca = mudancasEquipes[eq];
                                                 return (
-                                                    <td key={eq} className="border border-orange-300 px-1 py-2 text-center">
+                                                    <td key={eq} colspan="2" className="border border-orange-300 px-1 py-2 text-center">
                                                         {mudanca ? (
                                                             <div className="text-xs">
                                                                 <div className="font-bold text-orange-800">{mudanca.dimensao}</div>
@@ -444,7 +567,7 @@ export default function TabelaProdutividade({
                                         </tr>
                                     )}
                                 <tr className="hover:bg-slate-50 transition-colors">
-                                    <td className="border border-slate-300 px-2 py-1 font-medium text-slate-700 bg-slate-50">
+                                    <td colspan="2" className="border border-slate-300 px-2 py-1 font-medium text-slate-700 bg-slate-50">
                                         <div className="flex items-center justify-between gap-2">
                                             <span>{hora}</span>
                                             {!readOnly && (
@@ -502,7 +625,7 @@ export default function TabelaProdutividade({
                                         const equipeKey = `equipe${eq}`;
                                         const value = producao[horaIdx]?.[equipeKey];
                                         return (
-                                            <td key={eq} className="border border-slate-300 p-0">
+                                            <td key={eq} colspan="2" className="border border-slate-300 p-0">
                                                 <Input
                                                     type="number"
                                                     value={value ?? ''}
@@ -526,9 +649,9 @@ export default function TabelaProdutividade({
                     })}
                     
                     <tr className="bg-slate-200 font-bold">
-                        <td className="border border-slate-300 px-2 py-2 text-slate-800">TOTAL:</td>
+                        <td colspan="2" className="border border-slate-300 px-2 py-2 text-slate-800">TOTAL:</td>
                         {EQUIPES.map(eq => (
-                            <td key={eq} className="border border-slate-300 px-1 py-2 text-center text-slate-800">
+                            <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-slate-800">
                                 {calcularTotalEquipe(`equipe${eq}`)}
                             </td>
                         ))}
@@ -538,14 +661,47 @@ export default function TabelaProdutividade({
                     </tr>
                     
                     <tr className="bg-green-100 font-bold">
-                        <td className="border border-slate-300 px-2 py-2 text-green-800">TOTAL M³:</td>
+                        <td colspan="2" className="border border-slate-300 px-2 py-2 text-green-800">TOTAL M³:</td>
                         {EQUIPES.map(eq => (
-                            <td key={eq} className="border border-slate-300 px-1 py-2 text-center text-green-800 text-xs">
+                            <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-green-800 text-xs">
                                 {totalM3Fixo ? (totalM3Fixo.porEquipe?.[eq]?.toFixed(3) || '0.000') : calcularM3Equipe(eq).toFixed(3)}
                             </td>
                         ))}
                         <td className="border border-slate-300 px-2 py-2 text-center bg-green-600 text-white">
                             {totalM3Fixo ? (totalM3Fixo.total?.toFixed(3) || '0.000') : calcularTotalM3().toFixed(3)}
+                        </td>
+                    </tr>
+
+                    <tr className="bg-blue-100 font-bold">
+                        <td colspan="2" className="border border-slate-300 px-2 py-2 text-blue-800">Capa:</td>
+                        {EQUIPES.map(eq => {
+                            const config = getEquipeConfig(eq);
+                            const horasRT = calcularHorasRetalho(config.retalho_inicio, config.retalho_fim);
+                            const horascapa = 9 - horasRT;
+                            return (
+                                <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-blue-800 text-xs">
+                                    {horascapa > 0 ? `${horascapa.toFixed(2)}h` : '-'}
+                                </td>
+                            );
+                        })}
+                        <td className="border border-slate-300 px-2 py-2 text-center bg-blue-600 text-white">
+                            -
+                        </td>
+                    </tr>
+
+                    <tr className="bg-purple-100 font-bold">
+                        <td colspan="2" className="border border-slate-300 px-2 py-2 text-purple-800">RT:</td>
+                        {EQUIPES.map(eq => {
+                            const config = getEquipeConfig(eq);
+                            const horasRT = calcularHorasRetalho(config.retalho_inicio, config.retalho_fim);
+                            return (
+                                <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-purple-800 text-xs">
+                                    {horasRT > 0 ? `${horasRT.toFixed(2)}h` : '-'}
+                                </td>
+                            );
+                        })}
+                        <td className="border border-slate-300 px-2 py-2 text-center bg-purple-600 text-white">
+                            -
                         </td>
                     </tr>
                 </tbody>
