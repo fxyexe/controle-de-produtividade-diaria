@@ -45,18 +45,6 @@ export default function Layout({ children, currentPageName }) {
             icon: LayoutDashboard,
             active: currentPageName === 'AAAHome'
         },
-        { 
-            name: 'Arquivo Morto', 
-            href: createPageUrl('ArquivoMorto'), 
-            icon: Archive,
-            active: currentPageName === 'ArquivoMorto'
-        },
-        { 
-            name: 'Produção Colagem', 
-            href: createPageUrl('ProducaoColagem'), 
-            icon: FileText,
-            active: currentPageName === 'ProducaoColagem'
-        },
     ];
     
     const handleLogout = () => {
