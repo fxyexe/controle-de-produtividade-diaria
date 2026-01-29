@@ -205,35 +205,134 @@ export default function TabelaProdutividade({
     const iniciarEdicaoInsumo = (equipeNum) => {
         const config = getEquipeConfig(equipeNum);
         setInsumoTemp({
-            inicio: config.retalho_inicio || '',
-            fim: config.retalho_fim || ''
+            periodos: config.periodos_retalho || [{ inicio: '', fim: '' }]
         });
         setEditandoInsumo(equipeNum);
     };
 
-    const calcularHorasRetalho = (inicio, fim) => {
-        if (!inicio || !fim) return 0;
-        const [hInicio, mInicio] = inicio.split(':').map(Number);
-        const [hFim, mFim] = fim.split(':').map(Number);
+    const adicionarPeriodoRetalho = () => {
+        setInsumoTemp({
+            ...insumoTemp,
+            periodos: [...insumoTemp.periodos, { inicio: '', fim: '' }]
+        });
+    };
+
+    const removerPeriodoRetalho = (idx) => {
+        const novosPeriodos = insumoTemp.periodos.filter((_, i) => i !== idx);
+        setInsumoTemp({
+            ...insumoTemp,
+            periodos: novosPeriodos.length > 0 ? novosPeriodos : [{ inicio: '', fim: '' }]
+        });
+    };
+
+    const atualizarPeriodoRetalho = (idx, campo, valor) => {
+        const novosPeriodos = [...insumoTemp.periodos];
+        novosPeriodos[idx][campo] = valor;
         
-        let minutosInicio = hInicio * 60 + mInicio;
-        let minutosFim = hFim * 60 + mFim;
-        
-        // Se fim é menor que inicio, passou da meia-noite
-        if (minutosFim < minutosInicio) {
-            minutosFim += 24 * 60;
+        // Se preencheu o inicio e é o último período, adiciona um novo
+        if (campo === 'inicio' && valor && idx === insumoTemp.periodos.length - 1) {
+            novosPeriodos.push({ inicio: '', fim: '' });
         }
         
-        const totalMinutos = minutosFim - minutosInicio;
-        return totalMinutos / 60;
+        setInsumoTemp({
+            ...insumoTemp,
+            periodos: novosPeriodos
+        });
+    };
+
+    const calcularHorasRetalho = (periodos) => {
+        if (!periodos || periodos.length === 0) return 0;
+        
+        return periodos.reduce((total, periodo) => {
+            if (!periodo.inicio || !periodo.fim) return total;
+            
+            const [hInicio, mInicio] = periodo.inicio.split(':').map(Number);
+            const [hFim, mFim] = periodo.fim.split(':').map(Number);
+            
+            let minutosInicio = hInicio * 60 + mInicio;
+            let minutosFim = hFim * 60 + mFim;
+            
+            if (minutosFim < minutosInicio) {
+                minutosFim += 24 * 60;
+            }
+            
+            const totalMinutos = minutosFim - minutosInicio;
+            return total + (totalMinutos / 60);
+        }, 0);
+    };
+
+    const TABELA_VALORES = {
+        '800': { rt: 15.1, capa: 22.1, total: 37.2 },
+        '650': { rt: 14.1, capa: 21.1, total: 35.2 },
+        '500': { rt: 13.1, capa: 19.1, total: 32.2 },
+        '400': { rt: 12.1, capa: 18.1, total: 30.2 },
+        '300': { rt: 11.1, capa: 17.1, total: 28.2 },
+        '200': { rt: 10.1, capa: 15.1, total: 25.2 },
+        '80': { rt: 9.1, capa: 10.1, total: 19.2 }
+    };
+
+    const calcularCapaRT = () => {
+        const totalM3Geral = totalM3Fixo ? totalM3Fixo.total : calcularTotalM3();
+        
+        // Calcular para cada coluna
+        const resultados = {};
+        Object.keys(TABELA_VALORES).forEach(col => {
+            const valores = TABELA_VALORES[col];
+            
+            // Somar horas RT e Capa de todas as equipes
+            let totalHorasRT = 0;
+            let totalHorasCapa = 0;
+            
+            EQUIPES.forEach(eq => {
+                const config = getEquipeConfig(eq);
+                const horasRT = calcularHorasRetalho(config.periodos_retalho);
+                const horasCapa = 9 - horasRT; // Assumindo seg-qui
+                
+                totalHorasRT += horasRT;
+                totalHorasCapa += horasCapa;
+            });
+            
+            const rtCalc = totalHorasRT * valores.rt;
+            const capaCalc = totalHorasCapa * valores.capa;
+            const totalCalc = rtCalc + capaCalc;
+            const resultado = totalCalc / 9; // Assumindo seg-qui
+            
+            resultados[col] = {
+                resultado,
+                diferenca: Math.abs(totalM3Geral - resultado),
+                valores
+            };
+        });
+        
+        // Encontrar coluna mais próxima
+        let colunaMaisProxima = '800';
+        let menorDiferenca = Infinity;
+        
+        Object.keys(resultados).forEach(col => {
+            if (resultados[col].diferenca < menorDiferenca) {
+                menorDiferenca = resultados[col].diferenca;
+                colunaMaisProxima = col;
+            }
+        });
+        
+        const res = resultados[colunaMaisProxima];
+        const capaFinal = totalM3Geral - res.resultado + res.valores.capa;
+        const rtFinal = capaFinal - 7;
+        
+        return {
+            capa: capaFinal,
+            rt: rtFinal,
+            colunaUsada: colunaMaisProxima
+        };
     };
 
     const salvarInsumo = (equipeNum) => {
         const config = getEquipeConfig(equipeNum);
+        // Filtrar períodos vazios
+        const periodosValidos = insumoTemp.periodos.filter(p => p.inicio && p.fim);
         onUpdateEquipe(equipeNum, {
             ...config,
-            retalho_inicio: insumoTemp.inicio || '',
-            retalho_fim: insumoTemp.fim || ''
+            periodos_retalho: periodosValidos
         });
         setEditandoInsumo(null);
     };
@@ -359,8 +458,12 @@ export default function TabelaProdutividade({
                                     <th className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
                                         {readOnly ? (
                                             <div className="text-xs text-purple-700 font-normal">
-                                                {config.retalho_inicio && config.retalho_fim ? (
-                                                    <div>{config.retalho_inicio} - {config.retalho_fim}</div>
+                                                {config.periodos_retalho && config.periodos_retalho.length > 0 ? (
+                                                    <div className="flex flex-col gap-0.5">
+                                                        {config.periodos_retalho.map((p, i) => (
+                                                            <div key={i}>{p.inicio} - {p.fim}</div>
+                                                        ))}
+                                                    </div>
                                                 ) : (
                                                     <div>-</div>
                                                 )}
@@ -372,9 +475,11 @@ export default function TabelaProdutividade({
                                                         onClick={() => iniciarEdicaoInsumo(eq)}
                                                         className="w-full text-xs text-purple-700 font-normal hover:bg-purple-100 rounded px-1 py-0.5 flex flex-col items-center justify-center"
                                                     >
-                                                        {config.retalho_inicio && config.retalho_fim ? (
+                                                        {config.periodos_retalho && config.periodos_retalho.length > 0 ? (
                                                             <div className="flex flex-col items-center gap-0.5">
-                                                                <div>{config.retalho_inicio} - {config.retalho_fim}</div>
+                                                                {config.periodos_retalho.map((p, i) => (
+                                                                    <div key={i}>{p.inicio} - {p.fim}</div>
+                                                                ))}
                                                                 <Pencil className="w-3 h-3 text-slate-400" />
                                                             </div>
                                                         ) : (
@@ -388,37 +493,49 @@ export default function TabelaProdutividade({
                                                 <PopoverContent className="w-80 p-3">
                                                     <div className="space-y-3">
                                                         <p className="font-medium text-sm">USO DE RETALHO - Equipe {eq}</p>
-                                                        <div className="grid grid-cols-2 gap-3">
-                                                            <div>
-                                                                <label className="text-xs text-slate-600 font-medium">Inicio</label>
-                                                                <Input
-                                                                    type="time"
-                                                                    value={insumoTemp.inicio}
-                                                                    onChange={(e) => setInsumoTemp({...insumoTemp, inicio: e.target.value})}
-                                                                    className="h-8 text-sm"
-                                                                />
-                                                            </div>
-                                                            <div>
-                                                                <label className="text-xs text-slate-600 font-medium">Fim</label>
-                                                                <Input
-                                                                    type="time"
-                                                                    value={insumoTemp.fim}
-                                                                    onChange={(e) => setInsumoTemp({...insumoTemp, fim: e.target.value})}
-                                                                    className="h-8 text-sm"
-                                                                />
-                                                            </div>
+                                                        <div className="max-h-64 overflow-y-auto space-y-2">
+                                                            {insumoTemp.periodos?.map((periodo, idx) => (
+                                                                <div key={idx} className="grid grid-cols-2 gap-2 items-start">
+                                                                    <div>
+                                                                        <label className="text-xs text-slate-600 font-medium">Inicio</label>
+                                                                        <Input
+                                                                            type="time"
+                                                                            value={periodo.inicio}
+                                                                            onChange={(e) => atualizarPeriodoRetalho(idx, 'inicio', e.target.value)}
+                                                                            className="h-8 text-sm"
+                                                                        />
+                                                                    </div>
+                                                                    <div>
+                                                                        <label className="text-xs text-slate-600 font-medium">Fim</label>
+                                                                        <div className="flex gap-1">
+                                                                            <Input
+                                                                                type="time"
+                                                                                value={periodo.fim}
+                                                                                onChange={(e) => atualizarPeriodoRetalho(idx, 'fim', e.target.value)}
+                                                                                className="h-8 text-sm"
+                                                                            />
+                                                                            {insumoTemp.periodos.length > 1 && (
+                                                                                <Button
+                                                                                    size="sm"
+                                                                                    variant="ghost"
+                                                                                    onClick={() => removerPeriodoRetalho(idx)}
+                                                                                    className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                                                                                >
+                                                                                    <X className="w-4 h-4" />
+                                                                                </Button>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            ))}
                                                         </div>
-                                                        {insumoTemp.inicio && insumoTemp.fim && (
+                                                        {insumoTemp.periodos && insumoTemp.periodos.some(p => p.inicio && p.fim) && (
                                                             <div className="bg-purple-50 border border-purple-200 rounded p-2">
                                                                 <div className="text-xs text-purple-800">
-                                                                    <div className="font-medium">Total RT: {calcularHorasRetalho(insumoTemp.inicio, insumoTemp.fim).toFixed(2)}h</div>
+                                                                    <div className="font-medium">Total RT: {calcularHorasRetalho(insumoTemp.periodos).toFixed(2)}h</div>
                                                                     <div className="mt-1 text-slate-600">
-                                                                        Total Capa: {(9 - calcularHorasRetalho(insumoTemp.inicio, insumoTemp.fim)).toFixed(2)}h
+                                                                        Total Capa: {(9 - calcularHorasRetalho(insumoTemp.periodos)).toFixed(2)}h
                                                                         <span className="text-[10px] ml-1">(seg-qui)</span>
-                                                                    </div>
-                                                                    <div className="text-slate-600">
-                                                                        Total Capa: {(8 - calcularHorasRetalho(insumoTemp.inicio, insumoTemp.fim)).toFixed(2)}h
-                                                                        <span className="text-[10px] ml-1">(sexta)</span>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -676,16 +793,16 @@ export default function TabelaProdutividade({
                         <td colspan="2" className="border border-slate-300 px-2 py-2 text-blue-800">Capa:</td>
                         {EQUIPES.map(eq => {
                             const config = getEquipeConfig(eq);
-                            const horasRT = calcularHorasRetalho(config.retalho_inicio, config.retalho_fim);
-                            const horascapa = 9 - horasRT;
+                            const horasRT = calcularHorasRetalho(config.periodos_retalho);
+                            const horasCapa = 9 - horasRT;
                             return (
                                 <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-blue-800 text-xs">
-                                    {horascapa > 0 ? `${horascapa.toFixed(2)}h` : '-'}
+                                    {horasCapa > 0 ? `${horasCapa.toFixed(2)}h` : '-'}
                                 </td>
                             );
                         })}
                         <td className="border border-slate-300 px-2 py-2 text-center bg-blue-600 text-white">
-                            -
+                            {calcularCapaRT().capa.toFixed(2)}
                         </td>
                     </tr>
 
@@ -693,7 +810,7 @@ export default function TabelaProdutividade({
                         <td colspan="2" className="border border-slate-300 px-2 py-2 text-purple-800">RT:</td>
                         {EQUIPES.map(eq => {
                             const config = getEquipeConfig(eq);
-                            const horasRT = calcularHorasRetalho(config.retalho_inicio, config.retalho_fim);
+                            const horasRT = calcularHorasRetalho(config.periodos_retalho);
                             return (
                                 <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-purple-800 text-xs">
                                     {horasRT > 0 ? `${horasRT.toFixed(2)}h` : '-'}
@@ -701,7 +818,7 @@ export default function TabelaProdutividade({
                             );
                         })}
                         <td className="border border-slate-300 px-2 py-2 text-center bg-purple-600 text-white">
-                            -
+                            {calcularCapaRT().rt.toFixed(2)}
                         </td>
                     </tr>
                 </tbody>
