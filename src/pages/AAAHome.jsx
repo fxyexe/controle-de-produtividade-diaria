@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Package, Archive } from 'lucide-react';
+import { Package, Archive, PaintBucket, Wind, Layers, Warehouse } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function AAAHome() {
@@ -9,7 +9,10 @@ export default function AAAHome() {
 
     const setores = [
         { nome: 'COLAGEM', icon: Package, ativo: true, rota: 'Colagem' },
-        { nome: 'ARQUIVO MORTO', icon: Archive, ativo: true, rota: 'ArquivoMorto' },
+        { nome: 'ACABAMENTO', icon: PaintBucket, ativo: false, rota: '' },
+        { nome: 'SECADOR', icon: Wind, ativo: false, rota: '' },
+        { nome: 'LAMINADORA', icon: Layers, ativo: false, rota: '' },
+        { nome: 'ESTOQUE', icon: Warehouse, ativo: false, rota: '' },
     ];
 
     return (
