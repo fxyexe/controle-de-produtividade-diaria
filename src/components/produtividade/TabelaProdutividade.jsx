@@ -274,28 +274,32 @@ export default function TabelaProdutividade({
     const calcularCapaRT = () => {
         const totalM3Geral = totalM3Fixo ? totalM3Fixo.total : calcularTotalM3();
         
+        // Somar horas RT e Capa de todas as equipes
+        let totalHorasRT = 0;
+        let totalHorasCapa = 0;
+        
+        EQUIPES.forEach(eq => {
+            const config = getEquipeConfig(eq);
+            const horasRT = calcularHorasRetalho(config.periodos_retalho);
+            const horasCapa = 9 - horasRT;
+            
+            totalHorasRT += horasRT;
+            totalHorasCapa += horasCapa;
+        });
+        
         // Calcular para cada coluna
         const resultados = {};
         Object.keys(TABELA_VALORES).forEach(col => {
             const valores = TABELA_VALORES[col];
             
-            // Somar horas RT e Capa de todas as equipes
-            let totalHorasRT = 0;
-            let totalHorasCapa = 0;
-            
-            EQUIPES.forEach(eq => {
-                const config = getEquipeConfig(eq);
-                const horasRT = calcularHorasRetalho(config.periodos_retalho);
-                const horasCapa = 9 - horasRT; // Assumindo seg-qui
-                
-                totalHorasRT += horasRT;
-                totalHorasCapa += horasCapa;
-            });
-            
+            // RT: totalHorasRT * valorRT da coluna
             const rtCalc = totalHorasRT * valores.rt;
+            // Capa: totalHorasCapa * valorCapa da coluna
             const capaCalc = totalHorasCapa * valores.capa;
+            // Somar os dois
             const totalCalc = rtCalc + capaCalc;
-            const resultado = totalCalc / 9; // Assumindo seg-qui
+            // Dividir por 9 (horas trabalhadas seg-qui)
+            const resultado = totalCalc / 9;
             
             resultados[col] = {
                 resultado,
@@ -304,19 +308,22 @@ export default function TabelaProdutividade({
             };
         });
         
-        // Encontrar coluna mais próxima
+        // Encontrar coluna com valor mais próximo do TOTAL M³
         let colunaMaisProxima = '800';
         let menorDiferenca = Infinity;
         
         Object.keys(resultados).forEach(col => {
-            if (resultados[col].diferenca < menorDiferenca) {
-                menorDiferenca = resultados[col].diferenca;
+            const diff = Math.abs(totalM3Geral - resultados[col].resultado);
+            if (diff < menorDiferenca) {
+                menorDiferenca = diff;
                 colunaMaisProxima = col;
             }
         });
         
         const res = resultados[colunaMaisProxima];
+        // Capa: TOTAL M³ - valorCalculado + valorFixoCapa
         const capaFinal = totalM3Geral - res.resultado + res.valores.capa;
+        // RT: Capa - 7
         const rtFinal = capaFinal - 7;
         
         return {
