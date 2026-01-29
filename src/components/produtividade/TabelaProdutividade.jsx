@@ -798,16 +798,11 @@ export default function TabelaProdutividade({
 
                     <tr className="bg-blue-100 font-bold">
                         <td colspan="2" className="border border-slate-300 px-2 py-2 text-blue-800">Capa:</td>
-                        {EQUIPES.map(eq => {
-                            const config = getEquipeConfig(eq);
-                            const horasRT = calcularHorasRetalho(config.periodos_retalho);
-                            const horasCapa = 9 - horasRT;
-                            return (
-                                <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-blue-800 text-xs">
-                                    {horasCapa > 0 ? `${horasCapa.toFixed(2)}h` : '-'}
-                                </td>
-                            );
-                        })}
+                        {EQUIPES.map(eq => (
+                            <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-blue-100">
+                                
+                            </td>
+                        ))}
                         <td className="border border-slate-300 px-2 py-2 text-center bg-blue-600 text-white">
                             {calcularCapaRT().capa.toFixed(2)}
                         </td>
@@ -815,15 +810,11 @@ export default function TabelaProdutividade({
 
                     <tr className="bg-purple-100 font-bold">
                         <td colspan="2" className="border border-slate-300 px-2 py-2 text-purple-800">RT:</td>
-                        {EQUIPES.map(eq => {
-                            const config = getEquipeConfig(eq);
-                            const horasRT = calcularHorasRetalho(config.periodos_retalho);
-                            return (
-                                <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-purple-800 text-xs">
-                                    {horasRT > 0 ? `${horasRT.toFixed(2)}h` : '-'}
-                                </td>
-                            );
-                        })}
+                        {EQUIPES.map(eq => (
+                            <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-purple-100">
+                                
+                            </td>
+                        ))}
                         <td className="border border-slate-300 px-2 py-2 text-center bg-purple-600 text-white">
                             {calcularCapaRT().rt.toFixed(2)}
                         </td>
