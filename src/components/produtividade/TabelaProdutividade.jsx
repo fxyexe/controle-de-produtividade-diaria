@@ -25,7 +25,7 @@ export default function TabelaProdutividade({
     const [editandoInsumo, setEditandoInsumo] = useState(null);
     const [dimensaoTemp, setDimensaoTemp] = useState({ espessura: '', largura: '', comprimento: '' });
     const [produtoTemp, setProdutoTemp] = useState({ qualidade: '', contrato: '' });
-    const [insumoTemp, setInsumoTemp] = useState({ inicio: '', fim: '' });
+    const [insumoTemp, setInsumoTemp] = useState({ periodos: [{ inicio: '', fim: '' }] });
     const [marcandoMudanca, setMarcandoMudanca] = useState(null);
     const [equipesComMudanca, setEquipesComMudanca] = useState([]);
 
@@ -204,40 +204,27 @@ export default function TabelaProdutividade({
 
     const iniciarEdicaoInsumo = (equipeNum) => {
         const config = getEquipeConfig(equipeNum);
-        setInsumoTemp({
-            periodos: config.periodos_retalho || [{ inicio: '', fim: '' }]
-        });
+        const periodos = config.periodos_retalho && config.periodos_retalho.length > 0 
+            ? [...config.periodos_retalho]
+            : [{ inicio: '', fim: '' }];
+        setInsumoTemp({ periodos });
         setEditandoInsumo(equipeNum);
-    };
-
-    const adicionarPeriodoRetalho = () => {
-        setInsumoTemp({
-            ...insumoTemp,
-            periodos: [...insumoTemp.periodos, { inicio: '', fim: '' }]
-        });
     };
 
     const removerPeriodoRetalho = (idx) => {
         const novosPeriodos = insumoTemp.periodos.filter((_, i) => i !== idx);
         setInsumoTemp({
-            ...insumoTemp,
             periodos: novosPeriodos.length > 0 ? novosPeriodos : [{ inicio: '', fim: '' }]
         });
     };
 
     const atualizarPeriodoRetalho = (idx, campo, valor) => {
         const novosPeriodos = [...insumoTemp.periodos];
-        novosPeriodos[idx][campo] = valor;
-        
-        // Se preencheu o inicio e é o último período, adiciona um novo
-        if (campo === 'inicio' && valor && idx === insumoTemp.periodos.length - 1) {
-            novosPeriodos.push({ inicio: '', fim: '' });
-        }
-        
-        setInsumoTemp({
-            ...insumoTemp,
-            periodos: novosPeriodos
-        });
+        novosPeriodos[idx] = {
+            ...novosPeriodos[idx],
+            [campo]: valor
+        };
+        setInsumoTemp({ periodos: novosPeriodos });
     };
 
     const calcularHorasRetalho = (periodos) => {
