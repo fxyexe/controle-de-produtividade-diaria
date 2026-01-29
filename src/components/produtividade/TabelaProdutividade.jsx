@@ -271,31 +271,22 @@ export default function TabelaProdutividade({
         '80': { rt: 9.1, capa: 10.1, total: 19.2 }
     };
 
-    const calcularCapaRT = () => {
-        const totalM3Geral = totalM3Fixo ? totalM3Fixo.total : calcularTotalM3();
+    const calcularCapaRTPorEquipe = (equipeNum) => {
+        const config = getEquipeConfig(equipeNum);
+        const m3Equipe = totalM3Fixo ? (totalM3Fixo.porEquipe?.[equipeNum] || 0) : calcularM3Equipe(equipeNum);
         
-        // Somar horas RT e Capa de todas as equipes
-        let totalHorasRT = 0;
-        let totalHorasCapa = 0;
-        
-        EQUIPES.forEach(eq => {
-            const config = getEquipeConfig(eq);
-            const horasRT = calcularHorasRetalho(config.periodos_retalho);
-            const horasCapa = 9 - horasRT;
-            
-            totalHorasRT += horasRT;
-            totalHorasCapa += horasCapa;
-        });
+        const horasRT = calcularHorasRetalho(config.periodos_retalho);
+        const horasCapa = 9 - horasRT;
         
         // Calcular para cada coluna
         const resultados = {};
         Object.keys(TABELA_VALORES).forEach(col => {
             const valores = TABELA_VALORES[col];
             
-            // RT: totalHorasRT * valorRT da coluna
-            const rtCalc = totalHorasRT * valores.rt;
-            // Capa: totalHorasCapa * valorCapa da coluna
-            const capaCalc = totalHorasCapa * valores.capa;
+            // RT: horasRT * valorRT da coluna
+            const rtCalc = horasRT * valores.rt;
+            // Capa: horasCapa * valorCapa da coluna
+            const capaCalc = horasCapa * valores.capa;
             // Somar os dois
             const totalCalc = rtCalc + capaCalc;
             // Dividir por 9 (horas trabalhadas seg-qui)
@@ -303,17 +294,16 @@ export default function TabelaProdutividade({
             
             resultados[col] = {
                 resultado,
-                diferenca: Math.abs(totalM3Geral - resultado),
                 valores
             };
         });
         
-        // Encontrar coluna com valor mais próximo do TOTAL M³
+        // Encontrar coluna com valor mais próximo do M³ da equipe
         let colunaMaisProxima = '800';
         let menorDiferenca = Infinity;
         
         Object.keys(resultados).forEach(col => {
-            const diff = Math.abs(totalM3Geral - resultados[col].resultado);
+            const diff = Math.abs(m3Equipe - resultados[col].resultado);
             if (diff < menorDiferenca) {
                 menorDiferenca = diff;
                 colunaMaisProxima = col;
@@ -321,15 +311,30 @@ export default function TabelaProdutividade({
         });
         
         const res = resultados[colunaMaisProxima];
-        // Capa: TOTAL M³ - valorCalculado + valorFixoCapa
-        const capaFinal = totalM3Geral - res.resultado + res.valores.capa;
+        // Capa: M³ equipe - valorCalculado + valorFixoCapa
+        const capaFinal = m3Equipe - res.resultado + res.valores.capa;
         // RT: Capa - 7
         const rtFinal = capaFinal - 7;
         
         return {
             capa: capaFinal,
-            rt: rtFinal,
-            colunaUsada: colunaMaisProxima
+            rt: rtFinal
+        };
+    };
+
+    const calcularCapaRTTotal = () => {
+        let totalCapa = 0;
+        let totalRT = 0;
+        
+        EQUIPES.forEach(eq => {
+            const resultado = calcularCapaRTPorEquipe(eq);
+            totalCapa += resultado.capa;
+            totalRT += resultado.rt;
+        });
+        
+        return {
+            capa: totalCapa,
+            rt: totalRT
         };
     };
 
@@ -798,25 +803,31 @@ export default function TabelaProdutividade({
 
                     <tr className="bg-blue-100 font-bold">
                         <td colspan="2" className="border border-slate-300 px-2 py-2 text-blue-800">Capa:</td>
-                        {EQUIPES.map(eq => (
-                            <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-blue-100">
-                                
-                            </td>
-                        ))}
+                        {EQUIPES.map(eq => {
+                            const resultado = calcularCapaRTPorEquipe(eq);
+                            return (
+                                <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-blue-800 text-xs">
+                                    {resultado.capa.toFixed(2)}
+                                </td>
+                            );
+                        })}
                         <td className="border border-slate-300 px-2 py-2 text-center bg-blue-600 text-white">
-                            {calcularCapaRT().capa.toFixed(2)}
+                            {calcularCapaRTTotal().capa.toFixed(2)}
                         </td>
                     </tr>
 
                     <tr className="bg-purple-100 font-bold">
                         <td colspan="2" className="border border-slate-300 px-2 py-2 text-purple-800">RT:</td>
-                        {EQUIPES.map(eq => (
-                            <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-purple-100">
-                                
-                            </td>
-                        ))}
+                        {EQUIPES.map(eq => {
+                            const resultado = calcularCapaRTPorEquipe(eq);
+                            return (
+                                <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-purple-800 text-xs">
+                                    {resultado.rt.toFixed(2)}
+                                </td>
+                            );
+                        })}
                         <td className="border border-slate-300 px-2 py-2 text-center bg-purple-600 text-white">
-                            {calcularCapaRT().rt.toFixed(2)}
+                            {calcularCapaRTTotal().rt.toFixed(2)}
                         </td>
                     </tr>
                 </tbody>
