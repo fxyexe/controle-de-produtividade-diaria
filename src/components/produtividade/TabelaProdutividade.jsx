@@ -468,102 +468,88 @@ export default function TabelaProdutividade({
                                         )}
                                     </th>
                                     <th className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
-                                        {readOnly ? (
-                                            <div className="text-xs text-purple-700 font-normal">
-                                                {config.periodos_retalho && config.periodos_retalho.length > 0 ? (
-                                                    <div className="flex flex-col gap-0.5">
-                                                        {config.periodos_retalho.map((p, i) => (
-                                                            <div key={i}>{p.inicio} - {p.fim}</div>
-                                                        ))}
-                                                    </div>
-                                                ) : (
-                                                    <div>-</div>
-                                                )}
-                                            </div>
-                                        ) : (
-                                            <Popover open={editandoInsumo === eq} onOpenChange={(open) => !open && setEditandoInsumo(null)}>
-                                                <PopoverTrigger asChild>
-                                                    <button
-                                                        onClick={() => iniciarEdicaoInsumo(eq)}
-                                                        className="w-full text-xs text-purple-700 font-normal hover:bg-purple-100 rounded px-1 py-0.5 flex flex-col items-center justify-center"
-                                                    >
-                                                        {config.periodos_retalho && config.periodos_retalho.length > 0 ? (
-                                                            <div className="flex flex-col items-center gap-0.5">
-                                                                {config.periodos_retalho.map((p, i) => (
-                                                                    <div key={i}>{p.inicio} - {p.fim}</div>
-                                                                ))}
-                                                                <Pencil className="w-3 h-3 text-slate-400" />
-                                                            </div>
-                                                        ) : (
-                                                            <div className="flex items-center gap-1">
-                                                                <span className="text-slate-400">Definir</span>
-                                                                <Pencil className="w-3 h-3 text-slate-400" />
-                                                            </div>
-                                                        )}
-                                                    </button>
-                                                </PopoverTrigger>
-                                                <PopoverContent className="w-80 p-3">
-                                                    <div className="space-y-3">
-                                                        <p className="font-medium text-sm">USO DE RETALHO - Equipe {eq}</p>
-                                                        <div className="max-h-64 overflow-y-auto space-y-2">
-                                                            {insumoTemp.periodos?.map((periodo, idx) => (
-                                                                <div key={idx} className="grid grid-cols-2 gap-2 items-start">
-                                                                    <div>
-                                                                        <label className="text-xs text-slate-600 font-medium">Inicio</label>
+                                        <Popover open={editandoInsumo === eq} onOpenChange={(open) => !open && setEditandoInsumo(null)}>
+                                            <PopoverTrigger asChild>
+                                                <button
+                                                    onClick={() => iniciarEdicaoInsumo(eq)}
+                                                    className="w-full text-xs text-purple-700 font-normal hover:bg-purple-100 rounded px-1 py-0.5 flex flex-col items-center justify-center"
+                                                >
+                                                    {config.periodos_retalho && config.periodos_retalho.length > 0 ? (
+                                                        <div className="flex flex-col items-center gap-0.5">
+                                                            {config.periodos_retalho.map((p, i) => (
+                                                                <div key={i}>{p.inicio} - {p.fim}</div>
+                                                            ))}
+                                                            <Pencil className="w-3 h-3 text-slate-400" />
+                                                        </div>
+                                                    ) : (
+                                                        <div className="flex items-center gap-1">
+                                                            <span className="text-slate-400">Definir</span>
+                                                            <Pencil className="w-3 h-3 text-slate-400" />
+                                                        </div>
+                                                    )}
+                                                </button>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="w-80 p-3">
+                                                <div className="space-y-3">
+                                                    <p className="font-medium text-sm">USO DE RETALHO - Equipe {eq}</p>
+                                                    <div className="max-h-64 overflow-y-auto space-y-2">
+                                                        {insumoTemp.periodos?.map((periodo, idx) => (
+                                                            <div key={idx} className="grid grid-cols-2 gap-2 items-start">
+                                                                <div>
+                                                                    <label className="text-xs text-slate-600 font-medium">Inicio</label>
+                                                                    <Input
+                                                                        type="time"
+                                                                        value={periodo.inicio}
+                                                                        onChange={(e) => atualizarPeriodoRetalho(idx, 'inicio', e.target.value)}
+                                                                        className="h-8 text-sm"
+                                                                    />
+                                                                </div>
+                                                                <div>
+                                                                    <label className="text-xs text-slate-600 font-medium">Fim</label>
+                                                                    <div className="flex gap-1">
                                                                         <Input
                                                                             type="time"
-                                                                            value={periodo.inicio}
-                                                                            onChange={(e) => atualizarPeriodoRetalho(idx, 'inicio', e.target.value)}
+                                                                            value={periodo.fim}
+                                                                            onChange={(e) => atualizarPeriodoRetalho(idx, 'fim', e.target.value)}
                                                                             className="h-8 text-sm"
                                                                         />
-                                                                    </div>
-                                                                    <div>
-                                                                        <label className="text-xs text-slate-600 font-medium">Fim</label>
-                                                                        <div className="flex gap-1">
-                                                                            <Input
-                                                                                type="time"
-                                                                                value={periodo.fim}
-                                                                                onChange={(e) => atualizarPeriodoRetalho(idx, 'fim', e.target.value)}
-                                                                                className="h-8 text-sm"
-                                                                            />
-                                                                            {insumoTemp.periodos.length > 1 && (
-                                                                                <Button
-                                                                                    size="sm"
-                                                                                    variant="ghost"
-                                                                                    onClick={() => removerPeriodoRetalho(idx)}
-                                                                                    className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
-                                                                                >
-                                                                                    <X className="w-4 h-4" />
-                                                                                </Button>
-                                                                            )}
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                        {insumoTemp.periodos && insumoTemp.periodos.some(p => p.inicio && p.fim) && (
-                                                            <div className="bg-purple-50 border border-purple-200 rounded p-2">
-                                                                <div className="text-xs text-purple-800">
-                                                                    <div className="font-medium">Total RT: {calcularHorasRetalho(insumoTemp.periodos).toFixed(2)}h</div>
-                                                                    <div className="mt-1 text-slate-600">
-                                                                        Total Capa: {(9 - calcularHorasRetalho(insumoTemp.periodos)).toFixed(2)}h
-                                                                        <span className="text-[10px] ml-1">(seg-qui)</span>
+                                                                        {insumoTemp.periodos.length > 1 && (
+                                                                            <Button
+                                                                                size="sm"
+                                                                                variant="ghost"
+                                                                                onClick={() => removerPeriodoRetalho(idx)}
+                                                                                className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                                                                            >
+                                                                                <X className="w-4 h-4" />
+                                                                            </Button>
+                                                                        )}
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                        )}
-                                                        <div className="flex justify-end gap-2 pt-2">
-                                                            <Button size="sm" variant="outline" onClick={() => setEditandoInsumo(null)}>
-                                                                <X className="w-3 h-3 mr-1" /> Cancelar
-                                                            </Button>
-                                                            <Button size="sm" onClick={() => salvarInsumo(eq)} className="bg-purple-600 hover:bg-purple-700">
-                                                                <Check className="w-3 h-3 mr-1" /> Salvar
-                                                            </Button>
-                                                        </div>
+                                                        ))}
                                                     </div>
-                                                </PopoverContent>
-                                            </Popover>
-                                        )}
+                                                    {insumoTemp.periodos && insumoTemp.periodos.some(p => p.inicio && p.fim) && (
+                                                        <div className="bg-purple-50 border border-purple-200 rounded p-2">
+                                                            <div className="text-xs text-purple-800">
+                                                                <div className="font-medium">Total RT: {calcularHorasRetalho(insumoTemp.periodos).toFixed(2)}h</div>
+                                                                <div className="mt-1 text-slate-600">
+                                                                    Total Capa: {(9 - calcularHorasRetalho(insumoTemp.periodos)).toFixed(2)}h
+                                                                    <span className="text-[10px] ml-1">(seg-qui)</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                    <div className="flex justify-end gap-2 pt-2">
+                                                        <Button size="sm" variant="outline" onClick={() => setEditandoInsumo(null)}>
+                                                            <X className="w-3 h-3 mr-1" /> Cancelar
+                                                        </Button>
+                                                        <Button size="sm" onClick={() => salvarInsumo(eq)} className="bg-purple-600 hover:bg-purple-700">
+                                                            <Check className="w-3 h-3 mr-1" /> Salvar
+                                                        </Button>
+                                                    </div>
+                                                </div>
+                                            </PopoverContent>
+                                        </Popover>
                                     </th>
                                 </React.Fragment>
                             );
