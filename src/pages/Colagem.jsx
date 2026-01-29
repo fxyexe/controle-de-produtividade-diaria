@@ -1,17 +1,23 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { FileText } from 'lucide-react';
+import { FileText, Beaker, Archive } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function Colagem() {
     const navigate = useNavigate();
 
+    const opcoes = [
+        { nome: 'CONTROLE DE PRODUÇÃO', icon: FileText, rota: 'Produtividade' },
+        { nome: 'CONTROLE DE COLA', icon: Beaker, rota: 'ProducaoColagem' },
+        { nome: 'ARQUIVO MORTO', icon: Archive, rota: 'ArquivoMorto' },
+    ];
+
     return (
         <div className="min-h-screen bg-black flex items-center justify-center px-4">
             <div className="w-full max-w-md">
                 {/* PCP com texto animado */}
-                <div className="mb-12 flex flex-col items-center justify-center">
+                <div className="mb-8 flex flex-col items-center justify-center">
                     <h2 className="text-white text-6xl font-black tracking-widest mb-4">
                         PCP
                     </h2>
@@ -29,24 +35,39 @@ export default function Colagem() {
                     </div>
                 </div>
 
-                {/* Botão FOLHA */}
-                <motion.button
-                    onClick={() => navigate(createPageUrl('Produtividade'))}
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.5 }}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="w-full bg-gradient-to-br from-zinc-700 to-zinc-800 hover:from-zinc-600 hover:to-zinc-700 text-white rounded-3xl p-12 shadow-2xl border border-zinc-600/50 transition-all duration-300"
-                >
-                    <div className="flex flex-col items-center gap-6">
-                        <div className="w-20 h-20 bg-white/10 rounded-2xl flex items-center justify-center">
-                            <FileText className="w-10 h-10 text-white" />
-                        </div>
-                        <h2 className="text-4xl font-bold tracking-wide">FOLHA</h2>
-                        <p className="text-white/60 text-sm">Clique para acessar</p>
+                {/* Card de Opções */}
+                <div className="bg-zinc-800/50 backdrop-blur-xl rounded-3xl p-6 border border-zinc-700/50">
+                    <h3 className="text-white text-xl font-semibold text-center mb-6">
+                        Selecione a Opção
+                    </h3>
+
+                    <div className="space-y-3">
+                        {opcoes.map((opcao, idx) => {
+                            const Icon = opcao.icon;
+                            return (
+                                <button
+                                    key={idx}
+                                    onClick={() => navigate(createPageUrl(opcao.rota))}
+                                    className="group relative w-full p-4 rounded-xl text-left transition-all duration-300 bg-zinc-700/80 hover:bg-zinc-600/80 cursor-pointer text-white shadow-lg hover:shadow-xl"
+                                >
+                                    <div className="flex items-center gap-4">
+                                        <div className="w-10 h-10 rounded-lg flex items-center justify-center transition-all bg-white/10 text-white">
+                                            <Icon className="w-5 h-5" />
+                                        </div>
+                                        <div className="flex-1">
+                                            <h3 className="text-base font-semibold">
+                                                {opcao.nome}
+                                            </h3>
+                                        </div>
+                                        <div className="text-lg text-white/60">
+                                            →
+                                        </div>
+                                    </div>
+                                </button>
+                            );
+                        })}
                     </div>
-                </motion.button>
+                </div>
 
                 {/* Logo/Título - Embaixo */}
                 <div className="text-center mt-12">
