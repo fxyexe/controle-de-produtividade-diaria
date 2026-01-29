@@ -224,6 +224,13 @@ export default function TabelaProdutividade({
             ...novosPeriodos[idx],
             [campo]: valor
         };
+        
+        // Se preencheu inicio e fim do último período, adiciona nova linha
+        const isUltimoPeriodo = idx === novosPeriodos.length - 1;
+        if (isUltimoPeriodo && novosPeriodos[idx].inicio && novosPeriodos[idx].fim) {
+            novosPeriodos.push({ inicio: '', fim: '' });
+        }
+        
         setInsumoTemp({ periodos: novosPeriodos });
     };
 
