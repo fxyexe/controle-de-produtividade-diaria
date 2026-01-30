@@ -51,7 +51,7 @@ export default function Colagem() {
     ];
 
     return (
-        <div className="h-screen bg-black flex items-center justify-center px-4 overflow-hidden relative">
+        <div className="min-h-screen bg-black flex items-center justify-center px-4 overflow-x-hidden relative py-8">
             {/* Linhas de código animadas */}
             {linhasCodigo.map(linha => (
                 <motion.div
@@ -74,16 +74,16 @@ export default function Colagem() {
             ))}
             <div className="w-full max-w-lg z-10">
                 {/* PCP com texto animado */}
-                <div className="mb-5 flex flex-col items-center justify-center">
-                    <h2 className="text-white text-5xl font-black tracking-widest mb-2">
+                <div className="mb-4 flex flex-col items-center justify-center">
+                    <h2 className="text-white text-5xl font-black tracking-widest mb-1">
                         PCP
                     </h2>
-                    <div className="relative w-full h-7 flex items-center justify-center">
+                    <div className="relative w-full h-6 flex items-center justify-center">
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 1.5, delay: 0.3 }}
-                            className="flex gap-2 text-white text-base font-light tracking-wide"
+                            className="flex gap-2 text-white text-sm font-light tracking-wide"
                         >
                             <span>Planejamento</span>
                             <span>e Controle de</span>
@@ -93,12 +93,12 @@ export default function Colagem() {
                 </div>
 
                 {/* Card de Opções */}
-                <div className="bg-zinc-800/50 backdrop-blur-xl rounded-2xl p-5 border border-zinc-700/50">
-                    <h3 className="text-white text-xl font-semibold text-center mb-5">
+                <div className="bg-zinc-800/50 backdrop-blur-xl rounded-2xl p-4 border border-zinc-700/50">
+                    <h3 className="text-white text-lg font-semibold text-center mb-4">
                         Selecione a Opção
                     </h3>
 
-                    <div className="space-y-2.5">
+                    <div className="space-y-2">
                         {opcoes.map((opcao, idx) => {
                             const Icon = opcao.icon;
                             return (
@@ -127,8 +127,8 @@ export default function Colagem() {
                 </div>
 
                 {/* Logo/Título - Embaixo */}
-                <div className="text-center mt-4">
-                    <h1 className="text-white text-xl font-bold">Brasnile Industrial LTDA</h1>
+                <div className="text-center mt-3">
+                    <h1 className="text-white text-lg font-bold">Brasnile Industrial LTDA</h1>
                 </div>
             </div>
         </div>

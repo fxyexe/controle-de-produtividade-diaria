@@ -259,7 +259,7 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                 <div className="flex items-start justify-between">
                                     <div>
                                         <h4 className="font-bold text-slate-800">
-                                            {material.espessura}x{material.dimensao}
+                                            {material.dimensao}
                                         </h4>
                                         <div className="text-xs text-slate-600 mt-1">
                                             {material.qualidade && <div>{material.qualidade}</div>}
