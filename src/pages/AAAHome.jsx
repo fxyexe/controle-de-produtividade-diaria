@@ -146,7 +146,12 @@ export default function AAAHome() {
 
                 {/* Logo/Título - Embaixo */}
                 <div className="text-center mt-3">
-                    <h1 className="text-white text-lg font-bold">Setores</h1>
+                    <img 
+                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/ae7b3a4d4_9f385e14-2fa6-43a1-bdb7-ac24390237f6.png" 
+                        alt="Lintrax ERP" 
+                        className="h-20 object-contain mx-auto"
+                    />
+                    <p className="text-xs text-zinc-400 mt-2">© 2025 - Todos os direitos reservados</p>
                 </div>
             </div>
         </div>

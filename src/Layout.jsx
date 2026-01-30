@@ -167,21 +167,7 @@ export default function Layout({ children, currentPageName }) {
                 {children}
             </main>
             
-            {/* Footer profissional */}
-            <footer className="bg-zinc-900 border-t border-zinc-800 mt-auto">
-                <div className="max-w-[1600px] mx-auto px-3 py-1">
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
-                        <p className="text-xs text-zinc-400">
-                            © 2026 Lintrax - Todos os direitos reservados
-                        </p>
-                        <img 
-                            src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/ea1babdd2_6756071f-752e-4aff-a20a-6ee2a127137a.png" 
-                            alt="Lintrax ERP" 
-                            className="h-16 object-contain"
-                        />
-                    </div>
-                </div>
-            </footer>
+
         </div>
     );
 }
