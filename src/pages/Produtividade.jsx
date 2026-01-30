@@ -631,6 +631,96 @@ export default function Produtividade() {
                                                     });
                                                 }
 
+                                                // Calcular e salvar M³, Capa e RT por equipe antes de fechar
+                                                const equipesArray = folhaAtual.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+                                                const m3PorEquipe = {};
+                                                const capaPorEquipe = {};
+                                                const rtPorEquipe = {};
+                                                
+                                                equipesArray.forEach(eqNum => {
+                                                    const config = equipes.find(e => e.numero === eqNum);
+                                                    
+                                                    // Calcular M³
+                                                    let totalM3Equipe = 0;
+                                                    let materialAtual = config;
+                                                    let pecasSegmento = 0;
+                                                    
+                                                    producao.forEach((row) => {
+                                                        const qtd = row[`equipe${eqNum}`] || 0;
+                                                        
+                                                        if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                                                            if (pecasSegmento > 0 && materialAtual?.espessura_mm && materialAtual?.largura_mm && materialAtual?.comprimento_mm) {
+                                                                const m3Segmento = pecasSegmento * (materialAtual.espessura_mm / 1000) * (materialAtual.largura_mm / 1000) * (materialAtual.comprimento_mm / 1000);
+                                                                totalM3Equipe += m3Segmento;
+                                                            }
+                                                            
+                                                            const mudanca = row.mudancasEquipes[eqNum];
+                                                            materialAtual = {
+                                                                espessura_mm: mudanca.espessura,
+                                                                largura_mm: parseInt(mudanca.dimensao.split('x')[1]) || 0,
+                                                                comprimento_mm: parseInt(mudanca.dimensao.split('x')[2]) || 0
+                                                            };
+                                                            pecasSegmento = qtd;
+                                                        } else {
+                                                            pecasSegmento += qtd;
+                                                        }
+                                                    });
+                                                    
+                                                    if (pecasSegmento > 0 && materialAtual?.espessura_mm && materialAtual?.largura_mm && materialAtual?.comprimento_mm) {
+                                                        const m3Segmento = pecasSegmento * (materialAtual.espessura_mm / 1000) * (materialAtual.largura_mm / 1000) * (materialAtual.comprimento_mm / 1000);
+                                                        totalM3Equipe += m3Segmento;
+                                                    }
+                                                    
+                                                    m3PorEquipe[eqNum] = totalM3Equipe;
+                                                    
+                                                    // Calcular Capa e RT
+                                                    const horasRT = (config?.periodos_retalho || []).reduce((total, periodo) => {
+                                                        if (!periodo.inicio || !periodo.fim) return total;
+                                                        const [hInicio, mInicio] = periodo.inicio.split(':').map(Number);
+                                                        const [hFim, mFim] = periodo.fim.split(':').map(Number);
+                                                        let minutosInicio = hInicio * 60 + mInicio;
+                                                        let minutosFim = hFim * 60 + mFim;
+                                                        if (minutosFim < minutosInicio) minutosFim += 24 * 60;
+                                                        return total + ((minutosFim - minutosInicio) / 60);
+                                                    }, 0);
+                                                    
+                                                    const horasCapa = 9 - horasRT;
+                                                    
+                                                    const TABELA_VALORES = {
+                                                        '800': { rt: 15.1, capa: 22.1 },
+                                                        '650': { rt: 14.1, capa: 21.1 },
+                                                        '500': { rt: 13.1, capa: 19.1 },
+                                                        '400': { rt: 12.1, capa: 18.1 },
+                                                        '300': { rt: 11.1, capa: 17.1 },
+                                                        '200': { rt: 10.1, capa: 15.1 },
+                                                        '80': { rt: 9.1, capa: 10.1 }
+                                                    };
+                                                    
+                                                    const resultados = {};
+                                                    Object.keys(TABELA_VALORES).forEach(col => {
+                                                        const valores = TABELA_VALORES[col];
+                                                        const totalCalc = (horasRT * valores.rt) + (horasCapa * valores.capa);
+                                                        resultados[col] = { resultado: totalCalc / 9, valores };
+                                                    });
+                                                    
+                                                    let colunaMaisProxima = '800';
+                                                    let menorDiferenca = Infinity;
+                                                    Object.keys(resultados).forEach(col => {
+                                                        const diff = Math.abs(totalM3Equipe - resultados[col].resultado);
+                                                        if (diff < menorDiferenca) {
+                                                            menorDiferenca = diff;
+                                                            colunaMaisProxima = col;
+                                                        }
+                                                    });
+                                                    
+                                                    const res = resultados[colunaMaisProxima];
+                                                    const capaFinal = totalM3Equipe - res.resultado + res.valores.capa;
+                                                    const rtFinal = capaFinal - 7;
+                                                    
+                                                    capaPorEquipe[eqNum] = capaFinal;
+                                                    rtPorEquipe[eqNum] = rtFinal;
+                                                });
+
                                                 // Fechar folha de produtividade (salvar tudo antes)
                                                 await base44.entities.FolhaProdutividade.update(folhaAtual.id, { 
                                                     status: 'finalizada',
@@ -641,7 +731,12 @@ export default function Produtividade() {
                                                     observacoes,
                                                     qualidade,
                                                     contrato,
-                                                    totalM3Mesclado,
+                                                    totalM3Mesclado: totalM3Mesclado || { 
+                                                        total: Object.values(m3PorEquipe).reduce((a, b) => a + b, 0),
+                                                        porEquipe: m3PorEquipe,
+                                                        capaPorEquipe,
+                                                        rtPorEquipe
+                                                    },
                                                     pedidos
                                                 });
                                                 queryClient.invalidateQueries(['folhas-hoje']);
