@@ -632,7 +632,6 @@ export default function Produtividade() {
                                                 }
 
                                                 // Calcular e salvar M³, Capa e RT por equipe antes de fechar
-                                                const equipesArray = folhaAtual.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
                                                 const m3PorEquipe = {};
                                                 const capaPorEquipe = {};
                                                 const rtPorEquipe = {};
