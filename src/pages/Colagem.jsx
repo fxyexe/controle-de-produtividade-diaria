@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { FileText, Beaker, Archive } from 'lucide-react';
+import { FileText, Beaker, Archive, Award } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const codigoLinhas = [
@@ -48,6 +48,7 @@ export default function Colagem() {
         { nome: 'CONTROLE DE PRODUÇÃO', icon: FileText, rota: 'Produtividade' },
         { nome: 'CONTROLE DE COLA', icon: Beaker, rota: 'ProducaoColagem' },
         { nome: 'ARQUIVO MORTO', icon: Archive, rota: 'ArquivoMorto' },
+        { nome: 'COMISSÃO', icon: Award, rota: 'Comissao' },
     ];
 
     return (
