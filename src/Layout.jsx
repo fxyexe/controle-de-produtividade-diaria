@@ -177,7 +177,7 @@ export default function Layout({ children, currentPageName }) {
                         <img 
                             src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/ea1babdd2_6756071f-752e-4aff-a20a-6ee2a127137a.png" 
                             alt="Lintrax ERP" 
-                            className="h-12 object-contain"
+                            className="h-24 object-contain"
                         />
                     </div>
                 </div>
