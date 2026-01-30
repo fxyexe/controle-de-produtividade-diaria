@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
@@ -10,7 +10,8 @@ import {
     User,
     ChevronDown,
     Menu,
-    X
+    X,
+    ArrowLeft
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +25,7 @@ import LoadingScreen from '@/components/LoadingScreen';
 
 export default function Layout({ children, currentPageName }) {
     const location = useLocation();
+    const navigate = useNavigate();
     const [user, setUser] = React.useState(null);
     const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
     const [isNavigating, setIsNavigating] = React.useState(false);
@@ -34,7 +36,7 @@ export default function Layout({ children, currentPageName }) {
 
     React.useEffect(() => {
         setIsNavigating(true);
-        const timer = setTimeout(() => setIsNavigating(false), 300);
+        const timer = setTimeout(() => setIsNavigating(false), 500);
         return () => clearTimeout(timer);
     }, [location.pathname]);
     
@@ -65,6 +67,20 @@ export default function Layout({ children, currentPageName }) {
                     <div className="flex items-center justify-between h-16">
                         {/* Brand */}
                         <div className="flex items-center gap-4">
+                            {currentPageName !== 'AAAHome' && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                        setIsNavigating(true);
+                                        navigate(-1);
+                                    }}
+                                    className="text-zinc-400 hover:text-white hover:bg-zinc-800"
+                                >
+                                    <ArrowLeft className="w-4 h-4 mr-1" />
+                                    Voltar
+                                </Button>
+                            )}
                             <div className="flex items-center gap-3">
                                 <p className="text-lg font-semibold text-white">Brasnile Industrial LTDA</p>
                             </div>

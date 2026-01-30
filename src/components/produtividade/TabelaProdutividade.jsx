@@ -470,10 +470,9 @@ export default function TabelaProdutividade({
                                                 >
                                                     {config.periodos_retalho && config.periodos_retalho.length > 0 ? (
                                                         <div className="flex flex-col items-center gap-0.5">
-                                                            {config.periodos_retalho.map((p, i) => (
-                                                                <div key={i}>{p.inicio} - {p.fim}</div>
-                                                            ))}
-                                                            <Pencil className="w-3 h-3 text-slate-400" />
+                                                            <div className="text-[10px]">RT: {calcularHorasRetalho(config.periodos_retalho).toFixed(2)}h</div>
+                                                            <div className="text-[10px]">Capa: {(9 - calcularHorasRetalho(config.periodos_retalho)).toFixed(2)}h</div>
+                                                            <Pencil className="w-3 h-3 text-slate-400 mt-0.5" />
                                                         </div>
                                                     ) : (
                                                         <div className="flex items-center gap-1">
