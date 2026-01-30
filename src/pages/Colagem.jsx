@@ -17,16 +17,16 @@ export default function Colagem() {
         <div className="h-screen bg-black flex items-center justify-center px-4 overflow-hidden">
             <div className="w-full max-w-md">
                 {/* PCP com texto animado */}
-                <div className="mb-8 flex flex-col items-center justify-center">
-                    <h2 className="text-white text-6xl font-black tracking-widest mb-4">
+                <div className="mb-4 flex flex-col items-center justify-center">
+                    <h2 className="text-white text-4xl font-black tracking-widest mb-2">
                         PCP
                     </h2>
-                    <div className="relative w-full h-8 flex items-center justify-center">
+                    <div className="relative w-full h-6 flex items-center justify-center">
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 1.5, delay: 0.3 }}
-                            className="flex gap-2 text-white text-xl font-light tracking-wide"
+                            className="flex gap-2 text-white text-sm font-light tracking-wide"
                         >
                             <span>Planejamento</span>
                             <span>e Controle de</span>
@@ -36,30 +36,30 @@ export default function Colagem() {
                 </div>
 
                 {/* Card de Opções */}
-                <div className="bg-zinc-800/50 backdrop-blur-xl rounded-3xl p-6 border border-zinc-700/50">
-                    <h3 className="text-white text-xl font-semibold text-center mb-6">
+                <div className="bg-zinc-800/50 backdrop-blur-xl rounded-2xl p-4 border border-zinc-700/50">
+                    <h3 className="text-white text-lg font-semibold text-center mb-4">
                         Selecione a Opção
                     </h3>
 
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {opcoes.map((opcao, idx) => {
                             const Icon = opcao.icon;
                             return (
                                 <button
                                     key={idx}
                                     onClick={() => navigate(createPageUrl(opcao.rota))}
-                                    className="group relative w-full p-4 rounded-xl text-left transition-all duration-300 bg-zinc-700/80 hover:bg-zinc-600/80 cursor-pointer text-white shadow-lg hover:shadow-xl"
+                                    className="group relative w-full p-3 rounded-lg text-left transition-all duration-300 bg-zinc-700/80 hover:bg-zinc-600/80 cursor-pointer text-white shadow-lg hover:shadow-xl"
                                 >
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-10 h-10 rounded-lg flex items-center justify-center transition-all bg-white/10 text-white">
-                                            <Icon className="w-5 h-5" />
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded-lg flex items-center justify-center transition-all bg-white/10 text-white">
+                                            <Icon className="w-4 h-4" />
                                         </div>
                                         <div className="flex-1">
-                                            <h3 className="text-base font-semibold">
+                                            <h3 className="text-sm font-semibold">
                                                 {opcao.nome}
                                             </h3>
                                         </div>
-                                        <div className="text-lg text-white/60">
+                                        <div className="text-base text-white/60">
                                             →
                                         </div>
                                     </div>
@@ -70,8 +70,8 @@ export default function Colagem() {
                 </div>
 
                 {/* Logo/Título - Embaixo */}
-                <div className="text-center mt-8">
-                    <h1 className="text-white text-2xl font-bold">Brasnile Industrial LTDA</h1>
+                <div className="text-center mt-4">
+                    <h1 className="text-white text-xl font-bold">Brasnile Industrial LTDA</h1>
                 </div>
             </div>
         </div>
