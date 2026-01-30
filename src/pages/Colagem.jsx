@@ -61,7 +61,7 @@ export default function Colagem() {
                         delay: linha.delay,
                         ease: 'linear'
                     }}
-                    className="absolute text-white/5 text-xs font-mono pointer-events-none whitespace-nowrap"
+                    className="absolute text-white/20 text-sm font-mono pointer-events-none whitespace-nowrap"
                     style={{ left: `${linha.posX}%` }}
                 >
                     {linha.texto}
