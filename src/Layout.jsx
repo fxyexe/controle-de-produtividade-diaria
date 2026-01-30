@@ -169,7 +169,7 @@ export default function Layout({ children, currentPageName }) {
             
             {/* Footer profissional */}
             <footer className="bg-zinc-900 border-t border-zinc-800 mt-auto">
-                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-1">
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                         <p className="text-sm text-zinc-400">
                             © 2026 Lintrax - Todos os direitos reservados
