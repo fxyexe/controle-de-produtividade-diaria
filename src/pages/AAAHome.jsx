@@ -16,7 +16,7 @@ export default function AAAHome() {
     ];
 
     return (
-        <div className="min-h-screen bg-black flex items-center justify-center px-4">
+        <div className="h-screen bg-black flex items-center justify-center px-4 overflow-hidden">
             {/* Container principal */}
             <div className="w-full max-w-md">
                 {/* PCP com texto animado */}
@@ -88,7 +88,7 @@ export default function AAAHome() {
                 </div>
 
                 {/* Logo/Título - Embaixo */}
-                <div className="text-center mt-12">
+                <div className="text-center mt-8">
                     <h1 className="text-white text-2xl font-bold">Brasnile Industrial LTDA</h1>
                 </div>
             </div>

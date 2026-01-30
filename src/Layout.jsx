@@ -180,12 +180,12 @@ export default function Layout({ children, currentPageName }) {
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <img 
-                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/a3e113659_image.png" 
-                                alt="Brasnile Industrial LTDA" 
+                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/e00499023_ChatGPTImage30dejande202608_10_36.png" 
+                                alt="Lintrax" 
                                 className="h-8 object-contain"
                             />
                             <p className="text-sm text-zinc-400">
-                                © 2026 Brasnile Industrial LTDA - Todos os direitos reservados
+                                © 2026 Lintrax - Todos os direitos reservados
                             </p>
                         </div>
                         <p className="text-xs text-slate-500">

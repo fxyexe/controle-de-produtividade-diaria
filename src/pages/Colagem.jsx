@@ -14,7 +14,7 @@ export default function Colagem() {
     ];
 
     return (
-        <div className="min-h-screen bg-black flex items-center justify-center px-4">
+        <div className="h-screen bg-black flex items-center justify-center px-4 overflow-hidden">
             <div className="w-full max-w-md">
                 {/* PCP com texto animado */}
                 <div className="mb-8 flex flex-col items-center justify-center">
@@ -70,7 +70,7 @@ export default function Colagem() {
                 </div>
 
                 {/* Logo/Título - Embaixo */}
-                <div className="text-center mt-12">
+                <div className="text-center mt-8">
                     <h1 className="text-white text-2xl font-bold">Brasnile Industrial LTDA</h1>
                 </div>
             </div>
