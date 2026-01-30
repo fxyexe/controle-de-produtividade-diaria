@@ -89,7 +89,7 @@ export default function AAAHome() {
 
                 {/* Logo/Título - Embaixo */}
                 <div className="text-center mt-8">
-                    <h1 className="text-white text-2xl font-bold">Brasnile Industrial LTDA</h1>
+                    <h1 className="text-white text-2xl font-bold">Setores</h1>
                 </div>
             </div>
         </div>

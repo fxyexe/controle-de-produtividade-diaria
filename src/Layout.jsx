@@ -63,17 +63,10 @@ export default function Layout({ children, currentPageName }) {
             <header className="bg-zinc-900/80 backdrop-blur-md border-b border-zinc-800 sticky top-0 z-50 shadow-sm">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-16">
-                        {/* Logo e Brand */}
+                        {/* Brand */}
                         <div className="flex items-center gap-4">
                             <div className="flex items-center gap-3">
-                                <img 
-                                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/a3e113659_image.png" 
-                                    alt="Brasnile Industrial LTDA" 
-                                    className="h-5 object-contain"
-                                />
-                                <div className="hidden sm:block">
-                                    <p className="text-lg font-semibold text-white">Brasnile Industrial LTDA</p>
-                                </div>
+                                <p className="text-lg font-semibold text-white">Brasnile Industrial LTDA</p>
                             </div>
                         </div>
                         
@@ -178,19 +171,14 @@ export default function Layout({ children, currentPageName }) {
             <footer className="bg-zinc-900 border-t border-zinc-800 mt-auto">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                            <img 
-                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/e00499023_ChatGPTImage30dejande202608_10_36.png" 
-                                alt="Lintrax" 
-                                className="h-8 object-contain"
-                            />
-                            <p className="text-sm text-zinc-400">
-                                © 2026 Lintrax - Todos os direitos reservados
-                            </p>
-                        </div>
-                        <p className="text-xs text-slate-500">
-                            JavaScript (JS)
+                        <p className="text-sm text-zinc-400">
+                            © 2026 Lintrax - Todos os direitos reservados
                         </p>
+                        <img 
+                            src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/ea1babdd2_6756071f-752e-4aff-a20a-6ee2a127137a.png" 
+                            alt="Lintrax ERP" 
+                            className="h-12 object-contain"
+                        />
                     </div>
                 </div>
             </footer>
