@@ -31,6 +31,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import LoadingScreen from '@/components/LoadingScreen';
+import { AnimatePresence, motion } from 'framer-motion';
 
 export default function Layout({ children, currentPageName }) {
     const location = useLocation();
@@ -80,11 +81,19 @@ export default function Layout({ children, currentPageName }) {
         setIsNavigating(true);
     };
 
+    const handleTabClick = (pageName) => {
+        if (currentPageName === pageName) {
+            navigate(createPageUrl(pageName), { replace: true });
+            window.scrollTo(0, 0);
+        }
+        handleNavClick();
+    };
+
     return (
-        <div className="min-h-screen bg-black pb-safe select-none" style={{ overscrollBehavior: 'none' }}>
+        <div className="min-h-screen bg-background pb-safe select-none" style={{ overscrollBehavior: 'none' }}>
             {isNavigating && <LoadingScreen />}
             {/* Header profissional */}
-            <header className="bg-zinc-900/80 backdrop-blur-md border-b border-zinc-800 sticky z-50 shadow-sm" style={{ top: 'env(safe-area-inset-top, 0)', paddingTop: 'env(safe-area-inset-top, 0)' }}>
+            <header className="bg-card/80 backdrop-blur-md border-b border-border sticky z-50 shadow-sm" style={{ top: 'env(safe-area-inset-top, 0)', paddingTop: 'env(safe-area-inset-top, 0)' }}>
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-16">
                         {/* Brand */}
@@ -104,7 +113,7 @@ export default function Layout({ children, currentPageName }) {
                                 </Button>
                             )}
                             <div className="flex items-center gap-3">
-                                <p className="text-lg font-semibold text-white">Brasnile Industrial LTDA</p>
+                                <p className="text-lg font-semibold text-foreground">Brasnile Industrial LTDA</p>
                             </div>
                         </div>
                         
@@ -119,8 +128,8 @@ export default function Layout({ children, currentPageName }) {
                                         onClick={handleNavClick}
                                         className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                                             item.active
-                                                ? 'bg-zinc-700 text-white shadow-lg shadow-zinc-700/30'
-                                                : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
+                                                ? 'bg-primary text-primary-foreground shadow-lg'
+                                                : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                                         }`}
                                     >
                                         <Icon className="w-4 h-4" />
@@ -135,14 +144,14 @@ export default function Layout({ children, currentPageName }) {
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="ghost" className="flex items-center gap-2 hover:bg-zinc-800 text-white">
-                                        <div className="w-8 h-8 bg-gradient-to-br from-zinc-700 to-zinc-600 rounded-full flex items-center justify-center">
-                                            <User className="w-4 h-4 text-white" />
+                                        <div className="w-8 h-8 bg-gradient-to-br from-primary/20 to-primary/40 rounded-full flex items-center justify-center">
+                                            <User className="w-4 h-4 text-primary" />
                                         </div>
                                         <div className="hidden sm:block text-left">
-                                            <p className="text-sm font-medium text-white leading-none">
+                                            <p className="text-sm font-medium text-foreground leading-none">
                                                 {user?.full_name || 'Carregando...'}
                                             </p>
-                                            <p className="text-xs text-zinc-400 capitalize">{user?.role || ''}</p>
+                                            <p className="text-xs text-muted-foreground capitalize">{user?.role || ''}</p>
                                         </div>
                                         <ChevronDown className="w-4 h-4 text-zinc-400 hidden sm:block" />
                                     </Button>
@@ -175,42 +184,49 @@ export default function Layout({ children, currentPageName }) {
             
             {/* Content */}
             <main className="min-h-[calc(100vh-4rem)] pb-20 md:pb-0 select-text">
-                {children}
+                <AnimatePresence mode="wait">
+                    <motion.div
+                        key={location.pathname}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        transition={{ duration: 0.2 }}
+                    >
+                        {children}
+                    </motion.div>
+                </AnimatePresence>
             </main>
 
             {/* Mobile Bottom Tab Bar */}
-            <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-zinc-900/95 backdrop-blur-md border-t border-zinc-800 z-50" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0)' }}>
+            <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-border z-50" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0)' }}>
                 <div className="flex items-center justify-around h-16">
-                    <Link
-                        to={createPageUrl('AAAHome')}
-                        onClick={handleNavClick}
+                    <button
+                        onClick={() => handleTabClick('AAAHome')}
                         className={`flex flex-col items-center justify-center gap-1 px-4 py-2 min-h-[44px] min-w-[44px] ${
-                            currentPageName === 'AAAHome' ? 'text-white' : 'text-zinc-400'
+                            currentPageName === 'AAAHome' ? 'text-primary' : 'text-muted-foreground'
                         }`}
                     >
                         <LayoutDashboard className="w-6 h-6" />
                         <span className="text-xs">Início</span>
-                    </Link>
-                    <Link
-                        to={createPageUrl('Colagem')}
-                        onClick={handleNavClick}
+                    </button>
+                    <button
+                        onClick={() => handleTabClick('Colagem')}
                         className={`flex flex-col items-center justify-center gap-1 px-4 py-2 min-h-[44px] min-w-[44px] ${
-                            currentPageName === 'Produtividade' || currentPageName === 'Colagem' || currentPageName === 'ProducaoColagem' ? 'text-white' : 'text-zinc-400'
+                            currentPageName === 'Produtividade' || currentPageName === 'Colagem' || currentPageName === 'ProducaoColagem' ? 'text-primary' : 'text-muted-foreground'
                         }`}
                     >
                         <FileText className="w-6 h-6" />
                         <span className="text-xs">Produção</span>
-                    </Link>
-                    <Link
-                        to={createPageUrl('ArquivoMorto')}
-                        onClick={handleNavClick}
+                    </button>
+                    <button
+                        onClick={() => handleTabClick('ArquivoMorto')}
                         className={`flex flex-col items-center justify-center gap-1 px-4 py-2 min-h-[44px] min-w-[44px] ${
-                            currentPageName === 'ArquivoMorto' ? 'text-white' : 'text-zinc-400'
+                            currentPageName === 'ArquivoMorto' ? 'text-primary' : 'text-muted-foreground'
                         }`}
                     >
                         <Archive className="w-6 h-6" />
                         <span className="text-xs">Arquivo</span>
-                    </Link>
+                    </button>
                 </div>
             </nav>
 

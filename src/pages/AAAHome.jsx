@@ -53,7 +53,7 @@ export default function AAAHome() {
     ];
 
     return (
-        <div className="min-h-screen bg-black flex items-center justify-center px-4 overflow-x-hidden relative py-8">
+        <div className="min-h-screen bg-background flex items-center justify-center px-4 overflow-x-hidden relative py-8">
             {/* Linhas de código animadas */}
             {linhasCodigo.map(linha => (
                 <motion.div
@@ -65,7 +65,7 @@ export default function AAAHome() {
                         delay: linha.delay,
                         ease: 'linear'
                     }}
-                    className="absolute text-white text-base font-mono pointer-events-none whitespace-nowrap"
+                    className="absolute text-muted-foreground text-base font-mono pointer-events-none whitespace-nowrap"
                     style={{ 
                         left: `${linha.posX}%`,
                         opacity: 0.15
@@ -78,7 +78,7 @@ export default function AAAHome() {
             <div className="w-full max-w-lg z-10">
                 {/* PCP com texto animado */}
                 <div className="mb-4 flex flex-col items-center justify-center">
-                    <h2 className="text-white text-5xl font-black tracking-widest mb-1">
+                    <h2 className="text-foreground text-5xl font-black tracking-widest mb-1">
                         PCP
                     </h2>
                     <div className="relative w-full h-6 flex items-center justify-center">
@@ -86,7 +86,7 @@ export default function AAAHome() {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 1.5, delay: 0.3 }}
-                            className="flex gap-2 text-white text-sm font-light tracking-wide"
+                            className="flex gap-2 text-foreground text-sm font-light tracking-wide"
                         >
                             <span>Planejamento</span>
                             <span>e Controle de</span>
@@ -96,8 +96,8 @@ export default function AAAHome() {
                 </div>
 
                 {/* Card de Setores */}
-                <div className="bg-zinc-800/50 backdrop-blur-xl rounded-2xl p-4 border border-zinc-700/50">
-                    <h3 className="text-white text-lg font-semibold text-center mb-4">
+                <div className="bg-card/50 backdrop-blur-xl rounded-2xl p-4 border border-border/50">
+                    <h3 className="text-foreground text-lg font-semibold text-center mb-4">
                         Selecione o Setor
                     </h3>
 
@@ -112,8 +112,8 @@ export default function AAAHome() {
                                     className={`
                                         group relative w-full p-4 rounded-lg text-left transition-all duration-300
                                         ${setor.ativo 
-                                            ? 'bg-zinc-700/80 hover:bg-zinc-600/80 cursor-pointer text-white shadow-lg hover:shadow-xl' 
-                                            : 'bg-zinc-800/30 cursor-not-allowed text-white/40 border border-zinc-700/30'
+                                            ? 'bg-primary/10 hover:bg-primary/20 cursor-pointer text-foreground shadow-lg hover:shadow-xl' 
+                                            : 'bg-muted/30 cursor-not-allowed text-muted-foreground border border-border'
                                         }
                                     `}
                                 >
@@ -121,8 +121,8 @@ export default function AAAHome() {
                                         <div className={`
                                             w-11 h-11 rounded-lg flex items-center justify-center transition-all
                                             ${setor.ativo 
-                                                ? 'bg-white/10 text-white' 
-                                                : 'bg-white/5 text-white/30'
+                                                ? 'bg-primary/20 text-primary' 
+                                                : 'bg-muted text-muted-foreground'
                                             }
                                         `}>
                                             <Icon className="w-5 h-5" />
@@ -133,7 +133,7 @@ export default function AAAHome() {
                                             </h3>
                                         </div>
                                         {setor.ativo && (
-                                            <div className="text-lg text-white/60">
+                                            <div className="text-lg text-muted-foreground">
                                                 →
                                             </div>
                                         )}
@@ -151,7 +151,7 @@ export default function AAAHome() {
                         alt="Lintrax ERP" 
                         className="h-32 object-contain mx-auto"
                     />
-                    <p className="text-xs text-zinc-400 mt-2">© 2025 - Todos os direitos reservados</p>
+                    <p className="text-xs text-muted-foreground mt-2">© 2025 - Todos os direitos reservados</p>
                 </div>
             </div>
         </div>

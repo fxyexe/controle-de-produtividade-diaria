@@ -523,19 +523,19 @@ export default function Produtividade() {
     }
 
     return (
-        <div className="min-h-screen bg-black">
+        <div className="min-h-screen bg-background">
             {/* Header */}
-            <div className="bg-zinc-900/90 backdrop-blur-sm border-b border-zinc-800 sticky top-0 z-10 print:hidden shadow-sm">
+            <div className="bg-card/90 backdrop-blur-sm border-b border-border sticky top-0 z-10 print:hidden shadow-sm">
                 <div className="max-w-[1600px] mx-auto px-4 py-4">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
-                            <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+                            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
                                 <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
                                     <span className="text-white text-sm">📊</span>
                                 </div>
                                 Produtividade Das Equipes - COLAGEM
                             </h1>
-                            <p className="text-sm text-zinc-400 mt-1">
+                            <p className="text-sm text-muted-foreground mt-1">
                                 {format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} • {folhasHoje.length} folha(s) hoje
                             </p>
                         </div>
@@ -853,12 +853,12 @@ export default function Produtividade() {
                         </div>
                     </>
                 ) : (
-                    <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-12 text-center shadow-sm">
-                        <div className="w-20 h-20 bg-gradient-to-br from-zinc-800 to-zinc-700 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                            <Plus className="w-10 h-10 text-white" />
+                    <div className="bg-card border border-border rounded-2xl p-12 text-center shadow-sm">
+                        <div className="w-20 h-20 bg-gradient-to-br from-primary/20 to-primary/40 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <Plus className="w-10 h-10 text-primary" />
                         </div>
-                        <h2 className="text-xl font-bold text-white mb-2">Nenhuma folha para hoje</h2>
-                        <p className="text-zinc-400 mb-6 max-w-sm mx-auto">Comece criando uma nova folha de produtividade para registrar as atividades do dia</p>
+                        <h2 className="text-xl font-bold text-foreground mb-2">Nenhuma folha para hoje</h2>
+                        <p className="text-muted-foreground mb-6 max-w-sm mx-auto">Comece criando uma nova folha de produtividade para registrar as atividades do dia</p>
                         <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg shadow-blue-500/30">
                             <Plus className="w-4 h-4 mr-2" /> Criar Nova Folha
                         </Button>
