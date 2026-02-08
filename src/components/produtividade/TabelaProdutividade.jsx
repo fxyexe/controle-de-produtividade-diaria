@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import TabelaProdutividadeMobile from './TabelaProdutividadeMobile';
 import { Pencil, X, Check, Package } from "lucide-react";
 import {
     Popover,
@@ -28,6 +29,27 @@ export default function TabelaProdutividade({
     const [insumoTemp, setInsumoTemp] = useState({ periodos: [{ inicio: '', fim: '' }] });
     const [marcandoMudanca, setMarcandoMudanca] = useState(null);
     const [equipesComMudanca, setEquipesComMudanca] = useState([]);
+    const [isMobile, setIsMobile] = useState(false);
+
+    useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 768);
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
+
+    if (isMobile) {
+        return (
+            <TabelaProdutividadeMobile
+                producao={producao}
+                equipes={equipes}
+                onUpdateProducao={onUpdateProducao}
+                onUpdateEquipe={onUpdateEquipe}
+                readOnly={readOnly}
+                totalM3Fixo={totalM3Fixo}
+            />
+        );
+    }
 
     const handleChange = (horaIdx, equipeKey, value) => {
         if (readOnly) return;
