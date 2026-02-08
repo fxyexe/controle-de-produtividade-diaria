@@ -29,6 +29,7 @@ import html2canvas from 'html2canvas';
 import { toast } from "sonner";
 
 import FolhaColagemView from "@/components/colagem/FolhaColagemView";
+import PullToRefresh from "@/components/PullToRefresh";
 
 export default function ProducaoColagem() {
     const [busca, setBusca] = useState('');
@@ -40,10 +41,14 @@ export default function ProducaoColagem() {
         base44.auth.me().then(setUser).catch(() => setUser(null));
     }, []);
 
-    const { data: folhas = [], isLoading } = useQuery({
+    const { data: folhas = [], isLoading, refetch } = useQuery({
         queryKey: ['folhas-colagem'],
         queryFn: () => base44.entities.FolhaColagem.list('-data', 100)
     });
+
+    const handleRefresh = async () => {
+        await refetch();
+    };
 
     const excluirMutation = useMutation({
         mutationFn: async (id) => {
@@ -133,8 +138,9 @@ export default function ProducaoColagem() {
             </div>
 
             {/* Lista de folhas */}
-            <div className="max-w-7xl mx-auto px-4 pb-8 print:hidden">
-                {isLoading ? (
+            <PullToRefresh onRefresh={handleRefresh}>
+                <div className="max-w-7xl mx-auto px-4 pb-8 print:hidden">
+                    {isLoading ? (
                     <div className="flex items-center justify-center py-12">
                         <Loader2 className="w-8 h-8 animate-spin text-white" />
                     </div>
@@ -197,7 +203,8 @@ export default function ProducaoColagem() {
                         ))}
                     </div>
                 )}
-            </div>
+                </div>
+            </PullToRefresh>
 
             {/* Modal de visualização */}
             <Dialog open={!!folhaSelecionada} onOpenChange={() => setFolhaSelecionada(null)}>

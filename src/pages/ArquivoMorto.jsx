@@ -53,10 +53,14 @@ export default function ArquivoMorto() {
         base44.auth.me().then(setUser).catch(() => setUser(null));
     }, []);
 
-    const { data: folhas = [], isLoading } = useQuery({
+    const { data: folhas = [], isLoading, refetch } = useQuery({
         queryKey: ['arquivo-morto'],
         queryFn: () => base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 100)
     });
+
+    const handleRefresh = async () => {
+        await refetch();
+    };
 
     const { data: folhaColagem = null } = useQuery({
         queryKey: ['folha-colagem', folhaSelecionada?.data],
@@ -316,8 +320,9 @@ export default function ArquivoMorto() {
             </div>
 
             {/* Lista de folhas */}
-            <div className="max-w-7xl mx-auto px-4 pb-8 print:hidden">
-                {isLoading ? (
+            <PullToRefresh onRefresh={handleRefresh}>
+                <div className="max-w-7xl mx-auto px-4 pb-8 print:hidden">
+                    {isLoading ? (
                     <div className="flex items-center justify-center py-12">
                         <Loader2 className="w-8 h-8 animate-spin text-white" />
                     </div>
@@ -380,7 +385,8 @@ export default function ArquivoMorto() {
                         ))}
                     </div>
                 )}
-            </div>
+                </div>
+            </PullToRefresh>
 
             {/* Modal de visualização */}
             <Dialog open={!!folhaSelecionada} onOpenChange={() => setFolhaSelecionada(null)}>
