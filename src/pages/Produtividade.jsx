@@ -148,6 +148,29 @@ export default function Produtividade() {
                 pedidos
             });
         },
+        onMutate: async () => {
+            await queryClient.cancelQueries(['folhas-hoje', hoje]);
+            const previousData = queryClient.getQueryData(['folhas-hoje', hoje]);
+            
+            queryClient.setQueryData(['folhas-hoje', hoje], (old) => {
+                return old?.map(f => f.id === folhaAtual.id ? {
+                    ...f,
+                    producao,
+                    equipes,
+                    capa,
+                    retalho,
+                    observacoes,
+                    qualidade,
+                    contrato,
+                    totalM3Mesclado,
+                    pedidos
+                } : f);
+            });
+            
+            setHasChanges(false);
+            toast.success('Salvando...');
+            return { previousData };
+        },
         onSuccess: () => {
             setFolhaAtual({
                 ...folhaAtual,
@@ -161,9 +184,15 @@ export default function Produtividade() {
                 totalM3Mesclado,
                 pedidos
             });
-            setHasChanges(false);
             queryClient.invalidateQueries(['folhas-hoje']);
             toast.success('Folha salva!');
+        },
+        onError: (err, variables, context) => {
+            if (context?.previousData) {
+                queryClient.setQueryData(['folhas-hoje', hoje], context.previousData);
+            }
+            setHasChanges(true);
+            toast.error('Erro ao salvar');
         }
     });
 
