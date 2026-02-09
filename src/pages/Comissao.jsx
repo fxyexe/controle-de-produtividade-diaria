@@ -654,7 +654,7 @@ export default function Comissao() {
                                                         );
                                                     })}
                                                     <td className="border border-slate-300 p-1 text-right font-bold bg-yellow-50">
-                                                        {media > 0 ? media.toFixed(0) : '0'}
+                                                        {media > 0 ? media.toFixed(2) : '0,00'}
                                                     </td>
                                                 </tr>
                                             );
@@ -712,7 +712,7 @@ export default function Comissao() {
                                                         );
                                                     })}
                                                     <td className="border border-slate-300 p-1 text-right font-bold bg-yellow-50">
-                                                        {media > 0 ? media.toFixed(0) : '0'}
+                                                        {media > 0 ? media.toFixed(2) : '0,00'}
                                                     </td>
                                                 </tr>
                                             );
