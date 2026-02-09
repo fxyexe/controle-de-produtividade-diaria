@@ -3,8 +3,9 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Printer, Edit, Save, X } from 'lucide-react';
-import { format, addMonths, subMonths } from 'date-fns';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Printer, Edit, Save, X, Calendar } from 'lucide-react';
+import { format, addMonths, subMonths, eachDayOfInterval, getDate } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 export default function Comissao() {
@@ -13,6 +14,7 @@ export default function Comissao() {
     const [descarte, setDescarte] = useState(25.00);
     const [mesAno, setMesAno] = useState(new Date());
     const [turnoAtivo, setTurnoAtivo] = useState('dia');
+    const [mostrarProducaoMensal, setMostrarProducaoMensal] = useState(false);
     const queryClient = useQueryClient();
 
     // Nomes padrão das equipes
@@ -224,6 +226,80 @@ export default function Comissao() {
 
     const { posicoesCapa, posicoesRT } = calcularRanking();
 
+    // Calcular produção diária por equipe
+    const calcularProducaoDiaria = () => {
+        if (!folhas || folhas.length === 0) return { capa: {}, rt: {} };
+
+        const folhasFiltradas = folhas.filter(f => f.turno === turnoAtivo);
+        const producaoCapa = {};
+        const producaoRT = {};
+
+        // Gerar todas as datas do período
+        const diasPeriodo = eachDayOfInterval({ start: dataInicio, end: dataFim });
+        
+        for (let eq = 1; eq <= 25; eq++) {
+            const equipeNum = eq.toString().padStart(2, '0');
+            producaoCapa[equipeNum] = {};
+            producaoRT[equipeNum] = {};
+
+            diasPeriodo.forEach(dia => {
+                const diaKey = format(dia, 'yyyy-MM-dd');
+                const folhaDia = folhasFiltradas.find(f => f.data === diaKey);
+
+                if (folhaDia) {
+                    const equipeConfig = folhaDia.equipes?.find(e => e.numero === equipeNum);
+                    if (equipeConfig) {
+                        const horasRT = calcularHorasRetalho(equipeConfig.periodos_retalho || []);
+                        const horasCapa = 9 - horasRT;
+                        const m3Equipe = folhaDia.totalM3Mesclado?.porEquipe?.[equipeNum] || 0;
+
+                        const TABELA_VALORES = {
+                            '800': { rt: 15.1, capa: 22.1, total: 37.2 },
+                            '650': { rt: 14.1, capa: 21.1, total: 35.2 },
+                            '500': { rt: 13.1, capa: 19.1, total: 32.2 },
+                            '400': { rt: 12.1, capa: 18.1, total: 30.2 },
+                            '300': { rt: 11.1, capa: 17.1, total: 28.2 },
+                            '200': { rt: 10.1, capa: 15.1, total: 25.2 },
+                            '80': { rt: 9.1, capa: 10.1, total: 19.2 }
+                        };
+
+                        const resultados = {};
+                        Object.keys(TABELA_VALORES).forEach(col => {
+                            const valores = TABELA_VALORES[col];
+                            const rtCalc = horasRT * valores.rt;
+                            const capaCalc = horasCapa * valores.capa;
+                            const totalCalc = rtCalc + capaCalc;
+                            const resultado = totalCalc / 9;
+                            resultados[col] = { resultado, valores };
+                        });
+
+                        let colunaMaisProxima = '800';
+                        let menorDiferenca = Infinity;
+                        
+                        Object.keys(resultados).forEach(col => {
+                            const diff = Math.abs(m3Equipe - resultados[col].resultado);
+                            if (diff < menorDiferenca) {
+                                menorDiferenca = diff;
+                                colunaMaisProxima = col;
+                            }
+                        });
+
+                        const res = resultados[colunaMaisProxima];
+                        const capaFinal = m3Equipe - res.resultado + res.valores.capa;
+                        const rtFinal = capaFinal - 7;
+
+                        producaoCapa[equipeNum][diaKey] = capaFinal;
+                        producaoRT[equipeNum][diaKey] = rtFinal;
+                    }
+                }
+            });
+        }
+
+        return { capa: producaoCapa, rt: producaoRT };
+    };
+
+    const { capa: producaoCapa, rt: producaoRT } = calcularProducaoDiaria();
+
     // Fórmulas de comissão
     const calcularComissaoMontador = (capa, rt) => {
         let valorCapa = 0;
@@ -325,6 +401,12 @@ export default function Comissao() {
                         <Button onClick={mesProximo}>Mês Seguinte →</Button>
                     </div>
                     <div className="flex gap-2">
+                        <Button 
+                            onClick={() => setMostrarProducaoMensal(true)} 
+                            className="bg-indigo-600 hover:bg-indigo-700"
+                        >
+                            <Calendar className="w-4 h-4 mr-2" /> Produção Mensal
+                        </Button>
                         <Button 
                             onClick={() => setTurnoAtivo('dia')} 
                             variant={turnoAtivo === 'dia' ? 'default' : 'outline'}
@@ -513,6 +595,135 @@ export default function Comissao() {
                     </table>
                 </div>
             </div>
+
+            {/* Modal de Produção Mensal */}
+            <Dialog open={mostrarProducaoMensal} onOpenChange={setMostrarProducaoMensal}>
+                <DialogContent className="max-w-[95vw] max-h-[95vh] overflow-auto">
+                    <DialogHeader>
+                        <DialogTitle>
+                            Produção Mensal - {format(mesAno, 'MMMM yyyy', { locale: ptBR }).toUpperCase()} - {turnoAtivo.toUpperCase()}
+                        </DialogTitle>
+                    </DialogHeader>
+
+                    <div className="space-y-6">
+                        {/* Tabela de Capa */}
+                        <div>
+                            <h3 className="text-lg font-bold text-center mb-3 bg-slate-100 p-2 rounded">
+                                Média produção capinha
+                            </h3>
+                            <div className="overflow-x-auto">
+                                <table className="w-full border-collapse text-xs">
+                                    <thead>
+                                        <tr className="bg-slate-200">
+                                            <th className="border border-slate-400 p-1 sticky left-0 bg-slate-200 z-10">Equipe</th>
+                                            {eachDayOfInterval({ start: dataInicio, end: dataFim }).map(dia => (
+                                                <th key={dia.toISOString()} className="border border-slate-400 p-1 min-w-[50px]">
+                                                    {getDate(dia)}
+                                                </th>
+                                            ))}
+                                            <th className="border border-slate-400 p-1 bg-yellow-100 font-bold">Média</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {Array.from({ length: 25 }, (_, i) => i + 1).map(eq => {
+                                            const equipeNum = eq.toString().padStart(2, '0');
+                                            const valores = producaoCapa[equipeNum] || {};
+                                            const valoresArray = Object.values(valores).filter(v => v > 0);
+                                            const media = valoresArray.length > 0 
+                                                ? valoresArray.reduce((a, b) => a + b, 0) / valoresArray.length 
+                                                : 0;
+
+                                            return (
+                                                <tr key={eq} className="hover:bg-slate-50">
+                                                    <td className="border border-slate-300 p-1 font-bold sticky left-0 bg-white z-10">
+                                                        Equipe {eq}
+                                                    </td>
+                                                    {eachDayOfInterval({ start: dataInicio, end: dataFim }).map(dia => {
+                                                        const diaKey = format(dia, 'yyyy-MM-dd');
+                                                        const valor = valores[diaKey];
+                                                        const bgColor = valor > 0 
+                                                            ? valor >= 30 ? 'bg-green-200' 
+                                                            : valor >= 25 ? 'bg-blue-200'
+                                                            : valor >= 20 ? 'bg-orange-200'
+                                                            : 'bg-red-100'
+                                                            : '';
+                                                        return (
+                                                            <td key={dia.toISOString()} className={`border border-slate-300 p-1 text-right ${bgColor}`}>
+                                                                {valor > 0 ? valor.toFixed(2) : ''}
+                                                            </td>
+                                                        );
+                                                    })}
+                                                    <td className="border border-slate-300 p-1 text-right font-bold bg-yellow-50">
+                                                        {media > 0 ? media.toFixed(0) : '0'}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        {/* Tabela de RT */}
+                        <div>
+                            <h3 className="text-lg font-bold text-center mb-3 bg-slate-100 p-2 rounded">
+                                Média produção retalho
+                            </h3>
+                            <div className="overflow-x-auto">
+                                <table className="w-full border-collapse text-xs">
+                                    <thead>
+                                        <tr className="bg-slate-200">
+                                            <th className="border border-slate-400 p-1 sticky left-0 bg-slate-200 z-10">Equipe</th>
+                                            {eachDayOfInterval({ start: dataInicio, end: dataFim }).map(dia => (
+                                                <th key={dia.toISOString()} className="border border-slate-400 p-1 min-w-[50px]">
+                                                    {getDate(dia)}
+                                                </th>
+                                            ))}
+                                            <th className="border border-slate-400 p-1 bg-yellow-100 font-bold">Média</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {Array.from({ length: 25 }, (_, i) => i + 1).map(eq => {
+                                            const equipeNum = eq.toString().padStart(2, '0');
+                                            const valores = producaoRT[equipeNum] || {};
+                                            const valoresArray = Object.values(valores).filter(v => v > 0);
+                                            const media = valoresArray.length > 0 
+                                                ? valoresArray.reduce((a, b) => a + b, 0) / valoresArray.length 
+                                                : 0;
+
+                                            return (
+                                                <tr key={eq} className="hover:bg-slate-50">
+                                                    <td className="border border-slate-300 p-1 font-bold sticky left-0 bg-white z-10">
+                                                        Equipe {eq}
+                                                    </td>
+                                                    {eachDayOfInterval({ start: dataInicio, end: dataFim }).map(dia => {
+                                                        const diaKey = format(dia, 'yyyy-MM-dd');
+                                                        const valor = valores[diaKey];
+                                                        const bgColor = valor > 0 
+                                                            ? valor >= 25 ? 'bg-green-200' 
+                                                            : valor >= 20 ? 'bg-blue-200'
+                                                            : valor >= 15 ? 'bg-orange-200'
+                                                            : 'bg-red-100'
+                                                            : '';
+                                                        return (
+                                                            <td key={dia.toISOString()} className={`border border-slate-300 p-1 text-right ${bgColor}`}>
+                                                                {valor > 0 ? valor.toFixed(2) : ''}
+                                                            </td>
+                                                        );
+                                                    })}
+                                                    <td className="border border-slate-300 p-1 text-right font-bold bg-yellow-50">
+                                                        {media > 0 ? media.toFixed(0) : '0'}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
