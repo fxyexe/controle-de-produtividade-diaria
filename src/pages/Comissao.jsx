@@ -58,8 +58,13 @@ export default function Comissao() {
     });
 
     useEffect(() => {
-        if (config) {
-            if (config.equipes) setNomesEquipes(config.equipes);
+        if (config && config.equipes) {
+            // Mesclar equipes salvas com equipes padrão para garantir que todas 1-25 existam
+            const equipesAtualizadas = nomesEquipesPadrao.map(padrao => {
+                const salva = config.equipes.find(e => e.numero === padrao.numero);
+                return salva || padrao;
+            });
+            setNomesEquipes(equipesAtualizadas);
             if (config.descarte) setDescarte(config.descarte);
         }
     }, [config]);
