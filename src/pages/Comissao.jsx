@@ -34,6 +34,16 @@ export default function Comissao() {
         { numero: '13', montador: 'ELIZEU ELONKO MOREIRA', ajudante: 'YURI GABRIEL', passadeira: '' },
         { numero: '14', montador: 'NETO', ajudante: 'GABRIEL SIMÃO', passadeira: '' },
         { numero: '15', montador: '', ajudante: '', passadeira: '' },
+        { numero: '16', montador: '', ajudante: '', passadeira: '' },
+        { numero: '17', montador: '', ajudante: '', passadeira: '' },
+        { numero: '18', montador: '', ajudante: '', passadeira: '' },
+        { numero: '19', montador: '', ajudante: '', passadeira: '' },
+        { numero: '20', montador: '', ajudante: '', passadeira: '' },
+        { numero: '21', montador: '', ajudante: '', passadeira: '' },
+        { numero: '22', montador: '', ajudante: '', passadeira: '' },
+        { numero: '23', montador: '', ajudante: '', passadeira: '' },
+        { numero: '24', montador: '', ajudante: '', passadeira: '' },
+        { numero: '25', montador: '', ajudante: '', passadeira: '' },
     ];
 
     const [nomesEquipes, setNomesEquipes] = useState(nomesEquipesPadrao);
@@ -445,12 +455,7 @@ export default function Comissao() {
 
                 {/* Primeira Tabela */}
                 <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
-                    <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-slate-800">
-                        <img 
-                            src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/55ba81d58_6756071f-752e-4aff-a20a-6ee2a127137a.png" 
-                            alt="Logo" 
-                            className="h-12 object-contain"
-                        />
+                    <div className="flex items-center justify-center mb-4 pb-4 border-b-2 border-slate-800">
                         <div className="text-center flex-1">
                             <h2 className="text-xl font-bold print-title">Premiação da Colagem</h2>
                             <p className="text-sm text-slate-600">Período: {format(dataInicio, 'dd/MM')} a {format(dataFim, 'dd/MM')}</p>
@@ -561,12 +566,7 @@ export default function Comissao() {
 
                 {/* Segunda Tabela - Comissões Detalhadas */}
                 <div className="bg-white rounded-lg shadow-lg p-6 page-break">
-                    <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-slate-800">
-                        <img 
-                            src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/55ba81d58_6756071f-752e-4aff-a20a-6ee2a127137a.png" 
-                            alt="Logo" 
-                            className="h-12 object-contain"
-                        />
+                    <div className="flex items-center justify-center mb-4 pb-4 border-b-2 border-slate-800">
                         <div className="text-center flex-1">
                             <h2 className="text-xl font-bold print-title">Premiação da Colagem</h2>
                         </div>
