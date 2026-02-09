@@ -389,6 +389,7 @@ export default function Comissao() {
                     .print-title { font-size: 14pt; }
                     img { max-height: 40px; }
                     .bg-white { margin-bottom: 15px; }
+                    #base44-watermark, [class*="base44"], [id*="base44"] { display: none !important; }
                 }
             `}</style>
 
