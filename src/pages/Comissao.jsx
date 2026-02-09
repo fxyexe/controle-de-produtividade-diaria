@@ -380,13 +380,15 @@ export default function Comissao() {
         <div className="min-h-screen bg-slate-50 p-6">
             <style>{`
                 @media print {
-                    @page { size: A4; margin: 8mm; }
+                    @page { size: A4 landscape; margin: 10mm; }
                     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                     .no-print { display: none !important; }
-                    .page-break { page-break-before: always; }
-                    table { font-size: 7pt; }
-                    th, td { padding: 1px 3px !important; }
-                    .print-title { font-size: 10pt; }
+                    .page-break { page-break-after: avoid; page-break-inside: avoid; }
+                    table { font-size: 9pt; width: 100%; }
+                    th, td { padding: 3px 5px !important; }
+                    .print-title { font-size: 14pt; }
+                    img { max-height: 40px; }
+                    .bg-white { margin-bottom: 15px; }
                 }
             `}</style>
 
