@@ -19,20 +19,20 @@ export default function Comissao() {
 
     // Nomes padrão das equipes
     const nomesEquipesPadrao = [
-        { numero: '01', montador: 'ISAIAS', ajudante: 'FERNANDO', passadeira: '' },
-        { numero: '02', montador: 'LUIZ DE SOUZA PRESTES JUNIOR', ajudante: 'ROBERTA DE LIMA', passadeira: 'GRACIELE SOUZA NUNES' },
-        { numero: '03', montador: 'DIOGO LOURENÇO HEIDEN', ajudante: 'RUAN ADRIANO', passadeira: '' },
-        { numero: '04', montador: 'MATEUS HUK DO NASCIMENTO', ajudante: 'GABRIEL SIMÃO', passadeira: 'ANDRESSA APARECIDA PIRES MUNHOZ' },
-        { numero: '05', montador: 'GEDEÃO SOARES', ajudante: 'JULIANO DA SILVEIRA', passadeira: '' },
-        { numero: '06', montador: 'ADRIANO DA SILVA', ajudante: 'GERSON GONÇALVES', passadeira: '' },
-        { numero: '07', montador: 'GILSON LEANDRO CARNEIRO', ajudante: 'ALISSON RODRIGO SESINI', passadeira: 'CLEUZA SOUZA DE ALMEIDA' },
-        { numero: '08', montador: 'GUILHERME GUSTAVO LEME', ajudante: 'ADENILSON JOSE RODRIGUES DE ALMEIDA', passadeira: '' },
-        { numero: '09', montador: 'LEONARDO LOPES', ajudante: 'OSNI PENTER', passadeira: 'GABRIELI SOUZA NUNES' },
-        { numero: '10', montador: 'CRISTIANE DOS SANTOS', ajudante: 'ISAIAS RIBEIRO', passadeira: 'TAINARA OLEGARIO' },
-        { numero: '11', montador: 'CELSO SOARES DA ROCHA', ajudante: 'GILBERTO MACHADO', passadeira: '' },
-        { numero: '12', montador: 'GILBERTO MACHADO', ajudante: 'TALITA BONETES', passadeira: 'KAROLAINE BATISTA' },
+        { numero: '01', montador: 'CLEBERSON', ajudante: 'FERNANDO', passadeira: '' },
+        { numero: '02', montador: 'ELINTON CARVALHO', ajudante: 'JEAN', passadeira: 'GRACIELE SOUZA NUNES' },
+        { numero: '03', montador: 'ELITON VEIGA', ajudante: 'GABRIEL LEMES', passadeira: '' },
+        { numero: '04', montador: 'LUIZ', ajudante: 'OSNI', passadeira: 'ANDRESSA APARECIDA PIRES MUNHOZ' },
+        { numero: '05', montador: 'GEDEÃO', ajudante: 'JULIANO', passadeira: '' },
+        { numero: '06', montador: 'ADRIANO', ajudante: 'ROBERTA', passadeira: '' },
+        { numero: '07', montador: 'GUINERME', ajudante: 'ALISSON', passadeira: 'CLEUZA SOUZA DE ALMEIDA' },
+        { numero: '08', montador: 'ADENILSON', ajudante: 'BRUNO', passadeira: '' },
+        { numero: '09', montador: 'LEONARDO', ajudante: '', passadeira: 'GABRIELI SOUZA NUNES' },
+        { numero: '10', montador: 'MAICON', ajudante: 'SULIANE', passadeira: 'TAINARA OLEGARIO' },
+        { numero: '11', montador: 'CELSO', ajudante: 'GILBERTO SOARES', passadeira: '' },
+        { numero: '12', montador: 'TONI', ajudante: 'RUAN', passadeira: 'KAROLAINE BATISTA' },
         { numero: '13', montador: 'ELIZEU ELONKO MOREIRA', ajudante: 'YURI GABRIEL', passadeira: '' },
-        { numero: '14', montador: 'TALITA STEFANY HACK ZATTAR', ajudante: '', passadeira: '' },
+        { numero: '14', montador: 'NETO', ajudante: 'GABRIEL SIMÃO', passadeira: '' },
         { numero: '15', montador: '', ajudante: '', passadeira: '' },
     ];
 
@@ -498,8 +498,8 @@ export default function Comissao() {
                                         ? valoresArrayRT.reduce((a, b) => a + b, 0) / valoresArrayRT.length 
                                         : 0;
 
-                                    const posicaoCapa = posicoesCapa[equipeNum] || 5;
-                                    const posicaoRT = posicoesRT[equipeNum] || 5;
+                                    const posicaoCapa = posicoesCapa[equipeNum] || 15;
+                                    const posicaoRT = posicoesRT[equipeNum] || 15;
                                     
                                     const nomeEquipe = equipe 
                                         ? `${eq}- ${equipe.montador || ''} / ${equipe.ajudante || ''}`
@@ -546,10 +546,10 @@ export default function Comissao() {
                                                 {mediaCapa > 0 || mediaRT > 0 ? '1,8' : '0,0'}
                                             </td>
                                             <td className="border border-slate-300 p-2 text-center bg-gray-100">
-                                                {mediaCapa > 0 ? posicaoCapa : 5}
+                                                {mediaCapa > 0 ? posicaoCapa : 15}
                                             </td>
                                             <td className="border border-slate-300 p-2 text-center bg-gray-100">
-                                                {mediaRT > 0 ? posicaoRT : 5}
+                                                {mediaRT > 0 ? posicaoRT : 15}
                                             </td>
                                         </tr>
                                     );
