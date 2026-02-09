@@ -448,81 +448,100 @@ export default function Comissao() {
                             className="h-12 object-contain"
                         />
                         <div className="text-center flex-1">
-                            <h2 className="text-xl font-bold print-title">Comissão colagem / Mês de {format(mesAno, 'MMMM yyyy', { locale: ptBR }).toUpperCase()} - {turnoAtivo.toUpperCase()}</h2>
-                            <p className="text-sm text-slate-600">Período: {format(dataInicio, 'dd/MM/yyyy')} a {format(dataFim, 'dd/MM/yyyy')}</p>
+                            <h2 className="text-xl font-bold print-title">Premiação da Colagem</h2>
+                            <p className="text-sm text-slate-600">Período: {format(dataInicio, 'dd/MM')} a {format(dataFim, 'dd/MM')}</p>
                         </div>
                     </div>
 
                     <table className="w-full border-collapse text-xs">
                         <thead>
                             <tr className="bg-slate-200">
-                                <th className="border border-slate-400 p-2">EQUIPE</th>
-                                <th className="border border-slate-400 p-2">Premiação</th>
-                                <th className="border border-slate-400 p-2">Erro Montagem</th>
+                                <th className="border border-slate-400 p-2 text-left">ESQUADRO</th>
                                 <th className="border border-slate-400 p-2">Capinha</th>
                                 <th className="border border-slate-400 p-2">Retalho</th>
-                                <th className="border border-slate-400 p-2">Total líquido</th>
-                                <th className="border border-slate-400 p-2">Nome</th>
-                                <th className="border border-slate-400 p-2">Ranking</th>
+                                <th className="border border-slate-400 p-2">Descarte</th>
+                                <th className="border border-slate-400 p-2" colSpan="2">Ranking</th>
+                            </tr>
+                            <tr className="bg-slate-200">
+                                <th className="border border-slate-400 p-1"></th>
+                                <th className="border border-slate-400 p-1"></th>
+                                <th className="border border-slate-400 p-1"></th>
+                                <th className="border border-slate-400 p-1"></th>
+                                <th className="border border-slate-400 p-1">Capinha</th>
+                                <th className="border border-slate-400 p-1">Retalho</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {nomesEquipes.map((equipe) => {
-                                const media = medias[equipe.numero] || { capa: 0, rt: 0 };
-                                const posicaoCapa = posicoesCapa[equipe.numero] || '-';
-                                const posicaoRT = posicoesRT[equipe.numero] || '-';
+                            {Array.from({ length: 25 }, (_, i) => i + 1).map((eq) => {
+                                const equipeNum = eq.toString().padStart(2, '0');
+                                const equipe = nomesEquipes.find(e => e.numero === equipeNum);
+                                
+                                // Buscar dados de produção mensal
+                                const valores = producaoCapa[equipeNum] || {};
+                                const valoresRT = producaoRT[equipeNum] || {};
+                                const valoresArrayCapa = Object.values(valores).filter(v => v > 0);
+                                const valoresArrayRT = Object.values(valoresRT).filter(v => v > 0);
+                                const mediaCapa = valoresArrayCapa.length > 0 
+                                    ? valoresArrayCapa.reduce((a, b) => a + b, 0) / valoresArrayCapa.length 
+                                    : 0;
+                                const mediaRT = valoresArrayRT.length > 0 
+                                    ? valoresArrayRT.reduce((a, b) => a + b, 0) / valoresArrayRT.length 
+                                    : 0;
 
-                                const roles = [
-                                    { label: 'Montador', nome: equipe.montador, campo: 'montador' },
-                                    { label: 'Ajudante', nome: equipe.ajudante, campo: 'ajudante' },
-                                    equipe.passadeira ? { label: 'Passadeira', nome: equipe.passadeira, campo: 'passadeira' } : null
-                                ].filter(Boolean);
+                                const posicaoCapa = posicoesCapa[equipeNum] || 5;
+                                const posicaoRT = posicoesRT[equipeNum] || 5;
+                                
+                                const nomeEquipe = equipe 
+                                    ? `${eq}- ${equipe.montador || ''} / ${equipe.ajudante || ''}`
+                                    : `${eq}-`;
 
                                 return (
-                                    <React.Fragment key={equipe.numero}>
-                                        {roles.map((role, roleIdx) => (
-                                            <tr key={`${equipe.numero}-${roleIdx}`} className="hover:bg-slate-50">
-                                                {roleIdx === 0 && (
-                                                    <>
-                                                        <td className="border border-slate-300 p-2 font-bold text-center bg-slate-100" rowSpan={roles.length}>
-                                                            Equipe {equipe.numero}
-                                                        </td>
-                                                        <td className="border border-slate-300 p-2 text-right" rowSpan={roles.length}>
-                                                            {(media.capa + media.rt).toFixed(2)}
-                                                        </td>
-                                                        <td className="border border-slate-300 p-2 text-right" rowSpan={roles.length}>
-                                                            25,00
-                                                        </td>
-                                                        <td className="border border-slate-300 p-2 text-right" rowSpan={roles.length}>
-                                                            {media.capa.toFixed(2)}
-                                                        </td>
-                                                        <td className="border border-slate-300 p-2 text-right" rowSpan={roles.length}>
-                                                            {media.rt.toFixed(2)}
-                                                        </td>
-                                                        <td className="border border-slate-300 p-2 text-right font-bold" rowSpan={roles.length}>
-                                                            {((media.capa + media.rt) - 25).toFixed(2)}
-                                                        </td>
-                                                    </>
-                                                )}
-                                                <td className="border border-slate-300 p-2">
-                                                    {editandoNomes ? (
-                                                        <Input
-                                                            value={role.nome}
-                                                            onChange={(e) => atualizarNome(equipe.numero, role.campo, e.target.value)}
-                                                            className="h-7 text-xs"
-                                                        />
-                                                    ) : (
-                                                        role.nome
-                                                    )}
-                                                </td>
-                                                {roleIdx === 0 && (
-                                                    <td className="border border-slate-300 p-2 text-center" rowSpan={roles.length}>
-                                                        Capa: {posicaoCapa}<br/>RT: {posicaoRT}
-                                                    </td>
-                                                )}
-                                            </tr>
-                                        ))}
-                                    </React.Fragment>
+                                    <tr key={eq} className="hover:bg-slate-50">
+                                        <td className="border border-slate-300 p-2 text-left font-medium">
+                                            {editandoNomes && equipe ? (
+                                                <div className="flex gap-1">
+                                                    <Input
+                                                        value={equipe.montador}
+                                                        onChange={(e) => atualizarNome(equipeNum, 'montador', e.target.value)}
+                                                        className="h-7 text-xs"
+                                                        placeholder="Montador"
+                                                    />
+                                                    <span className="self-center">/</span>
+                                                    <Input
+                                                        value={equipe.ajudante}
+                                                        onChange={(e) => atualizarNome(equipeNum, 'ajudante', e.target.value)}
+                                                        className="h-7 text-xs"
+                                                        placeholder="Ajudante"
+                                                    />
+                                                </div>
+                                            ) : (
+                                                nomeEquipe
+                                            )}
+                                        </td>
+                                        <td className={`border border-slate-300 p-2 text-center font-medium ${
+                                            mediaCapa >= 30 ? 'bg-green-200' : 
+                                            mediaCapa >= 25 ? 'bg-green-100' :
+                                            mediaCapa > 0 ? 'bg-white' : 'bg-gray-100'
+                                        }`}>
+                                            {mediaCapa > 0 ? mediaCapa.toFixed(2) : '0,00'}
+                                        </td>
+                                        <td className={`border border-slate-300 p-2 text-center font-medium ${
+                                            mediaRT >= 25 ? 'bg-green-200' : 
+                                            mediaRT >= 20 ? 'bg-green-100' :
+                                            mediaRT > 0 ? 'bg-white' : 'bg-gray-100'
+                                        }`}>
+                                            {mediaRT > 0 ? mediaRT.toFixed(2) : '0,00'}
+                                        </td>
+                                        <td className="border border-slate-300 p-2 text-center">
+                                            {mediaCapa > 0 || mediaRT > 0 ? '1,8' : '0,0'}
+                                        </td>
+                                        <td className="border border-slate-300 p-2 text-center bg-gray-100">
+                                            {mediaCapa > 0 ? posicaoCapa : 5}
+                                        </td>
+                                        <td className="border border-slate-300 p-2 text-center bg-gray-100">
+                                            {mediaRT > 0 ? posicaoRT : 5}
+                                        </td>
+                                    </tr>
                                 );
                             })}
                         </tbody>
