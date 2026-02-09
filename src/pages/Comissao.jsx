@@ -513,17 +513,18 @@ export default function Comissao() {
                                     return (
                                         <tr key={eq} className="hover:bg-slate-50">
                                             <td className="border border-slate-300 p-2 text-left font-medium">
-                                                {editandoNomes && equipe ? (
+                                                {editandoNomes ? (
                                                     <div className="flex gap-1">
+                                                        <span className="self-center text-xs font-bold">{eq}-</span>
                                                         <Input
-                                                            value={equipe.montador}
+                                                            value={equipe?.montador || ''}
                                                             onChange={(e) => atualizarNome(equipeNum, 'montador', e.target.value)}
                                                             className="h-7 text-xs"
                                                             placeholder="Montador"
                                                         />
                                                         <span className="self-center">/</span>
                                                         <Input
-                                                            value={equipe.ajudante}
+                                                            value={equipe?.ajudante || ''}
                                                             onChange={(e) => atualizarNome(equipeNum, 'ajudante', e.target.value)}
                                                             className="h-7 text-xs"
                                                             placeholder="Ajudante"
