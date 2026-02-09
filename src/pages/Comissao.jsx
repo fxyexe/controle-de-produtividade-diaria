@@ -557,8 +557,7 @@ export default function Comissao() {
                             className="h-12 object-contain"
                         />
                         <div className="text-center flex-1">
-                            <h2 className="text-xl font-bold print-title">Detalhamento de Comissões - {turnoAtivo.toUpperCase()}</h2>
-                            <p className="text-sm text-slate-600">Período: {format(dataInicio, 'dd/MM/yyyy')} a {format(dataFim, 'dd/MM/yyyy')}</p>
+                            <h2 className="text-xl font-bold print-title">Premiação da Colagem</h2>
                         </div>
                     </div>
 
@@ -568,44 +567,78 @@ export default function Comissao() {
                                 <th className="border border-slate-400 p-2" rowSpan="2">ESQUADRO</th>
                                 <th className="border border-slate-400 p-2" colSpan="4">MONTADOR</th>
                                 <th className="border border-slate-400 p-2" colSpan="4">AJUDANTE</th>
-                                <th className="border border-slate-400 p-2" rowSpan="2">PREMIAÇÃO<br/>PASSADEIRA</th>
+                                <th className="border border-slate-400 p-2" rowSpan="2">PASSADEIRA<br/>PREMIAÇÃO</th>
                             </tr>
                             <tr className="bg-slate-200">
-                                <th className="border border-slate-400 p-1">Capinha</th>
-                                <th className="border border-slate-400 p-1">Retalho</th>
-                                <th className="border border-slate-400 p-1">Descarte</th>
+                                <th className="border border-slate-400 p-1">CAPINHA</th>
+                                <th className="border border-slate-400 p-1">RETALHO</th>
+                                <th className="border border-slate-400 p-1">DESCARTE</th>
                                 <th className="border border-slate-400 p-1">PREMIAÇÃO</th>
-                                <th className="border border-slate-400 p-1">Capinha</th>
-                                <th className="border border-slate-400 p-1">Retalho</th>
-                                <th className="border border-slate-400 p-1">Descarte</th>
+                                <th className="border border-slate-400 p-1">CAPINHA</th>
+                                <th className="border border-slate-400 p-1">RETALHO</th>
+                                <th className="border border-slate-400 p-1">DESCARTE</th>
                                 <th className="border border-slate-400 p-1">PREMIAÇÃO</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {nomesEquipes.map((equipe) => {
-                                const media = medias[equipe.numero] || { capa: 0, rt: 0 };
-                                const comissaoMont = calcularComissaoMontador(media.capa, media.rt);
-                                const comissaoAjud = calcularComissaoAjudante(media.capa, media.rt);
+                            {Array.from({ length: 25 }, (_, i) => i + 1).map((eq) => {
+                                const equipeNum = eq.toString().padStart(2, '0');
+                                const equipe = nomesEquipes.find(e => e.numero === equipeNum);
                                 
-                                const premiaMontador = comissaoMont.valorCapa + comissaoMont.valorRT - descarte;
-                                const premiaAjudante = comissaoAjud.valorCapa + comissaoAjud.valorRT - descarte;
-                                const premiaPassadeira = (premiaMontador + premiaAjudante) / 2;
+                                // Buscar dados de produção mensal
+                                const valores = producaoCapa[equipeNum] || {};
+                                const valoresRT = producaoRT[equipeNum] || {};
+                                const valoresArrayCapa = Object.values(valores).filter(v => v > 0);
+                                const valoresArrayRT = Object.values(valoresRT).filter(v => v > 0);
+                                const mediaCapa = valoresArrayCapa.length > 0 
+                                    ? valoresArrayCapa.reduce((a, b) => a + b, 0) / valoresArrayCapa.length 
+                                    : 0;
+                                const mediaRT = valoresArrayRT.length > 0 
+                                    ? valoresArrayRT.reduce((a, b) => a + b, 0) / valoresArrayRT.length 
+                                    : 0;
 
-                                const nomeEquipe = `${equipe.montador || '-'} / ${equipe.ajudante || '-'}`;
+                                const comissaoMont = calcularComissaoMontador(mediaCapa, mediaRT);
+                                const comissaoAjud = calcularComissaoAjudante(mediaCapa, mediaRT);
+                                
+                                const premiaMontador = (comissaoMont.valorCapa + comissaoMont.valorRT) / 2;
+                                const premiaAjudante = (comissaoAjud.valorCapa + comissaoAjud.valorRT) / 2;
+                                const premiaPassadeira = (premiaMontador + premiaAjudante) / 2;
+                                
+                                const nomeEquipe = equipe 
+                                    ? `${eq}- ${equipe.montador || ''} / ${equipe.ajudante || ''}`
+                                    : `${eq}-`;
+
+                                const temProducao = mediaCapa > 0 || mediaRT > 0;
 
                                 return (
-                                    <tr key={equipe.numero} className="hover:bg-slate-50">
+                                    <tr key={eq} className={eq <= 14 ? "bg-green-50" : "hover:bg-slate-50"}>
                                         <td className="border border-slate-300 p-2 font-medium">{nomeEquipe}</td>
-                                        <td className="border border-slate-300 p-2 text-right">R$ {comissaoMont.valorCapa.toFixed(2)}</td>
-                                        <td className="border border-slate-300 p-2 text-right">R$ {comissaoMont.valorRT.toFixed(2)}</td>
-                                        <td className="border border-slate-300 p-2 text-right">R$ {descarte.toFixed(2)}</td>
-                                        <td className="border border-slate-300 p-2 text-right font-bold">R$ {premiaMontador.toFixed(2)}</td>
-                                        <td className="border border-slate-300 p-2 text-right">R$ {comissaoAjud.valorCapa.toFixed(2)}</td>
-                                        <td className="border border-slate-300 p-2 text-right">R$ {comissaoAjud.valorRT.toFixed(2)}</td>
-                                        <td className="border border-slate-300 p-2 text-right">R$ {descarte.toFixed(2)}</td>
-                                        <td className="border border-slate-300 p-2 text-right font-bold">R$ {premiaAjudante.toFixed(2)}</td>
-                                        <td className="border border-slate-300 p-2 text-right font-bold bg-blue-50">
-                                            {equipe.passadeira ? `R$ ${premiaPassadeira.toFixed(2)}` : '-'}
+                                        <td className="border border-slate-300 p-2 text-center">
+                                            {temProducao ? `R$ ${comissaoMont.valorCapa.toFixed(2)}` : 'R$ 0,00'}
+                                        </td>
+                                        <td className="border border-slate-300 p-2 text-center">
+                                            {temProducao ? `R$ ${comissaoMont.valorRT.toFixed(2)}` : 'R$ 0,00'}
+                                        </td>
+                                        <td className="border border-slate-300 p-2 text-center">
+                                            {temProducao ? 'R$ 25,00' : 'R$ 0,00'}
+                                        </td>
+                                        <td className="border border-slate-300 p-2 text-center font-bold">
+                                            {temProducao ? `R$ ${premiaMontador.toFixed(2)}` : 'R$ 0,00'}
+                                        </td>
+                                        <td className="border border-slate-300 p-2 text-center">
+                                            {temProducao ? `R$ ${comissaoAjud.valorCapa.toFixed(2)}` : 'R$ 0,00'}
+                                        </td>
+                                        <td className="border border-slate-300 p-2 text-center">
+                                            {temProducao ? `R$ ${comissaoAjud.valorRT.toFixed(2)}` : 'R$ 0,00'}
+                                        </td>
+                                        <td className="border border-slate-300 p-2 text-center">
+                                            {temProducao ? 'R$ 25,00' : 'R$ 0,00'}
+                                        </td>
+                                        <td className="border border-slate-300 p-2 text-center font-bold">
+                                            {temProducao ? `R$ ${premiaAjudante.toFixed(2)}` : 'R$ 0,00'}
+                                        </td>
+                                        <td className="border border-slate-300 p-2 text-center font-bold">
+                                            {temProducao && equipe?.passadeira ? `R$ ${premiaPassadeira.toFixed(2)}` : temProducao ? `R$ ${premiaPassadeira.toFixed(2)}` : 'R$ 0,00'}
                                         </td>
                                     </tr>
                                 );
