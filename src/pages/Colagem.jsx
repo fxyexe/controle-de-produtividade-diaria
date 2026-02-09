@@ -52,7 +52,7 @@ export default function Colagem() {
     ];
 
     return (
-        <div className="min-h-screen bg-black flex items-center justify-center px-4 overflow-x-hidden relative py-8">
+        <div className="min-h-screen bg-background flex items-center justify-center px-4 overflow-x-hidden relative py-8">
             {/* Linhas de código animadas */}
             {linhasCodigo.map(linha => (
                 <motion.div
@@ -64,7 +64,7 @@ export default function Colagem() {
                         delay: linha.delay,
                         ease: 'linear'
                     }}
-                    className="absolute text-white text-base font-mono pointer-events-none whitespace-nowrap"
+                    className="absolute text-foreground text-base font-mono pointer-events-none whitespace-nowrap"
                     style={{ 
                         left: `${linha.posX}%`,
                         opacity: 0.15
@@ -76,7 +76,7 @@ export default function Colagem() {
             <div className="w-full max-w-lg z-10">
                 {/* PCP com texto animado */}
                 <div className="mb-4 flex flex-col items-center justify-center">
-                    <h2 className="text-white text-5xl font-black tracking-widest mb-1">
+                    <h2 className="text-foreground text-5xl font-black tracking-widest mb-1">
                         PCP
                     </h2>
                     <div className="relative w-full h-6 flex items-center justify-center">
@@ -84,7 +84,7 @@ export default function Colagem() {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 1.5, delay: 0.3 }}
-                            className="flex gap-2 text-white text-sm font-light tracking-wide"
+                            className="flex gap-2 text-foreground text-sm font-light tracking-wide"
                         >
                             <span>Planejamento</span>
                             <span>e Controle de</span>
@@ -94,8 +94,8 @@ export default function Colagem() {
                 </div>
 
                 {/* Card de Opções */}
-                <div className="bg-zinc-800/50 backdrop-blur-xl rounded-2xl p-4 border border-zinc-700/50">
-                    <h3 className="text-white text-lg font-semibold text-center mb-4">
+                <div className="bg-card/50 backdrop-blur-xl rounded-2xl p-4 border border-border/50">
+                    <h3 className="text-foreground text-lg font-semibold text-center mb-4">
                         Selecione a Opção
                     </h3>
 
@@ -106,10 +106,10 @@ export default function Colagem() {
                                 <button
                                     key={idx}
                                     onClick={() => navigate(createPageUrl(opcao.rota))}
-                                    className="group relative w-full p-4 rounded-lg text-left transition-all duration-300 bg-zinc-700/80 hover:bg-zinc-600/80 cursor-pointer text-white shadow-lg hover:shadow-xl"
+                                    className="group relative w-full p-4 rounded-lg text-left transition-all duration-300 bg-primary/10 hover:bg-primary/20 cursor-pointer text-foreground shadow-lg hover:shadow-xl"
                                 >
                                     <div className="flex items-center gap-3.5">
-                                        <div className="w-11 h-11 rounded-lg flex items-center justify-center transition-all bg-white/10 text-white">
+                                        <div className="w-11 h-11 rounded-lg flex items-center justify-center transition-all bg-primary/20 text-primary">
                                             <Icon className="w-5 h-5" />
                                         </div>
                                         <div className="flex-1">
@@ -117,7 +117,7 @@ export default function Colagem() {
                                                 {opcao.nome}
                                             </h3>
                                         </div>
-                                        <div className="text-lg text-white/60">
+                                        <div className="text-lg text-muted-foreground">
                                             →
                                         </div>
                                     </div>
@@ -134,7 +134,7 @@ export default function Colagem() {
                         alt="Lintrax ERP" 
                         className="h-32 object-contain mx-auto"
                     />
-                    <p className="text-xs text-zinc-400 mt-2">© 2025 - Todos os direitos reservados</p>
+                    <p className="text-xs text-muted-foreground mt-2">© 2025 - Todos os direitos reservados</p>
                 </div>
             </div>
         </div>
