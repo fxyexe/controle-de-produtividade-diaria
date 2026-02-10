@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Lock } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -9,8 +10,19 @@ import { format, addMonths, subMonths, eachDayOfInterval, getDate } from 'date-f
 import { ptBR } from 'date-fns/locale';
 
 export default function Comissao() {
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
     const [editandoNomes, setEditandoNomes] = useState(false);
     const [editandoDescarte, setEditandoDescarte] = useState(false);
+
+    useEffect(() => {
+        base44.auth.me().then(userData => {
+            setUser(userData);
+            setLoading(false);
+        }).catch(() => {
+            setLoading(false);
+        });
+    }, []);
     const [descarte, setDescarte] = useState(25.00);
     const [mesAno, setMesAno] = useState(new Date());
     const [turnoAtivo, setTurnoAtivo] = useState('dia');
