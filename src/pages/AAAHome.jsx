@@ -81,16 +81,16 @@ export default function AAAHome() {
             {/* Container principal */}
             <div className="w-full max-w-lg z-10">
                 {/* PCP com texto animado */}
-                <div className="mb-4 flex flex-col items-center justify-center">
-                    <h2 className="text-white text-5xl font-black tracking-widest mb-1">
+                <div className="mb-6 flex flex-col items-center justify-center">
+                    <h2 className="text-white text-[15rem] font-black tracking-widest mb-4">
                         PCP
                     </h2>
-                    <div className="relative w-full h-6 flex items-center justify-center">
+                    <div className="relative w-full flex items-center justify-center">
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 1.5, delay: 0.3 }}
-                            className="flex gap-2 text-white text-sm font-light tracking-wide"
+                            className="flex gap-3 text-white text-[4rem] font-light tracking-wide"
                         >
                             <span>Planejamento</span>
                             <span>e Controle de</span>
@@ -99,8 +99,18 @@ export default function AAAHome() {
                     </div>
                 </div>
 
+                {/* Certificações */}
+                <div className="text-center mt-12">
+                    <img 
+                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/a6a035564_download.png" 
+                        alt="Certificações" 
+                        className="h-20 object-contain mx-auto"
+                        style={{ filter: 'invert(1) brightness(1.2)' }}
+                    />
+                </div>
+
                 {/* Logo/Título - Embaixo */}
-                <div className="text-center mt-3">
+                <div className="text-center mt-16">
                     <img 
                         src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/42486576f_download1.png" 
                         alt="Brasnile Industrial Ltda" 
