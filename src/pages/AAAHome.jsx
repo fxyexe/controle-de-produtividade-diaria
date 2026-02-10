@@ -1,110 +1,1062 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
-import { Package, Archive, PaintBucket, Wind, Layers, Warehouse } from 'lucide-react';
-import { motion } from 'framer-motion';
-import MarioGame from '@/components/MarioGame';
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Plus, Printer, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { toast } from "sonner";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogFooter,
+} from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
-const codigoLinhas = [
-    'const producao = await base44.entities.FolhaProdutividade.list();',
-    'if (folha.status === "finalizada") { return totalM3; }',
-    'const m3 = (espessura * largura * comprimento) / 1000000;',
-    'equipes.forEach(eq => { totalPecas += eq.total; });',
-    'function calcularCapaRT(horasRT, m3Equipe) {',
-    'return { capa: capaFinal, rt: rtFinal };',
-    'await base44.entities.FolhaColagem.create({ data, itens });',
-    'const turno = folha.turno === "noite" ? HORAS_NOITE : HORAS_DIA;',
-    'producao.map(row => row.total || 0).reduce((a, b) => a + b, 0);',
-    'const dimensao = `${espessura}x${largura}x${comprimento}`;'
-];
+import TabelaProdutividade from "@/components/produtividade/TabelaProdutividade";
+import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
+import RodapeFolha from "@/components/produtividade/RodapeFolha";
+import ResumoProducaoPorEquipe from "@/components/produtividade/ResumoProducaoPorEquipe";
+import ControlePedidos from "@/components/produtividade/ControlePedidos";
+import PullToRefresh from "@/components/PullToRefresh";
+import VerificarAcesso from "@/components/VerificarAcesso";
+
+const HORAS_DIA = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
+const HORAS_NOITE = ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00'];
+const EQUIPES_DIA = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')).filter(eq => eq !== '13');
+const EQUIPES_NOITE = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '0')).filter(eq => !['23', '24'].includes(eq));
+
+const criarProducaoVazia = (turno = 'dia') => {
+    const horas = turno === 'noite' ? HORAS_NOITE : HORAS_DIA;
+    const equipes = turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+    const producao = horas.map(hora => ({
+        hora,
+        total: 0
+    }));
+    
+    equipes.forEach(eq => {
+        producao.forEach(row => {
+            row[`equipe${eq}`] = null;
+        });
+    });
+    
+    return producao;
+};
+
+const criarEquipesVazias = (turno = 'dia') => {
+    const equipes = turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+    return equipes.map(num => ({
+        numero: num, dimensao: '', espessura_mm: 0, largura_mm: 0, comprimento_mm: 0
+    }));
+};
 
 export default function AAAHome() {
-    const navigate = useNavigate();
-    const [linhasCodigo, setLinhasCodigo] = useState([]);
-    const [cliquesSecretos, setCliquesSecretos] = useState(0);
-    const [mostrarJogo, setMostrarJogo] = useState(false);
+    const queryClient = useQueryClient();
+    const hoje = format(new Date(), 'yyyy-MM-dd');
+    
+    const [folhaAtual, setFolhaAtual] = useState(null);
+    const [producao, setProducao] = useState(criarProducaoVazia());
+    const [equipes, setEquipes] = useState(criarEquipesVazias());
+    const [capa, setCapa] = useState('');
+    const [retalho, setRetalho] = useState('');
+    const [observacoes, setObservacoes] = useState('');
+    const [qualidade, setQualidade] = useState('');
+    const [contrato, setContrato] = useState('');
+    const [hasChanges, setHasChanges] = useState(false);
+    
+    const [showNovaFolhaDialog, setShowNovaFolhaDialog] = useState(false);
+    const [novaFolhaDescricao, setNovaFolhaDescricao] = useState('');
+    const [turnoSelecionado, setTurnoSelecionado] = useState(null);
+    
+    const [showMesclarDialog, setShowMesclarDialog] = useState(false);
+    const [folhasSelecionadas, setFolhasSelecionadas] = useState([]);
+    const [pedidos, setPedidos] = useState([]);
+
+    const { data: folhasHoje = [], isLoading } = useQuery({
+        queryKey: ['folhas-hoje', hoje],
+        queryFn: async () => {
+            const folhas = await base44.entities.FolhaProdutividade.filter({ data: hoje, status: 'em_andamento' }, 'numero_folha');
+            return folhas;
+        }
+    });
 
     useEffect(() => {
-        const criarLinha = () => {
-            const id = Math.random();
-            const texto = codigoLinhas[Math.floor(Math.random() * codigoLinhas.length)];
-            const posX = Math.random() * 100;
-            const duracao = 12 + Math.random() * 5;
-            const delay = Math.random() * 2;
-            
-            setLinhasCodigo(prev => [...prev, { id, texto, posX, duracao, delay }]);
-            
-            setTimeout(() => {
-                setLinhasCodigo(prev => prev.filter(l => l.id !== id));
-            }, (duracao + delay) * 1000);
-        };
+        if (folhasHoje.length > 0 && !folhaAtual) {
+            carregarFolha(folhasHoje[0]);
+        }
+    }, [folhasHoje]);
 
-        criarLinha();
-        criarLinha();
-        criarLinha();
-        const interval = setInterval(criarLinha, 2000);
-        
-        return () => clearInterval(interval);
-    }, []);
-
-    const setores = [
-        { nome: 'COLAGEM', icon: Package, ativo: true, rota: 'Colagem' },
-        { nome: 'ACABAMENTO', icon: PaintBucket, ativo: false, rota: '' },
-        { nome: 'SECADOR', icon: Wind, ativo: false, rota: '' },
-        { nome: 'LAMINADORA', icon: Layers, ativo: false, rota: '' },
-        { nome: 'ESTOQUE', icon: Warehouse, ativo: false, rota: '' },
-    ];
-
-    const handleCliqueSecreto = () => {
-        setCliquesSecretos(prev => {
-            const novosCliques = prev + 1;
-            if (novosCliques >= 6) {
-                setMostrarJogo(true);
-                return 0;
-            }
-            return novosCliques;
-        });
+    const carregarFolha = (folha) => {
+        setFolhaAtual(folha);
+        const turnoFolha = folha.turno || 'dia';
+        setProducao(folha.producao || criarProducaoVazia(turnoFolha));
+        setEquipes(folha.equipes || criarEquipesVazias(turnoFolha));
+        setCapa(folha.capa || '');
+        setRetalho(folha.retalho || '');
+        setObservacoes(folha.observacoes || '');
+        setQualidade(folha.qualidade || '');
+        setContrato(folha.contrato || '');
+        setTotalM3Mesclado(folha.totalM3Mesclado || null);
+        setPedidos(folha.pedidos || []);
+        setHasChanges(false);
     };
 
-    return (
-        <div className="min-h-screen flex items-center justify-center px-4 overflow-x-hidden relative py-8">
-            {/* Fundo GIF */}
-            <div className="absolute inset-0 z-0">
-                <img 
-                    src="https://s4.ezgif.com/tmp/ezgif-480b6da5a902ec71.gif"
-                    alt="Background"
-                    className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-            </div>
+    const criarFolhaMutation = useMutation({
+        mutationFn: async ({ descricao, turno }) => {
+            const proximoNumero = folhasHoje.length + 1;
+            const novaFolha = await base44.entities.FolhaProdutividade.create({
+                data: hoje,
+                numero_folha: proximoNumero,
+                descricao: descricao || `Folha ${proximoNumero} - ${turno === 'noite' ? 'Noite' : 'Dia'}`,
+                producao: criarProducaoVazia(turno),
+                equipes: criarEquipesVazias(turno),
+                capa: '', retalho: '', observacoes: '',
+                status: 'em_andamento',
+                turno: turno,
+                pedidos: []
+            });
+            return novaFolha;
+        },
+        onSuccess: (novaFolha) => {
+            queryClient.invalidateQueries(['folhas-hoje']);
+            carregarFolha(novaFolha);
+            setShowNovaFolhaDialog(false);
+            setNovaFolhaDescricao('');
+            setTurnoSelecionado(null);
+            toast.success('Nova folha criada!');
+        }
+    });
 
-            {/* Container principal - tudo centralizado verticalmente */}
-            <div className="w-full flex flex-col items-center justify-center z-10">
-                {/* PCP com texto animado */}
-                <div className="mb-6 flex flex-col items-center justify-center">
-                    <h2 className="text-white text-8xl font-black tracking-widest mb-2">
-                        PCP
-                    </h2>
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 1.5, delay: 0.3 }}
-                        className="text-white text-xl font-light tracking-wide"
-                    >
-                        Planejamento e Controle de Produção
-                    </motion.div>
+    const salvarMutation = useMutation({
+        mutationFn: async () => {
+            if (!folhaAtual) return;
+            console.log('Salvando - qualidade:', qualidade, 'contrato:', contrato);
+            await base44.entities.FolhaProdutividade.update(folhaAtual.id, {
+                producao, 
+                equipes, 
+                capa, 
+                retalho, 
+                observacoes, 
+                qualidade, 
+                contrato, 
+                totalM3Mesclado,
+                pedidos
+            });
+        },
+        onMutate: async () => {
+            await queryClient.cancelQueries(['folhas-hoje', hoje]);
+            const previousData = queryClient.getQueryData(['folhas-hoje', hoje]);
+            
+            queryClient.setQueryData(['folhas-hoje', hoje], (old) => {
+                return old?.map(f => f.id === folhaAtual.id ? {
+                    ...f,
+                    producao,
+                    equipes,
+                    capa,
+                    retalho,
+                    observacoes,
+                    qualidade,
+                    contrato,
+                    totalM3Mesclado,
+                    pedidos
+                } : f);
+            });
+            
+            setHasChanges(false);
+            toast.success('Salvando...');
+            return { previousData };
+        },
+        onSuccess: () => {
+            setFolhaAtual({
+                ...folhaAtual,
+                producao,
+                equipes,
+                capa,
+                retalho,
+                observacoes,
+                qualidade,
+                contrato,
+                totalM3Mesclado,
+                pedidos
+            });
+            queryClient.invalidateQueries(['folhas-hoje']);
+            toast.success('Folha salva!');
+        },
+        onError: (err, variables, context) => {
+            if (context?.previousData) {
+                queryClient.setQueryData(['folhas-hoje', hoje], context.previousData);
+            }
+            setHasChanges(true);
+            toast.error('Erro ao salvar');
+        }
+    });
+
+    const excluirFolhaMutation = useMutation({
+        mutationFn: async (id) => {
+            await base44.entities.FolhaProdutividade.delete(id);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['folhas-hoje']);
+            setFolhaAtual(null);
+            toast.success('Folha excluída!');
+        }
+    });
+
+    const [totalM3Mesclado, setTotalM3Mesclado] = useState(null);
+
+    const calcularM3Folha = (folha) => {
+        if (!folha.producao || !folha.equipes) return 0;
+        
+        const equipesArray = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+        let totalM3 = 0;
+        equipesArray.forEach(eqNum => {
+            const config = folha.equipes?.find(e => e.numero === eqNum) || {};
+            const totalPecas = folha.producao.reduce((acc, row) => {
+                const val = row[`equipe${eqNum}`];
+                return acc + (val && !isNaN(val) ? val : 0);
+            }, 0);
+            
+            if (config.espessura_mm && config.largura_mm && config.comprimento_mm && totalPecas) {
+                const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
+                totalM3 += m3;
+            }
+        });
+        return totalM3;
+    };
+
+    const mesclarFolhas = async () => {
+        if (folhasSelecionadas.length < 2) {
+            toast.error('Selecione pelo menos 2 folhas para mesclar');
+            return;
+        }
+
+        const folhasParaMesclar = folhasHoje.filter(f => folhasSelecionadas.includes(f.id)).sort((a, b) => a.numero_folha - b.numero_folha);
+
+        // Mesclar produção (somar valores) - usar turno da primeira folha
+        const turnoBase = folhasParaMesclar[0].turno || 'dia';
+        const producaoMesclada = criarProducaoVazia(turnoBase);
+
+        // Mesclar equipes - usar a última configuração de cada equipe
+        const equipesMescladas = criarEquipesVazias(turnoBase);
+        const equipesArray = turnoBase === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+
+        // Mapear histórico de materiais por equipe e hora
+        const historicoMaterialPorEquipe = {};
+        equipesArray.forEach(eqNum => {
+            historicoMaterialPorEquipe[eqNum] = [];
+        });
+
+        // Processar cada folha em ordem
+        folhasParaMesclar.forEach(folha => {
+            if (folha.producao) {
+                const folhaEquipes = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+                folha.producao.forEach((row, idx) => {
+                    folhaEquipes.forEach(eq => {
+                        const key = `equipe${eq}`;
+                        const val = row[key];
+                        if (val && !isNaN(val) && val > 0) {
+                            // Somar produção
+                            producaoMesclada[idx][key] = (producaoMesclada[idx][key] || 0) + val;
+
+                            // Registrar material usado nessa hora
+                            const config = folha.equipes?.find(e => e.numero === eq);
+                            if (config?.dimensao) {
+                                historicoMaterialPorEquipe[eq].push({
+                                    hora: row.hora,
+                                    horaIdx: idx,
+                                    espessura: config.espessura_mm,
+                                    dimensao: config.dimensao,
+                                    qualidade: config.qualidade || '',
+                                    contrato: config.contrato || ''
+                                });
+                            }
+                        }
+                    });
+                });
+            }
+        });
+
+        // Para cada equipe, usar a configuração da PRIMEIRA folha (para manter na coluna DIMENSÃO)
+        equipesArray.forEach((eqNum, idx) => {
+            const historico = historicoMaterialPorEquipe[eqNum];
+            if (historico.length > 0) {
+                const primeiraConfig = historico[0]; // Usar a primeira, não a última
+                equipesMescladas[idx] = {
+                    numero: eqNum,
+                    dimensao: primeiraConfig.dimensao,
+                    espessura_mm: primeiraConfig.espessura,
+                    largura_mm: parseInt(primeiraConfig.dimensao.split('x')[1]) || 0,
+                    comprimento_mm: parseInt(primeiraConfig.dimensao.split('x')[2]) || 0,
+                    qualidade: primeiraConfig.qualidade,
+                    contrato: primeiraConfig.contrato
+                };
+            }
+        });
+
+        // Detectar mudanças de material
+        equipesArray.forEach(eq => {
+            const historico = historicoMaterialPorEquipe[eq];
+
+            // Agrupar por dimensão para detectar mudanças
+            let materialAnterior = null;
+            historico.forEach(registro => {
+                const materialAtual = `${registro.espessura}x${registro.dimensao}`;
+
+                if (materialAnterior && materialAnterior !== materialAtual) {
+                    // Mudança detectada!
+                    const horaIdx = registro.horaIdx;
+
+                    if (!producaoMesclada[horaIdx].mudancasEquipes) {
+                        producaoMesclada[horaIdx].mudancasEquipes = {};
+                    }
+
+                    producaoMesclada[horaIdx].mudancasEquipes[eq] = {
+                        espessura: registro.espessura,
+                        dimensao: registro.dimensao,
+                        qualidade: registro.qualidade,
+                        contrato: registro.contrato
+                    };
+                }
+
+                materialAnterior = materialAtual;
+            });
+        });
+
+        // Recalcular totais de peças
+        producaoMesclada.forEach(row => {
+            let total = 0;
+            equipesArray.forEach(eq => {
+                const val = row[`equipe${eq}`];
+                if (val) total += val;
+            });
+            row.total = total;
+        });
+
+        // Calcular M³, Capa e RT somando os totais de cada folha individual
+        const m3PorEquipe = {};
+        const capaPorEquipe = {};
+        const rtPorEquipe = {};
+        equipesArray.forEach(eq => {
+            m3PorEquipe[eq] = 0;
+            capaPorEquipe[eq] = 0;
+            rtPorEquipe[eq] = 0;
+        });
+
+        folhasParaMesclar.forEach(folha => {
+            // Para cada equipe, calcular o M³, Capa e RT dessa folha
+            const folhaEquipes = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+            folhaEquipes.forEach(eqNum => {
+                const config = folha.equipes?.find(e => e.numero === eqNum) || {};
+                const totalPecas = folha.producao.reduce((acc, row) => {
+                    const val = row[`equipe${eqNum}`];
+                    return acc + (val && !isNaN(val) ? val : 0);
+                }, 0);
+                
+                if (config.espessura_mm && config.largura_mm && config.comprimento_mm && totalPecas) {
+                    const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
+                    m3PorEquipe[eqNum] += m3;
+                    
+                    // Calcular Capa e RT para esta folha
+                    const horasRT = (config?.periodos_retalho || []).reduce((total, periodo) => {
+                        if (!periodo.inicio || !periodo.fim) return total;
+                        const [hInicio, mInicio] = periodo.inicio.split(':').map(Number);
+                        const [hFim, mFim] = periodo.fim.split(':').map(Number);
+                        let minutosInicio = hInicio * 60 + mInicio;
+                        let minutosFim = hFim * 60 + mFim;
+                        if (minutosFim < minutosInicio) minutosFim += 24 * 60;
+                        return total + ((minutosFim - minutosInicio) / 60);
+                    }, 0);
+                    
+                    const horasCapa = 9 - horasRT;
+                    
+                    const TABELA_VALORES = {
+                        '800': { rt: 15.1, capa: 22.1 },
+                        '650': { rt: 14.1, capa: 21.1 },
+                        '500': { rt: 13.1, capa: 19.1 },
+                        '400': { rt: 12.1, capa: 18.1 },
+                        '300': { rt: 11.1, capa: 17.1 },
+                        '200': { rt: 10.1, capa: 15.1 },
+                        '80': { rt: 9.1, capa: 10.1 }
+                    };
+                    
+                    const resultados = {};
+                    Object.keys(TABELA_VALORES).forEach(col => {
+                        const valores = TABELA_VALORES[col];
+                        const totalCalc = (horasRT * valores.rt) + (horasCapa * valores.capa);
+                        resultados[col] = { resultado: totalCalc / 9, valores };
+                    });
+                    
+                    let colunaMaisProxima = '800';
+                    let menorDiferenca = Infinity;
+                    Object.keys(resultados).forEach(col => {
+                        const diff = Math.abs(m3 - resultados[col].resultado);
+                        if (diff < menorDiferenca) {
+                            menorDiferenca = diff;
+                            colunaMaisProxima = col;
+                        }
+                    });
+                    
+                    const res = resultados[colunaMaisProxima];
+                    const capaFolha = m3 - res.resultado + res.valores.capa;
+                    const rtFolha = capaFolha - 7;
+                    
+                    capaPorEquipe[eqNum] += capaFolha;
+                    rtPorEquipe[eqNum] += rtFolha;
+                }
+            });
+        });
+
+        const totalM3Somado = Object.values(m3PorEquipe).reduce((acc, val) => acc + val, 0);
+
+        // Mesclar pedidos - agrupar por material+contrato e somar totais
+        const pedidosMesclados = [];
+        const pedidosMap = new Map();
+
+        folhasParaMesclar.forEach(folha => {
+            if (folha.pedidos && Array.isArray(folha.pedidos)) {
+                folha.pedidos.forEach(pedido => {
+                    const chave = `${pedido.espessura}_${pedido.dimensao}_${pedido.contrato}_${pedido.qualidade}`;
+                    
+                    if (pedidosMap.has(chave)) {
+                        // Se já existe, manter o maior total_pedido (assumindo que é o mesmo pedido)
+                        const existente = pedidosMap.get(chave);
+                        if (pedido.total_pedido > existente.total_pedido) {
+                            existente.total_pedido = pedido.total_pedido;
+                        }
+                    } else {
+                        // Novo pedido
+                        pedidosMap.set(chave, { ...pedido });
+                    }
+                });
+            }
+        });
+
+        pedidosMesclados.push(...pedidosMap.values());
+
+        // Criar descrição combinada
+        const descricoes = folhasParaMesclar.map(f => f.descricao || `Folha ${f.numero_folha}`).join(' + ');
+        const obs = folhasParaMesclar.map(f => f.observacoes).filter(Boolean).join('\n---\n');
+
+        // Criar nova folha mesclada no banco de dados
+        const proximoNumero = folhasHoje.length + 1;
+        const novaFolhaMesclada = await base44.entities.FolhaProdutividade.create({
+            data: hoje,
+            numero_folha: proximoNumero,
+            descricao: `MESCLADO: ${descricoes}`,
+            producao: producaoMesclada,
+            equipes: equipesMescladas,
+            capa: folhasParaMesclar[0]?.capa || '',
+            retalho: folhasParaMesclar[0]?.retalho || '',
+            observacoes: obs,
+            qualidade: folhasParaMesclar[0]?.qualidade || '',
+            contrato: folhasParaMesclar[0]?.contrato || '',
+            status: 'em_andamento',
+            totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe, capaPorEquipe, rtPorEquipe },
+            pedidos: pedidosMesclados
+        });
+
+        queryClient.invalidateQueries(['folhas-hoje']);
+        carregarFolha(novaFolhaMesclada);
+        setShowMesclarDialog(false);
+        setFolhasSelecionadas([]);
+        
+        toast.success('Folhas mescladas e nova folha criada!');
+    };
+
+    const handleUpdateProducao = (newProducao) => {
+        setProducao(newProducao);
+        setHasChanges(true);
+    };
+
+    const handleUpdateEquipe = (numero, config) => {
+        const newEquipes = equipes.map(eq => eq.numero === numero ? config : eq);
+        setEquipes(newEquipes);
+        setHasChanges(true);
+    };
+
+    const handleUpdateRodape = (campo, valor) => {
+        if (campo === 'capa') setCapa(valor);
+        if (campo === 'retalho') setRetalho(valor);
+        if (campo === 'observacoes') setObservacoes(valor);
+        if (campo === 'qualidade') setQualidade(valor);
+        if (campo === 'contrato') setContrato(valor);
+        setHasChanges(true);
+    };
+
+    const handleUpdatePedidos = (novosPedidos) => {
+        setPedidos(novosPedidos);
+        setHasChanges(true);
+    };
+
+    const gerarPDF = async () => {
+        const elemento = document.getElementById('folha-producao-print');
+        if (!elemento) return;
+        
+        toast.loading('Gerando PDF...');
+        
+        const container = elemento.parentElement;
+        const originalOverflow = container.style.overflow;
+        const originalMaxWidth = container.style.maxWidth;
+        
+        container.style.overflow = 'visible';
+        container.style.maxWidth = 'none';
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        const canvas = await html2canvas(elemento, {
+            scale: 1.5,
+            useCORS: true,
+            logging: false,
+            scrollX: 0,
+            scrollY: 0
+        });
+        
+        container.style.overflow = originalOverflow;
+        container.style.maxWidth = originalMaxWidth;
+        
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('l', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        
+        const imgWidth = pdfWidth - 10;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        
+        let yPosition = 5;
+        
+        if (imgHeight > pdfHeight - 10) {
+            let remainingHeight = imgHeight;
+            let sourceY = 0;
+            
+            while (remainingHeight > 0) {
+                const pageHeight = Math.min(pdfHeight - 10, remainingHeight);
+                const sourceHeight = (pageHeight / imgHeight) * canvas.height;
+                
+                const pageCanvas = document.createElement('canvas');
+                pageCanvas.width = canvas.width;
+                pageCanvas.height = sourceHeight;
+                const ctx = pageCanvas.getContext('2d');
+                ctx.drawImage(canvas, 0, sourceY, canvas.width, sourceHeight, 0, 0, canvas.width, sourceHeight);
+                
+                const pageImg = pageCanvas.toDataURL('image/png');
+                
+                if (sourceY > 0) {
+                    pdf.addPage();
+                }
+                
+                pdf.addImage(pageImg, 'PNG', 5, 5, imgWidth, pageHeight);
+                
+                sourceY += sourceHeight;
+                remainingHeight -= pageHeight;
+            }
+        } else {
+            pdf.addImage(imgData, 'PNG', 5, 5, imgWidth, imgHeight);
+        }
+        
+        const nomeArquivo = `producao_${format(new Date(folhaAtual.data), 'dd-MM-yyyy')}_${folhaAtual.descricao?.replace(/[^a-z0-9]/gi, '_') || folhaAtual.numero_folha}.pdf`;
+        pdf.save(nomeArquivo);
+        
+        toast.dismiss();
+        toast.success('PDF gerado com sucesso!');
+    };
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen bg-black flex items-center justify-center">
+                <Loader2 className="w-8 h-8 animate-spin text-white" />
+            </div>
+        );
+    }
+
+    return (
+        <VerificarAcesso setor="colagem">
+            <PullToRefresh onRefresh={() => queryClient.invalidateQueries(['folhas-hoje'])}>
+                <div className="min-h-screen bg-background">
+                {/* Header */}
+                <div className="bg-card/90 backdrop-blur-sm border-b border-border sticky top-0 z-10 print:hidden shadow-sm">
+                <div className="max-w-[1600px] mx-auto px-4 py-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+                                <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                                    <span className="text-white text-sm">📊</span>
+                                </div>
+                                Produtividade Das Equipes - COLAGEM
+                            </h1>
+                            <p className="text-sm text-muted-foreground mt-1">
+                                {format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} • {folhasHoje.length} folha(s) hoje
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg shadow-blue-500/30">
+                                <Plus className="w-4 h-4 mr-2" /> Nova Folha
+                            </Button>
+                            {folhasHoje.length >= 2 && (
+                                <Button onClick={() => setShowMesclarDialog(true)} variant="outline" className="border-blue-200 hover:bg-blue-50">
+                                    <Merge className="w-4 h-4 mr-2" /> Mesclar Folhas
+                                </Button>
+                            )}
+                            {folhaAtual && (
+                                <>
+                                    <Button
+                                        onClick={() => salvarMutation.mutate()}
+                                        disabled={salvarMutation.isPending || !hasChanges}
+                                        variant={hasChanges ? "default" : "outline"}
+                                        className={hasChanges ? "bg-green-600 hover:bg-green-700" : ""}
+                                    >
+                                        {salvarMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : 
+                                         hasChanges ? <Save className="w-4 h-4 mr-2" /> : <CheckCircle className="w-4 h-4 mr-2" />}
+                                        {hasChanges ? 'Salvar' : 'Salvo'}
+                                    </Button>
+                                    <Button onClick={() => window.print()} variant="outline">
+                                            <Printer className="w-4 h-4 mr-2" /> Imprimir
+                                        </Button>
+                                        <Button onClick={gerarPDF} variant="outline">
+                                            <FileText className="w-4 h-4 mr-2" /> Gerar PDF
+                                        </Button>
+                                    <Button
+                                        onClick={async () => {
+                                            if (confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto e será gerada a folha de colagem.')) {
+                                                // Gerar folha de colagem considerando mudanças de material
+                                                const itensAgrupados = {};
+                                                const equipesArray = folhaAtual.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+
+                                                equipesArray.forEach(eqNum => {
+                                                    const config = equipes.find(e => e.numero === eqNum);
+
+                                                    // Mapear materiais usados por esta equipe ao longo do dia
+                                                    let materialAtual = {
+                                                        espessura: config?.espessura_mm,
+                                                        largura: config?.largura_mm,
+                                                        comprimento: config?.comprimento_mm,
+                                                        contrato: config?.contrato || contrato || 'S/N'
+                                                    };
+
+                                                    let pecasSegmento = 0;
+
+                                                    producao.forEach((row, idx) => {
+                                                        const qtd = row[`equipe${eqNum}`] || 0;
+
+                                                        // Verificar se há mudança de material nesta hora
+                                                        if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                                                            // Salvar segmento anterior
+                                                            if (pecasSegmento > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
+                                                                const dimensoes = `${materialAtual.largura}x${materialAtual.comprimento}`;
+                                                                const chave = `${materialAtual.espessura}_${dimensoes}_${materialAtual.contrato}`;
+                                                                const m3 = pecasSegmento * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000);
+
+                                                                if (!itensAgrupados[chave]) {
+                                                                    itensAgrupados[chave] = {
+                                                                        pedido: materialAtual.contrato,
+                                                                        espessura: materialAtual.espessura,
+                                                                        dimensoes: dimensoes,
+                                                                        pcs: 0,
+                                                                        m3: 0
+                                                                    };
+                                                                }
+
+                                                                itensAgrupados[chave].pcs += pecasSegmento;
+                                                                itensAgrupados[chave].m3 += m3;
+                                                            }
+
+                                                            // Novo material
+                                                            const mudanca = row.mudancasEquipes[eqNum];
+                                                            materialAtual = {
+                                                                espessura: mudanca.espessura,
+                                                                largura: parseInt(mudanca.dimensao.split('x')[1]) || 0,
+                                                                comprimento: parseInt(mudanca.dimensao.split('x')[2]) || 0,
+                                                                contrato: mudanca.contrato || 'S/N'
+                                                            };
+                                                            pecasSegmento = qtd;
+                                                        } else {
+                                                            pecasSegmento += qtd;
+                                                        }
+                                                    });
+
+                                                    // Salvar segmento final
+                                                    if (pecasSegmento > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
+                                                        const dimensoes = `${materialAtual.largura}x${materialAtual.comprimento}`;
+                                                        const chave = `${materialAtual.espessura}_${dimensoes}_${materialAtual.contrato}`;
+                                                        const m3 = pecasSegmento * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000);
+
+                                                        if (!itensAgrupados[chave]) {
+                                                            itensAgrupados[chave] = {
+                                                                pedido: materialAtual.contrato,
+                                                                espessura: materialAtual.espessura,
+                                                                dimensoes: dimensoes,
+                                                                pcs: 0,
+                                                                m3: 0
+                                                            };
+                                                        }
+
+                                                        itensAgrupados[chave].pcs += pecasSegmento;
+                                                        itensAgrupados[chave].m3 += m3;
+                                                    }
+                                                });
+
+                                                const itensColagem = Object.values(itensAgrupados);
+                                                const totalM3 = itensColagem.reduce((acc, item) => acc + item.m3, 0);
+
+                                                // Criar folha de colagem
+                                                if (itensColagem.length > 0) {
+                                                    await base44.entities.FolhaColagem.create({
+                                                        data: folhaAtual.data,
+                                                        turno: 'dia',
+                                                        itens: itensColagem,
+                                                        total_m3: totalM3,
+                                                        folha_produtividade_id: folhaAtual.id
+                                                    });
+                                                }
+
+                                                // Calcular e salvar M³, Capa e RT por equipe antes de fechar
+                                                const m3PorEquipe = {};
+                                                const capaPorEquipe = {};
+                                                const rtPorEquipe = {};
+                                                
+                                                equipesArray.forEach(eqNum => {
+                                                    const config = equipes.find(e => e.numero === eqNum);
+                                                    
+                                                    // Calcular M³
+                                                    let totalM3Equipe = 0;
+                                                    let materialAtual = config;
+                                                    let pecasSegmento = 0;
+                                                    
+                                                    producao.forEach((row) => {
+                                                        const qtd = row[`equipe${eqNum}`] || 0;
+                                                        
+                                                        if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                                                            if (pecasSegmento > 0 && materialAtual?.espessura_mm && materialAtual?.largura_mm && materialAtual?.comprimento_mm) {
+                                                                const m3Segmento = pecasSegmento * (materialAtual.espessura_mm / 1000) * (materialAtual.largura_mm / 1000) * (materialAtual.comprimento_mm / 1000);
+                                                                totalM3Equipe += m3Segmento;
+                                                            }
+                                                            
+                                                            const mudanca = row.mudancasEquipes[eqNum];
+                                                            materialAtual = {
+                                                                espessura_mm: mudanca.espessura,
+                                                                largura_mm: parseInt(mudanca.dimensao.split('x')[1]) || 0,
+                                                                comprimento_mm: parseInt(mudanca.dimensao.split('x')[2]) || 0
+                                                            };
+                                                            pecasSegmento = qtd;
+                                                        } else {
+                                                            pecasSegmento += qtd;
+                                                        }
+                                                    });
+                                                    
+                                                    if (pecasSegmento > 0 && materialAtual?.espessura_mm && materialAtual?.largura_mm && materialAtual?.comprimento_mm) {
+                                                        const m3Segmento = pecasSegmento * (materialAtual.espessura_mm / 1000) * (materialAtual.largura_mm / 1000) * (materialAtual.comprimento_mm / 1000);
+                                                        totalM3Equipe += m3Segmento;
+                                                    }
+                                                    
+                                                    m3PorEquipe[eqNum] = totalM3Equipe;
+                                                    
+                                                    // Calcular Capa e RT
+                                                    const horasRT = (config?.periodos_retalho || []).reduce((total, periodo) => {
+                                                        if (!periodo.inicio || !periodo.fim) return total;
+                                                        const [hInicio, mInicio] = periodo.inicio.split(':').map(Number);
+                                                        const [hFim, mFim] = periodo.fim.split(':').map(Number);
+                                                        let minutosInicio = hInicio * 60 + mInicio;
+                                                        let minutosFim = hFim * 60 + mFim;
+                                                        if (minutosFim < minutosInicio) minutosFim += 24 * 60;
+                                                        return total + ((minutosFim - minutosInicio) / 60);
+                                                    }, 0);
+                                                    
+                                                    const horasCapa = 9 - horasRT;
+                                                    
+                                                    const TABELA_VALORES = {
+                                                        '800': { rt: 15.1, capa: 22.1 },
+                                                        '650': { rt: 14.1, capa: 21.1 },
+                                                        '500': { rt: 13.1, capa: 19.1 },
+                                                        '400': { rt: 12.1, capa: 18.1 },
+                                                        '300': { rt: 11.1, capa: 17.1 },
+                                                        '200': { rt: 10.1, capa: 15.1 },
+                                                        '80': { rt: 9.1, capa: 10.1 }
+                                                    };
+                                                    
+                                                    const resultados = {};
+                                                    Object.keys(TABELA_VALORES).forEach(col => {
+                                                        const valores = TABELA_VALORES[col];
+                                                        const totalCalc = (horasRT * valores.rt) + (horasCapa * valores.capa);
+                                                        resultados[col] = { resultado: totalCalc / 9, valores };
+                                                    });
+                                                    
+                                                    let colunaMaisProxima = '800';
+                                                    let menorDiferenca = Infinity;
+                                                    Object.keys(resultados).forEach(col => {
+                                                        const diff = Math.abs(totalM3Equipe - resultados[col].resultado);
+                                                        if (diff < menorDiferenca) {
+                                                            menorDiferenca = diff;
+                                                            colunaMaisProxima = col;
+                                                        }
+                                                    });
+                                                    
+                                                    const res = resultados[colunaMaisProxima];
+                                                    const capaFinal = totalM3Equipe - res.resultado + res.valores.capa;
+                                                    const rtFinal = capaFinal - 7;
+                                                    
+                                                    capaPorEquipe[eqNum] = capaFinal;
+                                                    rtPorEquipe[eqNum] = rtFinal;
+                                                });
+
+                                                // Fechar folha de produtividade (salvar tudo antes)
+                                                await base44.entities.FolhaProdutividade.update(folhaAtual.id, { 
+                                                    status: 'finalizada',
+                                                    producao,
+                                                    equipes,
+                                                    capa,
+                                                    retalho,
+                                                    observacoes,
+                                                    qualidade,
+                                                    contrato,
+                                                    totalM3Mesclado: totalM3Mesclado || { 
+                                                        total: Object.values(m3PorEquipe).reduce((a, b) => a + b, 0),
+                                                        porEquipe: m3PorEquipe,
+                                                        capaPorEquipe,
+                                                        rtPorEquipe
+                                                    },
+                                                    pedidos
+                                                });
+                                                queryClient.invalidateQueries(['folhas-hoje']);
+                                                setFolhaAtual(null);
+                                                toast.success('Folha fechada, movida para arquivo morto e folha de colagem gerada!');
+                                            }
+                                        }}
+                                        variant="outline"
+                                        className="border-orange-300 text-orange-700 hover:bg-orange-50"
+                                    >
+                                        <Archive className="w-4 h-4 mr-2" /> Fechar Produção
+                                    </Button>
+                                </>
+                            )}
+                            <Link to={createPageUrl('ArquivoMorto')}>
+                                <Button variant="outline">
+                                    <Archive className="w-4 h-4 mr-2" /> Arquivo Morto
+                                </Button>
+                            </Link>
+                        </div>
+                    </div>
+
+                    {/* Tabs das folhas do dia */}
+                    {folhasHoje.length > 0 && (
+                        <div className="flex gap-2 mt-4 overflow-x-auto pb-2">
+                            {folhasHoje.map(folha => (
+                                <button
+                                    key={folha.id}
+                                    onClick={() => carregarFolha(folha)}
+                                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+                                        folhaAtual?.id === folha.id
+                                            ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/40 scale-105'
+                                            : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 hover:border-blue-200 hover:shadow-md'
+                                    }`}
+                                >
+                                    <FileText className="w-4 h-4" />
+                                    {folha.descricao || `Folha ${folha.numero_folha}`}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
 
-            {/* Área secreta para cliques - canto inferior esquerdo */}
-            <div 
-                onClick={handleCliqueSecreto}
-                className="fixed bottom-4 left-4 w-12 h-12 cursor-pointer opacity-0 hover:opacity-5 transition-opacity z-50"
-                title="🎮"
-            />
+            {/* Conteúdo */}
+            <div className="max-w-[1600px] mx-auto px-4 py-6">
+                {folhaAtual ? (
+                    <>
+                        <div id="folha-producao-print">
+                            <div className="flex items-center justify-end mb-2 print:hidden">
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                    onClick={() => {
+                                        if (confirm('Tem certeza que deseja excluir esta folha?')) {
+                                            excluirFolhaMutation.mutate(folhaAtual.id);
+                                        }
+                                    }}
+                                >
+                                    <Trash2 className="w-4 h-4 mr-1" /> Excluir
+                                </Button>
+                            </div>
+                            
+                            <CabecalhoFolha data={folhaAtual.data} descricao={folhaAtual.descricao} />
 
-            {/* Jogo */}
-            {mostrarJogo && <MarioGame onClose={() => setMostrarJogo(false)} />}
-        </div>
+                            <div className="bg-white border border-slate-200 rounded-xl p-4 overflow-hidden shadow-sm">
+                                <TabelaProdutividade
+                                    producao={producao}
+                                    equipes={equipes}
+                                    onUpdateProducao={handleUpdateProducao}
+                                    onUpdateEquipe={handleUpdateEquipe}
+                                    totalM3Fixo={totalM3Mesclado}
+                                />
+                            </div>
+
+                            <ResumoProducaoPorEquipe producao={producao} equipes={equipes} />
+
+                            <ControlePedidos 
+                                pedidos={pedidos}
+                                onUpdatePedidos={handleUpdatePedidos}
+                                producao={producao}
+                                equipes={equipes}
+                                dataFolha={folhaAtual.data}
+                            />
+                        </div>
+                    </>
+                ) : (
+                    <div className="bg-card border border-border rounded-2xl p-12 text-center shadow-sm">
+                        <div className="w-20 h-20 bg-gradient-to-br from-primary/20 to-primary/40 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <Plus className="w-10 h-10 text-primary" />
+                        </div>
+                        <h2 className="text-xl font-bold text-foreground mb-2">Nenhuma folha para hoje</h2>
+                        <p className="text-muted-foreground mb-6 max-w-sm mx-auto">Comece criando uma nova folha de produtividade para registrar as atividades do dia</p>
+                        <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg shadow-blue-500/30">
+                            <Plus className="w-4 h-4 mr-2" /> Criar Nova Folha
+                        </Button>
+                    </div>
+                )}
+            </div>
+
+            {/* Dialog Nova Folha */}
+            <Dialog open={showNovaFolhaDialog} onOpenChange={() => {
+                setShowNovaFolhaDialog(false);
+                setTurnoSelecionado(null);
+                setNovaFolhaDescricao('');
+            }}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Nova Folha de Produtividade</DialogTitle>
+                    </DialogHeader>
+                    
+                    {!turnoSelecionado ? (
+                        <div className="py-4 space-y-3">
+                            <p className="text-sm text-slate-600">Selecione o turno da folha:</p>
+                            <div className="grid grid-cols-2 gap-3">
+                                <button
+                                    onClick={() => setTurnoSelecionado('dia')}
+                                    className="p-6 border-2 border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all"
+                                >
+                                    <div className="text-4xl mb-2">☀️</div>
+                                    <p className="font-semibold text-slate-800">Folha Dia</p>
+                                    <p className="text-xs text-slate-500 mt-1">08:00 - 17:00</p>
+                                </button>
+                                <button
+                                    onClick={() => setTurnoSelecionado('noite')}
+                                    className="p-6 border-2 border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all"
+                                >
+                                    <div className="text-4xl mb-2">🌙</div>
+                                    <p className="font-semibold text-slate-800">Folha Noite</p>
+                                    <p className="text-xs text-slate-500 mt-1">17:00 - 02:00</p>
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="py-4">
+                            <label className="text-sm font-medium text-slate-700">Descrição (opcional)</label>
+                            <Input
+                                value={novaFolhaDescricao}
+                                onChange={(e) => setNovaFolhaDescricao(e.target.value)}
+                                placeholder={`Ex: Material 18mm, Turno ${turnoSelecionado === 'noite' ? 'da noite' : 'da manhã'}...`}
+                                className="mt-1"
+                            />
+                            <p className="text-xs text-slate-500 mt-2">
+                                Folha #{folhasHoje.length + 1} do dia - Turno {turnoSelecionado === 'noite' ? 'Noite 🌙' : 'Dia ☀️'}
+                            </p>
+                        </div>
+                    )}
+                    
+                    <DialogFooter>
+                        {turnoSelecionado ? (
+                            <>
+                                <Button variant="outline" onClick={() => setTurnoSelecionado(null)}>Voltar</Button>
+                                <Button 
+                                    onClick={() => criarFolhaMutation.mutate({ descricao: novaFolhaDescricao, turno: turnoSelecionado })}
+                                    disabled={criarFolhaMutation.isPending}
+                                    className="bg-blue-600 hover:bg-blue-700"
+                                >
+                                    {criarFolhaMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                    Criar Folha
+                                </Button>
+                            </>
+                        ) : (
+                            <Button variant="outline" onClick={() => setShowNovaFolhaDialog(false)}>Cancelar</Button>
+                        )}
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog Mesclar */}
+            <Dialog open={showMesclarDialog} onOpenChange={setShowMesclarDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Mesclar Folhas do Dia</DialogTitle>
+                    </DialogHeader>
+                    <div className="py-4 space-y-3">
+                        <p className="text-sm text-slate-600">Selecione as folhas que deseja mesclar:</p>
+                        {folhasHoje.map(folha => (
+                            <div key={folha.id} className="flex items-center gap-3 p-3 border rounded-lg">
+                                <Checkbox
+                                    checked={folhasSelecionadas.includes(folha.id)}
+                                    onCheckedChange={(checked) => {
+                                        if (checked) {
+                                            setFolhasSelecionadas([...folhasSelecionadas, folha.id]);
+                                        } else {
+                                            setFolhasSelecionadas(folhasSelecionadas.filter(id => id !== folha.id));
+                                        }
+                                    }}
+                                />
+                                <div>
+                                    <p className="font-medium">{folha.descricao || `Folha ${folha.numero_folha}`}</p>
+                                    <p className="text-xs text-slate-500">
+                                        {folha.producao?.reduce((acc, row) => acc + (row.total || 0), 0) || 0} peças
+                                    </p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setShowMesclarDialog(false)}>Cancelar</Button>
+                        <Button 
+                            onClick={mesclarFolhas}
+                            disabled={folhasSelecionadas.length < 2}
+                            className="bg-blue-600 hover:bg-blue-700"
+                        >
+                            <Merge className="w-4 h-4 mr-2" /> Mesclar {folhasSelecionadas.length} folhas
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <style>{`
+                @media print {
+                    @page { size: A4 landscape; margin: 5mm; }
+                    .print\\:hidden { display: none !important; }
+                    body { background: white; }
+                    .min-h-screen { min-height: auto; }
+                    .max-w-\\[1600px\\] { max-width: 100%; }
+                    .px-4 { padding-left: 2px; padding-right: 2px; }
+                    .py-6 { padding-top: 2px; padding-bottom: 2px; }
+                    .p-4 { padding: 2px; }
+                    .mb-4 { margin-bottom: 2px; }
+                    .mt-4 { margin-top: 2px; }
+                    table { font-size: 7px; width: 100%; }
+                    th, td { padding: 1px 2px !important; }
+                    input { font-size: 7px; height: 14px; padding: 0; border: none; background: transparent; }
+                    .rounded-lg { border-radius: 2px; }
+                    .text-lg { font-size: 11px; }
+                    .text-sm { font-size: 8px; }
+                    .text-xs { font-size: 7px; }
+                    .w-12, .h-12 { width: 24px; height: 24px; }
+                    .gap-3 { gap: 4px; }
+                    .gap-6 { gap: 8px; }
+                }
+            `}</style>
+                </div>
+            </PullToRefresh>
+        </VerificarAcesso>
     );
 }
