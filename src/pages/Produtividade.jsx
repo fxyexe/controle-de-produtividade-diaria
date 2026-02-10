@@ -337,14 +337,18 @@ export default function Produtividade() {
             row.total = total;
         });
 
-        // Calcular M³ somando os totais de cada folha individual
+        // Calcular M³, Capa e RT somando os totais de cada folha individual
         const m3PorEquipe = {};
+        const capaPorEquipe = {};
+        const rtPorEquipe = {};
         equipesArray.forEach(eq => {
             m3PorEquipe[eq] = 0;
+            capaPorEquipe[eq] = 0;
+            rtPorEquipe[eq] = 0;
         });
 
         folhasParaMesclar.forEach(folha => {
-            // Para cada equipe, calcular o M³ dessa folha
+            // Para cada equipe, calcular o M³, Capa e RT dessa folha
             const folhaEquipes = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
             folhaEquipes.forEach(eqNum => {
                 const config = folha.equipes?.find(e => e.numero === eqNum) || {};
@@ -356,6 +360,53 @@ export default function Produtividade() {
                 if (config.espessura_mm && config.largura_mm && config.comprimento_mm && totalPecas) {
                     const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
                     m3PorEquipe[eqNum] += m3;
+                    
+                    // Calcular Capa e RT para esta folha
+                    const horasRT = (config?.periodos_retalho || []).reduce((total, periodo) => {
+                        if (!periodo.inicio || !periodo.fim) return total;
+                        const [hInicio, mInicio] = periodo.inicio.split(':').map(Number);
+                        const [hFim, mFim] = periodo.fim.split(':').map(Number);
+                        let minutosInicio = hInicio * 60 + mInicio;
+                        let minutosFim = hFim * 60 + mFim;
+                        if (minutosFim < minutosInicio) minutosFim += 24 * 60;
+                        return total + ((minutosFim - minutosInicio) / 60);
+                    }, 0);
+                    
+                    const horasCapa = 9 - horasRT;
+                    
+                    const TABELA_VALORES = {
+                        '800': { rt: 15.1, capa: 22.1 },
+                        '650': { rt: 14.1, capa: 21.1 },
+                        '500': { rt: 13.1, capa: 19.1 },
+                        '400': { rt: 12.1, capa: 18.1 },
+                        '300': { rt: 11.1, capa: 17.1 },
+                        '200': { rt: 10.1, capa: 15.1 },
+                        '80': { rt: 9.1, capa: 10.1 }
+                    };
+                    
+                    const resultados = {};
+                    Object.keys(TABELA_VALORES).forEach(col => {
+                        const valores = TABELA_VALORES[col];
+                        const totalCalc = (horasRT * valores.rt) + (horasCapa * valores.capa);
+                        resultados[col] = { resultado: totalCalc / 9, valores };
+                    });
+                    
+                    let colunaMaisProxima = '800';
+                    let menorDiferenca = Infinity;
+                    Object.keys(resultados).forEach(col => {
+                        const diff = Math.abs(m3 - resultados[col].resultado);
+                        if (diff < menorDiferenca) {
+                            menorDiferenca = diff;
+                            colunaMaisProxima = col;
+                        }
+                    });
+                    
+                    const res = resultados[colunaMaisProxima];
+                    const capaFolha = m3 - res.resultado + res.valores.capa;
+                    const rtFolha = capaFolha - 7;
+                    
+                    capaPorEquipe[eqNum] += capaFolha;
+                    rtPorEquipe[eqNum] += rtFolha;
                 }
             });
         });
@@ -405,7 +456,7 @@ export default function Produtividade() {
             qualidade: folhasParaMesclar[0]?.qualidade || '',
             contrato: folhasParaMesclar[0]?.contrato || '',
             status: 'em_andamento',
-            totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe },
+            totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe, capaPorEquipe, rtPorEquipe },
             pedidos: pedidosMesclados
         });
 
