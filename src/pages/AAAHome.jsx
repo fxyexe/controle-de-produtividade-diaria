@@ -23,14 +23,6 @@ export default function AAAHome() {
     const [linhasCodigo, setLinhasCodigo] = useState([]);
     const [cliquesSecretos, setCliquesSecretos] = useState(0);
     const [mostrarJogo, setMostrarJogo] = useState(false);
-    const [gifAtual, setGifAtual] = useState(0);
-
-    const gifs = [
-        'https://s4.ezgif.com/tmp/ezgif-4fd578ab9ae7c77d.gif',
-        'https://s4.ezgif.com/tmp/ezgif-41a4d3e3996f6d92.gif',
-        'https://s4.ezgif.com/tmp/ezgif-42c8ba0a2249a5ce.gif',
-        'https://s4.ezgif.com/tmp/ezgif-4908b38aa379a5cc.gif'
-    ];
 
     useEffect(() => {
         const criarLinha = () => {
@@ -51,14 +43,6 @@ export default function AAAHome() {
         criarLinha();
         criarLinha();
         const interval = setInterval(criarLinha, 2000);
-        
-        return () => clearInterval(interval);
-    }, []);
-
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setGifAtual(prev => (prev + 1) % gifs.length);
-        }, 8000);
         
         return () => clearInterval(interval);
     }, []);
@@ -87,7 +71,7 @@ export default function AAAHome() {
             {/* Fundo GIF */}
             <div className="absolute inset-0 z-0">
                 <img 
-                    src={gifs[gifAtual]}
+                    src="https://s4.ezgif.com/tmp/ezgif-41a4d3e3996f6d92.gif"
                     alt="Background"
                     className="w-full h-full object-cover"
                 />
