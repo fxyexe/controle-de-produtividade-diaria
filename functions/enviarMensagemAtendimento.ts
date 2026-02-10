@@ -12,29 +12,38 @@ Deno.serve(async (req) => {
             );
         }
 
-        const dataFormatada = new Date(dataHora).toLocaleString('pt-BR');
+        const hora = new Date(dataHora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
-        // Envia email para você
-        await base44.integrations.Core.SendEmail({
-            to: 'rodrigosevero2002@gmail.com',
-            subject: `Nova mensagem de atendimento - ${nome} (${setor})`,
-            body: `
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                    <h2 style="color: #2563eb;">Nova Mensagem de Atendimento</h2>
-                    
-                    <div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                        <p><strong>Nome:</strong> ${nome}</p>
-                        <p><strong>Setor:</strong> ${setor.charAt(0).toUpperCase() + setor.slice(1)}</p>
-                        <p><strong>Data/Hora:</strong> ${dataFormatada}</p>
-                    </div>
-                    
-                    <div style="background-color: #ffffff; padding: 20px; border-left: 4px solid #2563eb; margin: 20px 0;">
-                        <h3 style="margin-top: 0; color: #1e293b;">Mensagem:</h3>
-                        <p style="white-space: pre-wrap; color: #475569;">${mensagem}</p>
-                    </div>
-                </div>
-            `
+        // Procura conversa existente
+        const conversas = await base44.asServiceRole.entities.Atendimento.filter({
+            nome_usuario: nome,
+            setor: setor
         });
+
+        const novaMensagem = {
+            tipo: 'usuario',
+            texto: mensagem,
+            hora: hora
+        };
+
+        if (conversas.length > 0) {
+            // Atualiza conversa existente
+            const conversa = conversas[0];
+            await base44.asServiceRole.entities.Atendimento.update(conversa.id, {
+                mensagens: [...(conversa.mensagens || []), novaMensagem],
+                lido: false,
+                ultima_mensagem_hora: hora
+            });
+        } else {
+            // Cria nova conversa
+            await base44.asServiceRole.entities.Atendimento.create({
+                nome_usuario: nome,
+                setor: setor,
+                mensagens: [novaMensagem],
+                lido: false,
+                ultima_mensagem_hora: hora
+            });
+        }
 
         return Response.json({ success: true });
     } catch (error) {
