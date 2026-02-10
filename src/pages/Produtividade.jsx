@@ -26,6 +26,7 @@ import RodapeFolha from "@/components/produtividade/RodapeFolha";
 import ResumoProducaoPorEquipe from "@/components/produtividade/ResumoProducaoPorEquipe";
 import ControlePedidos from "@/components/produtividade/ControlePedidos";
 import PullToRefresh from "@/components/PullToRefresh";
+import VerificarAcesso from "@/components/VerificarAcesso";
 
 const HORAS_DIA = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 const HORAS_NOITE = ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00'];
@@ -575,8 +576,9 @@ export default function Produtividade() {
     }
 
     return (
-        <PullToRefresh onRefresh={() => queryClient.invalidateQueries(['folhas-hoje'])}>
-            <div className="min-h-screen bg-background">
+        <VerificarAcesso setor="colagem">
+            <PullToRefresh onRefresh={() => queryClient.invalidateQueries(['folhas-hoje'])}>
+                <div className="min-h-screen bg-background">
                 {/* Header */}
                 <div className="bg-card/90 backdrop-blur-sm border-b border-border sticky top-0 z-10 print:hidden shadow-sm">
                 <div className="max-w-[1600px] mx-auto px-4 py-4">
@@ -1053,7 +1055,8 @@ export default function Produtividade() {
                     .gap-6 { gap: 8px; }
                 }
             `}</style>
-            </div>
-        </PullToRefresh>
+                </div>
+            </PullToRefresh>
+        </VerificarAcesso>
     );
 }

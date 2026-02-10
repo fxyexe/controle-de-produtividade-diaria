@@ -30,6 +30,7 @@ import { toast } from "sonner";
 
 import FolhaColagemView from "@/components/colagem/FolhaColagemView";
 import PullToRefresh from "@/components/PullToRefresh";
+import VerificarAcesso from "@/components/VerificarAcesso";
 
 export default function ProducaoColagem() {
     const [busca, setBusca] = useState('');
@@ -99,7 +100,8 @@ export default function ProducaoColagem() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50">
+        <VerificarAcesso setor="colagem">
+            <div className="min-h-screen bg-slate-50">
             {/* Header */}
             <div className="bg-zinc-900/90 backdrop-blur-sm border-b border-zinc-800 sticky top-0 z-10 print:hidden shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -258,6 +260,7 @@ export default function ProducaoColagem() {
                     body { background: white; }
                 }
             `}</style>
-        </div>
+            </div>
+        </VerificarAcesso>
     );
 }

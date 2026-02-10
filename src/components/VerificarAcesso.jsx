@@ -13,13 +13,11 @@ export default function VerificarAcesso({ setor, children }) {
                 const userData = await base44.auth.me();
                 setUser(userData);
 
-                // Admin tem acesso total
                 if (userData.role === 'admin') {
                     setLoading(false);
                     return;
                 }
 
-                // Verificar permissões do usuário
                 const permissoes = await base44.entities.PermissaoUsuario.filter({ email: userData.email });
                 
                 if (permissoes.length > 0) {
@@ -44,7 +42,6 @@ export default function VerificarAcesso({ setor, children }) {
         );
     }
 
-    // Sem permissão cadastrada
     if (!user || (!permissao && user.role !== 'admin')) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -78,7 +75,6 @@ export default function VerificarAcesso({ setor, children }) {
         );
     }
 
-    // Tem permissão mas não para este setor
     if (user.role !== 'admin' && setor && !permissao?.setores_liberados?.includes(setor)) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -95,5 +91,5 @@ export default function VerificarAcesso({ setor, children }) {
         );
     }
 
-    return children;
+    return <React.Fragment>{children}</React.Fragment>;
 }
