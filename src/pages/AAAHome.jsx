@@ -75,7 +75,7 @@ export default function AAAHome() {
                     alt="Background"
                     className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+                <div className="absolute inset-0 bg-black/40" />
             </div>
 
             {/* Container principal - tudo centralizado verticalmente */}
