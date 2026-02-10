@@ -12,7 +12,13 @@ import {
     Menu,
     X,
     ArrowLeft,
-    Trash2
+    Trash2,
+    ChevronRight,
+    Layers,
+    CheckSquare,
+    Wind,
+    Package,
+    Warehouse
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +47,7 @@ export default function Layout({ children, currentPageName }) {
     const [isNavigating, setIsNavigating] = React.useState(false);
     const [showDeleteDialog, setShowDeleteDialog] = React.useState(false);
     const [isDeleting, setIsDeleting] = React.useState(false);
+    const [colagemExpanded, setColagemExpanded] = React.useState(false);
     
     React.useEffect(() => {
         base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -59,6 +66,21 @@ export default function Layout({ children, currentPageName }) {
             icon: LayoutDashboard,
             active: currentPageName === 'AAAHome'
         },
+    ];
+
+    const menuSections = [
+        {
+            name: 'Colagem',
+            icon: Layers,
+            submenu: [
+                { name: 'Produtividade', href: createPageUrl('Produtividade'), icon: FileText, active: currentPageName === 'Produtividade' },
+                { name: 'Colagem', href: createPageUrl('ProducaoColagem'), icon: Layers, active: currentPageName === 'ProducaoColagem' },
+            ]
+        },
+        { name: 'Acabamento', icon: CheckSquare, href: '#' },
+        { name: 'Secador', icon: Wind, href: '#' },
+        { name: 'Laminadora', icon: Package, href: '#' },
+        { name: 'Estoque', icon: Warehouse, href: '#' },
     ];
     
     const handleLogout = () => {
@@ -109,7 +131,7 @@ export default function Layout({ children, currentPageName }) {
                 </div>
 
                 {/* Navigation */}
-                <nav className="flex-1 p-4 space-y-2">
+                <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
                     {navigation.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -128,6 +150,85 @@ export default function Layout({ children, currentPageName }) {
                             </Link>
                         );
                     })}
+
+                    <div className="pt-2 mt-2 border-t border-border">
+                        {menuSections.map((section) => {
+                            const Icon = section.icon;
+                            
+                            if (section.submenu) {
+                                const hasActiveSubmenu = section.submenu.some(sub => sub.active);
+                                const isExpanded = colagemExpanded || hasActiveSubmenu;
+                                
+                                return (
+                                    <div key={section.name}>
+                                        <button
+                                            onClick={() => setColagemExpanded(!colagemExpanded)}
+                                            className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                                                hasActiveSubmenu
+                                                    ? 'bg-accent text-accent-foreground'
+                                                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                                            }`}
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <Icon className="w-5 h-5" />
+                                                {section.name}
+                                            </div>
+                                            <ChevronRight className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+                                        </button>
+                                        
+                                        {isExpanded && (
+                                            <div className="ml-4 mt-1 space-y-1">
+                                                {section.submenu.map((sub) => {
+                                                    const SubIcon = sub.icon;
+                                                    return (
+                                                        <Link
+                                                            key={sub.name}
+                                                            to={sub.href}
+                                                            onClick={handleNavClick}
+                                                            className={`flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition-all duration-200 ${
+                                                                sub.active
+                                                                    ? 'bg-primary text-primary-foreground shadow-md'
+                                                                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                                                            }`}
+                                                        >
+                                                            <SubIcon className="w-4 h-4" />
+                                                            {sub.name}
+                                                        </Link>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            }
+                            
+                            return (
+                                <Link
+                                    key={section.name}
+                                    to={section.href}
+                                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                                >
+                                    <Icon className="w-5 h-5" />
+                                    {section.name}
+                                </Link>
+                            );
+                        })}
+                    </div>
+
+                    <div className="pt-2 mt-2 border-t border-border">
+                        <Link
+                            to={createPageUrl('ArquivoMorto')}
+                            onClick={handleNavClick}
+                            className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                                currentPageName === 'ArquivoMorto'
+                                    ? 'bg-primary text-primary-foreground shadow-md'
+                                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                            }`}
+                        >
+                            <Archive className="w-5 h-5" />
+                            Arquivo Morto
+                        </Link>
+                    </div>
                 </nav>
 
                 {/* User menu na sidebar */}
