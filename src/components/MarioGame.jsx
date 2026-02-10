@@ -15,11 +15,15 @@ export default function MarioGame({ onClose }) {
         canvas.width = 800;
         canvas.height = 400;
 
+        // Load player image
+        const playerImg = new Image();
+        playerImg.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/bb867e252_image.png';
+
         // Game state
         let player = {
             x: 50,
             y: 250,
-            width: 30,
+            width: 40,
             height: 40,
             velocityY: 0,
             jumping: false,
@@ -52,9 +56,10 @@ export default function MarioGame({ onClose }) {
             obstacles.push({
                 x: canvas.width,
                 y: canvas.height - height - 50,
-                width: 30,
+                width: 40,
                 height: height,
-                color: '#2ecc71'
+                color: '#e74c3c',
+                texto: 'AUMENTO'
             });
         }
 
@@ -81,16 +86,27 @@ export default function MarioGame({ onClose }) {
                 player.jumping = false;
             }
 
-            // Draw player
-            ctx.fillStyle = player.color;
-            ctx.fillRect(player.x, player.y, player.width, player.height);
+            // Draw player (with image if loaded)
+            if (playerImg.complete) {
+                ctx.drawImage(playerImg, player.x, player.y, player.width, player.height);
+            } else {
+                ctx.fillStyle = player.color;
+                ctx.fillRect(player.x, player.y, player.width, player.height);
+            }
 
             // Draw and update obstacles
             obstacles = obstacles.filter(obs => {
                 obs.x -= gameSpeed;
 
+                // Draw obstacle
                 ctx.fillStyle = obs.color;
                 ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                
+                // Draw text
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(obs.texto, obs.x + obs.width / 2, obs.y + obs.height / 2 + 3);
 
                 // Collision detection
                 if (
