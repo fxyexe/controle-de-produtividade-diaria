@@ -118,7 +118,7 @@ export default function Layout({ children, currentPageName }) {
             {/* Sidebar Esquerda - Desktop */}
             <aside className="hidden md:flex w-64 bg-card border-r border-border flex-col fixed h-full z-40">
                 {/* Logo/Brand */}
-                <div className="p-6 border-b border-border">
+                <div className="p-6 border-b border-border flex items-center justify-center">
                     <img 
                         src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png" 
                         alt="Brasnile Industrial LTDA" 
