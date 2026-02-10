@@ -23,6 +23,12 @@ export default function AAAHome() {
     const [linhasCodigo, setLinhasCodigo] = useState([]);
     const [cliquesSecretos, setCliquesSecretos] = useState(0);
     const [mostrarJogo, setMostrarJogo] = useState(false);
+    const [gifAtual, setGifAtual] = useState(0);
+
+    const gifs = [
+        { url: 'https://s7.ezgif.com/tmp/ezgif-73ba1caf840340f1.gif', duracao: 11000 },
+        { url: 'https://s6.ezgif.com/tmp/ezgif-6841870da4187006.gif', duracao: 7000 }
+    ];
 
     useEffect(() => {
         const criarLinha = () => {
@@ -46,6 +52,15 @@ export default function AAAHome() {
         
         return () => clearInterval(interval);
     }, []);
+
+    useEffect(() => {
+        const trocarGif = () => {
+            setGifAtual(prev => (prev + 1) % gifs.length);
+        };
+
+        const timeout = setTimeout(trocarGif, gifs[gifAtual].duracao);
+        return () => clearTimeout(timeout);
+    }, [gifAtual]);
 
     const setores = [
         { nome: 'COLAGEM', icon: Package, ativo: true, rota: 'Colagem' },
@@ -71,7 +86,7 @@ export default function AAAHome() {
             {/* Video de fundo */}
             <div className="absolute inset-0 z-0">
                 <img 
-                    src="https://s7.ezgif.com/tmp/ezgif-73ba1caf840340f1.gif"
+                    src={gifs[gifAtual].url}
                     alt="Background"
                     className="w-full h-full object-cover"
                 />
