@@ -18,7 +18,7 @@ export default function ChatAtendimento() {
     ]);
     const [mensagem, setMensagem] = useState('');
     const [nome, setNome] = useState('');
-    const [email, setEmail] = useState('');
+    const [setor, setSetor] = useState('');
     const [etapa, setEtapa] = useState('inicial'); // inicial, chat
     const [enviando, setEnviando] = useState(false);
     const mensagensRef = useRef(null);
@@ -30,8 +30,8 @@ export default function ChatAtendimento() {
     }, [mensagens]);
 
     const iniciarChat = () => {
-        if (!nome.trim() || !email.trim()) {
-            toast.error('Por favor, preencha seu nome e email');
+        if (!nome.trim() || !setor.trim()) {
+            toast.error('Por favor, preencha seu nome e selecione o setor');
             return;
         }
         setEtapa('chat');
@@ -58,7 +58,7 @@ export default function ChatAtendimento() {
         try {
             await base44.functions.invoke('enviarMensagemAtendimento', {
                 nome,
-                email,
+                setor,
                 mensagem: mensagem,
                 dataHora: new Date().toISOString()
             });
@@ -151,13 +151,18 @@ export default function ChatAtendimento() {
                                             onChange={(e) => setNome(e.target.value)}
                                             onKeyPress={handleKeyPress}
                                         />
-                                        <Input
-                                            placeholder="Seu email"
-                                            type="email"
-                                            value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                            onKeyPress={handleKeyPress}
-                                        />
+                                        <select
+                                            value={setor}
+                                            onChange={(e) => setSetor(e.target.value)}
+                                            className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                                        >
+                                            <option value="">Selecione seu setor</option>
+                                            <option value="colagem">Colagem</option>
+                                            <option value="acabamento">Acabamento</option>
+                                            <option value="secador">Secador</option>
+                                            <option value="laminadora">Laminadora</option>
+                                            <option value="estoque">Estoque</option>
+                                        </select>
                                         <Button
                                             onClick={iniciarChat}
                                             className="w-full bg-blue-600 hover:bg-blue-700"
