@@ -99,21 +99,17 @@ export default function AAAHome() {
                     </div>
                 </div>
 
-                {/* Logo Brasnile */}
-                <div className="text-center mt-32">
+                {/* Logo Brasnile e Certificações - Embaixo da tela */}
+                <div className="fixed bottom-24 left-0 right-0 flex flex-col items-center gap-4 z-10">
                     <img 
                         src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/42486576f_download1.png" 
                         alt="Brasnile Industrial Ltda" 
-                        className="h-32 object-contain mx-auto"
+                        className="h-32 object-contain"
                     />
-                </div>
-
-                {/* Certificações */}
-                <div className="text-center mt-8">
                     <img 
                         src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/a6a035564_download.png" 
                         alt="Certificações" 
-                        className="h-20 object-contain mx-auto"
+                        className="h-16 object-contain mb-4"
                         style={{ filter: 'invert(1) brightness(1.2)' }}
                     />
                 </div>
