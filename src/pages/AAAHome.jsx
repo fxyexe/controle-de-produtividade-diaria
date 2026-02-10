@@ -82,7 +82,7 @@ export default function AAAHome() {
             <div className="w-full max-w-lg z-10">
                 {/* PCP com texto animado */}
                 <div className="mb-4 flex flex-col items-center justify-center">
-                    <h2 className="text-foreground text-5xl font-black tracking-widest mb-1">
+                    <h2 className="text-white text-5xl font-black tracking-widest mb-1">
                         PCP
                     </h2>
                     <div className="relative w-full h-6 flex items-center justify-center">
@@ -90,61 +90,12 @@ export default function AAAHome() {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 1.5, delay: 0.3 }}
-                            className="flex gap-2 text-foreground text-sm font-light tracking-wide"
+                            className="flex gap-2 text-white text-sm font-light tracking-wide"
                         >
                             <span>Planejamento</span>
                             <span>e Controle de</span>
                             <span>Produção</span>
                         </motion.div>
-                    </div>
-                </div>
-
-                {/* Card de Setores */}
-                <div className="bg-card/50 backdrop-blur-xl rounded-2xl p-4 border border-border/50">
-                    <h3 className="text-foreground text-lg font-semibold text-center mb-4">
-                        Selecione o Setor
-                    </h3>
-
-                    <div className="space-y-2">
-                        {setores.map((setor, idx) => {
-                            const Icon = setor.icon;
-                            return (
-                                <button
-                                    key={idx}
-                                    onClick={() => setor.ativo && navigate(createPageUrl(setor.rota))}
-                                    disabled={!setor.ativo}
-                                    className={`
-                                        group relative w-full p-4 rounded-lg text-left transition-all duration-300
-                                        ${setor.ativo 
-                                            ? 'bg-primary/10 hover:bg-primary/20 cursor-pointer text-foreground shadow-lg hover:shadow-xl' 
-                                            : 'bg-muted/30 cursor-not-allowed text-muted-foreground border border-border'
-                                        }
-                                    `}
-                                >
-                                    <div className="flex items-center gap-3.5">
-                                        <div className={`
-                                            w-11 h-11 rounded-lg flex items-center justify-center transition-all
-                                            ${setor.ativo 
-                                                ? 'bg-primary/20 text-primary' 
-                                                : 'bg-muted text-muted-foreground'
-                                            }
-                                        `}>
-                                            <Icon className="w-5 h-5" />
-                                        </div>
-                                        <div className="flex-1">
-                                            <h3 className="text-base font-semibold">
-                                                {setor.nome}
-                                            </h3>
-                                        </div>
-                                        {setor.ativo && (
-                                            <div className="text-lg text-muted-foreground">
-                                                →
-                                            </div>
-                                        )}
-                                    </div>
-                                </button>
-                            );
-                        })}
                     </div>
                 </div>
 
