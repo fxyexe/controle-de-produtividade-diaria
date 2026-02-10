@@ -26,9 +26,11 @@ Deno.serve(async (req) => {
             hora: hora
         };
 
+        let conversaId;
         if (conversas.length > 0) {
             // Atualiza conversa existente
             const conversa = conversas[0];
+            conversaId = conversa.id;
             await base44.asServiceRole.entities.Atendimento.update(conversa.id, {
                 mensagens: [...(conversa.mensagens || []), novaMensagem],
                 lido: false,
@@ -36,16 +38,17 @@ Deno.serve(async (req) => {
             });
         } else {
             // Cria nova conversa
-            await base44.asServiceRole.entities.Atendimento.create({
+            const novaConversa = await base44.asServiceRole.entities.Atendimento.create({
                 nome_usuario: nome,
                 setor: setor,
                 mensagens: [novaMensagem],
                 lido: false,
                 ultima_mensagem_hora: hora
             });
+            conversaId = novaConversa.id;
         }
 
-        return Response.json({ success: true });
+        return Response.json({ success: true, conversaId });
     } catch (error) {
         console.error('Erro ao enviar mensagem:', error);
         return Response.json(
