@@ -39,7 +39,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import LoadingScreen from '@/components/LoadingScreen';
 import { AnimatePresence, motion } from 'framer-motion';
 
 export default function Layout({ children, currentPageName }) {
@@ -47,7 +46,6 @@ export default function Layout({ children, currentPageName }) {
     const navigate = useNavigate();
     const [user, setUser] = React.useState(null);
     const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-    const [isNavigating, setIsNavigating] = React.useState(false);
     const [showDeleteDialog, setShowDeleteDialog] = React.useState(false);
     const [isDeleting, setIsDeleting] = React.useState(false);
     const [colagemExpanded, setColagemExpanded] = React.useState(false);
@@ -72,11 +70,7 @@ export default function Layout({ children, currentPageName }) {
         carregarUsuario();
     }, []);
 
-    React.useEffect(() => {
-        setIsNavigating(true);
-        const timer = setTimeout(() => setIsNavigating(false), 500);
-        return () => clearTimeout(timer);
-    }, [location.pathname]);
+
     
     const navigation = [
         { 
@@ -128,7 +122,6 @@ export default function Layout({ children, currentPageName }) {
     
     const handleNavClick = () => {
         setMobileMenuOpen(false);
-        setIsNavigating(true);
     };
 
     const handleTabClick = (pageName) => {
@@ -141,7 +134,6 @@ export default function Layout({ children, currentPageName }) {
 
     return (
         <div className="min-h-screen bg-background select-none flex" style={{ overscrollBehavior: 'none' }}>
-            {isNavigating && <LoadingScreen />}
 
             {/* Sidebar Esquerda - Desktop */}
             <aside className="hidden md:flex w-64 bg-card border-r border-border flex-col fixed h-full z-40">

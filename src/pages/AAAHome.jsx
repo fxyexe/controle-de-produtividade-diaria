@@ -82,14 +82,14 @@ export default function AAAHome() {
             <div className="w-full flex flex-col items-center justify-center z-10">
                 {/* PCP com texto animado */}
                 <div className="mb-6 flex flex-col items-center justify-center">
-                    <h2 className="text-white font-black tracking-widest mb-4" style={{ fontSize: '12rem' }}>
+                    <h2 className="text-white text-8xl font-black tracking-widest mb-2">
                         PCP
                     </h2>
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 1.5, delay: 0.3 }}
-                        className="text-white text-4xl font-light tracking-wide"
+                        className="text-white text-xl font-light tracking-wide"
                     >
                         Planejamento e Controle de Produção
                     </motion.div>
