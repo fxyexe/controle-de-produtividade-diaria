@@ -20,7 +20,8 @@ import {
     Package,
     Warehouse,
     Beaker,
-    Award
+    Award,
+    Lock
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import {
