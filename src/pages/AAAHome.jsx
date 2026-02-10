@@ -71,7 +71,7 @@ export default function AAAHome() {
             {/* Video de fundo */}
             <div className="absolute inset-0 z-0">
                 <img 
-                    src="https://s7.ezgif.com/tmp/ezgif-7fb582e0217804b8.gif"
+                    src="https://s7.ezgif.com/tmp/ezgif-73ba1caf840340f1.gif"
                     alt="Background"
                     className="w-full h-full object-cover"
                 />
