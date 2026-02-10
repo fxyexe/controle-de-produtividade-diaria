@@ -29,7 +29,7 @@ export default function AdminChat({ user }) {
     }, [conversaSelecionada?.mensagens]);
 
     const carregarConversas = async () => {
-        const todasConversas = await base44.asServiceRole.entities.Atendimento.list('-ultima_mensagem_hora');
+        const todasConversas = await base44.entities.Atendimento.list('-ultima_mensagem_hora');
         setConversas(todasConversas);
         const count = todasConversas.filter(c => !c.lido).length;
         setNaoLidas(count);
@@ -37,10 +37,6 @@ export default function AdminChat({ user }) {
 
     const abrirConversa = async (conversa) => {
         setConversaSelecionada(conversa);
-        if (!conversa.lido) {
-            await base44.asServiceRole.entities.Atendimento.update(conversa.id, { lido: true });
-            await carregarConversas();
-        }
     };
 
     const enviarMensagemAdmin = async () => {
@@ -48,22 +44,15 @@ export default function AdminChat({ user }) {
 
         setEnviando(true);
         try {
-            const novaMensagem = {
-                tipo: 'admin',
-                texto: mensagem,
-                hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-            };
-
-            await base44.asServiceRole.entities.Atendimento.update(conversaSelecionada.id, {
-                mensagens: [...conversaSelecionada.mensagens, novaMensagem],
-                ultima_mensagem_hora: novaMensagem.hora,
-                lido: true
+            await base44.functions.invoke('responderAtendimento', {
+                conversaId: conversaSelecionada.id,
+                mensagem: mensagem
             });
 
             setMensagem('');
             await carregarConversas();
             
-            const atualizada = await base44.asServiceRole.entities.Atendimento.get(conversaSelecionada.id);
+            const atualizada = await base44.entities.Atendimento.get(conversaSelecionada.id);
             setConversaSelecionada(atualizada);
         } finally {
             setEnviando(false);
