@@ -95,5 +95,5 @@ export default function VerificarAcesso({ setor, children }) {
         );
     }
 
-    return <>{children}</>;
+    return children;
 }
