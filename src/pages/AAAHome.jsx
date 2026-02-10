@@ -71,11 +71,11 @@ export default function AAAHome() {
             {/* Fundo GIF */}
             <div className="absolute inset-0 z-0">
                 <img 
-                    src="https://s4.ezgif.com/tmp/ezgif-41a4d3e3996f6d92.gif"
+                    src="https://s4.ezgif.com/tmp/ezgif-480b6da5a902ec71.gif"
                     alt="Background"
                     className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-black/40" />
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
             </div>
 
             {/* Container principal - tudo centralizado verticalmente */}
