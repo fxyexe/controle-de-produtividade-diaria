@@ -23,6 +23,7 @@ export default function ChatAtendimento() {
     const [setor, setSetor] = useState('');
     const [etapa, setEtapa] = useState('inicial'); // inicial, chat
     const [enviando, setEnviando] = useState(false);
+    const [conversaId, setConversaId] = useState(null);
     const mensagensRef = useRef(null);
 
     useEffect(() => {
@@ -31,13 +32,25 @@ export default function ChatAtendimento() {
         }
     }, [mensagens]);
 
+    useEffect(() => {
+        if (!conversaId || etapa !== 'chat') return;
+
+        const unsubscribe = base44.entities.Atendimento.subscribe((event) => {
+            if (event.id === conversaId) {
+                setMensagens(event.data.mensagens || []);
+            }
+        });
+
+        return unsubscribe;
+    }, [conversaId, etapa]);
+
     const iniciarChat = () => {
         if (!nome.trim() || !setor.trim()) {
             toast.error('Por favor, preencha seu nome e selecione o setor');
             return;
         }
         setEtapa('chat');
-        setMensagens(prev => [...prev, {
+        setMensagens([{
             tipo: 'sistema',
             texto: `Olá ${nome}! Estou aqui para ajudar. Digite sua mensagem abaixo.`,
             hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -58,12 +71,16 @@ export default function ChatAtendimento() {
         setEnviando(true);
 
         try {
-            await base44.functions.invoke('enviarMensagemAtendimento', {
+            const response = await base44.functions.invoke('enviarMensagemAtendimento', {
                 nome,
                 setor,
                 mensagem: mensagem,
                 dataHora: new Date().toISOString()
             });
+
+            if (response.data.conversaId) {
+                setConversaId(response.data.conversaId);
+            }
 
             setMensagens(prev => [...prev, {
                 tipo: 'sistema',
