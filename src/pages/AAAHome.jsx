@@ -99,22 +99,22 @@ export default function AAAHome() {
                     </div>
                 </div>
 
+                {/* Logo Brasnile */}
+                <div className="text-center mt-32">
+                    <img 
+                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/42486576f_download1.png" 
+                        alt="Brasnile Industrial Ltda" 
+                        className="h-32 object-contain mx-auto"
+                    />
+                </div>
+
                 {/* Certificações */}
-                <div className="text-center mt-12">
+                <div className="text-center mt-8">
                     <img 
                         src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/a6a035564_download.png" 
                         alt="Certificações" 
                         className="h-20 object-contain mx-auto"
                         style={{ filter: 'invert(1) brightness(1.2)' }}
-                    />
-                </div>
-
-                {/* Logo/Título - Embaixo */}
-                <div className="text-center mt-16">
-                    <img 
-                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/42486576f_download1.png" 
-                        alt="Brasnile Industrial Ltda" 
-                        className="h-32 object-contain mx-auto"
                     />
                 </div>
             </div>
