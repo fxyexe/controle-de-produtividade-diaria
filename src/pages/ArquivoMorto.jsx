@@ -37,8 +37,6 @@ import RodapeFolha from "@/components/produtividade/RodapeFolha";
 import ResumoProducaoPorEquipe from "@/components/produtividade/ResumoProducaoPorEquipe";
 import ControlePedidos from "@/components/produtividade/ControlePedidos";
 import FolhaColagemView from "@/components/colagem/FolhaColagemView";
-import VerificarAcesso from "@/components/VerificarAcesso";
-import PullToRefresh from "@/components/PullToRefresh";
 
 const HORAS = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 const EQUIPES = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
@@ -266,8 +264,7 @@ export default function ArquivoMorto() {
     };
 
     return (
-        <VerificarAcesso setor="colagem">
-            <div className="min-h-screen bg-black">
+        <div className="min-h-screen bg-black">
             {/* Header */}
             <div className="bg-zinc-900/90 backdrop-blur-sm border-b border-zinc-800 sticky top-0 z-10 print:hidden shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -522,7 +519,6 @@ export default function ArquivoMorto() {
                     table { font-size: 10px; }
                 }
             `}</style>
-            </div>
-        </VerificarAcesso>
+        </div>
     );
 }
