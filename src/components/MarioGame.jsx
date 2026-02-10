@@ -19,6 +19,10 @@ export default function MarioGame({ onClose }) {
         const playerImg = new Image();
         playerImg.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/bb867e252_image.png';
 
+        // Load background image
+        const bgImg = new Image();
+        bgImg.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/4812fcb0e_image.png';
+
         // Game state
         let player = {
             x: 50,
@@ -67,9 +71,13 @@ export default function MarioGame({ onClose }) {
         function gameLoop() {
             if (isGameOver) return;
 
-            // Clear canvas
-            ctx.fillStyle = '#87ceeb';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // Clear canvas with background image
+            if (bgImg.complete) {
+                ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.fillStyle = '#87ceeb';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
 
             // Draw ground
             ctx.fillStyle = '#8b4513';
@@ -136,9 +144,12 @@ export default function MarioGame({ onClose }) {
             }
 
             // Draw score
-            ctx.fillStyle = '#000';
-            ctx.font = '24px Arial';
-            ctx.fillText(`Score: ${currentScore}`, 10, 30);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 20px Arial';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 3;
+            ctx.strokeText(`Aumentos dados: ${currentScore}`, 10, 30);
+            ctx.fillText(`Aumentos dados: ${currentScore}`, 10, 30);
 
             animationId = requestAnimationFrame(gameLoop);
         }
@@ -172,7 +183,7 @@ export default function MarioGame({ onClose }) {
                 </Button>
                 
                 <div className="text-center mb-4">
-                    <h2 className="text-2xl font-bold text-slate-800">🎮 Jump Game!</h2>
+                    <h2 className="text-2xl font-bold text-slate-800">🎮 No increase in exports</h2>
                     <p className="text-sm text-slate-600">Pressione ESPAÇO para pular</p>
                 </div>
 
@@ -184,7 +195,7 @@ export default function MarioGame({ onClose }) {
                 {gameOver && (
                     <div className="mt-4 text-center">
                         <p className="text-xl font-bold text-red-600 mb-2">Game Over!</p>
-                        <p className="text-lg mb-3">Score Final: {score}</p>
+                        <p className="text-lg mb-3">Aumentos dados: {score}</p>
                         <Button onClick={onClose}>
                             Fechar
                         </Button>
