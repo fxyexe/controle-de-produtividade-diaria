@@ -94,7 +94,7 @@ export default function Layout({ children, currentPageName }) {
             icon: Layers,
             setor: 'colagem',
             submenu: [
-                { name: 'Controle de Produção', href: createPageUrl('Produtividade'), icon: FileText, active: currentPageName === 'Produtividade' },
+                { name: 'Controle de Produção', href: createPageUrl('AAAHome'), icon: FileText, active: currentPageName === 'AAAHome' },
                 { name: 'Controle de Cola', href: createPageUrl('ProducaoColagem'), icon: Beaker, active: currentPageName === 'ProducaoColagem' },
                 { name: 'Arquivo Morto', href: createPageUrl('ArquivoMorto'), icon: Archive, active: currentPageName === 'ArquivoMorto' },
                 { name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' },
