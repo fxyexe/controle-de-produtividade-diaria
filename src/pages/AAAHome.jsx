@@ -67,27 +67,17 @@ export default function AAAHome() {
     };
 
     return (
-        <div className="min-h-screen bg-background flex items-center justify-center px-4 overflow-x-hidden relative py-8">
-            {/* Linhas de código animadas */}
-            {linhasCodigo.map(linha => (
-                <motion.div
-                    key={linha.id}
-                    initial={{ y: -100, opacity: 0 }}
-                    animate={{ y: '100vh', opacity: [0, 0.4, 0.4, 0] }}
-                    transition={{ 
-                        duration: linha.duracao,
-                        delay: linha.delay,
-                        ease: 'linear'
-                    }}
-                    className="absolute text-muted-foreground text-base font-mono pointer-events-none whitespace-nowrap"
-                    style={{ 
-                        left: `${linha.posX}%`,
-                        opacity: 0.15
-                    }}
-                >
-                    {linha.texto}
-                </motion.div>
-            ))}
+        <div className="min-h-screen flex items-center justify-center px-4 overflow-x-hidden relative py-8">
+            {/* Video de fundo */}
+            <div className="absolute inset-0 z-0">
+                <img 
+                    src="https://s7.ezgif.com/tmp/ezgif-7fb582e0217804b8.gif"
+                    alt="Background"
+                    className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+            </div>
+            
             {/* Container principal */}
             <div className="w-full max-w-lg z-10">
                 {/* PCP com texto animado */}
