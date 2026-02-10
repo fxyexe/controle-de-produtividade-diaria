@@ -40,6 +40,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { AnimatePresence, motion } from 'framer-motion';
+import ChatAtendimento from '@/components/ChatAtendimento';
 
 export default function Layout({ children, currentPageName }) {
     const location = useLocation();
@@ -412,6 +413,9 @@ export default function Layout({ children, currentPageName }) {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            {/* Chat de Atendimento */}
+            <ChatAtendimento />
 
             </div>
             );
