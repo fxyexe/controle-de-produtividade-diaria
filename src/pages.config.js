@@ -48,25 +48,25 @@
  * The mainPage value must match a key in the PAGES object exactly.
  */
 import AAAHome from './pages/AAAHome';
+import Administracao from './pages/Administracao';
 import Apresentacao from './pages/Apresentacao';
 import ArquivoMorto from './pages/ArquivoMorto';
 import Colagem from './pages/Colagem';
 import Comissao from './pages/Comissao';
 import ProducaoColagem from './pages/ProducaoColagem';
 import Produtividade from './pages/Produtividade';
-import Administracao from './pages/Administracao';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
     "AAAHome": AAAHome,
+    "Administracao": Administracao,
     "Apresentacao": Apresentacao,
     "ArquivoMorto": ArquivoMorto,
     "Colagem": Colagem,
     "Comissao": Comissao,
     "ProducaoColagem": ProducaoColagem,
     "Produtividade": Produtividade,
-    "Administracao": Administracao,
 }
 
 export const pagesConfig = {

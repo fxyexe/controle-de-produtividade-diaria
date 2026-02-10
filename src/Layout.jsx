@@ -198,7 +198,7 @@ export default function Layout({ children, currentPageName }) {
                                         >
                                             <div className="flex items-center gap-3">
                                                 <Icon className="w-5 h-5" />
-                                                {section.name}
+                                                <span>{section.name}</span>
                                                 {!temAcesso && <Lock className="w-3 h-3" />}
                                             </div>
                                             {temAcesso && <ChevronRight className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />}
@@ -220,7 +220,7 @@ export default function Layout({ children, currentPageName }) {
                                                             }`}
                                                         >
                                                             <SubIcon className="w-4 h-4" />
-                                                            {sub.name}
+                                                            <span>{sub.name}</span>
                                                         </Link>
                                                     );
                                                 })}
@@ -240,7 +240,7 @@ export default function Layout({ children, currentPageName }) {
                                     }`}
                                 >
                                     <Icon className="w-5 h-5" />
-                                    {section.name}
+                                    <span>{section.name}</span>
                                     {!temAcesso && <Lock className="w-3 h-3 ml-auto" />}
                                 </button>
                             );
