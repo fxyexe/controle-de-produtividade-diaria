@@ -82,7 +82,7 @@ export default function AAAHome() {
             <div className="w-full max-w-lg z-10">
                 {/* PCP com texto animado */}
                 <div className="mb-6 flex flex-col items-center justify-center">
-                    <h2 className="text-white text-[15rem] font-black tracking-widest mb-4">
+                    <h2 className="text-white text-8xl font-black tracking-widest mb-2">
                         PCP
                     </h2>
                     <div className="relative w-full flex items-center justify-center">
@@ -90,7 +90,7 @@ export default function AAAHome() {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 1.5, delay: 0.3 }}
-                            className="flex gap-3 text-white text-[4rem] font-light tracking-wide"
+                            className="flex gap-2 text-white text-xl font-light tracking-wide"
                         >
                             <span>Planejamento</span>
                             <span>e Controle de</span>
