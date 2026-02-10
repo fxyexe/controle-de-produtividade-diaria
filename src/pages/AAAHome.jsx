@@ -82,32 +82,17 @@ export default function AAAHome() {
             <div className="w-full flex flex-col items-center justify-center z-10">
                 {/* PCP com texto animado */}
                 <div className="mb-6 flex flex-col items-center justify-center">
-                    <h2 className="text-white text-8xl font-black tracking-widest mb-2">
+                    <h2 className="text-white font-black tracking-widest mb-4" style={{ fontSize: '12rem' }}>
                         PCP
                     </h2>
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 1.5, delay: 0.3 }}
-                        className="text-white text-xl font-light tracking-wide"
+                        className="text-white text-4xl font-light tracking-wide"
                     >
                         Planejamento e Controle de Produção
                     </motion.div>
-                </div>
-
-                {/* Logo Brasnile e Certificações - Embaixo do C do PCP */}
-                <div className="fixed bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 z-10">
-                    <img 
-                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/42486576f_download1.png" 
-                        alt="Brasnile Industrial Ltda" 
-                        className="h-32 object-contain"
-                    />
-                    <img 
-                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/a6a035564_download.png" 
-                        alt="Certificações" 
-                        className="h-20 object-contain mb-2"
-                        style={{ filter: 'invert(1) brightness(1.2)' }}
-                    />
                 </div>
             </div>
 
