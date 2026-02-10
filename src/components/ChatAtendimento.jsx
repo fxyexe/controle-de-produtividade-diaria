@@ -11,22 +11,6 @@ import AdminChat from './AdminChat';
 export default function ChatAtendimento() {
     const [user, setUser] = useState(null);
     const [aberto, setAberto] = useState(false);
-
-    useEffect(() => {
-        const carregarUsuario = async () => {
-            try {
-                const userData = await base44.auth.me();
-                setUser(userData);
-            } catch (error) {
-                setUser(null);
-            }
-        };
-        carregarUsuario();
-    }, []);
-
-    if (user?.email === 'pecaftw99@gmail.com') {
-        return <AdminChat user={user} />;
-    }
     const [mensagens, setMensagens] = useState([
         {
             tipo: 'sistema',
