@@ -90,70 +90,99 @@ export default function Layout({ children, currentPageName }) {
     };
 
     return (
-        <div className="min-h-screen bg-background pb-safe select-none" style={{ overscrollBehavior: 'none' }}>
+        <div className="min-h-screen bg-background select-none flex" style={{ overscrollBehavior: 'none' }}>
             {isNavigating && <LoadingScreen />}
-            {/* Header profissional */}
-            <header className="bg-card/80 backdrop-blur-md border-b border-border sticky z-50 shadow-sm" style={{ top: 'env(safe-area-inset-top, 0)', paddingTop: 'env(safe-area-inset-top, 0)' }}>
-                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between h-16">
-                        {/* Brand */}
-                        <div className="flex items-center gap-4">
-                            {currentPageName !== 'AAAHome' && (
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => {
-                                        setIsNavigating(true);
-                                        navigate(-1);
-                                    }}
-                                    className="text-zinc-400 hover:text-white hover:bg-zinc-800"
-                                >
-                                    <ArrowLeft className="w-4 h-4 mr-1" />
-                                    Voltar
-                                </Button>
-                            )}
-                            <div className="flex items-center gap-3">
-                                <p className="text-lg font-semibold text-foreground">Brasnile Industrial LTDA</p>
-                            </div>
+
+            {/* Sidebar Esquerda - Desktop */}
+            <aside className="hidden md:flex w-64 bg-card border-r border-border flex-col fixed h-full z-40">
+                {/* Logo/Brand */}
+                <div className="p-4 border-b border-border">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                            <span className="text-white text-xl font-bold">B</span>
                         </div>
-                        
-                        {/* Desktop Navigation */}
-                        <nav className="hidden md:flex items-center gap-1">
-                            {navigation.map((item) => {
-                                const Icon = item.icon;
-                                return (
-                                    <Link
-                                        key={item.name}
-                                        to={item.href}
-                                        onClick={handleNavClick}
-                                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                                            item.active
-                                                ? 'bg-primary text-primary-foreground shadow-lg'
-                                                : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                                        }`}
-                                    >
-                                        <Icon className="w-4 h-4" />
-                                        {item.name}
-                                    </Link>
-                                );
-                            })}
-                        </nav>
-                        
-                        {/* User menu */}
-                        <div className="flex items-center gap-3">
+                        <div>
+                            <p className="text-sm font-bold text-foreground">Brasnile</p>
+                            <p className="text-xs text-muted-foreground">Industrial LTDA</p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Navigation */}
+                <nav className="flex-1 p-4 space-y-2">
+                    {navigation.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                            <Link
+                                key={item.name}
+                                to={item.href}
+                                onClick={handleNavClick}
+                                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                                    item.active
+                                        ? 'bg-primary text-primary-foreground shadow-md'
+                                        : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                                }`}
+                            >
+                                <Icon className="w-5 h-5" />
+                                {item.name}
+                            </Link>
+                        );
+                    })}
+                </nav>
+
+                {/* User menu na sidebar */}
+                <div className="p-4 border-t border-border">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <button className="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-accent transition-colors">
+                                <div className="w-10 h-10 bg-gradient-to-br from-primary/20 to-primary/40 rounded-full flex items-center justify-center">
+                                    <User className="w-5 h-5 text-primary" />
+                                </div>
+                                <div className="flex-1 text-left">
+                                    <p className="text-sm font-medium text-foreground leading-none">
+                                        {user?.full_name || 'Carregando...'}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground capitalize mt-1">{user?.role || ''}</p>
+                                </div>
+                                <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56">
+                            <div className="px-2 py-2">
+                                <p className="text-sm font-medium text-slate-800">{user?.full_name}</p>
+                                <p className="text-xs text-zinc-500">{user?.email}</p>
+                            </div>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => setShowDeleteDialog(true)} className="text-red-600 focus:text-red-600 cursor-pointer">
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Excluir Conta
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600 cursor-pointer">
+                                <LogOut className="w-4 h-4 mr-2" />
+                                Sair
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </aside>
+
+            {/* Content Area */}
+            <div className="flex-1 md:ml-64">
+                {/* Mobile Header */}
+                <header className="md:hidden bg-card/80 backdrop-blur-md border-b border-border sticky top-0 z-30 shadow-sm">
+                    <div className="px-4 py-3">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                                    <span className="text-white text-sm font-bold">B</span>
+                                </div>
+                                <p className="text-base font-semibold text-foreground">Brasnile</p>
+                            </div>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" className="flex items-center gap-2 hover:bg-zinc-800 text-white">
-                                        <div className="w-8 h-8 bg-gradient-to-br from-primary/20 to-primary/40 rounded-full flex items-center justify-center">
-                                            <User className="w-4 h-4 text-primary" />
-                                        </div>
-                                        <div className="hidden sm:block text-left">
-                                            <p className="text-sm font-medium text-foreground leading-none">
-                                                {user?.full_name || 'Carregando...'}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground capitalize">{user?.role || ''}</p>
-                                        </div>
-                                        <ChevronDown className="w-4 h-4 text-zinc-400 hidden sm:block" />
+                                    <Button variant="ghost" size="sm">
+                                        <User className="w-5 h-5" />
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="w-56">
@@ -171,31 +200,27 @@ export default function Layout({ children, currentPageName }) {
                                         <LogOut className="w-4 h-4 mr-2" />
                                         Sair
                                     </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                    </DropdownMenu>
-                            
-
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                         </div>
                     </div>
-                </div>
-                
+                </header>
 
-            </header>
-            
-            {/* Content */}
-            <main className="min-h-[calc(100vh-4rem)] pb-20 md:pb-0 select-text">
-                <AnimatePresence mode="wait">
-                    <motion.div
-                        key={location.pathname}
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -20 }}
-                        transition={{ duration: 0.2 }}
-                    >
-                        {children}
-                    </motion.div>
-                </AnimatePresence>
-            </main>
+                {/* Main Content */}
+                <main className="min-h-[calc(100vh-4rem)] pb-20 md:pb-0 select-text">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={location.pathname}
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            transition={{ duration: 0.2 }}
+                        >
+                            {children}
+                        </motion.div>
+                    </AnimatePresence>
+                </main>
+            </div>
 
             {/* Mobile Bottom Tab Bar */}
             <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-border z-50" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0)' }}>
