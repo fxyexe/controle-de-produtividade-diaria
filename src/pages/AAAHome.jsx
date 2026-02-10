@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Package, Archive, PaintBucket, Wind, Layers, Warehouse } from 'lucide-react';
 import { motion } from 'framer-motion';
+import MarioGame from '@/components/MarioGame';
 
 const codigoLinhas = [
     'const producao = await base44.entities.FolhaProdutividade.list();',
@@ -20,6 +21,8 @@ const codigoLinhas = [
 export default function AAAHome() {
     const navigate = useNavigate();
     const [linhasCodigo, setLinhasCodigo] = useState([]);
+    const [cliquesSecretos, setCliquesSecretos] = useState(0);
+    const [mostrarJogo, setMostrarJogo] = useState(false);
 
     useEffect(() => {
         const criarLinha = () => {
@@ -51,6 +54,17 @@ export default function AAAHome() {
         { nome: 'LAMINADORA', icon: Layers, ativo: false, rota: '' },
         { nome: 'ESTOQUE', icon: Warehouse, ativo: false, rota: '' },
     ];
+
+    const handleCliqueSecreto = () => {
+        setCliquesSecretos(prev => {
+            const novosCliques = prev + 1;
+            if (novosCliques >= 6) {
+                setMostrarJogo(true);
+                return 0;
+            }
+            return novosCliques;
+        });
+    };
 
     return (
         <div className="min-h-screen bg-background flex items-center justify-center px-4 overflow-x-hidden relative py-8">
@@ -154,6 +168,16 @@ export default function AAAHome() {
                     <p className="text-xs text-muted-foreground mt-2">© 2025 - Todos os direitos reservados</p>
                 </div>
             </div>
+
+            {/* Área secreta para cliques - canto inferior esquerdo */}
+            <div 
+                onClick={handleCliqueSecreto}
+                className="fixed bottom-4 left-4 w-12 h-12 cursor-pointer opacity-0 hover:opacity-5 transition-opacity z-50"
+                title="🎮"
+            />
+
+            {/* Jogo */}
+            {mostrarJogo && <MarioGame onClose={() => setMostrarJogo(false)} />}
         </div>
     );
 }
