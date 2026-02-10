@@ -77,35 +77,35 @@ export default function AAAHome() {
                 />
                 <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
             </div>
-            
-            {/* Container principal */}
-            <div className="w-full max-w-lg z-10">
+
+            {/* Container principal - tudo centralizado verticalmente */}
+            <div className="w-full flex flex-col items-center justify-center z-10">
                 {/* PCP com texto animado */}
-                <div className="mb-6 flex flex-col items-center justify-center w-full">
-                    <h2 className="text-white text-8xl font-black tracking-widest mb-2 text-center">
+                <div className="mb-6 flex flex-col items-center justify-center">
+                    <h2 className="text-white text-8xl font-black tracking-widest mb-2">
                         PCP
                     </h2>
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 1.5, delay: 0.3 }}
-                        className="text-white text-xl font-light tracking-wide text-center"
+                        className="text-white text-xl font-light tracking-wide"
                     >
                         Planejamento e Controle de Produção
                     </motion.div>
                 </div>
 
-                {/* Logo Brasnile e Certificações - Embaixo da tela */}
-                <div className="fixed bottom-4 left-0 right-0 flex flex-col items-center justify-center gap-4 z-10 w-full">
+                {/* Logo Brasnile e Certificações - Embaixo do C do PCP */}
+                <div className="fixed bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 z-10">
                     <img 
                         src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/42486576f_download1.png" 
                         alt="Brasnile Industrial Ltda" 
-                        className="h-32 object-contain mx-auto"
+                        className="h-32 object-contain"
                     />
                     <img 
                         src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/a6a035564_download.png" 
                         alt="Certificações" 
-                        className="h-20 object-contain mx-auto mb-2"
+                        className="h-20 object-contain mb-2"
                         style={{ filter: 'invert(1) brightness(1.2)' }}
                     />
                 </div>
