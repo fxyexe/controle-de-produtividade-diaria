@@ -119,15 +119,11 @@ export default function Layout({ children, currentPageName }) {
             <aside className="hidden md:flex w-64 bg-card border-r border-border flex-col fixed h-full z-40">
                 {/* Logo/Brand */}
                 <div className="p-4 border-b border-border">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
-                            <span className="text-white text-xl font-bold">B</span>
-                        </div>
-                        <div>
-                            <p className="text-sm font-bold text-foreground">Brasnile</p>
-                            <p className="text-xs text-muted-foreground">Industrial LTDA</p>
-                        </div>
-                    </div>
+                    <img 
+                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png" 
+                        alt="Brasnile Industrial LTDA" 
+                        className="h-12 w-auto object-contain"
+                    />
                 </div>
 
                 {/* Navigation */}
@@ -274,12 +270,11 @@ export default function Layout({ children, currentPageName }) {
                 <header className="md:hidden bg-card/80 backdrop-blur-md border-b border-border sticky top-0 z-30 shadow-sm">
                     <div className="px-4 py-3">
                         <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
-                                    <span className="text-white text-sm font-bold">B</span>
-                                </div>
-                                <p className="text-base font-semibold text-foreground">Brasnile</p>
-                            </div>
+                            <img 
+                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png" 
+                                alt="Brasnile" 
+                                className="h-8 w-auto object-contain"
+                            />
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="ghost" size="sm">
