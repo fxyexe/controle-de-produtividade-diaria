@@ -118,11 +118,11 @@ export default function Layout({ children, currentPageName }) {
             {/* Sidebar Esquerda - Desktop */}
             <aside className="hidden md:flex w-64 bg-card border-r border-border flex-col fixed h-full z-40">
                 {/* Logo/Brand */}
-                <div className="p-4 border-b border-border">
+                <div className="p-6 border-b border-border">
                     <img 
                         src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png" 
                         alt="Brasnile Industrial LTDA" 
-                        className="h-12 w-auto object-contain"
+                        className="h-16 w-auto object-contain"
                     />
                 </div>
 
@@ -137,7 +137,7 @@ export default function Layout({ children, currentPageName }) {
                                 onClick={handleNavClick}
                                 className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
                                     item.active
-                                        ? 'bg-primary text-primary-foreground shadow-md'
+                                        ? 'bg-slate-900 text-white shadow-md'
                                         : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                                 }`}
                             >
@@ -161,7 +161,7 @@ export default function Layout({ children, currentPageName }) {
                                             onClick={() => setColagemExpanded(!colagemExpanded)}
                                             className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
                                                 hasActiveSubmenu
-                                                    ? 'bg-accent text-accent-foreground'
+                                                    ? 'bg-slate-900 text-white'
                                                     : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                                             }`}
                                         >
@@ -183,7 +183,7 @@ export default function Layout({ children, currentPageName }) {
                                                             onClick={handleNavClick}
                                                             className={`flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition-all duration-200 ${
                                                                 sub.active
-                                                                    ? 'bg-primary text-primary-foreground shadow-md'
+                                                                    ? 'bg-slate-900 text-white shadow-md'
                                                                     : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                                                             }`}
                                                         >
@@ -217,7 +217,7 @@ export default function Layout({ children, currentPageName }) {
                             onClick={handleNavClick}
                             className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
                                 currentPageName === 'ArquivoMorto'
-                                    ? 'bg-primary text-primary-foreground shadow-md'
+                                    ? 'bg-slate-900 text-white shadow-md'
                                     : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                             }`}
                         >
@@ -273,7 +273,7 @@ export default function Layout({ children, currentPageName }) {
                             <img 
                                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png" 
                                 alt="Brasnile" 
-                                className="h-8 w-auto object-contain"
+                                className="h-10 w-auto object-contain"
                             />
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
