@@ -18,7 +18,9 @@ import {
     CheckSquare,
     Wind,
     Package,
-    Warehouse
+    Warehouse,
+    Beaker,
+    Award
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import {
@@ -73,8 +75,10 @@ export default function Layout({ children, currentPageName }) {
             name: 'Colagem',
             icon: Layers,
             submenu: [
-                { name: 'Produtividade', href: createPageUrl('Produtividade'), icon: FileText, active: currentPageName === 'Produtividade' },
-                { name: 'Colagem', href: createPageUrl('ProducaoColagem'), icon: Layers, active: currentPageName === 'ProducaoColagem' },
+                { name: 'Controle de Produção', href: createPageUrl('Produtividade'), icon: FileText, active: currentPageName === 'Produtividade' },
+                { name: 'Controle de Cola', href: createPageUrl('ProducaoColagem'), icon: Beaker, active: currentPageName === 'ProducaoColagem' },
+                { name: 'Arquivo Morto', href: createPageUrl('ArquivoMorto'), icon: Archive, active: currentPageName === 'ArquivoMorto' },
+                { name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' },
             ]
         },
         { name: 'Acabamento', icon: CheckSquare, href: '#' },
@@ -211,20 +215,7 @@ export default function Layout({ children, currentPageName }) {
                         })}
                     </div>
 
-                    <div className="pt-2 mt-2 border-t border-border">
-                        <Link
-                            to={createPageUrl('ArquivoMorto')}
-                            onClick={handleNavClick}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
-                                currentPageName === 'ArquivoMorto'
-                                    ? 'bg-slate-900 text-white shadow-md'
-                                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                            }`}
-                        >
-                            <Archive className="w-5 h-5" />
-                            Arquivo Morto
-                        </Link>
-                    </div>
+
                 </nav>
 
                 {/* User menu na sidebar */}
