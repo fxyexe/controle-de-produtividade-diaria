@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/dialog";
 import { AnimatePresence, motion } from 'framer-motion';
 import ChatAtendimento from '@/components/ChatAtendimento';
+import GifUploadInitial from '@/components/GifUploadInitial';
 
 export default function Layout({ children, currentPageName }) {
     const location = useLocation();
@@ -51,13 +52,14 @@ export default function Layout({ children, currentPageName }) {
     const [isDeleting, setIsDeleting] = React.useState(false);
     const [colagemExpanded, setColagemExpanded] = React.useState(false);
     const [permissao, setPermissao] = React.useState(null);
+    const [gifUrl, setGifUrl] = React.useState('https://s4.ezgif.com/tmp/ezgif-480b6da5a902ec71.gif');
     
     React.useEffect(() => {
         const carregarUsuario = async () => {
             try {
                 const userData = await base44.auth.me();
                 setUser(userData);
-                
+
                 if (userData.role !== 'admin') {
                     const permissoes = await base44.entities.PermissaoUsuario.filter({ email: userData.email });
                     if (permissoes.length > 0) {
@@ -69,6 +71,20 @@ export default function Layout({ children, currentPageName }) {
             }
         };
         carregarUsuario();
+    }, []);
+
+    React.useEffect(() => {
+        const carregarGif = async () => {
+            try {
+                const configs = await base44.entities.ConfigSistema.list();
+                if (configs.length > 0 && configs[0].gifUrl) {
+                    setGifUrl(configs[0].gifUrl);
+                }
+            } catch (error) {
+                console.error('Erro ao carregar GIF:', error);
+            }
+        };
+        carregarGif();
     }, []);
 
 
@@ -352,11 +368,14 @@ export default function Layout({ children, currentPageName }) {
                         >
                             {children}
                         </motion.div>
-                    </AnimatePresence>
-                </main>
-            </div>
+                            </AnimatePresence>
+                        </main>
+                        </div>
 
-            {/* Mobile Bottom Tab Bar */}
+                        {/* GIF Upload - Acessível em todo o sistema */}
+                        <GifUploadInitial onGifUrlChange={setGifUrl} currentGifUrl={gifUrl} />
+
+                        {/* Mobile Bottom Tab Bar */}
             <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-border z-50" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0)' }}>
                 <div className="flex items-center justify-around h-16">
                     <button

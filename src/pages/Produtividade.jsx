@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { Package, Archive, PaintBucket, Wind, Layers, Warehouse } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MarioGame from '@/components/MarioGame';
-import GifUploadInitial from '@/components/GifUploadInitial';
+import { base44 } from '@/api/base44Client';
 
 const codigoLinhas = [
     'const producao = await base44.entities.FolhaProdutividade.list();',
@@ -25,6 +25,20 @@ export default function Produtividade() {
     const [cliquesSecretos, setCliquesSecretos] = useState(0);
     const [mostrarJogo, setMostrarJogo] = useState(false);
     const [gifUrl, setGifUrl] = useState('https://s4.ezgif.com/tmp/ezgif-480b6da5a902ec71.gif');
+
+    useEffect(() => {
+        const carregarGif = async () => {
+            try {
+                const configs = await base44.entities.ConfigSistema.list();
+                if (configs.length > 0 && configs[0].gifUrl) {
+                    setGifUrl(configs[0].gifUrl);
+                }
+            } catch (error) {
+                console.error('Erro ao carregar GIF:', error);
+            }
+        };
+        carregarGif();
+    }, []);
 
     useEffect(() => {
         const criarLinha = () => {
@@ -70,8 +84,6 @@ export default function Produtividade() {
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4 overflow-x-hidden relative py-8">
-            <GifUploadInitial onGifUrlChange={setGifUrl} currentGifUrl={gifUrl} />
-            
             {/* Fundo GIF */}
             <div className="absolute inset-0 z-0">
                 <img 
