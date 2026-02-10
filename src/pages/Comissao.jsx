@@ -395,6 +395,33 @@ export default function Comissao() {
     const mesAnterior = () => setMesAno(subMonths(mesAno, 1));
     const mesProximo = () => setMesAno(addMonths(mesAno, 1));
 
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-background flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+            </div>
+        );
+    }
+
+    if (!user || user.role !== 'admin') {
+        return (
+            <div className="min-h-screen bg-background flex items-center justify-center p-4">
+                <div className="max-w-md w-full bg-card border border-border rounded-2xl p-8 text-center shadow-lg">
+                    <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Lock className="w-8 h-8 text-red-600" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-foreground mb-2">Acesso Restrito</h2>
+                    <p className="text-muted-foreground mb-4">
+                        Esta página está disponível apenas para administradores.
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                        Entre em contato com um administrador do sistema se precisar acessar esta funcionalidade.
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
     if (isLoading) {
         return (
             <div className="min-h-screen bg-slate-50 flex items-center justify-center">
