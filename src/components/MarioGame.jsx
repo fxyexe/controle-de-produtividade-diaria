@@ -145,11 +145,11 @@ export default function MarioGame({ onClose }) {
 
             // Draw score
             ctx.fillStyle = '#fff';
-            ctx.font = 'bold 20px Arial';
+            ctx.font = 'bold 18px Arial';
             ctx.strokeStyle = '#000';
             ctx.lineWidth = 3;
-            ctx.strokeText(`Aumentos dados: ${currentScore}`, 10, 30);
-            ctx.fillText(`Aumentos dados: ${currentScore}`, 10, 30);
+            ctx.strokeText(`Aumentos dados: ${currentScore}`, 15, 35);
+            ctx.fillText(`Aumentos dados: ${currentScore}`, 15, 35);
 
             animationId = requestAnimationFrame(gameLoop);
         }
