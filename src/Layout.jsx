@@ -50,9 +50,26 @@ export default function Layout({ children, currentPageName }) {
     const [showDeleteDialog, setShowDeleteDialog] = React.useState(false);
     const [isDeleting, setIsDeleting] = React.useState(false);
     const [colagemExpanded, setColagemExpanded] = React.useState(false);
+    const [permissao, setPermissao] = React.useState(null);
     
     React.useEffect(() => {
-        base44.auth.me().then(setUser).catch(() => setUser(null));
+        const carregarUsuario = async () => {
+            try {
+                const userData = await base44.auth.me();
+                setUser(userData);
+                
+                // Se não for admin, buscar permissões
+                if (userData.role !== 'admin') {
+                    const permissoes = await base44.entities.PermissaoUsuario.filter({ email: userData.email });
+                    if (permissoes.length > 0) {
+                        setPermissao(permissoes[0]);
+                    }
+                }
+            } catch (error) {
+                setUser(null);
+            }
+        };
+        carregarUsuario();
     }, []);
 
     React.useEffect(() => {
@@ -70,10 +87,17 @@ export default function Layout({ children, currentPageName }) {
         },
     ];
 
+    const podeAcessarSetor = (setor) => {
+        if (!user) return false;
+        if (user.role === 'admin') return true;
+        return permissao?.setores_liberados?.includes(setor) || false;
+    };
+
     const menuSections = [
         {
             name: 'Colagem',
             icon: Layers,
+            setor: 'colagem',
             submenu: [
                 { name: 'Controle de Produção', href: createPageUrl('Produtividade'), icon: FileText, active: currentPageName === 'Produtividade' },
                 { name: 'Controle de Cola', href: createPageUrl('ProducaoColagem'), icon: Beaker, active: currentPageName === 'ProducaoColagem' },
@@ -81,10 +105,10 @@ export default function Layout({ children, currentPageName }) {
                 { name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' },
             ]
         },
-        { name: 'Acabamento', icon: CheckSquare, href: '#' },
-        { name: 'Secador', icon: Wind, href: '#' },
-        { name: 'Laminadora', icon: Package, href: '#' },
-        { name: 'Estoque', icon: Warehouse, href: '#' },
+        { name: 'Acabamento', icon: CheckSquare, setor: 'acabamento', href: '#' },
+        { name: 'Secador', icon: Wind, setor: 'secador', href: '#' },
+        { name: 'Laminadora', icon: Package, setor: 'laminadora', href: '#' },
+        { name: 'Estoque', icon: Warehouse, setor: 'estoque', href: '#' },
     ];
     
     const handleLogout = () => {
@@ -154,16 +178,19 @@ export default function Layout({ children, currentPageName }) {
                     <div className="pt-2 mt-2 border-t border-border">
                         {menuSections.map((section) => {
                             const Icon = section.icon;
-                            
+                            const temAcesso = podeAcessarSetor(section.setor);
+
                             if (section.submenu) {
                                 const hasActiveSubmenu = section.submenu.some(sub => sub.active);
                                 const isExpanded = colagemExpanded || hasActiveSubmenu;
-                                
+
                                 return (
                                     <div key={section.name}>
                                         <button
-                                            onClick={() => setColagemExpanded(!colagemExpanded)}
+                                            onClick={() => temAcesso && setColagemExpanded(!colagemExpanded)}
+                                            disabled={!temAcesso}
                                             className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                                                !temAcesso ? 'opacity-50 cursor-not-allowed' :
                                                 hasActiveSubmenu
                                                     ? 'bg-slate-900 text-white'
                                                     : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
@@ -172,11 +199,12 @@ export default function Layout({ children, currentPageName }) {
                                             <div className="flex items-center gap-3">
                                                 <Icon className="w-5 h-5" />
                                                 {section.name}
+                                                {!temAcesso && <Lock className="w-3 h-3" />}
                                             </div>
-                                            <ChevronRight className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+                                            {temAcesso && <ChevronRight className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />}
                                         </button>
-                                        
-                                        {isExpanded && (
+
+                                        {isExpanded && temAcesso && (
                                             <div className="ml-4 mt-1 space-y-1">
                                                 {section.submenu.map((sub) => {
                                                     const SubIcon = sub.icon;
@@ -201,16 +229,20 @@ export default function Layout({ children, currentPageName }) {
                                     </div>
                                 );
                             }
-                            
+
                             return (
-                                <Link
+                                <button
                                     key={section.name}
-                                    to={section.href}
-                                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                                    disabled={!temAcesso}
+                                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                                        !temAcesso ? 'opacity-50 cursor-not-allowed text-muted-foreground' :
+                                        'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                                    }`}
                                 >
                                     <Icon className="w-5 h-5" />
                                     {section.name}
-                                </Link>
+                                    {!temAcesso && <Lock className="w-3 h-3 ml-auto" />}
+                                </button>
                             );
                         })}
                     </div>
@@ -230,7 +262,9 @@ export default function Layout({ children, currentPageName }) {
                                     <p className="text-sm font-medium text-foreground leading-none">
                                         {user?.full_name || 'Carregando...'}
                                     </p>
-                                    <p className="text-xs text-muted-foreground capitalize mt-1">{user?.role || ''}</p>
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        {user?.role === 'admin' ? 'Gerente' : 'Funcionário'}
+                                    </p>
                                 </div>
                                 <ChevronDown className="w-4 h-4 text-muted-foreground" />
                             </button>
@@ -239,8 +273,18 @@ export default function Layout({ children, currentPageName }) {
                             <div className="px-2 py-2">
                                 <p className="text-sm font-medium text-slate-800">{user?.full_name}</p>
                                 <p className="text-xs text-zinc-500">{user?.email}</p>
+                                <p className="text-xs text-zinc-400 mt-1">{user?.role === 'admin' ? 'Gerente' : 'Funcionário'}</p>
                             </div>
                             <DropdownMenuSeparator />
+                            {user?.role === 'admin' && (
+                                <>
+                                    <DropdownMenuItem onClick={() => navigate(createPageUrl('Administracao'))} className="cursor-pointer">
+                                        <User className="w-4 h-4 mr-2" />
+                                        Administradores
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                </>
+                            )}
                             <DropdownMenuItem onClick={() => setShowDeleteDialog(true)} className="text-red-600 focus:text-red-600 cursor-pointer">
                                 <Trash2 className="w-4 h-4 mr-2" />
                                 Excluir Conta
@@ -276,8 +320,18 @@ export default function Layout({ children, currentPageName }) {
                                     <div className="px-2 py-2">
                                         <p className="text-sm font-medium text-slate-800">{user?.full_name}</p>
                                         <p className="text-xs text-zinc-500">{user?.email}</p>
+                                        <p className="text-xs text-zinc-400 mt-1">{user?.role === 'admin' ? 'Gerente' : 'Funcionário'}</p>
                                     </div>
                                     <DropdownMenuSeparator />
+                                    {user?.role === 'admin' && (
+                                        <>
+                                            <DropdownMenuItem onClick={() => navigate(createPageUrl('Administracao'))} className="cursor-pointer">
+                                                <User className="w-4 h-4 mr-2" />
+                                                Administradores
+                                            </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                        </>
+                                    )}
                                     <DropdownMenuItem onClick={() => setShowDeleteDialog(true)} className="text-red-600 focus:text-red-600 cursor-pointer">
                                         <Trash2 className="w-4 h-4 mr-2" />
                                         Excluir Conta

@@ -54,6 +54,7 @@ import Colagem from './pages/Colagem';
 import Comissao from './pages/Comissao';
 import ProducaoColagem from './pages/ProducaoColagem';
 import Produtividade from './pages/Produtividade';
+import Administracao from './pages/Administracao';
 import __Layout from './Layout.jsx';
 
 
@@ -65,6 +66,7 @@ export const PAGES = {
     "Comissao": Comissao,
     "ProducaoColagem": ProducaoColagem,
     "Produtividade": Produtividade,
+    "Administracao": Administracao,
 }
 
 export const pagesConfig = {
