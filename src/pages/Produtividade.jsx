@@ -4,6 +4,7 @@ import { createPageUrl } from '@/utils';
 import { Package, Archive, PaintBucket, Wind, Layers, Warehouse } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MarioGame from '@/components/MarioGame';
+import GifUploadInitial from '@/components/GifUploadInitial';
 
 const codigoLinhas = [
     'const producao = await base44.entities.FolhaProdutividade.list();',
@@ -23,6 +24,7 @@ export default function Produtividade() {
     const [linhasCodigo, setLinhasCodigo] = useState([]);
     const [cliquesSecretos, setCliquesSecretos] = useState(0);
     const [mostrarJogo, setMostrarJogo] = useState(false);
+    const [gifUrl, setGifUrl] = useState('https://s4.ezgif.com/tmp/ezgif-480b6da5a902ec71.gif');
 
     useEffect(() => {
         const criarLinha = () => {
@@ -68,10 +70,12 @@ export default function Produtividade() {
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4 overflow-x-hidden relative py-8">
+            <GifUploadInitial onGifUrlChange={setGifUrl} currentGifUrl={gifUrl} />
+            
             {/* Fundo GIF */}
             <div className="absolute inset-0 z-0">
                 <img 
-                    src="https://s4.ezgif.com/tmp/ezgif-480b6da5a902ec71.gif"
+                    src={gifUrl}
                     alt="Background"
                     className="w-full h-full object-cover"
                 />
