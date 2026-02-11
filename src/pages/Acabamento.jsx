@@ -231,7 +231,7 @@ export default function Acabamento() {
                                 <h3 className="text-sm font-semibold mb-3">Material</h3>
                                 
                                 {/* Linha 1 - Labels */}
-                                <div className="grid grid-cols-[100px_120px_140px_80px_100px_90px_90px_110px_1fr] gap-2 mb-1 text-xs text-gray-700">
+                                <div className="grid grid-cols-[130px_150px_140px_80px_100px_90px_90px_110px_200px] gap-2 mb-1 text-xs text-gray-700">
                                     <div>Seção</div>
                                     <div>Material</div>
                                     <div>Comprimento Largura</div>
@@ -244,7 +244,7 @@ export default function Acabamento() {
                                 </div>
                                 
                                 {/* Linha 1 - Inputs */}
-                                <div className="grid grid-cols-[100px_120px_140px_80px_100px_90px_90px_110px_1fr] gap-2 mb-3">
+                                <div className="grid grid-cols-[130px_150px_140px_80px_100px_90px_90px_110px_200px] gap-2 mb-3">
                                     <Select value={form.secao} onValueChange={(val) => setForm({...form, secao: val})}>
                                         <SelectTrigger className="h-8 text-sm">
                                             <SelectValue placeholder="" />
