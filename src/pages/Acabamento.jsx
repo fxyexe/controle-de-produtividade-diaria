@@ -6,13 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, Trash2, Printer, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import VerificarAcesso from "@/components/VerificarAcesso";
 import PullToRefresh from "@/components/PullToRefresh";
 
