@@ -231,7 +231,7 @@ export default function Acabamento() {
                                 <h3 className="text-sm font-semibold mb-3">Material</h3>
                                 
                                 {/* Linha 1 - Labels */}
-                                <div className="grid grid-cols-[130px_450px_140px_80px_100px_90px_90px_110px_200px] gap-2 mb-1 text-xs text-gray-700">
+                                <div className="grid grid-cols-[130px_450px_140px_80px_100px_90px_90px_110px_200px] gap-4 mb-1 text-xs text-gray-700">
                                     <div>Seção</div>
                                     <div>Material</div>
                                     <div>Comprimento Largura</div>
@@ -244,7 +244,7 @@ export default function Acabamento() {
                                 </div>
                                 
                                 {/* Linha 1 - Inputs */}
-                                <div className="grid grid-cols-[130px_450px_140px_80px_100px_90px_90px_110px_200px] gap-2 mb-3">
+                                <div className="grid grid-cols-[130px_450px_140px_80px_100px_90px_90px_110px_200px] gap-4 mb-3">
                                     <Select value={form.secao} onValueChange={(val) => setForm({...form, secao: val})}>
                                         <SelectTrigger className="h-8 text-sm">
                                             <SelectValue placeholder="" />
@@ -331,7 +331,7 @@ export default function Acabamento() {
                                 </div>
 
                                 {/* Linha 2 - Labels */}
-                                <div className="grid grid-cols-[80px_100px_100px_100px_180px_100px_1fr] gap-2 mb-1 text-xs text-gray-700">
+                                <div className="grid grid-cols-[80px_100px_100px_100px_180px_100px_1fr] gap-4 mb-1 text-xs text-gray-700">
                                     <div>Chapas</div>
                                     <div>Peso (Kg)</div>
                                     <div>M3 Pacote</div>
@@ -342,7 +342,7 @@ export default function Acabamento() {
                                 </div>
                                 
                                 {/* Linha 2 - Inputs */}
-                                <div className="grid grid-cols-[80px_100px_100px_100px_180px_100px_1fr] gap-2 mb-3">
+                                <div className="grid grid-cols-[80px_100px_100px_100px_180px_100px_1fr] gap-4 mb-3">
                                     <Input
                                         type="number"
                                         value={form.chapas}
@@ -395,7 +395,7 @@ export default function Acabamento() {
                                 </div>
 
                                 {/* Linha 3 - Labels */}
-                                <div className="grid grid-cols-[100px_100px_100px_100px_100px_100px_200px_120px] gap-2 mb-1 text-xs text-gray-700">
+                                <div className="grid grid-cols-[100px_100px_100px_100px_100px_100px_200px_120px] gap-4 mb-1 text-xs text-gray-700">
                                     <div>Altura 1 (cm)</div>
                                     <div>Altura 2 (cm)</div>
                                     <div>Altura 3 (cm)</div>
@@ -407,7 +407,7 @@ export default function Acabamento() {
                                 </div>
                                 
                                 {/* Linha 3 - Inputs */}
-                                <div className="grid grid-cols-[100px_100px_100px_100px_100px_100px_200px_120px] gap-2 mb-3">
+                                <div className="grid grid-cols-[100px_100px_100px_100px_100px_100px_200px_120px] gap-4 mb-3">
                                     <Input
                                         type="number"
                                         value={form.altura_1_cm}
