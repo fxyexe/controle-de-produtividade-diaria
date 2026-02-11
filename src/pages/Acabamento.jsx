@@ -263,8 +263,8 @@ export default function Acabamento() {
                                                     buscarMaterialPorCodigo(valor);
                                                 }
                                             }}
-                                            className="h-8 text-sm w-16"
-                                            placeholder="Nº"
+                                            className="h-8 text-sm flex-1"
+                                            placeholder="Descrição do material..."
                                         />
                                         <button 
                                             onClick={() => setShowMateriaisDialog(true)}
@@ -278,14 +278,14 @@ export default function Acabamento() {
                                             type="number"
                                             value={form.comprimento}
                                             onChange={(e) => setForm({...form, comprimento: e.target.value})}
-                                            className="h-8 text-sm w-16"
+                                            className="h-8 text-sm w-20"
                                             placeholder="C"
                                         />
                                         <Input
                                             type="number"
                                             value={form.largura}
                                             onChange={(e) => setForm({...form, largura: e.target.value})}
-                                            className="h-8 text-sm w-16"
+                                            className="h-8 text-sm w-20"
                                             placeholder="L"
                                         />
                                     </div>
