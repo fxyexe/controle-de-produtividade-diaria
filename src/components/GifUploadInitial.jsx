@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { Upload, Loader2, Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { Upload, Loader2, GripVertical } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
+import { motion } from 'framer-motion';
 
 export default function GifUploadInitial({ onGifUrlChange, currentGifUrl }) {
     const [isUploading, setIsUploading] = useState(false);
@@ -27,8 +28,17 @@ export default function GifUploadInitial({ onGifUrlChange, currentGifUrl }) {
                 await base44.entities.ConfigSistema.create({ gifUrl: response.file_url });
             }
             
-            onGifUrlChange(response.file_url);
-            toast.success('GIF salvo como padrão!');
+            // Atualizar imediatamente
+            if (onGifUrlChange) {
+                onGifUrlChange(response.file_url);
+            }
+            
+            // Forçar reload para garantir que todas as páginas vejam o novo GIF
+            setTimeout(() => {
+                window.location.reload();
+            }, 500);
+            
+            toast.success('GIF atualizado!');
         } catch (error) {
             toast.error('Erro ao fazer upload do GIF');
             console.error(error);
@@ -38,27 +48,36 @@ export default function GifUploadInitial({ onGifUrlChange, currentGifUrl }) {
     };
 
     return (
-        <div className="fixed bottom-6 left-6 z-40 bg-white rounded-lg shadow-lg p-4 border border-slate-200 print:hidden">
-            <label className="flex items-center gap-2 cursor-pointer">
-                {isUploading ? (
-                    <>
-                        <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-                        <span className="text-sm text-slate-600">Enviando...</span>
-                    </>
-                ) : (
-                    <>
-                        <Upload className="w-4 h-4 text-slate-500" />
-                        <span className="text-sm text-slate-600">Atualizar GIF</span>
-                    </>
-                )}
-                <input
-                    type="file"
-                    accept="image/*,.gif"
-                    onChange={handleFileUpload}
-                    disabled={isUploading}
-                    className="hidden"
-                />
-            </label>
-        </div>
+        <motion.div
+            drag
+            dragMomentum={false}
+            dragElastic={0}
+            className="fixed bottom-6 left-6 z-50 bg-white rounded-2xl shadow-2xl border-2 border-blue-200 print:hidden cursor-move"
+            style={{ touchAction: 'none' }}
+        >
+            <div className="flex items-center gap-2 p-3">
+                <GripVertical className="w-4 h-4 text-slate-400" />
+                <label className="flex items-center gap-2 cursor-pointer">
+                    {isUploading ? (
+                        <>
+                            <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                            <span className="text-sm text-slate-600 font-medium">Enviando...</span>
+                        </>
+                    ) : (
+                        <>
+                            <Upload className="w-4 h-4 text-blue-600" />
+                            <span className="text-sm text-slate-700 font-medium">Atualizar GIF</span>
+                        </>
+                    )}
+                    <input
+                        type="file"
+                        accept="image/*,.gif"
+                        onChange={handleFileUpload}
+                        disabled={isUploading}
+                        className="hidden"
+                    />
+                </label>
+            </div>
+        </motion.div>
     );
 }
