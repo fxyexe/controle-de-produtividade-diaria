@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Plus, Trash2, Printer, Loader2 } from "lucide-react";
+import { Plus, Trash2, Printer, Loader2, GripVertical } from "lucide-react";
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { toast } from "sonner";
 import {
     Select,
@@ -24,6 +25,33 @@ import PullToRefresh from "@/components/PullToRefresh";
 
 export default function Acabamento() {
     const queryClient = useQueryClient();
+    const [user, setUser] = useState(null);
+    const [canReorder, setCanReorder] = useState(false);
+    
+    useEffect(() => {
+        const loadUser = async () => {
+            try {
+                const userData = await base44.auth.me();
+                setUser(userData);
+                setCanReorder(userData?.email === 'pecaftw99@gmail.com');
+            } catch (error) {
+                console.error('Erro ao carregar usuário:', error);
+            }
+        };
+        loadUser();
+    }, []);
+    
+    const [colunas, setColunas] = useState([
+        { id: 'secao', label: 'Seção', width: '130px' },
+        { id: 'material', label: 'Material', width: '450px' },
+        { id: 'comp_larg', label: 'Comprimento Largura', width: '180px' },
+        { id: 'bitola', label: 'Bitola mm', width: '100px' },
+        { id: 'turno', label: 'Turno', width: '120px' },
+        { id: 'po', label: 'P.O.', width: '110px' },
+        { id: 'lote', label: 'Lote', width: '110px' },
+        { id: 'mercado', label: 'Mercado', width: '130px' },
+        { id: 'observacao', label: 'Observação', width: '220px' }
+    ]);
     
     const [form, setForm] = useState({
         material: '',
@@ -203,6 +231,134 @@ export default function Acabamento() {
         console.log('Imprimir etiqueta 100x75:', material);
     };
 
+    const onDragEnd = (result) => {
+        if (!result.destination || !canReorder) return;
+        
+        const items = Array.from(colunas);
+        const [reorderedItem] = items.splice(result.source.index, 1);
+        items.splice(result.destination.index, 0, reorderedItem);
+        
+        setColunas(items);
+        toast.success('Colunas reorganizadas!');
+    };
+
+    const renderCampo = (coluna) => {
+        switch(coluna.id) {
+            case 'secao':
+                return (
+                    <Select value={form.secao} onValueChange={(val) => setForm({...form, secao: val})}>
+                        <SelectTrigger className="h-8 text-sm">
+                            <SelectValue placeholder="" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="RESINADO">RESINADO</SelectItem>
+                        </SelectContent>
+                    </Select>
+                );
+            case 'material':
+                return (
+                    <div className="flex gap-1">
+                        <Input
+                            value={form.material}
+                            onChange={(e) => {
+                                const valor = e.target.value;
+                                setForm({...form, material: valor});
+                                if (!isNaN(valor) && valor.length > 0) {
+                                    buscarMaterialPorCodigo(valor);
+                                }
+                            }}
+                            className="h-8 text-sm flex-1"
+                            placeholder="Descrição do material..."
+                        />
+                        <button 
+                            onClick={() => setShowMateriaisDialog(true)}
+                            className="h-8 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300 flex items-center whitespace-nowrap"
+                        >
+                            🔍
+                        </button>
+                    </div>
+                );
+            case 'comp_larg':
+                return (
+                    <div className="flex gap-1">
+                        <Input
+                            type="number"
+                            value={form.comprimento}
+                            onChange={(e) => setForm({...form, comprimento: e.target.value})}
+                            className="h-8 text-sm w-20"
+                            placeholder="C"
+                        />
+                        <Input
+                            type="number"
+                            value={form.largura}
+                            onChange={(e) => setForm({...form, largura: e.target.value})}
+                            className="h-8 text-sm w-20"
+                            placeholder="L"
+                        />
+                    </div>
+                );
+            case 'bitola':
+                return (
+                    <Input
+                        type="number"
+                        value={form.bitola_mm}
+                        onChange={(e) => setForm({...form, bitola_mm: e.target.value})}
+                        className="h-8 text-sm"
+                    />
+                );
+            case 'turno':
+                return (
+                    <Select value={form.turno} onValueChange={(val) => setForm({...form, turno: val})}>
+                        <SelectTrigger className="h-8 text-sm">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="TURNO A">TURNO A</SelectItem>
+                            <SelectItem value="TURNO B">TURNO B</SelectItem>
+                        </SelectContent>
+                    </Select>
+                );
+            case 'po':
+                return (
+                    <Input
+                        value={form.po}
+                        onChange={(e) => setForm({...form, po: e.target.value})}
+                        className="h-8 text-sm"
+                    />
+                );
+            case 'lote':
+                return (
+                    <Input
+                        value={form.lote}
+                        onChange={(e) => setForm({...form, lote: e.target.value})}
+                        className="h-8 text-sm"
+                    />
+                );
+            case 'mercado':
+                return (
+                    <Select value={form.mercado} onValueChange={(val) => setForm({...form, mercado: val})}>
+                        <SelectTrigger className="h-8 text-sm">
+                            <SelectValue placeholder="" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="Interno">Interno</SelectItem>
+                            <SelectItem value="Exportação">Exportação</SelectItem>
+                        </SelectContent>
+                    </Select>
+                );
+            case 'observacao':
+                return (
+                    <Input
+                        value={form.observacao}
+                        onChange={(e) => setForm({...form, observacao: e.target.value})}
+                        className="h-8 text-sm"
+                    />
+                );
+            default:
+                return null;
+        }
+    };
+
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -227,108 +383,49 @@ export default function Acabamento() {
                             <h1 className="text-xl font-bold text-center mb-4">ADICIONAR ETIQUETAS</h1>
                             
                             <div className="mb-2">
-                                <h2 className="text-sm mb-2">🔧 Lançamento Manual Seção</h2>
+                                <h2 className="text-sm mb-2">🔧 Lançamento Manual Seção {canReorder && <span className="text-blue-600 text-xs ml-2">📌 Arraste para reorganizar</span>}</h2>
                                 <h3 className="text-sm font-semibold mb-3">Material</h3>
                                 
-                                {/* Linha 1 - Labels */}
-                                <div className="grid grid-cols-[130px_450px_180px_100px_120px_110px_110px_130px_220px] gap-8 mb-1 text-xs text-gray-700">
-                                    <div>Seção</div>
-                                    <div>Material</div>
-                                    <div>Comprimento Largura</div>
-                                    <div>Bitola mm</div>
-                                    <div>Turno</div>
-                                    <div>P.O.</div>
-                                    <div>Lote</div>
-                                    <div>Mercado</div>
-                                    <div>Observação</div>
-                                </div>
-                                
-                                {/* Linha 1 - Inputs */}
-                                <div className="grid grid-cols-[130px_450px_180px_100px_120px_110px_110px_130px_220px] gap-8 mb-3">
-                                    <Select value={form.secao} onValueChange={(val) => setForm({...form, secao: val})}>
-                                        <SelectTrigger className="h-8 text-sm">
-                                            <SelectValue placeholder="" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="RESINADO">RESINADO</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <div className="flex gap-1">
-                                        <Input
-                                            value={form.material}
-                                            onChange={(e) => {
-                                                const valor = e.target.value;
-                                                setForm({...form, material: valor});
-                                                if (!isNaN(valor) && valor.length > 0) {
-                                                    buscarMaterialPorCodigo(valor);
-                                                }
-                                            }}
-                                            className="h-8 text-sm flex-1"
-                                            placeholder="Descrição do material..."
-                                        />
-                                        <button 
-                                            onClick={() => setShowMateriaisDialog(true)}
-                                            className="h-8 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300 flex items-center whitespace-nowrap"
-                                        >
-                                            🔍
-                                        </button>
-                                    </div>
-                                    <div className="flex gap-1">
-                                        <Input
-                                            type="number"
-                                            value={form.comprimento}
-                                            onChange={(e) => setForm({...form, comprimento: e.target.value})}
-                                            className="h-8 text-sm w-20"
-                                            placeholder="C"
-                                        />
-                                        <Input
-                                            type="number"
-                                            value={form.largura}
-                                            onChange={(e) => setForm({...form, largura: e.target.value})}
-                                            className="h-8 text-sm w-20"
-                                            placeholder="L"
-                                        />
-                                    </div>
-                                    <Input
-                                        type="number"
-                                        value={form.bitola_mm}
-                                        onChange={(e) => setForm({...form, bitola_mm: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Select value={form.turno} onValueChange={(val) => setForm({...form, turno: val})}>
-                                        <SelectTrigger className="h-8 text-sm">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="TURNO A">TURNO A</SelectItem>
-                                            <SelectItem value="TURNO B">TURNO B</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <Input
-                                        value={form.po}
-                                        onChange={(e) => setForm({...form, po: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Input
-                                        value={form.lote}
-                                        onChange={(e) => setForm({...form, lote: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Select value={form.mercado} onValueChange={(val) => setForm({...form, mercado: val})}>
-                                        <SelectTrigger className="h-8 text-sm">
-                                            <SelectValue placeholder="" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Interno">Interno</SelectItem>
-                                            <SelectItem value="Exportação">Exportação</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <Input
-                                        value={form.observacao}
-                                        onChange={(e) => setForm({...form, observacao: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                </div>
+                                <DragDropContext onDragEnd={onDragEnd}>
+                                    <Droppable droppableId="colunas" direction="horizontal" isDropDisabled={!canReorder}>
+                                        {(provided) => (
+                                            <div ref={provided.innerRef} {...provided.droppableProps}>
+                                                {/* Linha 1 - Labels */}
+                                                <div className="flex gap-8 mb-1 text-xs text-gray-700">
+                                                    {colunas.map((coluna, index) => (
+                                                        <Draggable key={coluna.id} draggableId={coluna.id} index={index} isDragDisabled={!canReorder}>
+                                                            {(provided, snapshot) => (
+                                                                <div
+                                                                    ref={provided.innerRef}
+                                                                    {...provided.draggableProps}
+                                                                    {...provided.dragHandleProps}
+                                                                    style={{
+                                                                        width: coluna.width,
+                                                                        ...provided.draggableProps.style
+                                                                    }}
+                                                                    className={`flex items-center gap-1 ${snapshot.isDragging ? 'bg-blue-100 rounded px-2' : ''}`}
+                                                                >
+                                                                    {canReorder && <GripVertical className="w-3 h-3 text-gray-400" />}
+                                                                    <div>{coluna.label}</div>
+                                                                </div>
+                                                            )}
+                                                        </Draggable>
+                                                    ))}
+                                                </div>
+                                                
+                                                {/* Linha 1 - Inputs */}
+                                                <div className="flex gap-8 mb-3">
+                                                    {colunas.map((coluna) => (
+                                                        <div key={`input-${coluna.id}`} style={{ width: coluna.width }}>
+                                                            {renderCampo(coluna)}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                {provided.placeholder}
+                                            </div>
+                                        )}
+                                    </Droppable>
+                                </DragDropContext>
 
                                 {/* Linha 2 - Labels */}
                                 <div className="grid grid-cols-[100px_120px_120px_120px_200px_120px_1fr] gap-8 mb-1 text-xs text-gray-700">
