@@ -24,7 +24,7 @@ export default function Acabamento() {
         comprimento: '',
         largura: '',
         bitola_mm: '',
-        turno: 'dia',
+        turno: 'TURNO A',
         po: '',
         lote: '',
         mercado: '',
@@ -35,7 +35,7 @@ export default function Acabamento() {
         kg_m3: '',
         qualidade: '1 qualidade',
         variacao: '',
-        certificados: false,
+        certificados: [],
         altura_1_cm: '',
         altura_2_cm: '',
         altura_3_cm: '',
@@ -45,8 +45,14 @@ export default function Acabamento() {
         operador_classificacao: '',
         acabamento: 'C+/C',
         codigo: '',
-        codigo_barras: ''
+        codigo_barras: '',
+        secao: ''
     });
+
+    const [showCertificadosDialog, setShowCertificadosDialog] = useState(false);
+    const [showOperadorDialog, setShowOperadorDialog] = useState(false);
+    const [certificadosTemp, setCertificadosTemp] = useState([]);
+    const [operadorTemp, setOperadorTemp] = useState('');
 
     const { data: materiais = [], isLoading } = useQuery({
         queryKey: ['materiais-estoque'],
@@ -98,7 +104,7 @@ export default function Acabamento() {
             comprimento: '',
             largura: '',
             bitola_mm: '',
-            turno: 'dia',
+            turno: 'TURNO A',
             po: '',
             lote: '',
             mercado: '',
@@ -109,7 +115,7 @@ export default function Acabamento() {
             kg_m3: '',
             qualidade: '1 qualidade',
             variacao: '',
-            certificados: false,
+            certificados: [],
             altura_1_cm: '',
             altura_2_cm: '',
             altura_3_cm: '',
@@ -119,8 +125,27 @@ export default function Acabamento() {
             operador_classificacao: '',
             acabamento: 'C+/C',
             codigo: '',
-            codigo_barras: ''
+            codigo_barras: '',
+            secao: ''
         });
+    };
+
+    const handleConfirmarCertificados = () => {
+        setForm({...form, certificados: certificadosTemp});
+        setShowCertificadosDialog(false);
+    };
+
+    const handleConfirmarOperador = () => {
+        setForm({...form, operador_classificacao: operadorTemp});
+        setShowOperadorDialog(false);
+    };
+
+    const toggleCertificado = (cert) => {
+        if (certificadosTemp.includes(cert)) {
+            setCertificadosTemp(certificadosTemp.filter(c => c !== cert));
+        } else {
+            setCertificadosTemp([...certificadosTemp, cert]);
+        }
     };
 
     const handleSubmit = () => {
@@ -173,6 +198,7 @@ export default function Acabamento() {
                                     <div>Lote</div>
                                     <div>Mercado</div>
                                     <div className="col-span-2">Observação</div>
+                                    <div>Seção</div>
                                 </div>
                                 
                                 {/* Linha 1 - Inputs */}
@@ -196,8 +222,8 @@ export default function Acabamento() {
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="dia">Dia</SelectItem>
-                                            <SelectItem value="noite">Noite</SelectItem>
+                                            <SelectItem value="TURNO A">TURNO A</SelectItem>
+                                            <SelectItem value="TURNO B">TURNO B</SelectItem>
                                         </SelectContent>
                                     </Select>
                                     <Input
@@ -210,16 +236,28 @@ export default function Acabamento() {
                                         onChange={(e) => setForm({...form, lote: e.target.value})}
                                         className="h-8 text-sm"
                                     />
-                                    <Input
-                                        value={form.mercado}
-                                        onChange={(e) => setForm({...form, mercado: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
+                                    <Select value={form.mercado} onValueChange={(val) => setForm({...form, mercado: val})}>
+                                        <SelectTrigger className="h-8 text-sm">
+                                            <SelectValue placeholder="Selecione" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="Interno">Interno</SelectItem>
+                                            <SelectItem value="Exportação">Exportação</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                     <Input
                                         value={form.observacao}
                                         onChange={(e) => setForm({...form, observacao: e.target.value})}
                                         className="col-span-2 h-8 text-sm"
                                     />
+                                    <Select value={form.secao} onValueChange={(val) => setForm({...form, secao: val})}>
+                                        <SelectTrigger className="h-8 text-sm">
+                                            <SelectValue placeholder="Selecione" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="RESINADO">RESINADO</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 </div>
 
                                 {/* Linha 2 - Labels */}
@@ -265,8 +303,8 @@ export default function Acabamento() {
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="1 qualidade">1 qualidade</SelectItem>
-                                            <SelectItem value="2 qualidade">2 qualidade</SelectItem>
-                                            <SelectItem value="3 qualidade">3 qualidade</SelectItem>
+                                            <SelectItem value="2 Qual - FALLDOWN">2 Qual - FALLDOWN</SelectItem>
+                                            <SelectItem value="3 Qual - SHOP GRADE">3 Qual - SHOP GRADE</SelectItem>
                                         </SelectContent>
                                     </Select>
                                     <Input
@@ -275,12 +313,16 @@ export default function Acabamento() {
                                         className="h-8 text-sm"
                                     />
                                     <div className="flex items-center gap-2 col-span-2">
-                                        <Checkbox
-                                            id="cert"
-                                            checked={form.certificados}
-                                            onCheckedChange={(checked) => setForm({...form, certificados: checked})}
-                                        />
-                                        <label htmlFor="cert" className="text-xs">CERTIFICADOS</label>
+                                        <button 
+                                            onClick={() => {
+                                                setCertificadosTemp(form.certificados);
+                                                setShowCertificadosDialog(true);
+                                            }}
+                                            className="h-8 px-3 text-xs bg-gray-200 rounded hover:bg-gray-300 flex items-center gap-2"
+                                        >
+                                            <span>📜</span>
+                                            CERTIFICADOS ({form.certificados.length})
+                                        </button>
                                     </div>
                                 </div>
 
@@ -339,7 +381,13 @@ export default function Acabamento() {
                                         onChange={(e) => setForm({...form, operador_classificacao: e.target.value})}
                                         className="col-span-2 h-8 text-sm"
                                     />
-                                    <button className="h-8 text-xs bg-gray-200 rounded flex items-center justify-center">
+                                    <button 
+                                        onClick={() => {
+                                            setOperadorTemp(form.operador_classificacao);
+                                            setShowOperadorDialog(true);
+                                        }}
+                                        className="h-8 text-xs bg-gray-200 rounded flex items-center justify-center hover:bg-gray-300"
+                                    >
                                         Selecionar
                                     </button>
                                 </div>
@@ -431,6 +479,91 @@ export default function Acabamento() {
                             </div>
                         </div>
                     </div>
+
+                    {/* Dialog Certificados */}
+                    <Dialog open={showCertificadosDialog} onOpenChange={setShowCertificadosDialog}>
+                        <DialogContent className="max-w-md">
+                            <DialogHeader>
+                                <DialogTitle className="text-center">Certificação</DialogTitle>
+                            </DialogHeader>
+                            <div className="py-4">
+                                <div className="flex gap-4 mb-4">
+                                    <Button 
+                                        onClick={handleConfirmarCertificados}
+                                        className="bg-green-600 hover:bg-green-700 h-10"
+                                    >
+                                        ✅ Confirmar
+                                    </Button>
+                                    <Button 
+                                        onClick={() => setShowCertificadosDialog(false)}
+                                        variant="destructive"
+                                        className="h-10"
+                                    >
+                                        ❌ Cancelar
+                                    </Button>
+                                </div>
+                                <div className="space-y-2">
+                                    {['FSC', 'UKCA', 'IRAM', 'CE4', 'CE2+', 'PS1', 'CARB'].map(cert => (
+                                        <button
+                                            key={cert}
+                                            onClick={() => toggleCertificado(cert)}
+                                            className={`w-full text-left px-4 py-3 border text-lg ${
+                                                certificadosTemp.includes(cert) 
+                                                    ? 'bg-blue-600 text-white border-blue-700' 
+                                                    : 'bg-gray-100 text-black border-gray-300 hover:bg-gray-200'
+                                            }`}
+                                        >
+                                            {cert}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </DialogContent>
+                    </Dialog>
+
+                    {/* Dialog Selecionar Operador */}
+                    <Dialog open={showOperadorDialog} onOpenChange={setShowOperadorDialog}>
+                        <DialogContent className="max-w-md">
+                            <DialogHeader>
+                                <DialogTitle>Selecione o operador da classificação</DialogTitle>
+                            </DialogHeader>
+                            <div className="py-4">
+                                <div className="flex gap-4 mb-4">
+                                    <Button 
+                                        onClick={handleConfirmarOperador}
+                                        className="bg-green-600 hover:bg-green-700 h-10"
+                                    >
+                                        ✅ Confirmar
+                                    </Button>
+                                    <Button 
+                                        onClick={() => setShowOperadorDialog(false)}
+                                        variant="destructive"
+                                        className="h-10"
+                                    >
+                                        ❌ Cancelar
+                                    </Button>
+                                </div>
+                                <div>
+                                    <p className="text-sm mb-2 text-gray-600">Linha de classificação</p>
+                                    <div className="space-y-1">
+                                        {['Linha 1', 'Linha 2', 'Linha 3', 'Linha 4'].map(linha => (
+                                            <button
+                                                key={linha}
+                                                onClick={() => setOperadorTemp(linha)}
+                                                className={`w-full text-left px-4 py-3 border text-lg ${
+                                                    operadorTemp === linha 
+                                                        ? 'bg-blue-600 text-white border-blue-700' 
+                                                        : 'bg-white text-black border-gray-300 hover:bg-gray-100'
+                                                }`}
+                                            >
+                                                {linha}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </DialogContent>
+                    </Dialog>
                 </div>
             </PullToRefresh>
         </VerificarAcesso>
