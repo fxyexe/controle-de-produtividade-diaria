@@ -581,26 +581,26 @@ export default function AAAHome() {
                 <div className="min-h-screen bg-background">
                 {/* Header */}
                 <div className="bg-card/90 backdrop-blur-sm border-b border-border sticky top-0 z-10 print:hidden shadow-sm">
-                <div className="max-w-[1600px] mx-auto px-4 py-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="px-4 py-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>
-                            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                                <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
-                                    <span className="text-white text-sm">📊</span>
+                            <h1 className="text-lg font-bold text-foreground flex items-center gap-2">
+                                <div className="w-7 h-7 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                                    <span className="text-white text-xs">📊</span>
                                 </div>
                                 Produtividade Das Equipes - COLAGEM
                             </h1>
-                            <p className="text-sm text-muted-foreground mt-1">
+                            <p className="text-xs text-muted-foreground mt-1">
                                 {format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} • {folhasHoje.length} folha(s) hoje
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg shadow-blue-500/30">
-                                <Plus className="w-4 h-4 mr-2" /> Nova Folha
+                            <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 h-8 text-xs">
+                                <Plus className="w-3 h-3 mr-1" /> Nova Folha
                             </Button>
                             {folhasHoje.length >= 2 && (
-                                <Button onClick={() => setShowMesclarDialog(true)} variant="outline" className="border-blue-200 hover:bg-blue-50">
-                                    <Merge className="w-4 h-4 mr-2" /> Mesclar Folhas
+                                <Button onClick={() => setShowMesclarDialog(true)} variant="outline" className="border-blue-200 hover:bg-blue-50 h-8 text-xs">
+                                    <Merge className="w-3 h-3 mr-1" /> Mesclar
                                 </Button>
                             )}
                             {folhaAtual && (
@@ -609,19 +609,20 @@ export default function AAAHome() {
                                         onClick={() => salvarMutation.mutate()}
                                         disabled={salvarMutation.isPending || !hasChanges}
                                         variant={hasChanges ? "default" : "outline"}
-                                        className={hasChanges ? "bg-green-600 hover:bg-green-700" : ""}
+                                        className={hasChanges ? "bg-green-600 hover:bg-green-700 h-8 text-xs" : "h-8 text-xs"}
                                     >
-                                        {salvarMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : 
-                                         hasChanges ? <Save className="w-4 h-4 mr-2" /> : <CheckCircle className="w-4 h-4 mr-2" />}
+                                        {salvarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : 
+                                         hasChanges ? <Save className="w-3 h-3 mr-1" /> : <CheckCircle className="w-3 h-3 mr-1" />}
                                         {hasChanges ? 'Salvar' : 'Salvo'}
                                     </Button>
-                                    <Button onClick={() => window.print()} variant="outline">
-                                            <Printer className="w-4 h-4 mr-2" /> Imprimir
+                                    <Button onClick={() => window.print()} variant="outline" className="h-8 text-xs">
+                                            <Printer className="w-3 h-3 mr-1" /> Imprimir
                                         </Button>
-                                        <Button onClick={gerarPDF} variant="outline">
-                                            <FileText className="w-4 h-4 mr-2" /> Gerar PDF
+                                        <Button onClick={gerarPDF} variant="outline" className="h-8 text-xs">
+                                            <FileText className="w-3 h-3 mr-1" /> PDF
                                         </Button>
                                     <Button
+                                        className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50"
                                         onClick={async () => {
                                             if (confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto e será gerada a folha de colagem.')) {
                                                 // Gerar folha de colagem considerando mudanças de material
@@ -828,15 +829,14 @@ export default function AAAHome() {
                                             }
                                         }}
                                         variant="outline"
-                                        className="border-orange-300 text-orange-700 hover:bg-orange-50"
-                                    >
-                                        <Archive className="w-4 h-4 mr-2" /> Fechar Produção
-                                    </Button>
+                                        >
+                                        <Archive className="w-3 h-3 mr-1" /> Fechar
+                                        </Button>
                                 </>
                             )}
                             <Link to={createPageUrl('ArquivoMorto')}>
-                                <Button variant="outline">
-                                    <Archive className="w-4 h-4 mr-2" /> Arquivo Morto
+                                <Button variant="outline" className="h-8 text-xs">
+                                    <Archive className="w-3 h-3 mr-1" /> Arquivo
                                 </Button>
                             </Link>
                         </div>
@@ -844,18 +844,18 @@ export default function AAAHome() {
 
                     {/* Tabs das folhas do dia */}
                     {folhasHoje.length > 0 && (
-                        <div className="flex gap-2 mt-4 overflow-x-auto pb-2">
+                        <div className="flex gap-2 mt-3 overflow-x-auto pb-2">
                             {folhasHoje.map(folha => (
                                 <button
                                     key={folha.id}
                                     onClick={() => carregarFolha(folha)}
-                                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+                                    className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 ${
                                         folhaAtual?.id === folha.id
-                                            ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/40 scale-105'
-                                            : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 hover:border-blue-200 hover:shadow-md'
+                                            ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md'
+                                            : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 hover:border-blue-200'
                                     }`}
                                 >
-                                    <FileText className="w-4 h-4" />
+                                    <FileText className="w-3 h-3" />
                                     {folha.descricao || `Folha ${folha.numero_folha}`}
                                 </button>
                             ))}
@@ -865,7 +865,7 @@ export default function AAAHome() {
             </div>
 
             {/* Conteúdo */}
-            <div className="max-w-[1600px] mx-auto px-4 py-6">
+            <div className="px-4 py-4">
                 {folhaAtual ? (
                     <>
                         <div id="folha-producao-print">
@@ -873,20 +873,20 @@ export default function AAAHome() {
                                 <Button
                                     variant="ghost"
                                     size="sm"
-                                    className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                    className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 text-xs"
                                     onClick={() => {
                                         if (confirm('Tem certeza que deseja excluir esta folha?')) {
                                             excluirFolhaMutation.mutate(folhaAtual.id);
                                         }
                                     }}
                                 >
-                                    <Trash2 className="w-4 h-4 mr-1" /> Excluir
+                                    <Trash2 className="w-3 h-3 mr-1" /> Excluir
                                 </Button>
                             </div>
                             
                             <CabecalhoFolha data={folhaAtual.data} descricao={folhaAtual.descricao} />
 
-                            <div className="bg-white border border-slate-200 rounded-xl p-4 overflow-hidden shadow-sm">
+                            <div className="bg-white border border-gray-300 rounded p-2 overflow-hidden">
                                 <TabelaProdutividade
                                     producao={producao}
                                     equipes={equipes}
@@ -908,14 +908,14 @@ export default function AAAHome() {
                         </div>
                     </>
                 ) : (
-                    <div className="bg-card border border-border rounded-2xl p-12 text-center shadow-sm">
-                        <div className="w-20 h-20 bg-gradient-to-br from-primary/20 to-primary/40 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                            <Plus className="w-10 h-10 text-primary" />
+                    <div className="bg-card border border-border rounded-lg p-8 text-center">
+                        <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-primary/40 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <Plus className="w-8 h-8 text-primary" />
                         </div>
-                        <h2 className="text-xl font-bold text-foreground mb-2">Nenhuma folha para hoje</h2>
-                        <p className="text-muted-foreground mb-6 max-w-sm mx-auto">Comece criando uma nova folha de produtividade para registrar as atividades do dia</p>
-                        <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg shadow-blue-500/30">
-                            <Plus className="w-4 h-4 mr-2" /> Criar Nova Folha
+                        <h2 className="text-lg font-bold text-foreground mb-2">Nenhuma folha para hoje</h2>
+                        <p className="text-sm text-muted-foreground mb-4">Comece criando uma nova folha de produtividade</p>
+                        <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 h-8 text-xs">
+                            <Plus className="w-3 h-3 mr-1" /> Criar Nova Folha
                         </Button>
                     </div>
                 )}
