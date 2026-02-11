@@ -57,12 +57,19 @@ export default function Acabamento() {
 
     const [showCertificadosDialog, setShowCertificadosDialog] = useState(false);
     const [showOperadorDialog, setShowOperadorDialog] = useState(false);
+    const [showMateriaisDialog, setShowMateriaisDialog] = useState(false);
     const [certificadosTemp, setCertificadosTemp] = useState([]);
     const [operadorTemp, setOperadorTemp] = useState('');
+    const [buscaMaterial, setBuscaMaterial] = useState('');
 
     const { data: materiais = [], isLoading } = useQuery({
         queryKey: ['materiais-estoque'],
         queryFn: () => base44.entities.MaterialEstoque.list('-created_date')
+    });
+
+    const { data: materiaisCadastrados = [] } = useQuery({
+        queryKey: ['materiais-cadastrados'],
+        queryFn: () => base44.entities.MaterialCadastro.list('codigo')
     });
 
     const adicionarMutation = useMutation({
@@ -154,6 +161,34 @@ export default function Acabamento() {
         }
     };
 
+    const selecionarMaterial = (materialCadastrado) => {
+        setForm({
+            ...form,
+            material: materialCadastrado.produto,
+            comprimento: (materialCadastrado.comprimento_m * 1000).toString(),
+            largura: (materialCadastrado.largura_m * 1000).toString(),
+            bitola_mm: materialCadastrado.bitola_mm?.toString() || '',
+            secao: materialCadastrado.secao || 'RESINADO'
+        });
+        setShowMateriaisDialog(false);
+        setBuscaMaterial('');
+    };
+
+    const buscarMaterialPorCodigo = (codigo) => {
+        const codigoNum = parseInt(codigo);
+        if (!isNaN(codigoNum)) {
+            const materialEncontrado = materiaisCadastrados.find(m => m.codigo === codigoNum);
+            if (materialEncontrado) {
+                selecionarMaterial(materialEncontrado);
+            }
+        }
+    };
+
+    const materiaisFiltrados = materiaisCadastrados.filter(m => 
+        m.codigo.toString().includes(buscaMaterial) || 
+        m.produto.toLowerCase().includes(buscaMaterial.toLowerCase())
+    );
+
     const handleSubmit = () => {
         if (!form.material || !form.chapas) {
             toast.error('Preencha os campos obrigatórios');
@@ -221,11 +256,20 @@ export default function Acabamento() {
                                     <div className="flex gap-1">
                                         <Input
                                             value={form.material}
-                                            onChange={(e) => setForm({...form, material: e.target.value})}
+                                            onChange={(e) => {
+                                                const valor = e.target.value;
+                                                setForm({...form, material: valor});
+                                                if (!isNaN(valor) && valor.length > 0) {
+                                                    buscarMaterialPorCodigo(valor);
+                                                }
+                                            }}
                                             className="h-8 text-sm w-16"
                                             placeholder="Nº"
                                         />
-                                        <button className="h-8 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300 flex items-center whitespace-nowrap">
+                                        <button 
+                                            onClick={() => setShowMateriaisDialog(true)}
+                                            className="h-8 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300 flex items-center whitespace-nowrap"
+                                        >
                                             🔍
                                         </button>
                                     </div>
@@ -583,6 +627,51 @@ export default function Acabamento() {
                                                 {linha}
                                             </button>
                                         ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </DialogContent>
+                    </Dialog>
+
+                    {/* Dialog Consulta Produtos */}
+                    <Dialog open={showMateriaisDialog} onOpenChange={setShowMateriaisDialog}>
+                        <DialogContent className="max-w-5xl max-h-[80vh]">
+                            <DialogHeader>
+                                <DialogTitle>Consulta Produtos (Comercial/Estoque)</DialogTitle>
+                            </DialogHeader>
+                            <div className="py-4">
+                                <Input
+                                    value={buscaMaterial}
+                                    onChange={(e) => setBuscaMaterial(e.target.value)}
+                                    placeholder="Buscar por código ou descrição..."
+                                    className="mb-4"
+                                />
+                                <div className="border border-gray-300 rounded overflow-hidden">
+                                    <div className="overflow-y-auto max-h-[500px]">
+                                        <table className="w-full text-sm">
+                                            <thead className="bg-blue-600 text-white sticky top-0">
+                                                <tr>
+                                                    <th className="px-3 py-2 text-left border-r border-blue-500 w-20">Código</th>
+                                                    <th className="px-3 py-2 text-left border-r border-blue-500">Produto</th>
+                                                    <th className="px-3 py-2 text-left border-r border-blue-500 w-16">UN</th>
+                                                    <th className="px-3 py-2 text-left w-32">Seção</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {materiaisFiltrados.map((mat, idx) => (
+                                                    <tr 
+                                                        key={mat.id} 
+                                                        onClick={() => selecionarMaterial(mat)}
+                                                        className={`cursor-pointer hover:bg-blue-200 ${idx % 2 === 0 ? 'bg-blue-100' : 'bg-white'}`}
+                                                    >
+                                                        <td className="px-3 py-2 border-r border-gray-300">{mat.codigo}</td>
+                                                        <td className="px-3 py-2 border-r border-gray-300">{mat.produto}</td>
+                                                        <td className="px-3 py-2 border-r border-gray-300">{mat.unidade || 'M3'}</td>
+                                                        <td className="px-3 py-2">{mat.secao || 'RESINADO'}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
