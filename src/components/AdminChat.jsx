@@ -29,10 +29,16 @@ export default function AdminChat({ user }) {
     }, [conversaSelecionada?.mensagens]);
 
     const carregarConversas = async () => {
-        const todasConversas = await base44.entities.Atendimento.list('-ultima_mensagem_hora');
-        setConversas(todasConversas);
-        const count = todasConversas.filter(c => !c.lido).length;
-        setNaoLidas(count);
+        try {
+            const todasConversas = await base44.entities.Atendimento.list('-ultima_mensagem_hora', 50);
+            setConversas(todasConversas || []);
+            const count = (todasConversas || []).filter(c => !c.lido).length;
+            setNaoLidas(count);
+        } catch (error) {
+            console.error('Erro ao carregar conversas:', error);
+            setConversas([]);
+            setNaoLidas(0);
+        }
     };
 
     const abrirConversa = async (conversa) => {
