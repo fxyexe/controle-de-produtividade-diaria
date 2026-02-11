@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Upload, Loader2, GripVertical } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
@@ -6,6 +6,19 @@ import { motion } from 'framer-motion';
 
 export default function GifUploadInitial({ onGifUrlChange, currentGifUrl }) {
     const [isUploading, setIsUploading] = useState(false);
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        const carregarUsuario = async () => {
+            try {
+                const userData = await base44.auth.me();
+                setUser(userData);
+            } catch (error) {
+                setUser(null);
+            }
+        };
+        carregarUsuario();
+    }, []);
 
     const handleFileUpload = async (e) => {
         const file = e.target.files?.[0];
@@ -46,6 +59,10 @@ export default function GifUploadInitial({ onGifUrlChange, currentGifUrl }) {
             setIsUploading(false);
         }
     };
+
+    if (!user || user.email !== 'pecaftw99@gmail.com') {
+        return null;
+    }
 
     return (
         <motion.div
