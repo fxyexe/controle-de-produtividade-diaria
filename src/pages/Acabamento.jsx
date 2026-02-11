@@ -196,33 +196,61 @@ export default function Acabamento() {
                                 <h3 className="text-sm font-semibold mb-3">Material</h3>
                                 
                                 {/* Linha 1 - Labels */}
-                                <div className="grid grid-cols-12 gap-2 mb-1 text-xs text-gray-700">
-                                    <div className="col-span-2">Comprimento Largura</div>
-                                    <div>Bitola</div>
+                                <div className="grid grid-cols-[80px_100px_140px_80px_90px_90px_90px_100px_1fr] gap-2 mb-1 text-xs text-gray-700">
+                                    <div>Seção</div>
+                                    <div>Material</div>
+                                    <div>Comprimento Largura</div>
+                                    <div>Bitola mm</div>
                                     <div>Turno</div>
                                     <div>P.O.</div>
                                     <div>Lote</div>
                                     <div>Mercado</div>
-                                    <div className="col-span-2">Observação</div>
-                                    <div>Seção</div>
+                                    <div>Observação</div>
                                 </div>
                                 
                                 {/* Linha 1 - Inputs */}
-                                <div className="grid grid-cols-12 gap-2 mb-3">
-                                    <Input
-                                        value={form.material}
-                                        onChange={(e) => setForm({...form, material: e.target.value})}
-                                        className="col-span-2 h-8 text-sm"
-                                    />
+                                <div className="grid grid-cols-[80px_100px_140px_80px_90px_90px_90px_100px_1fr] gap-2 mb-3">
+                                    <Select value={form.secao} onValueChange={(val) => setForm({...form, secao: val})}>
+                                        <SelectTrigger className="h-8 text-sm">
+                                            <SelectValue placeholder="" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="RESINADO">RESINADO</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <div className="flex gap-1">
+                                        <Input
+                                            value={form.material}
+                                            onChange={(e) => setForm({...form, material: e.target.value})}
+                                            className="h-8 text-sm w-16"
+                                            placeholder="Nº"
+                                        />
+                                        <button className="h-8 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300 flex items-center whitespace-nowrap">
+                                            🔍
+                                        </button>
+                                    </div>
                                     <div className="flex gap-1">
                                         <Input
                                             type="number"
-                                            value={form.bitola_mm}
-                                            onChange={(e) => setForm({...form, bitola_mm: e.target.value})}
-                                            className="h-8 text-sm"
+                                            value={form.comprimento}
+                                            onChange={(e) => setForm({...form, comprimento: e.target.value})}
+                                            className="h-8 text-sm w-16"
+                                            placeholder="C"
                                         />
-                                        <span className="text-xs flex items-center">mm</span>
+                                        <Input
+                                            type="number"
+                                            value={form.largura}
+                                            onChange={(e) => setForm({...form, largura: e.target.value})}
+                                            className="h-8 text-sm w-16"
+                                            placeholder="L"
+                                        />
                                     </div>
+                                    <Input
+                                        type="number"
+                                        value={form.bitola_mm}
+                                        onChange={(e) => setForm({...form, bitola_mm: e.target.value})}
+                                        className="h-8 text-sm"
+                                    />
                                     <Select value={form.turno} onValueChange={(val) => setForm({...form, turno: val})}>
                                         <SelectTrigger className="h-8 text-sm">
                                             <SelectValue />
@@ -244,7 +272,7 @@ export default function Acabamento() {
                                     />
                                     <Select value={form.mercado} onValueChange={(val) => setForm({...form, mercado: val})}>
                                         <SelectTrigger className="h-8 text-sm">
-                                            <SelectValue placeholder="Selecione" />
+                                            <SelectValue placeholder="" />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="Interno">Interno</SelectItem>
@@ -254,31 +282,23 @@ export default function Acabamento() {
                                     <Input
                                         value={form.observacao}
                                         onChange={(e) => setForm({...form, observacao: e.target.value})}
-                                        className="col-span-2 h-8 text-sm"
+                                        className="h-8 text-sm"
                                     />
-                                    <Select value={form.secao} onValueChange={(val) => setForm({...form, secao: val})}>
-                                        <SelectTrigger className="h-8 text-sm">
-                                            <SelectValue placeholder="Selecione" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="RESINADO">RESINADO</SelectItem>
-                                        </SelectContent>
-                                    </Select>
                                 </div>
 
                                 {/* Linha 2 - Labels */}
-                                <div className="grid grid-cols-12 gap-2 mb-1 text-xs text-gray-700">
+                                <div className="grid grid-cols-[80px_100px_100px_100px_140px_100px_1fr] gap-2 mb-1 text-xs text-gray-700">
                                     <div>Chapas</div>
                                     <div>Peso (Kg)</div>
                                     <div>M3 Pacote</div>
                                     <div>Kg/M3</div>
                                     <div>Qualidade</div>
                                     <div>Variação</div>
-                                    <div className="col-span-2"></div>
+                                    <div></div>
                                 </div>
                                 
                                 {/* Linha 2 - Inputs */}
-                                <div className="grid grid-cols-12 gap-2 mb-3">
+                                <div className="grid grid-cols-[80px_100px_100px_100px_140px_100px_1fr] gap-2 mb-3">
                                     <Input
                                         type="number"
                                         value={form.chapas}
@@ -318,34 +338,32 @@ export default function Acabamento() {
                                         onChange={(e) => setForm({...form, variacao: e.target.value})}
                                         className="h-8 text-sm"
                                     />
-                                    <div className="flex items-center gap-2 col-span-2">
-                                        <button 
-                                            onClick={() => {
-                                                setCertificadosTemp(form.certificados);
-                                                setShowCertificadosDialog(true);
-                                            }}
-                                            className="h-8 px-3 text-xs bg-gray-200 rounded hover:bg-gray-300 flex items-center gap-2"
-                                        >
-                                            <span>📜</span>
-                                            CERTIFICADOS ({form.certificados.length})
-                                        </button>
-                                    </div>
+                                    <button 
+                                        onClick={() => {
+                                            setCertificadosTemp(form.certificados);
+                                            setShowCertificadosDialog(true);
+                                        }}
+                                        className="h-8 px-3 text-xs bg-gray-200 rounded hover:bg-gray-300 flex items-center gap-2 justify-self-start"
+                                    >
+                                        <span>📜</span>
+                                        CERTIFICADOS ({form.certificados.length})
+                                    </button>
                                 </div>
 
                                 {/* Linha 3 - Labels */}
-                                <div className="grid grid-cols-12 gap-2 mb-1 text-xs text-gray-700">
+                                <div className="grid grid-cols-[100px_100px_100px_100px_100px_100px_200px_120px] gap-2 mb-1 text-xs text-gray-700">
                                     <div>Altura 1 (cm)</div>
                                     <div>Altura 2 (cm)</div>
                                     <div>Altura 3 (cm)</div>
                                     <div>Altura 4 (cm)</div>
                                     <div>Altura Média</div>
                                     <div>Bitola Média</div>
-                                    <div className="col-span-2">Operador da classificação</div>
-                                    <div>Selecionar operador</div>
+                                    <div>Operador da classificação</div>
+                                    <div></div>
                                 </div>
                                 
                                 {/* Linha 3 - Inputs */}
-                                <div className="grid grid-cols-12 gap-2 mb-3">
+                                <div className="grid grid-cols-[100px_100px_100px_100px_100px_100px_200px_120px] gap-2 mb-3">
                                     <Input
                                         type="number"
                                         value={form.altura_1_cm}
@@ -385,7 +403,7 @@ export default function Acabamento() {
                                     <Input
                                         value={form.operador_classificacao}
                                         onChange={(e) => setForm({...form, operador_classificacao: e.target.value})}
-                                        className="col-span-2 h-8 text-sm"
+                                        className="h-8 text-sm"
                                     />
                                     <button 
                                         onClick={() => {
@@ -394,7 +412,7 @@ export default function Acabamento() {
                                         }}
                                         className="h-8 text-xs bg-gray-200 rounded flex items-center justify-center hover:bg-gray-300"
                                     >
-                                        Selecionar
+                                        Selecionar ...
                                     </button>
                                 </div>
 
