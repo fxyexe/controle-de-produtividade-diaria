@@ -119,7 +119,7 @@ export default function Layout({ children, currentPageName }) {
                 { name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' },
             ]
         },
-        { name: 'Acabamento', icon: CheckSquare, setor: 'acabamento', href: '#' },
+        { name: 'Acabamento', icon: CheckSquare, setor: 'acabamento', href: createPageUrl('Acabamento') },
         { name: 'Secador', icon: Wind, setor: 'secador', href: '#' },
         { name: 'Laminadora', icon: Package, setor: 'laminadora', href: '#' },
         { name: 'Estoque', icon: Warehouse, setor: 'estoque', href: '#' },
