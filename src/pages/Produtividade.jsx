@@ -24,7 +24,7 @@ export default function Produtividade() {
     const [linhasCodigo, setLinhasCodigo] = useState([]);
     const [cliquesSecretos, setCliquesSecretos] = useState(0);
     const [mostrarJogo, setMostrarJogo] = useState(false);
-    const [gifUrl, setGifUrl] = useState('https://s4.ezgif.com/tmp/ezgif-480b6da5a902ec71.gif');
+    const [gifUrl, setGifUrl] = useState('');
 
     useEffect(() => {
         const carregarGif = async () => {
@@ -85,14 +85,16 @@ export default function Produtividade() {
     return (
         <div className="min-h-screen flex items-center justify-center px-4 overflow-x-hidden relative py-8">
             {/* Fundo GIF */}
-            <div className="absolute inset-0 z-0">
-                <img 
-                    src={gifUrl}
-                    alt="Background"
-                    className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-            </div>
+            {gifUrl && (
+                <div className="absolute inset-0 z-0">
+                    <img 
+                        src={gifUrl}
+                        alt="Background"
+                        className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+                </div>
+            )}
 
             {/* Container principal - tudo centralizado verticalmente */}
             <div className="w-full flex flex-col items-center justify-center z-10">

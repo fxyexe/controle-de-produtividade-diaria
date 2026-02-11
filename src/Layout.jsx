@@ -52,7 +52,7 @@ export default function Layout({ children, currentPageName }) {
     const [isDeleting, setIsDeleting] = React.useState(false);
     const [colagemExpanded, setColagemExpanded] = React.useState(false);
     const [permissao, setPermissao] = React.useState(null);
-    const [gifUrl, setGifUrl] = React.useState('https://s4.ezgif.com/tmp/ezgif-480b6da5a902ec71.gif');
+    const [gifUrl, setGifUrl] = React.useState('');
     
     React.useEffect(() => {
         const carregarUsuario = async () => {
