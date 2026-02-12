@@ -33,15 +33,17 @@ export default function EtiquetaImpressao({ material, onPrintComplete }) {
     };
 
     const calcularDensidade = () => {
-        if (!material.peso_kg || !material.m3_pacote) return '0';
-        const densidade = material.peso_kg / material.m3_pacote;
+        const peso = parseFloat(material.peso_kg) || 0;
+        const m3 = parseFloat(material.m3_pacote) || 0;
+        if (peso === 0 || m3 === 0) return '0';
+        const densidade = peso / m3;
         return densidade.toFixed(1);
     };
 
     const formatarDimensoes = () => {
-        const comp = (material.comprimento / 1000).toFixed(2);
-        const larg = (material.largura / 1000).toFixed(3);
-        const bitola = material.bitola_mm;
+        const comp = ((parseFloat(material.comprimento) || 0) / 1000).toFixed(2);
+        const larg = ((parseFloat(material.largura) || 0) / 1000).toFixed(3);
+        const bitola = parseFloat(material.bitola_mm) || 0;
         return `${comp} X ${larg} X ${bitola}MM`;
     };
 
@@ -118,11 +120,11 @@ export default function EtiquetaImpressao({ material, onPrintComplete }) {
 
                     <div>
                         <div><strong>Peso:</strong></div>
-                        <div style={{ fontSize: '14pt', fontWeight: 'bold' }}>{material.peso_kg?.toFixed(3) || '0.000'} Kg</div>
+                        <div style={{ fontSize: '14pt', fontWeight: 'bold' }}>{(parseFloat(material.peso_kg) || 0).toFixed(3)} Kg</div>
                     </div>
                     <div>
                         <div><strong>Volume:</strong></div>
-                        <div style={{ fontSize: '11pt', fontWeight: 'bold' }}>{material.m3_pacote?.toFixed(2) || '0.00'} M³</div>
+                        <div style={{ fontSize: '11pt', fontWeight: 'bold' }}>{(parseFloat(material.m3_pacote) || 0).toFixed(2)} M³</div>
                     </div>
 
                     <div style={{ gridColumn: 'span 2' }}>
