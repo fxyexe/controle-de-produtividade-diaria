@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, Trash2, Printer, Loader2, GripVertical } from "lucide-react";
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { toast } from "sonner";
+import EtiquetaImpressao from "@/components/acabamento/EtiquetaImpressao";
 import {
     Select,
     SelectContent,
@@ -89,6 +90,9 @@ export default function Acabamento() {
     const [certificadosTemp, setCertificadosTemp] = useState([]);
     const [operadorTemp, setOperadorTemp] = useState('');
     const [buscaMaterial, setBuscaMaterial] = useState('');
+    const [qtdEtiquetas, setQtdEtiquetas] = useState(1);
+    const [materialParaImprimir, setMaterialParaImprimir] = useState(null);
+    const etiquetaRef = useRef(null);
 
     const { data: materiais = [], isLoading } = useQuery({
         queryKey: ['materiais-estoque'],
@@ -225,10 +229,34 @@ export default function Acabamento() {
         adicionarMutation.mutate(form);
     };
 
-    const handleImprimirEtiqueta = (material) => {
-        // Aqui você implementaria a impressão real na ELGIN L42 PRO FULL
-        toast.success('Enviando para impressora...');
-        console.log('Imprimir etiqueta 100x75:', material);
+    const handleImprimirEtiqueta = async (material, quantidade = 1) => {
+        setMaterialParaImprimir(material);
+        
+        // Aguardar um momento para o componente renderizar
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        for (let i = 0; i < quantidade; i++) {
+            window.print();
+            if (i < quantidade - 1) {
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+        }
+        
+        toast.success(`${quantidade} etiqueta(s) enviada(s) para impressão!`);
+    };
+
+    const handleImprimirComQuantidade = () => {
+        if (!form.material || !form.chapas) {
+            toast.error('Preencha os dados do material primeiro');
+            return;
+        }
+        
+        const materialTemp = {
+            ...form,
+            codigo_barras: `20009${Math.floor(Math.random() * 10000000).toString().padStart(7, '0')}`
+        };
+        
+        handleImprimirEtiqueta(materialTemp, qtdEtiquetas);
     };
 
     const onDragEnd = (result) => {
@@ -373,9 +401,24 @@ export default function Acabamento() {
                 <div className="min-h-screen bg-white p-4">
                     <div className="w-full">
                         {/* Tabs superiores */}
-                        <div className="flex gap-2 mb-4">
+                        <div className="flex gap-2 mb-4 items-center">
                             <button className="px-4 py-2 bg-gray-200 rounded">⭕ Fechado</button>
-                            <button className="px-4 py-2 bg-gray-200 rounded">🏷️ Etiqueta</button>
+                            <button 
+                                onClick={handleImprimirComQuantidade}
+                                className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
+                            >
+                                🏷️ Etiqueta
+                            </button>
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm font-semibold">QTD:</span>
+                                <Input
+                                    type="number"
+                                    min="1"
+                                    value={qtdEtiquetas}
+                                    onChange={(e) => setQtdEtiquetas(parseInt(e.target.value) || 1)}
+                                    className="w-20 h-8 text-sm"
+                                />
+                            </div>
                         </div>
 
                         {/* Header */}
@@ -776,6 +819,13 @@ export default function Acabamento() {
                     </Dialog>
                 </div>
             </PullToRefresh>
+        {/* Componente de Etiqueta para Impressão */}
+        {materialParaImprimir && (
+            <EtiquetaImpressao 
+                material={materialParaImprimir}
+                onPrintComplete={() => setMaterialParaImprimir(null)}
+            />
+        )}
         </VerificarAcesso>
-    );
-}
+        );
+        }
