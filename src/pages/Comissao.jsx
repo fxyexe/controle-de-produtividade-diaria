@@ -5,9 +5,10 @@ import { Lock } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Printer, Edit, Save, X, Calendar } from 'lucide-react';
+import { Printer, Edit, Save, X, Calendar, RefreshCw } from 'lucide-react';
 import { format, addMonths, subMonths, eachDayOfInterval, getDate } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { toast } from "sonner";
 
 export default function Comissao() {
     const [user, setUser] = useState(null);
@@ -361,6 +362,24 @@ export default function Comissao() {
     const mesAnterior = () => setMesAno(subMonths(mesAno, 1));
     const mesProximo = () => setMesAno(addMonths(mesAno, 1));
 
+    const recalcularTodasFolhas = async () => {
+        if (!confirm('Deseja recalcular Capa e RT para todas as folhas antigas do arquivo morto? Isso pode levar alguns minutos.')) {
+            return;
+        }
+        
+        toast.loading('Recalculando folhas...');
+        try {
+            const response = await base44.functions.invoke('recalcularCapaRTFolhas', {});
+            toast.dismiss();
+            toast.success(response.data.message);
+            queryClient.invalidateQueries(['folhasComissao']);
+        } catch (error) {
+            toast.dismiss();
+            toast.error('Erro ao recalcular folhas');
+            console.error(error);
+        }
+    };
+
     if (loading) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center">
@@ -425,6 +444,12 @@ export default function Comissao() {
                         <Button onClick={mesProximo}>Mês Seguinte →</Button>
                     </div>
                     <div className="flex gap-2">
+                        <Button 
+                            onClick={recalcularTodasFolhas}
+                            className="bg-orange-600 hover:bg-orange-700"
+                        >
+                            <RefreshCw className="w-4 h-4 mr-2" /> Recalcular Folhas Antigas
+                        </Button>
                         <Button 
                             onClick={() => setMostrarProducaoMensal(true)} 
                             className="bg-indigo-600 hover:bg-indigo-700"
