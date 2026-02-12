@@ -253,7 +253,7 @@ export default function Comissao() {
 
     const { posicoesCapa, posicoesRT } = calcularRanking();
 
-    // Calcular produção diária por equipe
+    // Calcular produção diária por equipe - usa valores já salvos
     const calcularProducaoDiaria = () => {
         if (!folhas || folhas.length === 0) return { capa: {}, rt: {} };
 
@@ -273,50 +273,16 @@ export default function Comissao() {
                 const diaKey = format(dia, 'yyyy-MM-dd');
                 const folhaDia = folhasFiltradas.find(f => f.data === diaKey);
 
-                if (folhaDia) {
-                    const equipeConfig = folhaDia.equipes?.find(e => e.numero === equipeNum);
-                    if (equipeConfig) {
-                        const horasRT = calcularHorasRetalho(equipeConfig.periodos_retalho || []);
-                        const horasCapa = 9 - horasRT;
-                        const m3Equipe = folhaDia.totalM3Mesclado?.porEquipe?.[equipeNum] || 0;
-
-                        const TABELA_VALORES = {
-                            '800': { rt: 15.1, capa: 22.1, total: 37.2 },
-                            '650': { rt: 14.1, capa: 21.1, total: 35.2 },
-                            '500': { rt: 13.1, capa: 19.1, total: 32.2 },
-                            '400': { rt: 12.1, capa: 18.1, total: 30.2 },
-                            '300': { rt: 11.1, capa: 17.1, total: 28.2 },
-                            '200': { rt: 10.1, capa: 15.1, total: 25.2 },
-                            '80': { rt: 9.1, capa: 10.1, total: 19.2 }
-                        };
-
-                        const resultados = {};
-                        Object.keys(TABELA_VALORES).forEach(col => {
-                            const valores = TABELA_VALORES[col];
-                            const rtCalc = horasRT * valores.rt;
-                            const capaCalc = horasCapa * valores.capa;
-                            const totalCalc = rtCalc + capaCalc;
-                            const resultado = totalCalc / 9;
-                            resultados[col] = { resultado, valores };
-                        });
-
-                        let colunaMaisProxima = '800';
-                        let menorDiferenca = Infinity;
-                        
-                        Object.keys(resultados).forEach(col => {
-                            const diff = Math.abs(m3Equipe - resultados[col].resultado);
-                            if (diff < menorDiferenca) {
-                                menorDiferenca = diff;
-                                colunaMaisProxima = col;
-                            }
-                        });
-
-                        const res = resultados[colunaMaisProxima];
-                        const capaFinal = m3Equipe - res.resultado + res.valores.capa;
-                        const rtFinal = capaFinal - 7;
-
-                        producaoCapa[equipeNum][diaKey] = capaFinal;
-                        producaoRT[equipeNum][diaKey] = rtFinal;
+                if (folhaDia && folhaDia.totalM3Mesclado) {
+                    // Usar valores já calculados e salvos
+                    const capaValue = folhaDia.totalM3Mesclado.capaPorEquipe?.[equipeNum];
+                    const rtValue = folhaDia.totalM3Mesclado.rtPorEquipe?.[equipeNum];
+                    
+                    if (capaValue !== undefined && capaValue > 0) {
+                        producaoCapa[equipeNum][diaKey] = capaValue;
+                    }
+                    if (rtValue !== undefined && rtValue > 0) {
+                        producaoRT[equipeNum][diaKey] = rtValue;
                     }
                 }
             });
