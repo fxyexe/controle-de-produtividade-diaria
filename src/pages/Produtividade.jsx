@@ -103,8 +103,8 @@ export default function Produtividade() {
             <div className="w-full flex flex-col items-center justify-center z-10">
                 {/* PCP com texto animado */}
                 <div className="mb-6 flex flex-col items-center justify-center">
-                    <h2 className="text-white text-6xl md:text-7xl font-black tracking-wide mb-2 text-center px-4">
-                        PCP - Brasnile Industrial LTDA
+                    <h2 className="text-white text-8xl font-black tracking-widest mb-2">
+                        PCP
                     </h2>
                     <motion.div
                         initial={{ opacity: 0 }}
