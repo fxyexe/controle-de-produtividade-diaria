@@ -55,6 +55,10 @@ export default function Layout({ children, currentPageName }) {
     const [gifUrl, setGifUrl] = React.useState('');
     
     React.useEffect(() => {
+        document.title = "PCP - Brasnile Industrial LTDA";
+    }, []);
+    
+    React.useEffect(() => {
         const carregarUsuario = async () => {
             try {
                 const userData = await base44.auth.me();
