@@ -420,8 +420,11 @@ export default function AAAHome() {
                     const capaFolha = m3 - res.resultado + res.valores.capa;
                     const rtFolha = capaFolha - 7;
                     
-                    capaPorEquipe[eqNum] += capaFolha;
-                    rtPorEquipe[eqNum] += rtFolha;
+                    // Só somar se ambos os valores forem positivos
+                    if (capaFolha >= 0 && rtFolha >= 0) {
+                        capaPorEquipe[eqNum] += capaFolha;
+                        rtPorEquipe[eqNum] += rtFolha;
+                    }
                 }
             });
         });
@@ -814,8 +817,11 @@ export default function AAAHome() {
                                                     const capaFinal = totalM3Equipe - res.resultado + res.valores.capa;
                                                     const rtFinal = capaFinal - 7;
                                                     
-                                                    capaPorEquipe[eqNum] = capaFinal;
-                                                    rtPorEquipe[eqNum] = rtFinal;
+                                                    // Só salvar se ambos os valores forem positivos
+                                                    if (capaFinal >= 0 && rtFinal >= 0) {
+                                                        capaPorEquipe[eqNum] = capaFinal;
+                                                        rtPorEquipe[eqNum] = rtFinal;
+                                                    }
                                                 });
 
                                                 // Fechar folha de produtividade (salvar tudo antes)
