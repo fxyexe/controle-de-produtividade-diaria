@@ -909,7 +909,7 @@ export default function AAAHome() {
                                 />
                             </div>
 
-                            <ResumoProducaoPorEquipe producao={producao} equipes={equipes} />
+                            <ResumoProducaoPorEquipe producao={producao} equipes={equipes} totalM3Mesclado={totalM3Mesclado} />
 
                             <ControlePedidos 
                                 pedidos={pedidos}
