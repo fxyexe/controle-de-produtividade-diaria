@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Package, Archive, PaintBucket, Wind, Layers, Warehouse } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -126,6 +126,16 @@ export default function Produtividade() {
 
             {/* Jogo */}
             {mostrarJogo && <MarioGame onClose={() => setMostrarJogo(false)} />}
+
+            {/* Rodapé com Política de Privacidade */}
+            <div className="fixed bottom-4 right-4 z-50">
+                <Link 
+                    to={createPageUrl('PoliticaDePrivacidade')}
+                    className="text-white/70 hover:text-white text-xs underline transition-colors"
+                >
+                    Política de Privacidade
+                </Link>
+            </div>
         </div>
     );
 }
