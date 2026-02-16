@@ -57,6 +57,7 @@ import Comissao from './pages/Comissao';
 import ProducaoColagem from './pages/ProducaoColagem';
 import Produtividade from './pages/Produtividade';
 import GerenciarUsuarios from './pages/GerenciarUsuarios';
+import TelaInicial from './pages/TelaInicial';
 import __Layout from './Layout.jsx';
 
 
@@ -71,6 +72,7 @@ export const PAGES = {
     "ProducaoColagem": ProducaoColagem,
     "Produtividade": Produtividade,
     "GerenciarUsuarios": GerenciarUsuarios,
+    "TelaInicial": TelaInicial,
 }
 
 export const pagesConfig = {

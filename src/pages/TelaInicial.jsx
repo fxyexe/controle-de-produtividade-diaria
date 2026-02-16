@@ -1,0 +1,123 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { base44 } from '@/api/base44Client';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { createPageUrl } from '@/utils';
+
+export default function TelaInicial() {
+    const navigate = useNavigate();
+    const [usuario, setUsuario] = useState('');
+    const [senha, setSenha] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    React.useEffect(() => {
+        // Verifica se já está logado
+        const usuarioLogado = localStorage.getItem('usuarioLogado');
+        if (usuarioLogado) {
+            navigate(createPageUrl('Produtividade'));
+        }
+    }, [navigate]);
+
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+
+        try {
+            const usuarios = await base44.entities.LoginUsuario.filter({
+                usuario: usuario,
+                senha: senha,
+                ativo: true
+            });
+
+            if (usuarios.length > 0) {
+                const usuarioEncontrado = usuarios[0];
+                localStorage.setItem('usuarioLogado', JSON.stringify({
+                    id: usuarioEncontrado.id,
+                    usuario: usuarioEncontrado.usuario,
+                    nome_completo: usuarioEncontrado.nome_completo,
+                    tipo: usuarioEncontrado.tipo,
+                    setores_permitidos: usuarioEncontrado.setores_permitidos
+                }));
+                toast.success('Login realizado com sucesso!');
+                navigate(createPageUrl('Produtividade'));
+            } else {
+                toast.error('Usuário ou senha incorretos!');
+            }
+        } catch (error) {
+            toast.error('Erro ao fazer login');
+            console.error(error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center p-4">
+            <div className="w-full max-w-md">
+                <div className="bg-white rounded-2xl shadow-2xl p-8">
+                    <div className="text-center mb-8">
+                        <img 
+                            src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png" 
+                            alt="Brasnile Industrial LTDA" 
+                            className="h-20 w-auto object-contain mx-auto mb-4"
+                        />
+                        <h1 className="text-2xl font-bold text-slate-800">PCP - Brasnile</h1>
+                        <p className="text-sm text-slate-600 mt-2">Sistema de Controle de Produção</p>
+                    </div>
+
+                    <form onSubmit={handleLogin} className="space-y-6">
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">
+                                Usuário
+                            </label>
+                            <Input
+                                type="text"
+                                value={usuario}
+                                onChange={(e) => setUsuario(e.target.value)}
+                                placeholder="Digite seu usuário"
+                                required
+                                className="h-12"
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">
+                                Senha
+                            </label>
+                            <Input
+                                type="password"
+                                value={senha}
+                                onChange={(e) => setSenha(e.target.value)}
+                                placeholder="Digite sua senha"
+                                required
+                                className="h-12"
+                            />
+                        </div>
+
+                        <Button 
+                            type="submit" 
+                            className="w-full h-12 text-base bg-blue-600 hover:bg-blue-700"
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                <>
+                                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                                    Entrando...
+                                </>
+                            ) : (
+                                'Entrar'
+                            )}
+                        </Button>
+                    </form>
+
+                    <div className="mt-6 text-center text-xs text-slate-500">
+                        © 2025 Brasnile Industrial LTDA
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
