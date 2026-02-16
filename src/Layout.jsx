@@ -57,21 +57,21 @@ export default function Layout({ children, currentPageName }) {
     React.useEffect(() => {
         document.title = "PCP - Brasnile Industrial LTDA";
     }, []);
+
+    React.useEffect(() => {
+        // Verificar se está logado
+        const usuarioLogado = localStorage.getItem('usuarioLogado');
+        if (!usuarioLogado && currentPageName !== 'Login') {
+            navigate(createPageUrl('Login'));
+        }
+    }, [currentPageName, navigate]);
     
     React.useEffect(() => {
-        const carregarUsuario = async () => {
-            try {
-                const userData = await base44.auth.me();
+        const carregarUsuario = () => {
+            const usuarioLogado = localStorage.getItem('usuarioLogado');
+            if (usuarioLogado) {
+                const userData = JSON.parse(usuarioLogado);
                 setUser(userData);
-
-                if (userData.role !== 'admin') {
-                    const permissoes = await base44.entities.PermissaoUsuario.filter({ email: userData.email });
-                    if (permissoes.length > 0) {
-                        setPermissao(permissoes[0]);
-                    }
-                }
-            } catch (error) {
-                setUser(null);
             }
         };
         carregarUsuario();
@@ -107,8 +107,8 @@ export default function Layout({ children, currentPageName }) {
 
     const podeAcessarSetor = (setor) => {
         if (!user) return false;
-        if (user.role === 'admin') return true;
-        return permissao?.setores_liberados?.includes(setor) || false;
+        if (user.tipo === 'admin') return true;
+        return user.setores_permitidos?.includes(setor) || false;
     };
 
     const menuSections = [
@@ -130,14 +130,19 @@ export default function Layout({ children, currentPageName }) {
     ];
     
     const handleLogout = () => {
-        base44.auth.logout();
+        localStorage.removeItem('usuarioLogado');
+        navigate(createPageUrl('Login'));
     };
 
     const handleDeleteAccount = async () => {
         setIsDeleting(true);
         try {
-            await base44.users.deleteMe();
-            base44.auth.logout();
+            const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
+            if (usuarioLogado.id) {
+                await base44.entities.LoginUsuario.delete(usuarioLogado.id);
+                localStorage.removeItem('usuarioLogado');
+                navigate(createPageUrl('Login'));
+            }
         } catch (error) {
             console.error('Erro ao deletar conta:', error);
             setIsDeleting(false);
@@ -276,10 +281,10 @@ export default function Layout({ children, currentPageName }) {
                                 </div>
                                 <div className="flex-1 text-left">
                                     <p className="text-sm font-medium text-foreground leading-none">
-                                        {user?.full_name || 'Carregando...'}
+                                        {user?.nome_completo || 'Carregando...'}
                                     </p>
                                     <p className="text-xs text-muted-foreground mt-1">
-                                        {user?.role === 'admin' ? 'Gerente' : 'Funcionário'}
+                                        {user?.tipo === 'admin' ? 'Administrador' : 'Usuário'}
                                     </p>
                                 </div>
                                 <ChevronDown className="w-4 h-4 text-muted-foreground" />
@@ -287,16 +292,16 @@ export default function Layout({ children, currentPageName }) {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56">
                             <div className="px-2 py-2">
-                                <p className="text-sm font-medium text-slate-800">{user?.full_name}</p>
-                                <p className="text-xs text-zinc-500">{user?.email}</p>
-                                <p className="text-xs text-zinc-400 mt-1">{user?.role === 'admin' ? 'Gerente' : 'Funcionário'}</p>
+                                <p className="text-sm font-medium text-slate-800">{user?.nome_completo}</p>
+                                <p className="text-xs text-zinc-500">@{user?.usuario}</p>
+                                <p className="text-xs text-zinc-400 mt-1">{user?.tipo === 'admin' ? 'Administrador' : 'Usuário'}</p>
                             </div>
                             <DropdownMenuSeparator />
-                            {user?.role === 'admin' && (
+                            {user?.tipo === 'admin' && (
                                 <>
-                                    <DropdownMenuItem onClick={() => navigate(createPageUrl('Administracao'))} className="cursor-pointer">
+                                    <DropdownMenuItem onClick={() => navigate(createPageUrl('GerenciarUsuarios'))} className="cursor-pointer">
                                         <User className="w-4 h-4 mr-2" />
-                                        Administradores
+                                        Gerenciar Usuários
                                     </DropdownMenuItem>
                                     <DropdownMenuSeparator />
                                 </>
@@ -334,16 +339,16 @@ export default function Layout({ children, currentPageName }) {
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="w-56">
                                     <div className="px-2 py-2">
-                                        <p className="text-sm font-medium text-slate-800">{user?.full_name}</p>
-                                        <p className="text-xs text-zinc-500">{user?.email}</p>
-                                        <p className="text-xs text-zinc-400 mt-1">{user?.role === 'admin' ? 'Gerente' : 'Funcionário'}</p>
+                                        <p className="text-sm font-medium text-slate-800">{user?.nome_completo}</p>
+                                        <p className="text-xs text-zinc-500">@{user?.usuario}</p>
+                                        <p className="text-xs text-zinc-400 mt-1">{user?.tipo === 'admin' ? 'Administrador' : 'Usuário'}</p>
                                     </div>
                                     <DropdownMenuSeparator />
-                                    {user?.role === 'admin' && (
+                                    {user?.tipo === 'admin' && (
                                         <>
-                                            <DropdownMenuItem onClick={() => navigate(createPageUrl('Administracao'))} className="cursor-pointer">
+                                            <DropdownMenuItem onClick={() => navigate(createPageUrl('GerenciarUsuarios'))} className="cursor-pointer">
                                                 <User className="w-4 h-4 mr-2" />
-                                                Administradores
+                                                Gerenciar Usuários
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
                                         </>

@@ -1,0 +1,363 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Plus, Trash2, Edit2, Loader2, Eye, EyeOff, Save, X } from "lucide-react";
+import { toast } from "sonner";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+
+export default function GerenciarUsuarios() {
+    const queryClient = useQueryClient();
+    const [showDialog, setShowDialog] = useState(false);
+    const [editando, setEditando] = useState(null);
+    const [mostrarSenha, setMostrarSenha] = useState(false);
+    
+    const [form, setForm] = useState({
+        usuario: '',
+        senha: '',
+        nome_completo: '',
+        tipo: 'usuario',
+        setores_permitidos: [],
+        ativo: true
+    });
+
+    // Verificar se é admin
+    const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
+    const isAdmin = usuarioLogado.tipo === 'admin';
+
+    React.useEffect(() => {
+        if (!isAdmin) {
+            toast.error('Acesso negado! Apenas administradores podem acessar esta página.');
+        }
+    }, [isAdmin]);
+
+    const { data: usuarios = [], isLoading } = useQuery({
+        queryKey: ['login-usuarios'],
+        queryFn: () => base44.entities.LoginUsuario.list('-created_date')
+    });
+
+    const criarMutation = useMutation({
+        mutationFn: (dados) => base44.entities.LoginUsuario.create(dados),
+        onSuccess: () => {
+            queryClient.invalidateQueries(['login-usuarios']);
+            limparForm();
+            setShowDialog(false);
+            toast.success('Usuário criado com sucesso!');
+        }
+    });
+
+    const atualizarMutation = useMutation({
+        mutationFn: ({ id, dados }) => base44.entities.LoginUsuario.update(id, dados),
+        onSuccess: () => {
+            queryClient.invalidateQueries(['login-usuarios']);
+            limparForm();
+            setEditando(null);
+            setShowDialog(false);
+            toast.success('Usuário atualizado!');
+        }
+    });
+
+    const removerMutation = useMutation({
+        mutationFn: (id) => base44.entities.LoginUsuario.delete(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries(['login-usuarios']);
+            toast.success('Usuário removido!');
+        }
+    });
+
+    const limparForm = () => {
+        setForm({
+            usuario: '',
+            senha: '',
+            nome_completo: '',
+            tipo: 'usuario',
+            setores_permitidos: [],
+            ativo: true
+        });
+        setEditando(null);
+        setMostrarSenha(false);
+    };
+
+    const handleSubmit = () => {
+        if (!form.usuario || !form.senha || !form.nome_completo) {
+            toast.error('Preencha todos os campos obrigatórios');
+            return;
+        }
+
+        if (editando) {
+            atualizarMutation.mutate({ id: editando, dados: form });
+        } else {
+            criarMutation.mutate(form);
+        }
+    };
+
+    const handleEditar = (usuario) => {
+        setForm({
+            usuario: usuario.usuario,
+            senha: usuario.senha,
+            nome_completo: usuario.nome_completo,
+            tipo: usuario.tipo,
+            setores_permitidos: usuario.setores_permitidos || [],
+            ativo: usuario.ativo
+        });
+        setEditando(usuario.id);
+        setShowDialog(true);
+    };
+
+    const toggleSetor = (setor) => {
+        if (form.setores_permitidos.includes(setor)) {
+            setForm({
+                ...form,
+                setores_permitidos: form.setores_permitidos.filter(s => s !== setor)
+            });
+        } else {
+            setForm({
+                ...form,
+                setores_permitidos: [...form.setores_permitidos, setor]
+            });
+        }
+    };
+
+    if (!isAdmin) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold text-red-600 mb-4">Acesso Negado</h1>
+                    <p className="text-gray-600">Apenas administradores podem acessar esta página</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <Loader2 className="w-8 h-8 animate-spin" />
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen bg-gray-50 p-6">
+            <div className="max-w-7xl mx-auto">
+                <div className="flex justify-between items-center mb-6">
+                    <h1 className="text-3xl font-bold text-gray-900">Gerenciar Usuários</h1>
+                    <Button 
+                        onClick={() => {
+                            limparForm();
+                            setShowDialog(true);
+                        }}
+                        className="bg-blue-600 hover:bg-blue-700"
+                    >
+                        <Plus className="w-5 h-5 mr-2" />
+                        Novo Usuário
+                    </Button>
+                </div>
+
+                <div className="bg-white rounded-lg shadow overflow-hidden">
+                    <table className="w-full">
+                        <thead className="bg-gray-50">
+                            <tr>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Usuário</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome Completo</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Setores Permitidos</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-200">
+                            {usuarios.map((usuario) => (
+                                <tr key={usuario.id} className="hover:bg-gray-50">
+                                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{usuario.usuario}</td>
+                                    <td className="px-6 py-4 text-sm text-gray-700">{usuario.nome_completo}</td>
+                                    <td className="px-6 py-4 text-sm">
+                                        <span className={`px-2 py-1 rounded-full text-xs ${
+                                            usuario.tipo === 'admin' 
+                                                ? 'bg-purple-100 text-purple-800' 
+                                                : 'bg-blue-100 text-blue-800'
+                                        }`}>
+                                            {usuario.tipo === 'admin' ? 'Administrador' : 'Usuário'}
+                                        </span>
+                                    </td>
+                                    <td className="px-6 py-4 text-sm text-gray-700">
+                                        {usuario.tipo === 'admin' ? (
+                                            <span className="text-gray-500 italic">Acesso Total</span>
+                                        ) : (
+                                            usuario.setores_permitidos?.length > 0 
+                                                ? usuario.setores_permitidos.join(', ') 
+                                                : <span className="text-red-500">Nenhum</span>
+                                        )}
+                                    </td>
+                                    <td className="px-6 py-4 text-sm">
+                                        <span className={`px-2 py-1 rounded-full text-xs ${
+                                            usuario.ativo 
+                                                ? 'bg-green-100 text-green-800' 
+                                                : 'bg-red-100 text-red-800'
+                                        }`}>
+                                            {usuario.ativo ? 'Ativo' : 'Inativo'}
+                                        </span>
+                                    </td>
+                                    <td className="px-6 py-4 text-sm">
+                                        <div className="flex gap-2">
+                                            <button
+                                                onClick={() => handleEditar(usuario)}
+                                                className="text-blue-600 hover:text-blue-800"
+                                            >
+                                                <Edit2 className="w-4 h-4" />
+                                            </button>
+                                            <button
+                                                onClick={() => removerMutation.mutate(usuario.id)}
+                                                disabled={removerMutation.isPending}
+                                                className="text-red-600 hover:text-red-800"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {/* Dialog Criar/Editar Usuário */}
+            <Dialog open={showDialog} onOpenChange={setShowDialog}>
+                <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>{editando ? 'Editar Usuário' : 'Novo Usuário'}</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Usuário *</label>
+                                <Input
+                                    value={form.usuario}
+                                    onChange={(e) => setForm({...form, usuario: e.target.value})}
+                                    placeholder="Digite o nome de usuário"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Senha *</label>
+                                <div className="relative">
+                                    <Input
+                                        type={mostrarSenha ? "text" : "password"}
+                                        value={form.senha}
+                                        onChange={(e) => setForm({...form, senha: e.target.value})}
+                                        placeholder="Digite a senha"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setMostrarSenha(!mostrarSenha)}
+                                        className="absolute right-2 top-2"
+                                    >
+                                        {mostrarSenha ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium mb-2">Nome Completo *</label>
+                            <Input
+                                value={form.nome_completo}
+                                onChange={(e) => setForm({...form, nome_completo: e.target.value})}
+                                placeholder="Digite o nome completo"
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Tipo de Acesso</label>
+                                <Select value={form.tipo} onValueChange={(val) => setForm({...form, tipo: val})}>
+                                    <SelectTrigger>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="usuario">Usuário</SelectItem>
+                                        <SelectItem value="admin">Administrador</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Status</label>
+                                <Select 
+                                    value={form.ativo ? "ativo" : "inativo"} 
+                                    onValueChange={(val) => setForm({...form, ativo: val === "ativo"})}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="ativo">Ativo</SelectItem>
+                                        <SelectItem value="inativo">Inativo</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
+                        {form.tipo === 'usuario' && (
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Setores Permitidos</label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    {['colagem', 'acabamento', 'secador', 'laminadora', 'estoque'].map(setor => (
+                                        <div key={setor} className="flex items-center space-x-2">
+                                            <Checkbox
+                                                id={setor}
+                                                checked={form.setores_permitidos.includes(setor)}
+                                                onCheckedChange={() => toggleSetor(setor)}
+                                            />
+                                            <label htmlFor={setor} className="text-sm capitalize cursor-pointer">
+                                                {setor}
+                                            </label>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="flex gap-3 pt-4">
+                            <Button 
+                                onClick={handleSubmit}
+                                disabled={criarMutation.isPending || atualizarMutation.isPending}
+                                className="bg-green-600 hover:bg-green-700"
+                            >
+                                {criarMutation.isPending || atualizarMutation.isPending ? (
+                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                ) : (
+                                    <Save className="w-4 h-4 mr-2" />
+                                )}
+                                {editando ? 'Atualizar' : 'Criar'}
+                            </Button>
+                            <Button 
+                                variant="outline"
+                                onClick={() => {
+                                    limparForm();
+                                    setShowDialog(false);
+                                }}
+                            >
+                                <X className="w-4 h-4 mr-2" />
+                                Cancelar
+                            </Button>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </div>
+    );
+}
