@@ -103,16 +103,19 @@ Deno.serve(async (req) => {
                     }
                 });
                 
-                const res = resultados[colunaMaisProxima];
-                const capaFinal = totalM3Equipe - res.resultado + res.valores.capa;
-                const rtFinal = capaFinal - 7;
-                
-                // Só salvar valores positivos
-                if (capaFinal > 0) {
-                    capaPorEquipe[eqNum] = capaFinal;
-                }
-                if (rtFinal > 0) {
-                    rtPorEquipe[eqNum] = rtFinal;
+                // Só calcular se a equipe produziu algo
+                if (totalM3Equipe > 0) {
+                    const res = resultados[colunaMaisProxima];
+                    const capaFinal = totalM3Equipe - res.resultado + res.valores.capa;
+                    const rtFinal = capaFinal - 7;
+                    
+                    // Salvar individualmente se cada valor for positivo
+                    if (capaFinal > 0) {
+                        capaPorEquipe[eqNum] = capaFinal;
+                    }
+                    if (rtFinal > 0) {
+                        rtPorEquipe[eqNum] = rtFinal;
+                    }
                 }
             });
 
