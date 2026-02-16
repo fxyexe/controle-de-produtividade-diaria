@@ -3,26 +3,27 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
-    LayoutDashboard, 
-    Archive, 
-    FileText, 
-    LogOut, 
-    User,
-    ChevronDown,
-    Menu,
-    X,
-    ArrowLeft,
-    Trash2,
-    ChevronRight,
-    Layers,
-    CheckSquare,
-    Wind,
-    Package,
-    Warehouse,
-    Beaker,
-    Award,
-    Lock
-} from 'lucide-react';
+          LayoutDashboard, 
+          Archive, 
+          FileText, 
+          LogOut, 
+          User,
+          ChevronDown,
+          Menu,
+          X,
+          ArrowLeft,
+          Trash2,
+          ChevronRight,
+          Layers,
+          CheckSquare,
+          Wind,
+          Package,
+          Warehouse,
+          Beaker,
+          Award,
+          Lock,
+          MessageCircle
+      } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -53,6 +54,7 @@ export default function Layout({ children, currentPageName }) {
     const [colagemExpanded, setColagemExpanded] = React.useState(false);
     const [permissao, setPermissao] = React.useState(null);
     const [gifUrl, setGifUrl] = React.useState('');
+    const [mostrarChat, setMostrarChat] = React.useState(false);
     
     React.useEffect(() => {
         document.title = "PCP - Brasnile Industrial LTDA";
@@ -294,6 +296,17 @@ export default function Layout({ children, currentPageName }) {
 
                 </nav>
 
+                {/* Botão Atendimentos */}
+                <div className="p-4">
+                    <button
+                        onClick={() => setMostrarChat(true)}
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors"
+                    >
+                        <MessageCircle className="w-5 h-5" />
+                        Atendimentos
+                    </button>
+                </div>
+
                 {/* User menu na sidebar */}
                 <div className="p-4 border-t border-border">
                     <DropdownMenu>
@@ -467,7 +480,7 @@ export default function Layout({ children, currentPageName }) {
             </Dialog>
 
             {/* Chat de Atendimento */}
-            <ChatAtendimento />
+            <ChatAtendimento aberto={mostrarChat} setAberto={setMostrarChat} />
 
             </div>
             );
