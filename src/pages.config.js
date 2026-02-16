@@ -54,10 +54,11 @@ import Apresentacao from './pages/Apresentacao';
 import ArquivoMorto from './pages/ArquivoMorto';
 import Colagem from './pages/Colagem';
 import Comissao from './pages/Comissao';
+import GerenciarUsuarios from './pages/GerenciarUsuarios';
 import ProducaoColagem from './pages/ProducaoColagem';
 import Produtividade from './pages/Produtividade';
-import GerenciarUsuarios from './pages/GerenciarUsuarios';
 import TelaInicial from './pages/TelaInicial';
+import PoliticaDePrivacidade from './pages/PoliticaDePrivacidade';
 import __Layout from './Layout.jsx';
 
 
@@ -69,10 +70,11 @@ export const PAGES = {
     "ArquivoMorto": ArquivoMorto,
     "Colagem": Colagem,
     "Comissao": Comissao,
+    "GerenciarUsuarios": GerenciarUsuarios,
     "ProducaoColagem": ProducaoColagem,
     "Produtividade": Produtividade,
-    "GerenciarUsuarios": GerenciarUsuarios,
     "TelaInicial": TelaInicial,
+    "PoliticaDePrivacidade": PoliticaDePrivacidade,
 }
 
 export const pagesConfig = {
