@@ -61,7 +61,8 @@ export default function Layout({ children, currentPageName }) {
     React.useEffect(() => {
         // Verificar se está logado
         const usuarioLogado = localStorage.getItem('usuarioLogado');
-        if (!usuarioLogado && currentPageName !== 'TelaInicial') {
+        const paginasPublicas = ['TelaInicial', 'PoliticaDePrivacidade'];
+        if (!usuarioLogado && !paginasPublicas.includes(currentPageName)) {
             navigate(createPageUrl('TelaInicial'));
         }
     }, [currentPageName, navigate]);
