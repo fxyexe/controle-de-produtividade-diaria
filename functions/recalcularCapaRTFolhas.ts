@@ -18,11 +18,6 @@ Deno.serve(async (req) => {
         let folhasAtualizadas = 0;
 
         for (const folha of todasFolhas) {
-            // Verificar se já tem capaPorEquipe e rtPorEquipe calculados
-            if (folha.totalM3Mesclado?.capaPorEquipe && folha.totalM3Mesclado?.rtPorEquipe) {
-                continue; // Já calculado
-            }
-
             const equipesArray = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
             const m3PorEquipe = {};
             const capaPorEquipe = {};
@@ -111,8 +106,13 @@ Deno.serve(async (req) => {
                 const capaFinal = totalM3Equipe - res.resultado + res.valores.capa;
                 const rtFinal = capaFinal - 7;
                 
-                capaPorEquipe[eqNum] = capaFinal;
-                rtPorEquipe[eqNum] = rtFinal;
+                // Só salvar valores positivos
+                if (capaFinal > 0) {
+                    capaPorEquipe[eqNum] = capaFinal;
+                }
+                if (rtFinal > 0) {
+                    rtPorEquipe[eqNum] = rtFinal;
+                }
             });
 
             // Atualizar folha
