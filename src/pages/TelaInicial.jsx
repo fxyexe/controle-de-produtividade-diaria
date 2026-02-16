@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,8 +65,11 @@ export default function TelaInicial() {
                             alt="Brasnile Industrial LTDA" 
                             className="h-20 w-auto object-contain mx-auto mb-4"
                         />
-                        <h1 className="text-2xl font-bold text-slate-800">PCP - Brasnile</h1>
-                        <p className="text-sm text-slate-600 mt-2">Sistema de Controle de Produção</p>
+                        <h1 className="text-2xl font-bold text-slate-800">PCP - Brasnile Industrial LTDA</h1>
+                        <p className="text-sm text-slate-600 mt-2">Sistema de Planejamento e Controle de Produção</p>
+                        <p className="text-xs text-slate-500 mt-1">
+                            Gerencie folhas de produtividade, controle de colagem, comissões e estoque em tempo real
+                        </p>
                     </div>
 
                     <form onSubmit={handleLogin} className="space-y-6">
@@ -114,8 +117,16 @@ export default function TelaInicial() {
                         </Button>
                     </form>
 
-                    <div className="mt-6 text-center text-xs text-slate-500">
-                        © 2025 Brasnile Industrial LTDA
+                    <div className="mt-6 text-center space-y-2">
+                        <Link 
+                            to={createPageUrl('PoliticaDePrivacidade')} 
+                            className="text-xs text-blue-600 hover:text-blue-800 underline"
+                        >
+                            Política de Privacidade
+                        </Link>
+                        <p className="text-xs text-slate-500">
+                            © 2025 Brasnile Industrial LTDA
+                        </p>
                     </div>
                 </div>
             </div>
