@@ -117,7 +117,7 @@ export default function ChatAtendimento({ aberto, setAberto }) {
     }, []);
 
     if (user?.email === 'pecaftw99@gmail.com') {
-        return <AdminChat user={user} />;
+        return <AdminChat user={user} aberto={aberto} setAberto={setAberto} />;
     }
 
     return (

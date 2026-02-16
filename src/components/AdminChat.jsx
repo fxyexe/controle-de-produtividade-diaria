@@ -5,8 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { base44 } from '@/api/base44Client';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function AdminChat({ user }) {
-    const [aberto, setAberto] = useState(false);
+export default function AdminChat({ user, aberto, setAberto }) {
     const [conversas, setConversas] = useState([]);
     const [conversaSelecionada, setConversaSelecionada] = useState(null);
     const [mensagem, setMensagem] = useState('');
@@ -74,36 +73,6 @@ export default function AdminChat({ user }) {
 
     return (
         <>
-            {/* Badge de notificação */}
-            <AnimatePresence>
-                {naoLidas > 0 && !aberto && (
-                    <motion.div
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={{ scale: 0, opacity: 0 }}
-                        className="fixed bottom-24 right-6 z-50 bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold shadow-lg"
-                    >
-                        {naoLidas}
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* Botão Flutuante */}
-            <AnimatePresence>
-                {!aberto && (
-                    <motion.button
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={{ scale: 0, opacity: 0 }}
-                        onClick={() => setAberto(true)}
-                        className={`fixed bottom-6 right-6 z-50 ${naoLidas > 0 ? 'bg-red-600 shadow-red-500/50' : 'bg-gradient-to-r from-blue-600 to-blue-700 shadow-blue-500/50'} text-white rounded-full shadow-2xl transition-all duration-300 hover:scale-110 flex items-center gap-2 px-5 py-3`}
-                    >
-                        <MessageCircle className="w-5 h-5" />
-                        <span className="font-medium">Atendimentos</span>
-                    </motion.button>
-                )}
-            </AnimatePresence>
-
             {/* Chat Window */}
             <AnimatePresence>
                 {aberto && (
