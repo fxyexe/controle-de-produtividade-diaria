@@ -72,7 +72,10 @@ export default function Layout({ children, currentPageName }) {
             if (usuarioLogado) {
                 const userData = JSON.parse(usuarioLogado);
 
-                // Recarregar dados atualizados do banco
+                // Define o usuário imediatamente com os dados do localStorage
+                setUser(userData);
+
+                // Recarregar dados atualizados do banco em background
                 try {
                     const usuariosAtualizados = await base44.entities.LoginUsuario.list();
                     const usuarioAtualizado = usuariosAtualizados.find(u => u.id === userData.id);
@@ -87,12 +90,9 @@ export default function Layout({ children, currentPageName }) {
                         };
                         localStorage.setItem('usuarioLogado', JSON.stringify(dadosAtualizados));
                         setUser(dadosAtualizados);
-                    } else {
-                        setUser(userData);
                     }
                 } catch (error) {
                     console.error('Erro ao recarregar dados do usuário:', error);
-                    setUser(userData);
                 }
             }
         };
