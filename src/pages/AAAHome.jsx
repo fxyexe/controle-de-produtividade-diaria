@@ -420,9 +420,11 @@ export default function AAAHome() {
                     const capaFolha = m3 - res.resultado + res.valores.capa;
                     const rtFolha = capaFolha - 7;
                     
-                    // Só somar se ambos os valores forem positivos
-                    if (capaFolha >= 0 && rtFolha >= 0) {
+                    // Somar individualmente se cada valor for positivo
+                    if (capaFolha > 0) {
                         capaPorEquipe[eqNum] += capaFolha;
+                    }
+                    if (rtFolha > 0) {
                         rtPorEquipe[eqNum] += rtFolha;
                     }
                 }
@@ -817,9 +819,11 @@ export default function AAAHome() {
                                                     const capaFinal = totalM3Equipe - res.resultado + res.valores.capa;
                                                     const rtFinal = capaFinal - 7;
                                                     
-                                                    // Só salvar se ambos os valores forem positivos
-                                                    if (capaFinal >= 0 && rtFinal >= 0) {
+                                                    // Salvar individualmente se cada valor for positivo
+                                                    if (capaFinal > 0) {
                                                         capaPorEquipe[eqNum] = capaFinal;
+                                                    }
+                                                    if (rtFinal > 0) {
                                                         rtPorEquipe[eqNum] = rtFinal;
                                                     }
                                                 });
