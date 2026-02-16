@@ -284,10 +284,22 @@ export default function AAAHome() {
         });
 
         // Para cada equipe, usar a configuração da PRIMEIRA folha (para manter na coluna DIMENSÃO)
+        // E preservar os períodos de retalho
         equipesArray.forEach((eqNum, idx) => {
             const historico = historicoMaterialPorEquipe[eqNum];
             if (historico.length > 0) {
                 const primeiraConfig = historico[0]; // Usar a primeira, não a última
+                
+                // Buscar períodos de retalho da primeira folha que tinha essa equipe
+                let periodosRetalho = [];
+                for (const folha of folhasParaMesclar) {
+                    const configFolha = folha.equipes?.find(e => e.numero === eqNum);
+                    if (configFolha && configFolha.periodos_retalho) {
+                        periodosRetalho = configFolha.periodos_retalho;
+                        break; // Usar períodos da primeira folha que tinha essa equipe
+                    }
+                }
+                
                 equipesMescladas[idx] = {
                     numero: eqNum,
                     dimensao: primeiraConfig.dimensao,
@@ -295,7 +307,8 @@ export default function AAAHome() {
                     largura_mm: parseInt(primeiraConfig.dimensao.split('x')[1]) || 0,
                     comprimento_mm: parseInt(primeiraConfig.dimensao.split('x')[2]) || 0,
                     qualidade: primeiraConfig.qualidade,
-                    contrato: primeiraConfig.contrato
+                    contrato: primeiraConfig.contrato,
+                    periodos_retalho: periodosRetalho
                 };
             }
         });
