@@ -18,6 +18,7 @@ Deno.serve(async (req) => {
         let folhasAtualizadas = 0;
 
         for (const folha of todasFolhas) {
+            // Forçar recálculo para todas as folhas
             const equipesArray = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
             const m3PorEquipe = {};
             const capaPorEquipe = {};
