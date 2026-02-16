@@ -61,8 +61,8 @@ export default function Layout({ children, currentPageName }) {
     React.useEffect(() => {
         // Verificar se está logado
         const usuarioLogado = localStorage.getItem('usuarioLogado');
-        if (!usuarioLogado && currentPageName !== 'Login') {
-            navigate(createPageUrl('Login'));
+        if (!usuarioLogado && currentPageName !== 'LoginCustom') {
+            navigate(createPageUrl('LoginCustom'));
         }
     }, [currentPageName, navigate]);
     
@@ -131,7 +131,7 @@ export default function Layout({ children, currentPageName }) {
     
     const handleLogout = () => {
         localStorage.removeItem('usuarioLogado');
-        navigate(createPageUrl('Login'));
+        navigate(createPageUrl('LoginCustom'));
     };
 
     const handleDeleteAccount = async () => {
@@ -141,7 +141,7 @@ export default function Layout({ children, currentPageName }) {
             if (usuarioLogado.id) {
                 await base44.entities.LoginUsuario.delete(usuarioLogado.id);
                 localStorage.removeItem('usuarioLogado');
-                navigate(createPageUrl('Login'));
+                navigate(createPageUrl('LoginCustom'));
             }
         } catch (error) {
             console.error('Erro ao deletar conta:', error);
