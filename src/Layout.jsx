@@ -67,11 +67,33 @@ export default function Layout({ children, currentPageName }) {
     }, [currentPageName, navigate]);
     
     React.useEffect(() => {
-        const carregarUsuario = () => {
+        const carregarUsuario = async () => {
             const usuarioLogado = localStorage.getItem('usuarioLogado');
             if (usuarioLogado) {
                 const userData = JSON.parse(usuarioLogado);
-                setUser(userData);
+
+                // Recarregar dados atualizados do banco
+                try {
+                    const usuariosAtualizados = await base44.entities.LoginUsuario.list();
+                    const usuarioAtualizado = usuariosAtualizados.find(u => u.id === userData.id);
+
+                    if (usuarioAtualizado) {
+                        const dadosAtualizados = {
+                            id: usuarioAtualizado.id,
+                            usuario: usuarioAtualizado.usuario,
+                            nome_completo: usuarioAtualizado.nome_completo,
+                            tipo: usuarioAtualizado.tipo,
+                            setores_permitidos: usuarioAtualizado.setores_permitidos || []
+                        };
+                        localStorage.setItem('usuarioLogado', JSON.stringify(dadosAtualizados));
+                        setUser(dadosAtualizados);
+                    } else {
+                        setUser(userData);
+                    }
+                } catch (error) {
+                    console.error('Erro ao recarregar dados do usuário:', error);
+                    setUser(userData);
+                }
             }
         };
         carregarUsuario();
