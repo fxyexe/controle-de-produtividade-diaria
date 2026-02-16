@@ -294,7 +294,6 @@ export default function Layout({ children, currentPageName }) {
                             <div className="px-2 py-2">
                                 <p className="text-sm font-medium text-slate-800">{user?.nome_completo}</p>
                                 <p className="text-xs text-zinc-500">@{user?.usuario}</p>
-                                <p className="text-xs text-zinc-400 mt-1">{user?.tipo === 'admin' ? 'Administrador' : 'Usuário'}</p>
                             </div>
                             <DropdownMenuSeparator />
                             {user?.tipo === 'admin' && (
@@ -341,7 +340,6 @@ export default function Layout({ children, currentPageName }) {
                                     <div className="px-2 py-2">
                                         <p className="text-sm font-medium text-slate-800">{user?.nome_completo}</p>
                                         <p className="text-xs text-zinc-500">@{user?.usuario}</p>
-                                        <p className="text-xs text-zinc-400 mt-1">{user?.tipo === 'admin' ? 'Administrador' : 'Usuário'}</p>
                                     </div>
                                     <DropdownMenuSeparator />
                                     {user?.tipo === 'admin' && (
