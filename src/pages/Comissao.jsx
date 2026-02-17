@@ -124,10 +124,34 @@ export default function Comissao() {
         queryKey: ['folhasComissao', dataInicio, dataFim],
         queryFn: async () => {
             const todasFolhas = await base44.entities.FolhaProdutividade.list();
-            return todasFolhas.filter(f => {
+            console.log('=== CARREGANDO FOLHAS ===');
+            console.log('Total de folhas no banco:', todasFolhas.length);
+            console.log('Período buscado:', format(dataInicio, 'dd/MM/yyyy'), 'até', format(dataFim, 'dd/MM/yyyy'));
+            
+            const folhasFiltradas = todasFolhas.filter(f => {
                 const dataFolha = new Date(f.data);
-                return dataFolha >= dataInicio && dataFolha <= dataFim && f.status === 'finalizada';
+                const dentroPerido = dataFolha >= dataInicio && dataFolha <= dataFim;
+                const finalizada = f.status === 'finalizada';
+                
+                if (f.data === '2026-02-17') {
+                    console.log('Folha do dia 17/02:');
+                    console.log('  ID:', f.id);
+                    console.log('  Status:', f.status);
+                    console.log('  Turno:', f.turno);
+                    console.log('  Dentro período?', dentroPerido);
+                    console.log('  Finalizada?', finalizada);
+                    console.log('  totalM3Mesclado:', f.totalM3Mesclado);
+                    console.log('  capaPorEquipe:', f.totalM3Mesclado?.capaPorEquipe);
+                    console.log('  rtPorEquipe:', f.totalM3Mesclado?.rtPorEquipe);
+                }
+                
+                return dentroPerido && finalizada;
             });
+            
+            console.log('Folhas finalizadas no período:', folhasFiltradas.length);
+            console.log('Datas das folhas:', folhasFiltradas.map(f => f.data));
+            
+            return folhasFiltradas;
         },
     });
 
