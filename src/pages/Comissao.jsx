@@ -625,8 +625,11 @@ export default function Comissao() {
                                     <tbody>
                                         {Array.from({ length: 25 }, (_, i) => i + 1).map(eq => {
                                             const equipeNum = eq.toString().padStart(2, '0');
-                                            const valores = {};
-                                            const media = 0;
+                                            const valores = producaoCapa[equipeNum] || {};
+                                            const valoresArray = Object.values(valores).filter(v => v !== undefined);
+                                            const media = valoresArray.length > 0 
+                                                ? valoresArray.reduce((a, b) => a + b, 0) / valoresArray.length 
+                                                : 0;
 
                                             return (
                                                 <tr key={eq}>
@@ -680,8 +683,11 @@ export default function Comissao() {
                                     <tbody>
                                         {Array.from({ length: 25 }, (_, i) => i + 1).map(eq => {
                                             const equipeNum = eq.toString().padStart(2, '0');
-                                            const valores = {};
-                                            const media = 0;
+                                            const valores = producaoRT[equipeNum] || {};
+                                            const valoresArray = Object.values(valores).filter(v => v !== undefined);
+                                            const media = valoresArray.length > 0 
+                                                ? valoresArray.reduce((a, b) => a + b, 0) / valoresArray.length 
+                                                : 0;
 
                                             return (
                                                 <tr key={eq}>
