@@ -827,6 +827,14 @@ export default function AAAHome() {
                                                     m3PorEquipe[eqNum] = totalM3Equipe;
                                                     });
 
+                                                    // Debug: ver valores antes de salvar
+                                                    console.log('=== FECHANDO FOLHA ===');
+                                                    console.log('Data da folha:', folhaAtual.data);
+                                                    console.log('Turno:', folhaAtual.turno);
+                                                    console.log('M³ por equipe:', m3PorEquipe);
+                                                    console.log('Capa por equipe:', capaPorEquipe);
+                                                    console.log('RT por equipe:', rtPorEquipe);
+                                                    
                                                     // Fechar folha de produtividade (salvar tudo antes)
                                                     await base44.entities.FolhaProdutividade.update(folhaAtual.id, { 
                                                     status: 'finalizada',
@@ -837,6 +845,7 @@ export default function AAAHome() {
                                                     observacoes,
                                                     qualidade,
                                                     contrato,
+                                                    turno: folhaAtual.turno,
                                                     totalM3Mesclado: { 
                                                        total: Object.values(m3PorEquipe).reduce((a, b) => a + b, 0),
                                                        porEquipe: m3PorEquipe,
@@ -845,6 +854,8 @@ export default function AAAHome() {
                                                     },
                                                     pedidos
                                                     });
+                                                    
+                                                    console.log('Folha fechada com sucesso!');
                                                 queryClient.invalidateQueries(['folhas-hoje']);
                                                 setFolhaAtual(null);
                                                 toast.success('Folha fechada, movida para arquivo morto e folha de colagem gerada!');

@@ -135,7 +135,14 @@ export default function Comissao() {
     const calcularProducaoDiaria = () => {
         if (!folhas || folhas.length === 0) return { capa: {}, rt: {} };
 
+        console.log('=== CALCULANDO PRODUÇÃO DIÁRIA ===');
+        console.log('Turno ativo:', turnoAtivo);
+        console.log('Total de folhas:', folhas.length);
+        console.log('Período:', format(dataInicio, 'dd/MM/yyyy'), 'a', format(dataFim, 'dd/MM/yyyy'));
+
         const folhasFiltradas = folhas.filter(f => f.turno === turnoAtivo);
+        console.log('Folhas filtradas por turno:', folhasFiltradas.length);
+        
         const producaoCapa = {};
         const producaoRT = {};
 
@@ -154,6 +161,15 @@ export default function Comissao() {
                     const capaValue = folhaDia.totalM3Mesclado.capaPorEquipe?.[equipeNum];
                     const rtValue = folhaDia.totalM3Mesclado.rtPorEquipe?.[equipeNum];
                     
+                    if (diaKey === '2026-02-17' && eq === 1) {
+                        console.log('Dia 17/02, Equipe 1:');
+                        console.log('  Folha encontrada:', !!folhaDia);
+                        console.log('  Turno:', folhaDia?.turno);
+                        console.log('  totalM3Mesclado:', folhaDia?.totalM3Mesclado);
+                        console.log('  capaValue:', capaValue);
+                        console.log('  rtValue:', rtValue);
+                    }
+                    
                     if (capaValue !== undefined) {
                         producaoCapa[equipeNum][diaKey] = capaValue;
                     }
@@ -163,6 +179,9 @@ export default function Comissao() {
                 }
             });
         }
+
+        console.log('Exemplo Equipe 01 - Capa:', producaoCapa['01']);
+        console.log('Exemplo Equipe 01 - RT:', producaoRT['01']);
 
         return { capa: producaoCapa, rt: producaoRT };
     };
