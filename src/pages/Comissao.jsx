@@ -131,7 +131,155 @@ export default function Comissao() {
         },
     });
 
+    // Calcular produção diária por equipe
+    const calcularProducaoDiaria = () => {
+        if (!folhas || folhas.length === 0) return { capa: {}, rt: {} };
 
+        const folhasFiltradas = folhas.filter(f => f.turno === turnoAtivo);
+        const producaoCapa = {};
+        const producaoRT = {};
+
+        const diasPeriodo = eachDayOfInterval({ start: dataInicio, end: dataFim });
+        
+        for (let eq = 1; eq <= 25; eq++) {
+            const equipeNum = eq.toString().padStart(2, '0');
+            producaoCapa[equipeNum] = {};
+            producaoRT[equipeNum] = {};
+
+            diasPeriodo.forEach(dia => {
+                const diaKey = format(dia, 'yyyy-MM-dd');
+                const folhaDia = folhasFiltradas.find(f => f.data === diaKey);
+
+                if (folhaDia && folhaDia.totalM3Mesclado) {
+                    const capaValue = folhaDia.totalM3Mesclado.capaPorEquipe?.[equipeNum];
+                    const rtValue = folhaDia.totalM3Mesclado.rtPorEquipe?.[equipeNum];
+                    
+                    if (capaValue !== undefined) {
+                        producaoCapa[equipeNum][diaKey] = capaValue;
+                    }
+                    if (rtValue !== undefined) {
+                        producaoRT[equipeNum][diaKey] = rtValue;
+                    }
+                }
+            });
+        }
+
+        return { capa: producaoCapa, rt: producaoRT };
+    };
+
+    const { capa: producaoCapa, rt: producaoRT } = calcularProducaoDiaria();
+
+    // Calcular médias por equipe
+    const calcularMedias = () => {
+        const medias = {};
+        
+        for (let eq = 1; eq <= 25; eq++) {
+            const equipeNum = eq.toString().padStart(2, '0');
+            const valoresCapa = Object.values(producaoCapa[equipeNum] || {}).filter(v => v !== undefined);
+            const valoresRT = Object.values(producaoRT[equipeNum] || {}).filter(v => v !== undefined);
+            
+            const mediaCapa = valoresCapa.length > 0 
+                ? valoresCapa.reduce((a, b) => a + b, 0) / valoresCapa.length 
+                : 0;
+            const mediaRT = valoresRT.length > 0 
+                ? valoresRT.reduce((a, b) => a + b, 0) / valoresRT.length 
+                : 0;
+            
+            if (mediaCapa !== 0 || mediaRT !== 0) {
+                medias[equipeNum] = {
+                    capa: mediaCapa,
+                    rt: mediaRT,
+                    diasComDados: Math.max(valoresCapa.length, valoresRT.length)
+                };
+            }
+        }
+        
+        return medias;
+    };
+
+    const medias = calcularMedias();
+
+    // Calcular ranking
+    const calcularRanking = () => {
+        const equipesComDados = Object.entries(medias).filter(([_, data]) => data.capa > 0 || data.rt > 0);
+        
+        const rankingCapa = equipesComDados
+            .map(([eq, data]) => ({ equipe: eq, valor: data.capa }))
+            .sort((a, b) => b.valor - a.valor);
+
+        const rankingRT = equipesComDados
+            .map(([eq, data]) => ({ equipe: eq, valor: data.rt }))
+            .sort((a, b) => b.valor - a.valor);
+
+        const posicoesCapa = {};
+        rankingCapa.forEach((item, idx) => {
+            posicoesCapa[item.equipe] = idx + 1;
+        });
+
+        const posicoesRT = {};
+        rankingRT.forEach((item, idx) => {
+            posicoesRT[item.equipe] = idx + 1;
+        });
+
+        return { posicoesCapa, posicoesRT };
+    };
+
+    const { posicoesCapa, posicoesRT } = calcularRanking();
+
+    // Fórmulas de comissão
+    const calcularComissaoMontador = (capa, rt) => {
+        let valorCapa = 0;
+        if (capa >= 30.1) valorCapa = 1200;
+        else if (capa >= 26.1) valorCapa = 1000;
+        else if (capa >= 24.1) valorCapa = 800;
+        else if (capa >= 22.1) valorCapa = 650;
+        else if (capa >= 21.1) valorCapa = 500;
+        else if (capa >= 19.1) valorCapa = 400;
+        else if (capa >= 17.1) valorCapa = 300;
+        else if (capa >= 15.1) valorCapa = 200;
+        else if (capa >= 10.1) valorCapa = 80;
+        else valorCapa = 0;
+
+        let valorRT = 0;
+        if (rt >= 23.1) valorRT = 1200;
+        else if (rt >= 19.1) valorRT = 1000;
+        else if (rt >= 17.1) valorRT = 800;
+        else if (rt >= 16.1) valorRT = 650;
+        else if (rt >= 15.1) valorRT = 500;
+        else if (rt >= 12.1) valorRT = 400;
+        else if (rt >= 10.1) valorRT = 300;
+        else if (rt >= 9.1) valorRT = 180;
+        else valorRT = 0;
+
+        return { valorCapa, valorRT };
+    };
+
+    const calcularComissaoAjudante = (capa, rt) => {
+        let valorCapa = 0;
+        if (capa >= 30.1) valorCapa = 1200;
+        else if (capa >= 26.1) valorCapa = 1000;
+        else if (capa >= 24.1) valorCapa = 800;
+        else if (capa >= 22.1) valorCapa = 450;
+        else if (capa >= 21.1) valorCapa = 300;
+        else if (capa >= 19.1) valorCapa = 240;
+        else if (capa >= 17.1) valorCapa = 180;
+        else if (capa >= 15.1) valorCapa = 120;
+        else if (capa >= 10.1) valorCapa = 48;
+        else valorCapa = 0;
+
+        let valorRT = 0;
+        if (rt >= 23.1) valorRT = 1200;
+        else if (rt >= 19.1) valorRT = 1000;
+        else if (rt >= 17.1) valorRT = 800;
+        else if (rt >= 16.1) valorRT = 500;
+        else if (rt >= 15.1) valorRT = 400;
+        else if (rt >= 12.1) valorRT = 300;
+        else if (rt >= 10.1) valorRT = 180;
+        else if (rt >= 9.1) valorRT = 100;
+        else valorRT = 0;
+
+        return { valorCapa, valorRT };
+    };
 
     const handlePrint = () => {
         window.print();
