@@ -131,221 +131,7 @@ export default function Comissao() {
         },
     });
 
-    // Calcular médias por equipe e turno
-    const calcularMediasPorEquipe = (turno) => {
-        if (!folhas || folhas.length === 0) return {};
 
-        const folhasFiltradas = folhas.filter(f => f.turno === turno);
-        const medias = {};
-
-        for (let eq = 1; eq <= 15; eq++) {
-            const equipeNum = eq.toString().padStart(2, '0');
-            let totalCapa = 0;
-            let totalRT = 0;
-            let diasComDados = 0;
-
-            folhasFiltradas.forEach(folha => {
-                const equipeConfig = folha.equipes?.find(e => e.numero === equipeNum);
-                if (!equipeConfig) return;
-
-                const horasRT = calcularHorasRetalho(equipeConfig.periodos_retalho || []);
-                const horasCapa = 9 - horasRT;
-                const m3Equipe = folha.totalM3Mesclado?.porEquipe?.[equipeNum] || 0;
-
-                const TABELA_VALORES = {
-                    '800': { rt: 15.1, capa: 22.1, total: 37.2 },
-                    '650': { rt: 14.1, capa: 21.1, total: 35.2 },
-                    '500': { rt: 13.1, capa: 19.1, total: 32.2 },
-                    '400': { rt: 12.1, capa: 18.1, total: 30.2 },
-                    '300': { rt: 11.1, capa: 17.1, total: 28.2 },
-                    '200': { rt: 10.1, capa: 15.1, total: 25.2 },
-                    '80': { rt: 9.1, capa: 10.1, total: 19.2 }
-                };
-
-                const resultados = {};
-                Object.keys(TABELA_VALORES).forEach(col => {
-                    const valores = TABELA_VALORES[col];
-                    const rtCalc = horasRT * valores.rt;
-                    const capaCalc = horasCapa * valores.capa;
-                    const totalCalc = rtCalc + capaCalc;
-                    const resultado = totalCalc / 9;
-                    resultados[col] = { resultado, valores };
-                });
-
-                let colunaMaisProxima = '800';
-                let menorDiferenca = Infinity;
-                
-                Object.keys(resultados).forEach(col => {
-                    const diff = Math.abs(m3Equipe - resultados[col].resultado);
-                    if (diff < menorDiferenca) {
-                        menorDiferenca = diff;
-                        colunaMaisProxima = col;
-                    }
-                });
-
-                const res = resultados[colunaMaisProxima];
-                const capaFinal = m3Equipe - res.resultado + res.valores.capa;
-                const rtFinal = capaFinal - 7;
-
-                totalCapa += capaFinal;
-                totalRT += rtFinal;
-                diasComDados++;
-            });
-
-            if (diasComDados > 0) {
-                medias[equipeNum] = {
-                    capa: totalCapa / diasComDados,
-                    rt: totalRT / diasComDados,
-                    diasComDados
-                };
-            }
-        }
-
-        return medias;
-    };
-
-    const calcularHorasRetalho = (periodos) => {
-        if (!periodos || periodos.length === 0) return 0;
-        
-        return periodos.reduce((total, periodo) => {
-            if (!periodo.inicio || !periodo.fim) return total;
-            
-            const [hInicio, mInicio] = periodo.inicio.split(':').map(Number);
-            const [hFim, mFim] = periodo.fim.split(':').map(Number);
-            
-            let minutosInicio = hInicio * 60 + mInicio;
-            let minutosFim = hFim * 60 + mFim;
-            
-            if (minutosFim < minutosInicio) {
-                minutosFim += 24 * 60;
-            }
-            
-            const totalMinutos = minutosFim - minutosInicio;
-            return total + (totalMinutos / 60);
-        }, 0);
-    };
-
-    const medias = calcularMediasPorEquipe(turnoAtivo);
-
-    // Calcular ranking
-    const calcularRanking = () => {
-        const equipesComDados = Object.entries(medias).filter(([_, data]) => data.capa > 0 || data.rt > 0);
-        
-        const rankingCapa = equipesComDados
-            .map(([eq, data]) => ({ equipe: eq, valor: data.capa }))
-            .sort((a, b) => b.valor - a.valor);
-
-        const rankingRT = equipesComDados
-            .map(([eq, data]) => ({ equipe: eq, valor: data.rt }))
-            .sort((a, b) => b.valor - a.valor);
-
-        const posicoesCapa = {};
-        rankingCapa.forEach((item, idx) => {
-            posicoesCapa[item.equipe] = idx + 1;
-        });
-
-        const posicoesRT = {};
-        rankingRT.forEach((item, idx) => {
-            posicoesRT[item.equipe] = idx + 1;
-        });
-
-        return { posicoesCapa, posicoesRT };
-    };
-
-    const { posicoesCapa, posicoesRT } = calcularRanking();
-
-    // Calcular produção diária por equipe
-    const calcularProducaoDiaria = () => {
-        if (!folhas || folhas.length === 0) return { capa: {}, rt: {} };
-
-        const folhasFiltradas = folhas.filter(f => f.turno === turnoAtivo);
-        const producaoCapa = {};
-        const producaoRT = {};
-
-        const diasPeriodo = eachDayOfInterval({ start: dataInicio, end: dataFim });
-        
-        for (let eq = 1; eq <= 25; eq++) {
-            const equipeNum = eq.toString().padStart(2, '0');
-            producaoCapa[equipeNum] = {};
-            producaoRT[equipeNum] = {};
-
-            diasPeriodo.forEach(dia => {
-                const diaKey = format(dia, 'yyyy-MM-dd');
-                const folhaDia = folhasFiltradas.find(f => f.data === diaKey);
-
-                if (folhaDia && folhaDia.totalM3Mesclado) {
-                    const capaValue = folhaDia.totalM3Mesclado.capaPorEquipe?.[equipeNum];
-                    const rtValue = folhaDia.totalM3Mesclado.rtPorEquipe?.[equipeNum];
-                    
-                    if (capaValue !== undefined && capaValue > 0) {
-                        producaoCapa[equipeNum][diaKey] = capaValue;
-                    }
-                    if (rtValue !== undefined && rtValue > 0) {
-                        producaoRT[equipeNum][diaKey] = rtValue;
-                    }
-                }
-            });
-        }
-
-        return { capa: producaoCapa, rt: producaoRT };
-    };
-
-    const { capa: producaoCapa, rt: producaoRT } = calcularProducaoDiaria();
-
-    // Fórmulas de comissão
-    const calcularComissaoMontador = (capa, rt) => {
-        let valorCapa = 0;
-        if (capa >= 30.1) valorCapa = 1200;
-        else if (capa >= 26.1) valorCapa = 1000;
-        else if (capa >= 24.1) valorCapa = 800;
-        else if (capa >= 22.1) valorCapa = 650;
-        else if (capa >= 21.1) valorCapa = 500;
-        else if (capa >= 19.1) valorCapa = 400;
-        else if (capa >= 17.1) valorCapa = 300;
-        else if (capa >= 15.1) valorCapa = 200;
-        else if (capa >= 10.1) valorCapa = 80;
-        else valorCapa = 0;
-
-        let valorRT = 0;
-        if (rt >= 23.1) valorRT = 1200;
-        else if (rt >= 19.1) valorRT = 1000;
-        else if (rt >= 17.1) valorRT = 800;
-        else if (rt >= 16.1) valorRT = 650;
-        else if (rt >= 15.1) valorRT = 500;
-        else if (rt >= 12.1) valorRT = 400;
-        else if (rt >= 10.1) valorRT = 300;
-        else if (rt >= 9.1) valorRT = 180;
-        else valorRT = 0;
-
-        return { valorCapa, valorRT };
-    };
-
-    const calcularComissaoAjudante = (capa, rt) => {
-        let valorCapa = 0;
-        if (capa >= 30.1) valorCapa = 1200;
-        else if (capa >= 26.1) valorCapa = 1000;
-        else if (capa >= 24.1) valorCapa = 800;
-        else if (capa >= 22.1) valorCapa = 450;
-        else if (capa >= 21.1) valorCapa = 300;
-        else if (capa >= 19.1) valorCapa = 240;
-        else if (capa >= 17.1) valorCapa = 180;
-        else if (capa >= 15.1) valorCapa = 120;
-        else if (capa >= 10.1) valorCapa = 48;
-        else valorCapa = 0;
-
-        let valorRT = 0;
-        if (rt >= 23.1) valorRT = 1200;
-        else if (rt >= 19.1) valorRT = 1000;
-        else if (rt >= 17.1) valorRT = 800;
-        else if (rt >= 16.1) valorRT = 500;
-        else if (rt >= 15.1) valorRT = 400;
-        else if (rt >= 12.1) valorRT = 300;
-        else if (rt >= 10.1) valorRT = 180;
-        else if (rt >= 9.1) valorRT = 100;
-        else valorRT = 0;
-
-        return { valorCapa, valorRT };
-    };
 
     const handlePrint = () => {
         window.print();
@@ -500,12 +286,11 @@ export default function Comissao() {
                                     const equipeNum = eq.toString().padStart(2, '0');
                                     const equipe = nomesEquipes.find(e => e.numero === equipeNum);
                                     
-                                    const data = medias[equipeNum];
-                                    const mediaCapa = data?.capa || 0;
-                                    const mediaRT = data?.rt || 0;
+                                    const mediaCapa = 0;
+                                    const mediaRT = 0;
 
-                                    const posicaoCapa = posicoesCapa[equipeNum] || 15;
-                                    const posicaoRT = posicoesRT[equipeNum] || 15;
+                                    const posicaoCapa = 15;
+                                    const posicaoRT = 15;
                                     
                                     const nomeEquipe = equipe 
                                         ? `${eq}- ${equipe.montador || ''} / ${equipe.ajudante || ''}`
@@ -604,12 +389,11 @@ export default function Comissao() {
                                     const equipeNum = eq.toString().padStart(2, '0');
                                     const equipe = nomesEquipes.find(e => e.numero === equipeNum);
                                     
-                                    const data = medias[equipeNum];
-                                    const mediaCapa = data?.capa || 0;
-                                    const mediaRT = data?.rt || 0;
+                                    const mediaCapa = 0;
+                                    const mediaRT = 0;
 
-                                    const comissaoMont = calcularComissaoMontador(mediaCapa, mediaRT);
-                                    const comissaoAjud = calcularComissaoAjudante(mediaCapa, mediaRT);
+                                    const comissaoMont = { valorCapa: 0, valorRT: 0 };
+                                    const comissaoAjud = { valorCapa: 0, valorRT: 0 };
                                     
                                     const premiaMontador = (comissaoMont.valorCapa + comissaoMont.valorRT) / 2;
                                     const premiaAjudante = (comissaoAjud.valorCapa + comissaoAjud.valorRT) / 2;
@@ -691,11 +475,8 @@ export default function Comissao() {
                                     <tbody>
                                         {Array.from({ length: 25 }, (_, i) => i + 1).map(eq => {
                                             const equipeNum = eq.toString().padStart(2, '0');
-                                            const valores = producaoCapa[equipeNum] || {};
-                                            const valoresArray = Object.values(valores).filter(v => v > 0);
-                                            const media = valoresArray.length > 0 
-                                                ? valoresArray.reduce((a, b) => a + b, 0) / valoresArray.length 
-                                                : 0;
+                                            const valores = {};
+                                            const media = 0;
 
                                             return (
                                                 <tr key={eq}>
@@ -749,11 +530,8 @@ export default function Comissao() {
                                     <tbody>
                                         {Array.from({ length: 25 }, (_, i) => i + 1).map(eq => {
                                             const equipeNum = eq.toString().padStart(2, '0');
-                                            const valores = producaoRT[equipeNum] || {};
-                                            const valoresArray = Object.values(valores).filter(v => v > 0);
-                                            const media = valoresArray.length > 0 
-                                                ? valoresArray.reduce((a, b) => a + b, 0) / valoresArray.length 
-                                                : 0;
+                                            const valores = {};
+                                            const media = 0;
 
                                             return (
                                                 <tr key={eq}>
