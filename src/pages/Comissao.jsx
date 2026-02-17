@@ -455,17 +455,9 @@ export default function Comissao() {
                                     const equipeNum = eq.toString().padStart(2, '0');
                                     const equipe = nomesEquipes.find(e => e.numero === equipeNum);
                                     
-                                    // Buscar dados de produção mensal
-                                    const valores = producaoCapa[equipeNum] || {};
-                                    const valoresRT = producaoRT[equipeNum] || {};
-                                    const valoresArrayCapa = Object.values(valores).filter(v => v > 0);
-                                    const valoresArrayRT = Object.values(valoresRT).filter(v => v > 0);
-                                    const mediaCapa = valoresArrayCapa.length > 0 
-                                        ? valoresArrayCapa.reduce((a, b) => a + b, 0) / valoresArrayCapa.length 
-                                        : 0;
-                                    const mediaRT = valoresArrayRT.length > 0 
-                                        ? valoresArrayRT.reduce((a, b) => a + b, 0) / valoresArrayRT.length 
-                                        : 0;
+                                    const data = medias[equipeNum];
+                                    const mediaCapa = data?.capa || 0;
+                                    const mediaRT = data?.rt || 0;
 
                                     const posicaoCapa = posicoesCapa[equipeNum] || 15;
                                     const posicaoRT = posicoesRT[equipeNum] || 15;
