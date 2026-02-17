@@ -818,18 +818,17 @@ export default function AAAHome() {
                                                     const res = resultados[colunaMaisProxima];
                                                     const capaFinal = totalM3Equipe - res.resultado + res.valores.capa;
                                                     const rtFinal = capaFinal - 7;
-                                                    
-                                                    // Salvar individualmente se cada valor for positivo
-                                                    if (capaFinal > 0) {
-                                                        capaPorEquipe[eqNum] = capaFinal;
-                                                    }
-                                                    if (rtFinal > 0) {
-                                                        rtPorEquipe[eqNum] = rtFinal;
-                                                    }
-                                                });
 
-                                                // Fechar folha de produtividade (salvar tudo antes)
-                                                await base44.entities.FolhaProdutividade.update(folhaAtual.id, { 
+                                                    // Salvar sempre o valor calculado, independente se é positivo ou não
+                                                    capaPorEquipe[eqNum] = capaFinal;
+                                                    rtPorEquipe[eqNum] = rtFinal;
+
+                                                    // Também salvar o M³ mesmo se for zero
+                                                    m3PorEquipe[eqNum] = totalM3Equipe;
+                                                    });
+
+                                                    // Fechar folha de produtividade (salvar tudo antes)
+                                                    await base44.entities.FolhaProdutividade.update(folhaAtual.id, { 
                                                     status: 'finalizada',
                                                     producao,
                                                     equipes,
@@ -838,14 +837,14 @@ export default function AAAHome() {
                                                     observacoes,
                                                     qualidade,
                                                     contrato,
-                                                    totalM3Mesclado: totalM3Mesclado || { 
-                                                        total: Object.values(m3PorEquipe).reduce((a, b) => a + b, 0),
-                                                        porEquipe: m3PorEquipe,
-                                                        capaPorEquipe,
-                                                        rtPorEquipe
+                                                    totalM3Mesclado: { 
+                                                       total: Object.values(m3PorEquipe).reduce((a, b) => a + b, 0),
+                                                       porEquipe: m3PorEquipe,
+                                                       capaPorEquipe,
+                                                       rtPorEquipe
                                                     },
                                                     pedidos
-                                                });
+                                                    });
                                                 queryClient.invalidateQueries(['folhas-hoje']);
                                                 setFolhaAtual(null);
                                                 toast.success('Folha fechada, movida para arquivo morto e folha de colagem gerada!');
