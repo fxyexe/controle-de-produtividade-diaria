@@ -286,11 +286,12 @@ export default function Comissao() {
                                     const equipeNum = eq.toString().padStart(2, '0');
                                     const equipe = nomesEquipes.find(e => e.numero === equipeNum);
                                     
-                                    const mediaCapa = 0;
-                                    const mediaRT = 0;
+                                    const data = medias[equipeNum];
+                                    const mediaCapa = data?.capa || 0;
+                                    const mediaRT = data?.rt || 0;
 
-                                    const posicaoCapa = 15;
-                                    const posicaoRT = 15;
+                                    const posicaoCapa = posicoesCapa[equipeNum] || 15;
+                                    const posicaoRT = posicoesRT[equipeNum] || 15;
                                     
                                     const nomeEquipe = equipe 
                                         ? `${eq}- ${equipe.montador || ''} / ${equipe.ajudante || ''}`
@@ -389,11 +390,12 @@ export default function Comissao() {
                                     const equipeNum = eq.toString().padStart(2, '0');
                                     const equipe = nomesEquipes.find(e => e.numero === equipeNum);
                                     
-                                    const mediaCapa = 0;
-                                    const mediaRT = 0;
+                                    const data = medias[equipeNum];
+                                    const mediaCapa = data?.capa || 0;
+                                    const mediaRT = data?.rt || 0;
 
-                                    const comissaoMont = { valorCapa: 0, valorRT: 0 };
-                                    const comissaoAjud = { valorCapa: 0, valorRT: 0 };
+                                    const comissaoMont = calcularComissaoMontador(mediaCapa, mediaRT);
+                                    const comissaoAjud = calcularComissaoAjudante(mediaCapa, mediaRT);
                                     
                                     const premiaMontador = (comissaoMont.valorCapa + comissaoMont.valorRT) / 2;
                                     const premiaAjudante = (comissaoAjud.valorCapa + comissaoAjud.valorRT) / 2;
