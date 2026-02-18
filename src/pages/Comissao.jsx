@@ -265,7 +265,11 @@ export default function Comissao() {
         console.log('Total de folhas:', folhas.length);
         console.log('Período:', format(dataInicio, 'dd/MM/yyyy'), 'a', format(dataFim, 'dd/MM/yyyy'));
 
-        const folhasFiltradas = folhas.filter(f => f.turno === turnoAtivo);
+        const folhasFiltradas = folhas.filter(f => {
+            // Se o turno for null ou undefined, considera como 'dia'
+            const turnoFolha = f.turno || 'dia';
+            return turnoFolha === turnoAtivo;
+        });
         console.log('Folhas filtradas por turno:', folhasFiltradas.length);
         
         const producaoCapa = {};
