@@ -402,12 +402,6 @@ export default function Comissao() {
                     </div>
                     <div className="flex gap-2">
                         <Button 
-                            onClick={() => setMostrarProducaoMensal(true)} 
-                            className="bg-indigo-600 hover:bg-indigo-700"
-                        >
-                            Média de Produção Mensal
-                        </Button>
-                        <Button 
                             onClick={() => setTurnoAtivo('dia')} 
                             variant={turnoAtivo === 'dia' ? 'default' : 'outline'}
                         >
