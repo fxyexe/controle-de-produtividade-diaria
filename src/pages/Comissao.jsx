@@ -155,6 +155,64 @@ export default function Comissao() {
         },
     });
 
+    // Função auxiliar para calcular Capa e RT de uma folha
+    const calcularCapaRTFolha = (folha) => {
+        if (!folha || !folha.equipes || !folha.producao) return {};
+        
+        const capaPorEquipe = {};
+        const rtPorEquipe = {};
+        
+        // Tabelas de capa e RT
+        const tabelaCapa = {
+            '6': 4.92, '9': 3.28, '12': 2.46, '15': 1.97, '18': 1.64, '21': 1.41,
+            '25': 1.18, '28': 1.05, '30': 0.98, '35': 0.84
+        };
+        const tabelaRT = {
+            '6': 6.15, '9': 4.10, '12': 3.08, '15': 2.46, '18': 2.05, '21': 1.76,
+            '25': 1.48, '28': 1.32, '30': 1.23, '35': 1.05
+        };
+        
+        for (let eq = 1; eq <= 25; eq++) {
+            const equipeNum = eq.toString().padStart(2, '0');
+            const equipeKey = `equipe${equipeNum}`;
+            const equipeConfig = folha.equipes?.find(e => e.numero === equipeNum);
+            
+            if (!equipeConfig) continue;
+            
+            const espessura = equipeConfig.espessura_mm;
+            if (!espessura) continue;
+            
+            const fatorCapa = tabelaCapa[espessura] || 0;
+            const fatorRT = tabelaRT[espessura] || 0;
+            
+            let totalPecasCapa = 0;
+            let totalPecasRT = 0;
+            
+            folha.producao?.forEach(linha => {
+                const pecas = linha[equipeKey] || 0;
+                const hora = linha.hora;
+                
+                // Verificar se é período de retalho
+                const periodosRT = equipeConfig.periodos_retalho || [];
+                const ehRT = periodosRT.some(p => {
+                    if (!p.inicio || !p.fim) return false;
+                    return hora >= p.inicio && hora <= p.fim;
+                });
+                
+                if (ehRT) {
+                    totalPecasRT += pecas;
+                } else {
+                    totalPecasCapa += pecas;
+                }
+            });
+            
+            capaPorEquipe[equipeNum] = totalPecasCapa * fatorCapa;
+            rtPorEquipe[equipeNum] = totalPecasRT * fatorRT;
+        }
+        
+        return { capaPorEquipe, rtPorEquipe };
+    };
+
     // Calcular produção diária por equipe
     const calcularProducaoDiaria = () => {
         if (!folhas || folhas.length === 0) return { capa: {}, rt: {} };
@@ -181,20 +239,19 @@ export default function Comissao() {
                 const diaKey = format(dia, 'yyyy-MM-dd');
                 const folhaDia = folhasFiltradas.find(f => f.data === diaKey);
 
-                if (eq === 1) {
-                    console.log(`Dia ${diaKey} - Equipe 1:`);
-                    console.log('  Folha encontrada?', !!folhaDia);
-                    if (folhaDia) {
-                        console.log('  Status:', folhaDia.status);
-                        console.log('  Turno:', folhaDia.turno);
-                        console.log('  Tem totalM3Mesclado?', !!folhaDia.totalM3Mesclado);
-                        console.log('  totalM3Mesclado:', folhaDia.totalM3Mesclado);
+                if (folhaDia) {
+                    let capaValue, rtValue;
+                    
+                    // Tenta pegar do totalM3Mesclado
+                    if (folhaDia.totalM3Mesclado?.capaPorEquipe?.[equipeNum] !== undefined) {
+                        capaValue = folhaDia.totalM3Mesclado.capaPorEquipe[equipeNum];
+                        rtValue = folhaDia.totalM3Mesclado.rtPorEquipe[equipeNum];
+                    } else {
+                        // Calcula na hora
+                        const calculado = calcularCapaRTFolha(folhaDia);
+                        capaValue = calculado.capaPorEquipe?.[equipeNum];
+                        rtValue = calculado.rtPorEquipe?.[equipeNum];
                     }
-                }
-
-                if (folhaDia && folhaDia.totalM3Mesclado) {
-                    const capaValue = folhaDia.totalM3Mesclado.capaPorEquipe?.[equipeNum];
-                    const rtValue = folhaDia.totalM3Mesclado.rtPorEquipe?.[equipeNum];
                     
                     if (capaValue !== undefined) {
                         producaoCapa[equipeNum][diaKey] = capaValue;
