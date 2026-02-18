@@ -727,7 +727,7 @@ export default function AAAHome() {
                                                 if (itensColagem.length > 0) {
                                                     await base44.entities.FolhaColagem.create({
                                                         data: folhaAtual.data,
-                                                        turno: 'dia',
+                                                        turno: folhaAtual.turno || 'dia',
                                                         itens: itensColagem,
                                                         total_m3: totalM3,
                                                         folha_produtividade_id: folhaAtual.id
