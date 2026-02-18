@@ -181,18 +181,20 @@ export default function Comissao() {
                 const diaKey = format(dia, 'yyyy-MM-dd');
                 const folhaDia = folhasFiltradas.find(f => f.data === diaKey);
 
+                if (eq === 1) {
+                    console.log(`Dia ${diaKey} - Equipe 1:`);
+                    console.log('  Folha encontrada?', !!folhaDia);
+                    if (folhaDia) {
+                        console.log('  Status:', folhaDia.status);
+                        console.log('  Turno:', folhaDia.turno);
+                        console.log('  Tem totalM3Mesclado?', !!folhaDia.totalM3Mesclado);
+                        console.log('  totalM3Mesclado:', folhaDia.totalM3Mesclado);
+                    }
+                }
+
                 if (folhaDia && folhaDia.totalM3Mesclado) {
                     const capaValue = folhaDia.totalM3Mesclado.capaPorEquipe?.[equipeNum];
                     const rtValue = folhaDia.totalM3Mesclado.rtPorEquipe?.[equipeNum];
-                    
-                    if (diaKey === '2026-02-17' && eq === 1) {
-                        console.log('Dia 17/02, Equipe 1:');
-                        console.log('  Folha encontrada:', !!folhaDia);
-                        console.log('  Turno:', folhaDia?.turno);
-                        console.log('  totalM3Mesclado:', folhaDia?.totalM3Mesclado);
-                        console.log('  capaValue:', capaValue);
-                        console.log('  rtValue:', rtValue);
-                    }
                     
                     if (capaValue !== undefined) {
                         producaoCapa[equipeNum][diaKey] = capaValue;
