@@ -133,16 +133,18 @@ export default function Comissao() {
                 const dentroPerido = dataFolha >= dataInicio && dataFolha <= dataFim;
                 const finalizada = f.status === 'finalizada';
                 
-                if (f.data === '2026-02-17') {
-                    console.log('Folha do dia 17/02:');
+                if (f.data === '2026-02-18') {
+                    console.log('🔍 FOLHA DO DIA 18/02:');
                     console.log('  ID:', f.id);
                     console.log('  Status:', f.status);
                     console.log('  Turno:', f.turno);
                     console.log('  Dentro período?', dentroPerido);
                     console.log('  Finalizada?', finalizada);
                     console.log('  totalM3Mesclado:', f.totalM3Mesclado);
-                    console.log('  capaPorEquipe:', f.totalM3Mesclado?.capaPorEquipe);
-                    console.log('  rtPorEquipe:', f.totalM3Mesclado?.rtPorEquipe);
+                    console.log('  totalM3Mesclado.capaPorEquipe:', f.totalM3Mesclado?.capaPorEquipe);
+                    console.log('  totalM3Mesclado.rtPorEquipe:', f.totalM3Mesclado?.rtPorEquipe);
+                    console.log('  Tem producao?', !!f.producao);
+                    console.log('  Tem equipes?', !!f.equipes);
                 }
                 
                 return dentroPerido && finalizada;
