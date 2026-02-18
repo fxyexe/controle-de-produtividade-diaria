@@ -335,19 +335,19 @@ export default function Comissao() {
     // Calcular médias por equipe
     const calcularMedias = () => {
         const medias = {};
-        
+
         for (let eq = 1; eq <= 25; eq++) {
             const equipeNum = eq.toString().padStart(2, '0');
-            const valoresCapa = Object.values(producaoCapa[equipeNum] || {}).filter(v => v !== undefined);
-            const valoresRT = Object.values(producaoRT[equipeNum] || {}).filter(v => v !== undefined);
-            
+            const valoresCapa = Object.values(producaoCapa[equipeNum] || {}).filter(v => v !== undefined && v > 0);
+            const valoresRT = Object.values(producaoRT[equipeNum] || {}).filter(v => v !== undefined && v > 0);
+
             const mediaCapa = valoresCapa.length > 0 
                 ? valoresCapa.reduce((a, b) => a + b, 0) / valoresCapa.length 
                 : 0;
             const mediaRT = valoresRT.length > 0 
                 ? valoresRT.reduce((a, b) => a + b, 0) / valoresRT.length 
                 : 0;
-            
+
             if (mediaCapa !== 0 || mediaRT !== 0) {
                 medias[equipeNum] = {
                     capa: mediaCapa,
@@ -356,7 +356,7 @@ export default function Comissao() {
                 };
             }
         }
-        
+
         return medias;
     };
 
