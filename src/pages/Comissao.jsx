@@ -289,11 +289,24 @@ export default function Comissao() {
                     if (folhaDia.totalM3Mesclado?.capaPorEquipe?.[equipeNum] !== undefined) {
                         capaValue = folhaDia.totalM3Mesclado.capaPorEquipe[equipeNum];
                         rtValue = folhaDia.totalM3Mesclado.rtPorEquipe[equipeNum];
+                        
+                        if (diaKey === '2026-02-18' && eq === 1) {
+                            console.log('📊 Usando totalM3Mesclado para 18/02 - Equipe 1:');
+                            console.log('  capaValue:', capaValue);
+                            console.log('  rtValue:', rtValue);
+                        }
                     } else {
                         // Calcula na hora
                         const calculado = calcularCapaRTFolha(folhaDia);
                         capaValue = calculado.capaPorEquipe?.[equipeNum];
                         rtValue = calculado.rtPorEquipe?.[equipeNum];
+                        
+                        if (diaKey === '2026-02-18' && eq === 1) {
+                            console.log('🧮 Calculando na hora para 18/02 - Equipe 1:');
+                            console.log('  calculado:', calculado);
+                            console.log('  capaValue:', capaValue);
+                            console.log('  rtValue:', rtValue);
+                        }
                     }
                     
                     if (capaValue !== undefined) {
