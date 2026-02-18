@@ -155,60 +155,101 @@ export default function Comissao() {
         },
     });
 
-    // Função auxiliar para calcular Capa e RT de uma folha
+    // Função auxiliar para calcular Capa e RT de uma folha (mesmo método usado no AAAHome)
     const calcularCapaRTFolha = (folha) => {
-        if (!folha || !folha.equipes || !folha.producao) return {};
+        if (!folha || !folha.equipes || !folha.producao) return { capaPorEquipe: {}, rtPorEquipe: {} };
         
+        const equipesArray = folha.turno === 'noite' 
+            ? Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '0')).filter(eq => !['23', '24'].includes(eq))
+            : Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')).filter(eq => eq !== '13');
+        
+        const m3PorEquipe = {};
         const capaPorEquipe = {};
         const rtPorEquipe = {};
         
-        // Tabelas de capa e RT
-        const tabelaCapa = {
-            '6': 4.92, '9': 3.28, '12': 2.46, '15': 1.97, '18': 1.64, '21': 1.41,
-            '25': 1.18, '28': 1.05, '30': 0.98, '35': 0.84
-        };
-        const tabelaRT = {
-            '6': 6.15, '9': 4.10, '12': 3.08, '15': 2.46, '18': 2.05, '21': 1.76,
-            '25': 1.48, '28': 1.32, '30': 1.23, '35': 1.05
-        };
-        
-        for (let eq = 1; eq <= 25; eq++) {
-            const equipeNum = eq.toString().padStart(2, '0');
-            const equipeKey = `equipe${equipeNum}`;
-            const equipeConfig = folha.equipes?.find(e => e.numero === equipeNum);
+        equipesArray.forEach(eqNum => {
+            const config = folha.equipes?.find(e => e.numero === eqNum);
             
-            if (!equipeConfig) continue;
+            // Calcular M³
+            let totalM3Equipe = 0;
+            let materialAtual = config;
+            let pecasSegmento = 0;
             
-            const espessura = equipeConfig.espessura_mm;
-            if (!espessura) continue;
-            
-            const fatorCapa = tabelaCapa[espessura] || 0;
-            const fatorRT = tabelaRT[espessura] || 0;
-            
-            let totalPecasCapa = 0;
-            let totalPecasRT = 0;
-            
-            folha.producao?.forEach(linha => {
-                const pecas = linha[equipeKey] || 0;
-                const hora = linha.hora;
+            folha.producao.forEach((row) => {
+                const qtd = row[`equipe${eqNum}`] || 0;
                 
-                // Verificar se é período de retalho
-                const periodosRT = equipeConfig.periodos_retalho || [];
-                const ehRT = periodosRT.some(p => {
-                    if (!p.inicio || !p.fim) return false;
-                    return hora >= p.inicio && hora <= p.fim;
-                });
-                
-                if (ehRT) {
-                    totalPecasRT += pecas;
+                if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                    if (pecasSegmento > 0 && materialAtual?.espessura_mm && materialAtual?.largura_mm && materialAtual?.comprimento_mm) {
+                        const m3Segmento = pecasSegmento * (materialAtual.espessura_mm / 1000) * (materialAtual.largura_mm / 1000) * (materialAtual.comprimento_mm / 1000);
+                        totalM3Equipe += m3Segmento;
+                    }
+                    
+                    const mudanca = row.mudancasEquipes[eqNum];
+                    materialAtual = {
+                        espessura_mm: mudanca.espessura,
+                        largura_mm: parseInt(mudanca.dimensao.split('x')[1]) || 0,
+                        comprimento_mm: parseInt(mudanca.dimensao.split('x')[2]) || 0
+                    };
+                    pecasSegmento = qtd;
                 } else {
-                    totalPecasCapa += pecas;
+                    pecasSegmento += qtd;
                 }
             });
             
-            capaPorEquipe[equipeNum] = totalPecasCapa * fatorCapa;
-            rtPorEquipe[equipeNum] = totalPecasRT * fatorRT;
-        }
+            if (pecasSegmento > 0 && materialAtual?.espessura_mm && materialAtual?.largura_mm && materialAtual?.comprimento_mm) {
+                const m3Segmento = pecasSegmento * (materialAtual.espessura_mm / 1000) * (materialAtual.largura_mm / 1000) * (materialAtual.comprimento_mm / 1000);
+                totalM3Equipe += m3Segmento;
+            }
+            
+            m3PorEquipe[eqNum] = totalM3Equipe;
+            
+            // Calcular Capa e RT
+            const horasRT = (config?.periodos_retalho || []).reduce((total, periodo) => {
+                if (!periodo.inicio || !periodo.fim) return total;
+                const [hInicio, mInicio] = periodo.inicio.split(':').map(Number);
+                const [hFim, mFim] = periodo.fim.split(':').map(Number);
+                let minutosInicio = hInicio * 60 + mInicio;
+                let minutosFim = hFim * 60 + mFim;
+                if (minutosFim < minutosInicio) minutosFim += 24 * 60;
+                return total + ((minutosFim - minutosInicio) / 60);
+            }, 0);
+            
+            const horasCapa = 9 - horasRT;
+            
+            const TABELA_VALORES = {
+                '800': { rt: 15.1, capa: 22.1 },
+                '650': { rt: 14.1, capa: 21.1 },
+                '500': { rt: 13.1, capa: 19.1 },
+                '400': { rt: 12.1, capa: 18.1 },
+                '300': { rt: 11.1, capa: 17.1 },
+                '200': { rt: 10.1, capa: 15.1 },
+                '80': { rt: 9.1, capa: 10.1 }
+            };
+            
+            const resultados = {};
+            Object.keys(TABELA_VALORES).forEach(col => {
+                const valores = TABELA_VALORES[col];
+                const totalCalc = (horasRT * valores.rt) + (horasCapa * valores.capa);
+                resultados[col] = { resultado: totalCalc / 9, valores };
+            });
+            
+            let colunaMaisProxima = '800';
+            let menorDiferenca = Infinity;
+            Object.keys(resultados).forEach(col => {
+                const diff = Math.abs(totalM3Equipe - resultados[col].resultado);
+                if (diff < menorDiferenca) {
+                    menorDiferenca = diff;
+                    colunaMaisProxima = col;
+                }
+            });
+            
+            const res = resultados[colunaMaisProxima];
+            const capaFinal = totalM3Equipe - res.resultado + res.valores.capa;
+            const rtFinal = capaFinal - 7;
+
+            capaPorEquipe[eqNum] = capaFinal;
+            rtPorEquipe[eqNum] = rtFinal;
+        });
         
         return { capaPorEquipe, rtPorEquipe };
     };
