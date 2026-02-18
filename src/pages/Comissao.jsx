@@ -629,6 +629,127 @@ export default function Comissao() {
                         </tbody>
                     </table>
                 </div>
+
+                {/* Tabelas de Produção Diária por Equipe */}
+                <div className="bg-white rounded-lg shadow-lg p-6 mb-6 page-break">
+                    <div className="flex items-center justify-center mb-4 pb-4 border-b-2 border-slate-800">
+                        <div className="text-center flex-1">
+                            <h2 className="text-xl font-bold print-title">Produção Diária - Capinha</h2>
+                            <p className="text-sm text-slate-600">Período: {format(dataInicio, 'dd/MM')} a {format(dataFim, 'dd/MM')}</p>
+                        </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-xs">
+                            <thead>
+                                <tr className="bg-slate-200">
+                                    <th className="border border-slate-400 p-1 sticky left-0 bg-slate-200 z-10">Equipe</th>
+                                    {eachDayOfInterval({ start: dataInicio, end: dataFim }).map(dia => (
+                                        <th key={dia.toISOString()} className="border border-slate-400 p-1 min-w-[50px]">
+                                            {getDate(dia)}
+                                        </th>
+                                    ))}
+                                    <th className="border border-slate-400 p-1 bg-slate-800 text-white font-bold">Média</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {Array.from({ length: 25 }, (_, i) => i + 1).map(eq => {
+                                    const equipeNum = eq.toString().padStart(2, '0');
+                                    const valores = producaoCapa[equipeNum] || {};
+                                    const valoresArray = Object.values(valores).filter(v => v !== undefined);
+                                    const media = valoresArray.length > 0 
+                                        ? valoresArray.reduce((a, b) => a + b, 0) / valoresArray.length 
+                                        : 0;
+
+                                    return (
+                                        <tr key={eq}>
+                                            <td className="border border-slate-400 p-1 font-bold sticky left-0 bg-white z-10">
+                                                Equipe {eq}
+                                            </td>
+                                            {eachDayOfInterval({ start: dataInicio, end: dataFim }).map(dia => {
+                                                const diaKey = format(dia, 'yyyy-MM-dd');
+                                                const valor = valores[diaKey];
+                                                const bgColor = valor > 0 
+                                                    ? valor >= 30 ? 'bg-green-200' 
+                                                    : valor >= 25 ? 'bg-blue-200'
+                                                    : valor >= 20 ? 'bg-orange-200'
+                                                    : 'bg-red-100'
+                                                    : '';
+                                                return (
+                                                    <td key={dia.toISOString()} className={`border border-slate-300 p-1 text-center ${bgColor}`}>
+                                                        {valor > 0 ? valor.toFixed(2) : ''}
+                                                    </td>
+                                                );
+                                            })}
+                                            <td className="border border-slate-400 p-1 text-center font-bold bg-slate-100">
+                                                {media > 0 ? media.toFixed(3) : '0,000'}
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div className="bg-white rounded-lg shadow-lg p-6 mb-6 page-break">
+                    <div className="flex items-center justify-center mb-4 pb-4 border-b-2 border-slate-800">
+                        <div className="text-center flex-1">
+                            <h2 className="text-xl font-bold print-title">Produção Diária - Retalho</h2>
+                            <p className="text-sm text-slate-600">Período: {format(dataInicio, 'dd/MM')} a {format(dataFim, 'dd/MM')}</p>
+                        </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-xs">
+                            <thead>
+                                <tr className="bg-slate-200">
+                                    <th className="border border-slate-400 p-1 sticky left-0 bg-slate-200 z-10">Equipe</th>
+                                    {eachDayOfInterval({ start: dataInicio, end: dataFim }).map(dia => (
+                                        <th key={dia.toISOString()} className="border border-slate-400 p-1 min-w-[50px]">
+                                            {getDate(dia)}
+                                        </th>
+                                    ))}
+                                    <th className="border border-slate-400 p-1 bg-slate-800 text-white font-bold">Média</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {Array.from({ length: 25 }, (_, i) => i + 1).map(eq => {
+                                    const equipeNum = eq.toString().padStart(2, '0');
+                                    const valores = producaoRT[equipeNum] || {};
+                                    const valoresArray = Object.values(valores).filter(v => v !== undefined);
+                                    const media = valoresArray.length > 0 
+                                        ? valoresArray.reduce((a, b) => a + b, 0) / valoresArray.length 
+                                        : 0;
+
+                                    return (
+                                        <tr key={eq}>
+                                            <td className="border border-slate-400 p-1 font-bold sticky left-0 bg-white z-10">
+                                                Equipe {eq}
+                                            </td>
+                                            {eachDayOfInterval({ start: dataInicio, end: dataFim }).map(dia => {
+                                                const diaKey = format(dia, 'yyyy-MM-dd');
+                                                const valor = valores[diaKey];
+                                                const bgColor = valor > 0 
+                                                    ? valor >= 25 ? 'bg-green-200' 
+                                                    : valor >= 20 ? 'bg-blue-200'
+                                                    : valor >= 15 ? 'bg-orange-200'
+                                                    : 'bg-red-100'
+                                                    : '';
+                                                return (
+                                                    <td key={dia.toISOString()} className={`border border-slate-300 p-1 text-center ${bgColor}`}>
+                                                        {valor > 0 ? valor.toFixed(2) : ''}
+                                                    </td>
+                                                );
+                                            })}
+                                            <td className="border border-slate-400 p-1 text-center font-bold bg-slate-100">
+                                                {media > 0 ? media.toFixed(3) : '0,000'}
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
             {/* Modal de Produção Mensal */}
