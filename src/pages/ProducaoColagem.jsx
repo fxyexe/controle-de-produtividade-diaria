@@ -36,91 +36,53 @@ export default function ProducaoColagem() {
     return (
         <VerificarAcesso setor="colagem">
             <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-6">
-            {/* Header */}
-            <div className="bg-zinc-900/90 backdrop-blur-sm border-b border-zinc-800 sticky top-0 z-10 print:hidden shadow-sm">
-                <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <Link to={createPageUrl('Produtividade')}>
-                            <Button variant="ghost" size="icon" className="hover:bg-slate-100">
-                                <ArrowLeft className="w-5 h-5" />
+                <div className="max-w-2xl w-full">
+                    <div className="bg-white rounded-2xl shadow-xl p-12 text-center">
+                        <div className="w-24 h-24 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <FileText className="w-12 h-12 text-blue-600" />
+                        </div>
+                        
+                        <h1 className="text-4xl font-bold text-slate-800 mb-4">
+                            Controle de Cola
+                        </h1>
+                        
+                        <div className="inline-block bg-blue-100 text-blue-800 text-sm font-semibold px-4 py-2 rounded-full mb-6">
+                            Em Desenvolvimento
+                        </div>
+                        
+                        <p className="text-lg text-slate-600 mb-6 leading-relaxed">
+                            Estamos trabalhando para trazer esta funcionalidade até você. 
+                            Em breve você poderá realizar o controle completo de cola diretamente por aqui.
+                        </p>
+                        
+                        <div className="bg-slate-50 rounded-xl p-6 text-left">
+                            <h3 className="font-semibold text-slate-800 mb-3 flex items-center gap-2">
+                                <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
+                                Funcionalidades Planejadas
+                            </h3>
+                            <ul className="space-y-2 text-slate-600">
+                                <li className="flex items-start gap-2">
+                                    <span className="text-blue-600 mt-1">•</span>
+                                    <span>Registro de uso de cola por equipe e turno</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <span className="text-blue-600 mt-1">•</span>
+                                    <span>Controle de estoque de materiais de colagem</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <span className="text-blue-600 mt-1">•</span>
+                                    <span>Relatórios de consumo e produtividade</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <Link to={createPageUrl('AAAHome')}>
+                            <Button className="mt-8 bg-blue-600 hover:bg-blue-700 text-white px-8 py-6 text-lg">
+                                <ArrowLeft className="w-5 h-5 mr-2" />
+                                Voltar para Controle de Produção
                             </Button>
                         </Link>
-                        <div>
-                            <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-                                <div className="w-8 h-8 bg-gradient-to-br from-green-600 to-green-700 rounded-lg flex items-center justify-center">
-                                    <FileText className="w-4 h-4 text-white" />
-                                </div>
-                                Produção da Colagem
-                            </h1>
-                            <p className="text-sm text-zinc-400 mt-1">
-                                {folhas.length} folha(s) de colagem
-                            </p>
-                        </div>
                     </div>
-                </div>
-            </div>
-
-            {/* Busca */}
-            <div className="max-w-7xl mx-auto px-4 py-4 print:hidden">
-                <div className="relative max-w-md">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <Input
-                        placeholder="Buscar por data (dd/mm/aaaa)..."
-                        value={busca}
-                        onChange={(e) => setBusca(e.target.value)}
-                        className="pl-10"
-                    />
-                </div>
-            </div>
-
-            {/* Lista de folhas */}
-            <PullToRefresh onRefresh={handleRefresh}>
-                <div className="max-w-7xl mx-auto px-4 pb-8 print:hidden">
-                    {isLoading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="w-8 h-8 animate-spin text-white" />
-                    </div>
-                ) : folhasFiltradas.length === 0 ? (
-                    <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-12 text-center">
-                        <div className="w-16 h-16 bg-zinc-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <FileText className="w-8 h-8 text-zinc-400" />
-                        </div>
-                        <h2 className="text-lg font-semibold text-white mb-2">
-                            Nenhuma folha encontrada
-                        </h2>
-                        <p className="text-zinc-400">
-                            {busca ? 'Tente outro termo de busca' : 'Ainda não há folhas de colagem'}
-                        </p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {folhasFiltradas.map(folha => (
-                            <Card 
-                                key={folha.id} 
-                                className="hover:shadow-lg transition-all duration-200 cursor-pointer border-slate-200 hover:border-green-300 hover:scale-[1.02]"
-                                onClick={() => setFolhaSelecionada(folha)}
-                            >
-                                <CardContent className="p-5">
-                                    <div className="flex items-start justify-between">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center">
-                                                <Calendar className="w-6 h-6 text-green-600" />
-                                            </div>
-                                            <div>
-                                                <p className="font-bold text-slate-800 text-lg">
-                                                    {format(parseISO(folha.data), "dd/MM/yyyy", { locale: ptBR })}
-                                                </p>
-                                                <p className="text-sm text-slate-500 capitalize">
-                                                    Turno: {folha.turno}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <Button variant="ghost" size="icon" className="text-green-600 hover:bg-green-50">
-                                            <Eye className="w-4 h-4" />
-                                        </Button>
-                                    </div>
-                                    
-                                    <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
                                         <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-3 border border-slate-200">
                                             <p className="text-xs text-slate-500 mb-1">Itens</p>
                                             <p className="font-bold text-blue-600 text-lg">
