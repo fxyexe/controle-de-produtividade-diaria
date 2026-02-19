@@ -96,12 +96,6 @@ export default function TabelaProdutividade({
         const config = getEquipeConfig(equipeNum);
         let totalM3 = 0;
         
-        // Log para debug
-        if (equipeNum === '15') {
-            console.log('🔍 Equipe 15 - Config:', config);
-            console.log('🔍 Equipe 15 - equipes array:', equipes);
-        }
-        
         // Detectar segmentos de material baseado nas mudanças
         let materialAtual = config;
         let pecasSegmento = 0;
@@ -130,27 +124,10 @@ export default function TabelaProdutividade({
             }
         });
         
-        // Log para debug - antes do cálculo final
-        if (equipeNum === '15') {
-            console.log('🔍 Equipe 15 - pecasSegmento:', pecasSegmento);
-            console.log('🔍 Equipe 15 - materialAtual:', materialAtual);
-            console.log('🔍 Equipe 15 - checks:', {
-                temPecas: pecasSegmento > 0,
-                temEspessura: !!materialAtual.espessura_mm,
-                temLargura: !!materialAtual.largura_mm,
-                temComprimento: !!materialAtual.comprimento_mm
-            });
-        }
-        
         // Calcular segmento final
         if (pecasSegmento > 0 && materialAtual.espessura_mm && materialAtual.largura_mm && materialAtual.comprimento_mm) {
             const m3Segmento = pecasSegmento * (materialAtual.espessura_mm / 1000) * (materialAtual.largura_mm / 1000) * (materialAtual.comprimento_mm / 1000);
             totalM3 += m3Segmento;
-            
-            if (equipeNum === '15') {
-                console.log('🔍 Equipe 15 - m3Segmento:', m3Segmento);
-                console.log('🔍 Equipe 15 - totalM3 final:', totalM3);
-            }
         }
         
         return totalM3;
