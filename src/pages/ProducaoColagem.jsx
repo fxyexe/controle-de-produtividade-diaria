@@ -56,79 +56,7 @@ export default function ProducaoColagem() {
                             </Button>
                         </Link>
                     </div>
-                                        <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-3 border border-slate-200">
-                                            <p className="text-xs text-slate-500 mb-1">Itens</p>
-                                            <p className="font-bold text-blue-600 text-lg">
-                                                {folha.itens?.length || 0}
-                                            </p>
-                                        </div>
-                                        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-                                            <p className="text-xs text-slate-500 mb-1">Total M³</p>
-                                            <p className="font-bold text-green-600 text-lg">
-                                                {folha.total_m3?.toFixed(3) || '0.000'}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
-                )}
                 </div>
-            </PullToRefresh>
-
-            {/* Modal de visualização */}
-            <Dialog open={!!folhaSelecionada} onOpenChange={() => setFolhaSelecionada(null)}>
-                <DialogContent className="max-w-[95vw] max-h-[90vh] overflow-y-auto">
-                    <DialogHeader className="print:hidden">
-                        <DialogTitle className="flex items-center justify-between">
-                            <span>
-                                Folha de Colagem - {folhaSelecionada && format(parseISO(folhaSelecionada.data), "dd/MM/yyyy")}
-                            </span>
-                            <div className="flex gap-2">
-                                <Button onClick={() => window.print()} variant="outline" size="sm">
-                                    <Printer className="w-4 h-4 mr-2" />
-                                    Imprimir
-                                </Button>
-                                <Button onClick={gerarPDF} variant="outline" size="sm">
-                                    <FileText className="w-4 h-4 mr-2" />
-                                    Gerar PDF
-                                </Button>
-                                {user?.role === 'admin' && (
-                                    <Button 
-                                        onClick={() => {
-                                            if (confirm('ATENÇÃO: Excluir esta folha de colagem permanentemente? Esta ação não pode ser desfeita!')) {
-                                                excluirMutation.mutate(folhaSelecionada.id);
-                                            }
-                                        }}
-                                        variant="outline" 
-                                        size="sm"
-                                        className="border-red-300 text-red-700 hover:bg-red-50"
-                                        disabled={excluirMutation.isPending}
-                                    >
-                                        {excluirMutation.isPending ? (
-                                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                        ) : (
-                                            <Trash2 className="w-4 h-4 mr-2" />
-                                        )}
-                                        Excluir
-                                    </Button>
-                                )}
-                            </div>
-                        </DialogTitle>
-                    </DialogHeader>
-                    
-                    {folhaSelecionada && <FolhaColagemView folha={folhaSelecionada} />}
-                </DialogContent>
-            </Dialog>
-
-            <style>{`
-                @media print {
-                    @page { size: A4 portrait; margin: 10mm; }
-                    .print\\:hidden { display: none !important; }
-                    body { background: white; }
-                }
-            `}</style>
             </div>
         </VerificarAcesso>
     );
