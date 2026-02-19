@@ -1,35 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import React from 'react';
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { 
-    ArrowLeft, 
-    Search, 
-    Loader2, 
-    Eye,
-    Printer,
-    FileText,
-    Calendar,
-    Trash2
-} from "lucide-react";
+import { ArrowLeft, Loader2, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { format, parseISO } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
-import { Card, CardContent } from "@/components/ui/card";
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-import { toast } from "sonner";
-
-import FolhaColagemView from "@/components/colagem/FolhaColagemView";
-import PullToRefresh from "@/components/PullToRefresh";
 import VerificarAcesso from "@/components/VerificarAcesso";
 
 export default function ProducaoColagem() {
