@@ -313,14 +313,14 @@ export default function AAAHome() {
             }
         });
 
-        // Detectar mudanças de material
+        // Detectar mudanças de material (dimensão + produto)
         equipesArray.forEach(eq => {
             const historico = historicoMaterialPorEquipe[eq];
 
-            // Agrupar por dimensão para detectar mudanças
+            // Agrupar por dimensão E produto para detectar mudanças
             let materialAnterior = null;
             historico.forEach(registro => {
-                const materialAtual = `${registro.espessura}x${registro.dimensao}`;
+                const materialAtual = `${registro.espessura}x${registro.dimensao}|${registro.qualidade || ''}|${registro.contrato || ''}`;
 
                 if (materialAnterior && materialAnterior !== materialAtual) {
                     // Mudança detectada!
