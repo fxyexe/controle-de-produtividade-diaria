@@ -33,75 +33,9 @@ import PullToRefresh from "@/components/PullToRefresh";
 import VerificarAcesso from "@/components/VerificarAcesso";
 
 export default function ProducaoColagem() {
-    const [busca, setBusca] = useState('');
-    const [folhaSelecionada, setFolhaSelecionada] = useState(null);
-    const [user, setUser] = useState(null);
-    const queryClient = useQueryClient();
-
-    useEffect(() => {
-        base44.auth.me().then(setUser).catch(() => setUser(null));
-    }, []);
-
-    const { data: folhas = [], isLoading, refetch } = useQuery({
-        queryKey: ['folhas-colagem'],
-        queryFn: () => base44.entities.FolhaColagem.list('-data', 100)
-    });
-
-    const handleRefresh = async () => {
-        await refetch();
-    };
-
-    const excluirMutation = useMutation({
-        mutationFn: async (id) => {
-            await base44.entities.FolhaColagem.delete(id);
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries(['folhas-colagem']);
-            setFolhaSelecionada(null);
-            toast.success('Folha de colagem excluída!');
-        }
-    });
-
-    const folhasFiltradas = folhas.filter(folha => {
-        if (!busca) return true;
-        const dataFormatada = format(parseISO(folha.data), 'dd/MM/yyyy');
-        return dataFormatada.includes(busca);
-    });
-
-    const gerarPDF = async () => {
-        const elemento = document.getElementById('folha-colagem-print');
-        if (!elemento) return;
-        
-        toast.loading('Gerando PDF...');
-        
-        await new Promise(resolve => setTimeout(resolve, 100));
-        
-        const canvas = await html2canvas(elemento, {
-            scale: 2,
-            useCORS: true,
-            logging: false
-        });
-        
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-        
-        const imgWidth = pdfWidth - 20;
-        const imgHeight = (canvas.height * imgWidth) / canvas.width;
-        
-        pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
-        
-        const nomeArquivo = `colagem_${format(parseISO(folhaSelecionada.data), 'dd-MM-yyyy')}.pdf`;
-        pdf.save(nomeArquivo);
-        
-        toast.dismiss();
-        toast.success('PDF gerado com sucesso!');
-    };
-
     return (
         <VerificarAcesso setor="colagem">
-            <div className="min-h-screen bg-slate-50">
+            <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-6">
             {/* Header */}
             <div className="bg-zinc-900/90 backdrop-blur-sm border-b border-zinc-800 sticky top-0 z-10 print:hidden shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
