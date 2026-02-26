@@ -573,13 +573,13 @@ export default function TabelaProdutividade({
                     </tr>
 
                     <tr className="bg-amber-50">
-                        <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs" colspan="2">
+                        <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs" colSpan="2">
                             PRODUTO
                         </th>
                         {EQUIPES.map(eq => {
                             const config = getEquipeConfig(eq);
                             return (
-                                <th key={eq} colspan="2" className="border border-slate-300 px-1 py-1 text-center min-w-[140px]">
+                                <th key={eq} colSpan="2" className="border border-slate-300 px-1 py-1 text-center min-w-[140px]">
                                     {readOnly ? (
                                         <div className="text-[10px] text-slate-600">
                                             {config.qualidade && <div>{config.qualidade}</div>}
@@ -649,11 +649,11 @@ export default function TabelaProdutividade({
                     </tr>
                     
                     <tr className="bg-slate-100">
-                        <th className="border border-slate-300 px-2 py-2 text-left font-semibold text-slate-700 min-w-[60px]" colspan="2">
+                        <th className="border border-slate-300 px-2 py-2 text-left font-semibold text-slate-700 min-w-[60px]" colSpan="2">
                             HORA
                         </th>
                         {EQUIPES.map(eq => (
-                            <th key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center font-semibold text-slate-700 min-w-[100px]">
+                            <th key={eq} colSpan="2" className="border border-slate-300 px-1 py-2 text-center font-semibold text-slate-700 min-w-[100px]">
                                 <div className="text-xs text-slate-500">Equipe</div>
                                 <div>{eq}</div>
                             </th>
@@ -670,14 +670,14 @@ export default function TabelaProdutividade({
                             return (
                                 <React.Fragment key={hora}>
                                     {mudancasEquipes && Object.keys(mudancasEquipes).length > 0 && (
-                                        <tr className="bg-gradient-to-r from-orange-100 to-amber-100">
-                                            <td colspan="2" className="border border-orange-300 px-2 py-2 font-bold text-orange-800 text-xs text-center">
-                                                📐 MATERIAL
-                                            </td>
-                                            {EQUIPES.map(eq => {
-                                                const mudanca = mudancasEquipes[eq];
-                                                return (
-                                                    <td key={eq} colspan="2" className="border border-orange-300 px-1 py-2 text-center">
+                                       <tr className="bg-gradient-to-r from-orange-100 to-amber-100">
+                                           <td colSpan="2" className="border border-orange-300 px-2 py-2 font-bold text-orange-800 text-xs text-center">
+                                               📐 MATERIAL
+                                           </td>
+                                           {EQUIPES.map(eq => {
+                                               const mudanca = mudancasEquipes[eq];
+                                               return (
+                                                   <td key={eq} colSpan="2" className="border border-orange-300 px-1 py-2 text-center">
                                                         {mudanca ? (
                                                             <div className="text-xs">
                                                                 <div className="font-bold text-orange-800">{mudanca.dimensao}</div>
@@ -697,7 +697,7 @@ export default function TabelaProdutividade({
                                         </tr>
                                     )}
                                 <tr className="hover:bg-slate-50 transition-colors">
-                                    <td colspan="2" className="border border-slate-300 px-2 py-1 font-medium text-slate-700 bg-slate-50">
+                                    <td colSpan="2" className="border border-slate-300 px-2 py-1 font-medium text-slate-700 bg-slate-50">
                                         <div className="flex items-center justify-between gap-2">
                                             <span>{hora}</span>
                                             {!readOnly && (
@@ -752,10 +752,10 @@ export default function TabelaProdutividade({
                                         </div>
                                     </td>
                                     {EQUIPES.map(eq => {
-                                        const equipeKey = `equipe${eq}`;
-                                        const value = producao[horaIdx]?.[equipeKey];
-                                        return (
-                                            <td key={eq} colspan="2" className="border border-slate-300 p-0">
+                                       const equipeKey = `equipe${eq}`;
+                                       const value = producao[horaIdx]?.[equipeKey];
+                                       return (
+                                           <td key={eq} colSpan="2" className="border border-slate-300 p-0">
                                                 <Input
                                                     type="number"
                                                     value={value ?? ''}
@@ -779,9 +779,9 @@ export default function TabelaProdutividade({
                     })}
                     
                     <tr className="bg-slate-200 font-bold">
-                        <td colspan="2" className="border border-slate-300 px-2 py-2 text-slate-800">TOTAL:</td>
+                        <td colSpan="2" className="border border-slate-300 px-2 py-2 text-slate-800">TOTAL:</td>
                         {EQUIPES.map(eq => (
-                            <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-slate-800">
+                            <td key={eq} colSpan="2" className="border border-slate-300 px-1 py-2 text-center text-slate-800">
                                 {calcularTotalEquipe(`equipe${eq}`)}
                             </td>
                         ))}
@@ -791,9 +791,9 @@ export default function TabelaProdutividade({
                     </tr>
                     
                     <tr className="bg-green-100 font-bold">
-                        <td colspan="2" className="border border-slate-300 px-2 py-2 text-green-800">TOTAL M³:</td>
+                        <td colSpan="2" className="border border-slate-300 px-2 py-2 text-green-800">TOTAL M³:</td>
                         {EQUIPES.map(eq => (
-                            <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-green-800 text-xs">
+                            <td key={eq} colSpan="2" className="border border-slate-300 px-1 py-2 text-center text-green-800 text-xs">
                                 {totalM3Fixo ? (totalM3Fixo.porEquipe?.[eq]?.toFixed(3) || '0.000') : calcularM3Equipe(eq).toFixed(3)}
                             </td>
                         ))}
@@ -803,11 +803,11 @@ export default function TabelaProdutividade({
                     </tr>
 
                     <tr className="bg-blue-100 font-bold">
-                        <td colspan="2" className="border border-slate-300 px-2 py-2 text-blue-800">Capa:</td>
+                        <td colSpan="2" className="border border-slate-300 px-2 py-2 text-blue-800">Capa:</td>
                         {EQUIPES.map(eq => {
                             const resultado = calcularCapaRTPorEquipe(eq);
                             return (
-                                <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-blue-800 text-xs">
+                                <td key={eq} colSpan="2" className="border border-slate-300 px-1 py-2 text-center text-blue-800 text-xs">
                                     {resultado.capa.toFixed(2)}
                                 </td>
                             );
@@ -818,11 +818,11 @@ export default function TabelaProdutividade({
                     </tr>
 
                     <tr className="bg-purple-100 font-bold">
-                        <td colspan="2" className="border border-slate-300 px-2 py-2 text-purple-800">RT:</td>
+                        <td colSpan="2" className="border border-slate-300 px-2 py-2 text-purple-800">RT:</td>
                         {EQUIPES.map(eq => {
                             const resultado = calcularCapaRTPorEquipe(eq);
                             return (
-                                <td key={eq} colspan="2" className="border border-slate-300 px-1 py-2 text-center text-purple-800 text-xs">
+                                <td key={eq} colSpan="2" className="border border-slate-300 px-1 py-2 text-center text-purple-800 text-xs">
                                     {resultado.rt.toFixed(2)}
                                 </td>
                             );
