@@ -193,20 +193,20 @@ export default function ContasReceber() {
                 </div>
             </div>
 
-            {/* Nome do cliente selecionado */}
-            {clienteSelecionado && (
+            {/* P.O. selecionado */}
+            {poSelecionado && (
                 <div className="bg-blue-700 text-white text-center py-1 font-bold text-sm tracking-widest">
-                    {clienteSelecionado.toUpperCase()}
+                    P.O.: {poSelecionado.toUpperCase()}
                 </div>
             )}
 
-            {/* Lista de clientes rápida (se não selecionado) */}
-            {!clienteSelecionado && clientes.length > 0 && (
+            {/* Lista de P.O. rápida (se não selecionado) */}
+            {!poSelecionado && pos.length > 0 && (
                 <div className="bg-white border-b border-gray-300 px-3 py-1 flex flex-wrap gap-1">
-                    {clientes.filter(c => !buscaCliente || c.toLowerCase().includes(buscaCliente.toLowerCase())).map(c => (
-                        <button key={c} onClick={() => { setClienteSelecionado(c); setBuscaCliente(c); }}
+                    {pos.filter(p => !buscaPO || p.toLowerCase().includes(buscaPO.toLowerCase())).map(p => (
+                        <button key={p} onClick={() => { setPoSelecionado(p); setBuscaPO(p); }}
                             className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded hover:bg-blue-200 text-xs font-medium border border-blue-200">
-                            {c}
+                            {p}
                         </button>
                     ))}
                 </div>
