@@ -10,6 +10,27 @@ export default function VerificarAcesso({ setor, children }) {
     useEffect(() => {
         const verificar = async () => {
             try {
+                // Verificar login via localStorage (sistema próprio)
+                const usuarioLogado = localStorage.getItem('usuarioLogado');
+                if (usuarioLogado) {
+                    const userData = JSON.parse(usuarioLogado);
+                    setUser({ ...userData, role: userData.tipo === 'admin' ? 'admin' : 'user' });
+                    if (userData.tipo === 'admin') {
+                        setLoading(false);
+                        return;
+                    }
+                    // Verificar setores permitidos do localStorage
+                    const setoresPermitidos = userData.setores_permitidos || [];
+                    if (!setor || setoresPermitidos.includes(setor)) {
+                        setPermissao({ setores_liberados: setoresPermitidos });
+                    } else {
+                        setPermissao(null);
+                    }
+                    setLoading(false);
+                    return;
+                }
+
+                // Fallback: verificar autenticação base44
                 const userData = await base44.auth.me();
                 setUser(userData);
 
@@ -19,7 +40,6 @@ export default function VerificarAcesso({ setor, children }) {
                 }
 
                 const permissoes = await base44.entities.PermissaoUsuario.filter({ email: userData.email });
-                
                 if (permissoes.length > 0) {
                     setPermissao(permissoes[0]);
                 } else {
@@ -32,7 +52,7 @@ export default function VerificarAcesso({ setor, children }) {
         };
 
         verificar();
-    }, []);
+    }, [setor]);
 
     if (loading) {
         return (
