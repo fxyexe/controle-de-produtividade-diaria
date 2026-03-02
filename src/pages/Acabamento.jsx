@@ -39,6 +39,7 @@ export default function Acabamento() {
     const [qtdEtiquetas, setQtdEtiquetas] = useState(1);
     const [materialParaImprimir, setMaterialParaImprimir] = useState(null);
 
+    const navigate = useNavigate();
     const set = (field, value) => setForm(prev => ({ ...prev, [field]: value }));
 
     // Carregar lista ao montar
