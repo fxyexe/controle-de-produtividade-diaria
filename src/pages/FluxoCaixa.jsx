@@ -137,27 +137,44 @@ export default function FluxoCaixa() {
     });
     const resumoDiario = Object.values(resumoMap);
 
-    // Resumo por forma de pagamento
-    const formaPagMap = {};
-    doDia.forEach(i => {
-        const key = i.forma_pagamento || 'A VISTA';
-        if (!formaPagMap[key]) formaPagMap[key] = { forma: key, entradas: 0, saidas: 0 };
-        if (i.tipo === 'ENTRADA') formaPagMap[key].entradas += Number(i.valor) || 0;
-        else formaPagMap[key].saidas += Number(i.valor) || 0;
-    });
-    const formasPag = Object.values(formaPagMap);
-
     // Dados gráfico
     const chartData = resumoDiario.map(r => ({
         name: r.descricao.length > 12 ? r.descricao.substring(0, 12) + '...' : r.descricao,
         Valor: r.valor
     }));
 
-    const chartForma = formasPag.map(f => ({
-        name: f.forma,
-        Entradas: f.entradas,
-        Saídas: f.saidas
-    }));
+    // Análises automáticas do dia (acabamento)
+    const totalChapasDia = materiaisDoDia.reduce((a, m) => a + (Number(m.chapas) || 0), 0);
+    const totalPesoDia = materiaisDoDia.reduce((a, m) => a + (Number(m.peso_kg) || 0), 0);
+    const qualidadesMap = {};
+    materiaisDoDia.forEach(m => {
+        const q = m.qualidade || '1 qualidade';
+        if (!qualidadesMap[q]) qualidadesMap[q] = { qualidade: q, chapas: 0, m3: 0 };
+        qualidadesMap[q].chapas += Number(m.chapas) || 0;
+        qualidadesMap[q].m3 += Number(m.m3_pacote) || 0;
+    });
+    const resumoQualidade = Object.values(qualidadesMap);
+    const turnosMap = {};
+    materiaisDoDia.forEach(m => {
+        const t = m.turno || 'TURNO A';
+        if (!turnosMap[t]) turnosMap[t] = { turno: t, chapas: 0, m3: 0 };
+        turnosMap[t].chapas += Number(m.chapas) || 0;
+        turnosMap[t].m3 += Number(m.m3_pacote) || 0;
+    });
+    const resumoTurnos = Object.values(turnosMap);
+
+    // Análises geradas automaticamente como "lançamentos" para o Resumo Diário
+    const analisesAutomaticas = [
+        ...(totalChapasDia > 0 ? [{ descricao: `📦 Total chapas finalizadas`, detalhe: `${totalChapasDia} un`, tipo: 'INFO' }] : []),
+        ...(totalM3Dia > 0 ? [{ descricao: `📐 Volume total produzido`, detalhe: `${totalM3Dia.toFixed(3)} m³`, tipo: 'INFO' }] : []),
+        ...(totalPesoDia > 0 ? [{ descricao: `⚖️ Peso total (Kg)`, detalhe: `${totalPesoDia.toLocaleString('pt-BR', {minimumFractionDigits:2})} kg`, tipo: 'INFO' }] : []),
+        ...resumoQualidade.map(q => ({ descricao: `🏷️ ${q.qualidade}`, detalhe: `${q.chapas} ch / ${q.m3.toFixed(3)} m³`, tipo: 'QUALIDADE' })),
+        ...resumoTurnos.map(t => ({ descricao: `🕐 ${t.turno}`, detalhe: `${t.chapas} ch / ${t.m3.toFixed(3)} m³`, tipo: 'TURNO' })),
+        ...(materiaisDoDia.length > 0 ? [{ descricao: `📋 Pacotes registrados`, detalhe: `${materiaisDoDia.length} pacote(s)`, tipo: 'INFO' }] : []),
+        ...(totalEntradas > 0 ? [{ descricao: `💰 Entradas financeiras`, detalhe: `R$ ${fmt(totalEntradas)}`, tipo: 'FINANCEIRO' }] : []),
+        ...(totalSaidas > 0 ? [{ descricao: `💸 Saídas financeiras`, detalhe: `R$ ${fmt(totalSaidas)}`, tipo: 'FINANCEIRO' }] : []),
+        ...(geral !== 0 ? [{ descricao: `📊 Saldo do dia`, detalhe: `R$ ${fmt(geral)}`, tipo: geral >= 0 ? 'POSITIVO' : 'NEGATIVO' }] : []),
+    ];
 
     return (
         <div className="min-h-screen bg-gray-300 flex flex-col text-xs select-none">
