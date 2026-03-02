@@ -35,6 +35,18 @@ export default function SaidaEstoque() {
                 setStatus('erro');
                 setMensagem(`Código "${codigo}" não encontrado no estoque.`);
             } else {
+                // Registrar saída antes de deletar
+                await base44.entities.SaidaEstoque.create({
+                    material: material.material,
+                    chapas: material.chapas,
+                    m3_pacote: material.m3_pacote,
+                    peso_kg: material.peso_kg,
+                    po: material.po,
+                    lote: material.lote,
+                    qualidade: material.qualidade,
+                    turno: material.turno,
+                    codigo_barras: material.codigo_barras,
+                });
                 await base44.entities.MaterialEstoque.delete(material.id);
                 setUltimoMaterial(material);
                 setStatus('ok');
