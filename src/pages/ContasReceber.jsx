@@ -281,12 +281,46 @@ export default function ContasReceber() {
                                     </tr>
                                 );
                             })}
-                            {filtrados.length === 0 && (
+                            {filtrados.length === 0 && materiaisDoPoSelecionado.length === 0 && (
                                 <tr>
                                     <td colSpan={11} className="py-10 text-center text-gray-400">
                                     {poSelecionado ? `Nenhum lançamento para P.O. "${poSelecionado}"` : 'Nenhum lançamento encontrado'}
                                     </td>
                                 </tr>
+                            )}
+
+                            {/* Materiais do Acabamento com mesmo P.O. */}
+                            {materiaisDoPoSelecionado.length > 0 && (
+                                <>
+                                    <tr>
+                                        <td colSpan={11} className="bg-blue-900 text-white text-xs font-bold px-3 py-1">
+                                            📦 MATERIAIS FINALIZADOS NO ACABAMENTO — P.O.: {poSelecionado}
+                                        </td>
+                                    </tr>
+                                    {materiaisDoPoSelecionado.map((m, idx) => (
+                                        <tr key={`acab-${m.id}`} className={idx % 2 === 0 ? 'bg-indigo-50' : 'bg-white'}>
+                                            <td className="px-2 py-1 border-r border-gray-200 text-gray-400">{idx + 1}</td>
+                                            <td className="px-2 py-1 border-r border-gray-200 font-semibold text-indigo-700">{m.po}</td>
+                                            <td className="px-2 py-1 border-r border-gray-200 text-center">
+                                                <span className="bg-indigo-100 text-indigo-700 px-1 rounded text-xs font-bold">Acabamento</span>
+                                            </td>
+                                            <td className="px-2 py-1 border-r border-gray-200 text-center text-gray-500">
+                                                {m.created_date ? new Date(m.created_date).toLocaleDateString('pt-BR') : '-'}
+                                            </td>
+                                            <td className="px-2 py-1 border-r border-gray-200 text-center text-gray-400">-</td>
+                                            <td className="px-2 py-1 border-r border-gray-200 text-center text-gray-400">{m.turno || '-'}</td>
+                                            <td className="px-2 py-1 border-r border-gray-200 truncate max-w-[200px]">
+                                                {m.material} — {m.chapas} chapas{m.m3_pacote ? ` / ${Number(m.m3_pacote).toFixed(3)} m³` : ''} — {m.qualidade}
+                                            </td>
+                                            <td className="px-2 py-1 border-r border-gray-200 text-right text-gray-500">
+                                                {m.peso_kg ? `${Number(m.peso_kg).toLocaleString('pt-BR')} kg` : '-'}
+                                            </td>
+                                            <td className="px-2 py-1 border-r border-gray-200 text-right text-gray-400">-</td>
+                                            <td className="px-2 py-1 border-r border-gray-200 text-gray-500">{m.lote || '-'}</td>
+                                            <td className="px-2 py-1 text-center text-gray-400">—</td>
+                                        </tr>
+                                    ))}
+                                </>
                             )}
                         </tbody>
                     </table>
