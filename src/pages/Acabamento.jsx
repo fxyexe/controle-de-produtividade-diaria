@@ -751,9 +751,6 @@ export default function Acabamento() {
                             </div>
                         </div>
 
-                        {/* Tabela de Materiais */}
-                        <div className="mt-6">
-                            <h3 className="text-sm font-semibold mb-2">Material</h3>
                             <div className="overflow-x-auto border border-gray-300">
                                 <table className="w-full text-xs">
                                     <thead className="bg-blue-600 text-white">
