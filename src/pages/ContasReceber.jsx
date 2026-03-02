@@ -271,7 +271,7 @@ export default function ContasReceber() {
                             {filtrados.length === 0 && (
                                 <tr>
                                     <td colSpan={11} className="py-10 text-center text-gray-400">
-                                        {clienteSelecionado ? `Nenhum lançamento para "${clienteSelecionado}"` : 'Nenhum lançamento encontrado'}
+                                    {poSelecionado ? `Nenhum lançamento para P.O. "${poSelecionado}"` : 'Nenhum lançamento encontrado'}
                                     </td>
                                 </tr>
                             )}
