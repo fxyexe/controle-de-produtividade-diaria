@@ -48,8 +48,12 @@ export default function FluxoCaixa() {
     const carregarDados = async () => {
         setCarregando(true);
         try {
-            const todos = await base44.entities.FluxoCaixa.list('-created_date');
+            const [todos, materiais] = await Promise.all([
+                base44.entities.FluxoCaixa.list('-created_date'),
+                base44.entities.MaterialEstoque.list('-created_date')
+            ]);
             setLista(todos);
+            setMateriaisEstoque(materiais);
         } catch (e) {
             toast.error('Erro ao carregar: ' + e.message);
         }
