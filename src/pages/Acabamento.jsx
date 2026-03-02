@@ -320,6 +320,10 @@ export default function Acabamento() {
                 <button type="button" onClick={carregarLista} className="ml-auto px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700">
                     🔄 Atualizar
                 </button>
+                <button type="button" onClick={() => navigate(createPageUrl('FluxoCaixa'))}
+                    className="px-4 py-1.5 bg-green-700 text-white text-xs font-bold rounded hover:bg-green-600">
+                    💰 Fluxo de Caixa
+                </button>
             </div>
 
             {/* Tabela */}
