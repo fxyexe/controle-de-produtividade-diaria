@@ -38,8 +38,8 @@ export default function ContasReceber() {
     const [salvando, setSalvando] = useState(false);
     const [showForm, setShowForm] = useState(false);
     const [form, setForm] = useState({ ...FORM_VAZIO });
-    const [buscaCliente, setBuscaCliente] = useState('');
-    const [clienteSelecionado, setClienteSelecionado] = useState('');
+    const [buscaPO, setBuscaPO] = useState('');
+    const [poSelecionado, setPoSelecionado] = useState('');
     const [mesSelecionado, setMesSelecionado] = useState(mesAtual());
     const [itemSelecionado, setItemSelecionado] = useState(null);
     const [showBaixar, setShowBaixar] = useState(false);

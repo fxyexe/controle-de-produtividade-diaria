@@ -54,13 +54,13 @@ import Apresentacao from './pages/Apresentacao';
 import ArquivoMorto from './pages/ArquivoMorto';
 import Colagem from './pages/Colagem';
 import Comissao from './pages/Comissao';
+import ContasReceber from './pages/ContasReceber';
 import FluxoCaixa from './pages/FluxoCaixa';
 import GerenciarUsuarios from './pages/GerenciarUsuarios';
 import PoliticaDePrivacidade from './pages/PoliticaDePrivacidade';
 import ProducaoColagem from './pages/ProducaoColagem';
 import Produtividade from './pages/Produtividade';
 import TelaInicial from './pages/TelaInicial';
-import ContasReceber from './pages/ContasReceber';
 import __Layout from './Layout.jsx';
 
 
@@ -72,13 +72,13 @@ export const PAGES = {
     "ArquivoMorto": ArquivoMorto,
     "Colagem": Colagem,
     "Comissao": Comissao,
+    "ContasReceber": ContasReceber,
     "FluxoCaixa": FluxoCaixa,
     "GerenciarUsuarios": GerenciarUsuarios,
     "PoliticaDePrivacidade": PoliticaDePrivacidade,
     "ProducaoColagem": ProducaoColagem,
     "Produtividade": Produtividade,
     "TelaInicial": TelaInicial,
-    "ContasReceber": ContasReceber,
 }
 
 export const pagesConfig = {
