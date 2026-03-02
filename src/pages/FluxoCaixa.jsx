@@ -31,6 +31,7 @@ const diaSemana = (data) => {
 
 export default function FluxoCaixa() {
     const [lista, setLista] = useState([]);
+    const [materiaisEstoque, setMateriaisEstoque] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const [salvando, setSalvando] = useState(false);
     const [removendo, setRemovendo] = useState(null);
