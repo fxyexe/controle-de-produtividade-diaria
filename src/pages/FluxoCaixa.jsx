@@ -208,6 +208,11 @@ export default function FluxoCaixa() {
 
             {/* Toolbar */}
             <div className="bg-gray-200 border-b border-gray-400 px-3 py-1 flex items-center gap-3">
+                <button type="button" onClick={() => navigate(createPageUrl('Acabamento'))}
+                    className="flex flex-col items-center gap-0.5 px-3 py-1 bg-white border border-gray-400 rounded hover:bg-gray-50 min-w-[60px]">
+                    <ArrowLeft className="w-5 h-5 text-gray-600" />
+                    <span className="text-xs">Voltar</span>
+                </button>
                 <button type="button" onClick={() => { setForm({ ...FORM_VAZIO }); setShowForm(true); }}
                     className="flex flex-col items-center gap-0.5 px-3 py-1 bg-white border border-gray-400 rounded hover:bg-gray-50 min-w-[60px]">
                     <Plus className="w-5 h-5 text-green-600" />
