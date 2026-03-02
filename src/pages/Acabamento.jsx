@@ -324,6 +324,10 @@ export default function Acabamento() {
                     className="px-4 py-1.5 bg-green-700 text-white text-xs font-bold rounded hover:bg-green-600">
                     💰 Fluxo de Caixa
                 </button>
+                <button type="button" onClick={() => navigate(createPageUrl('ContasReceber'))}
+                    className="px-4 py-1.5 bg-blue-700 text-white text-xs font-bold rounded hover:bg-blue-600">
+                    📋 Rel. p/ Cliente
+                </button>
             </div>
 
             {/* Tabela */}
