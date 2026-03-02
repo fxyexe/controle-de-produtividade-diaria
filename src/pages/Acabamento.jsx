@@ -566,43 +566,66 @@ export default function Acabamento() {
 
                     {/* Tabela de materiais */}
                     <div className="flex-1 overflow-auto bg-white">
-                        <table className="w-full text-xs">
+                        <table className="w-full text-xs" style={{minWidth: '1400px'}}>
                             <thead className="bg-blue-600 text-white sticky top-0">
                                 <tr>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500">Material</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500">Qualidade</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500">Acabamento</th>
-                                    <th className="px-2 py-1 text-right border-r border-blue-500">Chapas</th>
-                                    <th className="px-2 py-1 text-right border-r border-blue-500">M3</th>
-                                    <th className="px-2 py-1 text-right border-r border-blue-500">Peso</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500">Registro</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500">Código</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500">Barras</th>
-                                    <th className="px-2 py-1 text-center">Ações</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Nº</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Material</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Qualidade</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Acabamento</th>
+                                    <th className="px-2 py-1 text-right border-r border-blue-500 whitespace-nowrap">Chapas</th>
+                                    <th className="px-2 py-1 text-right border-r border-blue-500 whitespace-nowrap">M³</th>
+                                    <th className="px-2 py-1 text-right border-r border-blue-500 whitespace-nowrap">Peso (Kg)</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Comp x Larg</th>
+                                    <th className="px-2 py-1 text-right border-r border-blue-500 whitespace-nowrap">Bitola mm</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Turno</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">P.O.</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Lote</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Mercado</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Observação</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Registro</th>
+                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Código</th>
+                                    <th className="px-2 py-1 text-center whitespace-nowrap">Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {materiais.map((material, idx) => (
-                                    <tr key={material.id} className={idx % 2 === 0 ? 'bg-blue-100' : 'bg-white'}>
-                                        <td className="px-2 py-1 border-r border-gray-300">{material.material}</td>
+                                    <tr key={material.id} className={`${idx % 2 === 0 ? 'bg-blue-50' : 'bg-white'} hover:bg-yellow-50 cursor-pointer`}>
+                                        <td className="px-2 py-1 border-r border-gray-300 text-gray-500">{materiais.length - idx}</td>
+                                        <td className="px-2 py-1 border-r border-gray-300 font-medium">{material.material}</td>
                                         <td className="px-2 py-1 border-r border-gray-300">{material.qualidade}</td>
                                         <td className="px-2 py-1 border-r border-gray-300">{material.acabamento || 'C+/C'}</td>
-                                        <td className="px-2 py-1 text-right border-r border-gray-300">{material.chapas}</td>
+                                        <td className="px-2 py-1 text-right border-r border-gray-300 font-semibold">{material.chapas}</td>
                                         <td className="px-2 py-1 text-right border-r border-gray-300">{material.m3_pacote?.toFixed(3) || '-'}</td>
-                                        <td className="px-2 py-1 text-right border-r border-gray-300">{material.peso_kg?.toLocaleString('pt-BR', {minimumFractionDigits: 3}) || '-'}</td>
+                                        <td className="px-2 py-1 text-right border-r border-gray-300">{material.peso_kg ? Number(material.peso_kg).toLocaleString('pt-BR', {minimumFractionDigits: 3}) : '-'}</td>
                                         <td className="px-2 py-1 border-r border-gray-300">
+                                            {material.comprimento && material.largura ? `${material.comprimento} x ${material.largura}` : material.comprimento || material.largura || '-'}
+                                        </td>
+                                        <td className="px-2 py-1 text-right border-r border-gray-300">{material.bitola_mm || '-'}</td>
+                                        <td className="px-2 py-1 border-r border-gray-300">{material.turno || '-'}</td>
+                                        <td className="px-2 py-1 border-r border-gray-300">{material.po || '-'}</td>
+                                        <td className="px-2 py-1 border-r border-gray-300">{material.lote || '-'}</td>
+                                        <td className="px-2 py-1 border-r border-gray-300">{material.mercado || '-'}</td>
+                                        <td className="px-2 py-1 border-r border-gray-300">{material.observacao || '-'}</td>
+                                        <td className="px-2 py-1 border-r border-gray-300 whitespace-nowrap">
                                             {new Date(material.created_date).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                         </td>
                                         <td className="px-2 py-1 border-r border-gray-300">{material.codigo}</td>
-                                        <td className="px-2 py-1 border-r border-gray-300">{material.codigo_barras}</td>
                                         <td className="px-2 py-1 text-center">
                                             <div className="flex gap-1 justify-center">
-                                                <button onClick={() => handleImprimirEtiqueta(material)} className="text-blue-600 hover:text-blue-800">🖨️</button>
-                                                <button onClick={() => removerMutation.mutate(material.id)} disabled={removerMutation.isPending} className="text-red-600 hover:text-red-800">🗑️</button>
+                                                <button onClick={() => handleImprimirEtiqueta(material)} className="text-blue-600 hover:text-blue-800" title="Imprimir etiqueta">🖨️</button>
+                                                <button onClick={() => removerMutation.mutate(material.id)} disabled={removerMutation.isPending} className="text-red-600 hover:text-red-800" title="Remover">🗑️</button>
                                             </div>
                                         </td>
                                     </tr>
                                 ))}
+                                {materiais.length === 0 && (
+                                    <tr>
+                                        <td colSpan={17} className="px-4 py-8 text-center text-gray-400">
+                                            Nenhum item adicionado. Preencha o formulário acima e clique em ✅ Adicionar.
+                                        </td>
+                                    </tr>
+                                )}
                             </tbody>
                         </table>
                     </div>
