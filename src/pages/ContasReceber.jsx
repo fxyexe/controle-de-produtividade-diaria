@@ -307,11 +307,11 @@ export default function ContasReceber() {
                     <div className="space-y-3 py-2">
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className="text-xs font-semibold text-gray-600 mb-1 block">Cliente *</label>
-                                <Input value={form.cliente} onChange={e => set('cliente', e.target.value)} className="h-8 text-sm" placeholder="Nome do cliente..." list="clientes-list" />
-                                <datalist id="clientes-list">
-                                    {clientes.map(c => <option key={c} value={c} />)}
-                                </datalist>
+                               <label className="text-xs font-semibold text-gray-600 mb-1 block">P.O. (Ordem de Compra) *</label>
+                               <Input value={form.cliente} onChange={e => set('cliente', e.target.value)} className="h-8 text-sm" placeholder="Número do P.O...." list="pos-list" />
+                               <datalist id="pos-list">
+                                   {pos.map(p => <option key={p} value={p} />)}
+                               </datalist>
                             </div>
                             <div>
                                 <label className="text-xs font-semibold text-gray-600 mb-1 block">Status</label>
