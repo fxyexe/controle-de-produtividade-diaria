@@ -32,6 +32,7 @@ const diaSemana = (data) => {
 };
 
 export default function FluxoCaixa() {
+    const navigate = useNavigate();
     const [lista, setLista] = useState([]);
     const [materiaisEstoque, setMateriaisEstoque] = useState([]);
     const [carregando, setCarregando] = useState(true);
