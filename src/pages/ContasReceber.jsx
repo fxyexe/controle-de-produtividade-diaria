@@ -113,14 +113,14 @@ export default function ContasReceber() {
         }
     };
 
-    // Lista de P.O. únicos
-    const pos = [...new Set(lista.map(i => i.po).filter(Boolean))].sort();
+    // Lista de P.O. únicos (do campo cliente que será usado para P.O.)
+    const pos = [...new Set(lista.map(i => i.cliente).filter(Boolean))].sort();
 
     // Filtrar por mês e P.O.
     const filtrados = lista.filter(i => {
         const venc = i.data_vencimento ? i.data_vencimento.substring(0, 7) : '';
         const mesOk = !mesSelecionado || venc === mesSelecionado;
-        const poOk = !poSelecionado || (i.material || '').toLowerCase().includes(poSelecionado.toLowerCase()) || (i.observacao || '').toLowerCase().includes(poSelecionado.toLowerCase()) || (i.descricao || '').toLowerCase().includes(poSelecionado.toLowerCase()) || i.po === poSelecionado;
+        const poOk = !poSelecionado || i.cliente === poSelecionado;
         return mesOk && poOk;
     });
 
