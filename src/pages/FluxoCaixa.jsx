@@ -98,7 +98,26 @@ export default function FluxoCaixa() {
     };
 
     // Filtrar pelo dia selecionado
-    const doDia = lista.filter(i => i.data === dataSelecionada);
+    const doDia = lista.filter(i => {
+        const dataItem = i.data ? i.data.split('T')[0] : '';
+        return dataItem === dataSelecionada;
+    });
+
+    // M³ por material do dia (MaterialEstoque criado na data selecionada)
+    const materiaisDoDia = materiaisEstoque.filter(m => {
+        const dataItem = m.created_date ? m.created_date.split('T')[0] : '';
+        return dataItem === dataSelecionada;
+    });
+    // Agrupar M³ por material
+    const m3Map = {};
+    materiaisDoDia.forEach(m => {
+        const key = m.material;
+        if (!m3Map[key]) m3Map[key] = { material: key, m3: 0, chapas: 0 };
+        m3Map[key].m3 += Number(m.m3_pacote) || 0;
+        m3Map[key].chapas += Number(m.chapas) || 0;
+    });
+    const resumoM3 = Object.values(m3Map);
+    const totalM3Dia = resumoM3.reduce((a, i) => a + i.m3, 0);
     const filtrados = busca
         ? doDia.filter(i => i.descricao?.toLowerCase().includes(busca.toLowerCase()) || i.material?.toLowerCase().includes(busca.toLowerCase()))
         : doDia;
