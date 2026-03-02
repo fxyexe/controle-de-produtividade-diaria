@@ -221,7 +221,7 @@ export default function ContasReceber() {
                         <thead className="bg-blue-700 text-white sticky top-0 z-10">
                             <tr>
                                 <th className="px-2 py-1 border-r border-blue-600 text-left w-8">Nº</th>
-                                <th className="px-2 py-1 border-r border-blue-600 text-left">Cliente</th>
+                                <th className="px-2 py-1 border-r border-blue-600 text-left">P.O.</th>
                                 <th className="px-2 py-1 border-r border-blue-600 text-center w-20">Status</th>
                                 <th className="px-2 py-1 border-r border-blue-600 text-center w-24">Vencimento</th>
                                 <th className="px-2 py-1 border-r border-blue-600 text-center w-12">Dias</th>
