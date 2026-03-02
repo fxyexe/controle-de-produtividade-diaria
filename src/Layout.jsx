@@ -154,7 +154,7 @@ export default function Layout({ children, currentPageName }) {
             icon: CheckSquare,
             setor: 'acabamento',
             submenu: [
-                { name: 'Finalização', href: createPageUrl('Acabamento'), icon: CheckSquare, active: currentPageName === 'Acabamento' },
+                { name: 'Finalização', href: createPageUrl('Acabamento'), icon: FileText, active: currentPageName === 'Acabamento' },
             ]
         },
         { name: 'Secador', icon: Wind, setor: 'secador', href: '#' },
