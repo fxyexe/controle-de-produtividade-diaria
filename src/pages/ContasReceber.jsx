@@ -168,12 +168,12 @@ export default function ContasReceber() {
                 </button>
 
                 <div className="flex items-center gap-2 ml-2">
-                    <span className="font-semibold text-gray-700">Buscar Cliente</span>
-                    <Input value={buscaCliente} onChange={e => setBuscaCliente(e.target.value)}
-                        placeholder="Nome do cliente..." className="h-7 text-xs w-48" />
-                    <button onClick={() => setClienteSelecionado(buscaCliente)}
+                    <span className="font-semibold text-gray-700">Buscar P.O.</span>
+                    <Input value={buscaPO} onChange={e => setBuscaPO(e.target.value)}
+                        placeholder="Número do P.O...." className="h-7 text-xs w-48" />
+                    <button onClick={() => setPoSelecionado(buscaPO)}
                         className="px-2 py-1 bg-gray-400 text-white rounded hover:bg-gray-500 text-xs">P</button>
-                    <button onClick={() => { setBuscaCliente(''); setClienteSelecionado(''); }}
+                    <button onClick={() => { setBuscaPO(''); setPoSelecionado(''); }}
                         className="px-2 py-1 bg-gray-300 rounded hover:bg-gray-400 text-xs">✕</button>
                 </div>
 
