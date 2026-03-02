@@ -267,26 +267,28 @@ export default function FluxoCaixa() {
                 <div className="w-56 flex flex-col border-r border-gray-400 bg-gray-100">
                     <div className="bg-gray-400 text-center font-bold py-1 text-xs border-b border-gray-500">Lançamentos Diários</div>
                     <div className="bg-blue-100 grid grid-cols-3 text-xs font-semibold border-b border-gray-300 px-1 py-0.5">
-                        <span>Operação</span><span className="text-right">Valor</span><span className="pl-1">Descrição</span>
+                        <span>Operação</span><span className="text-right">Qtd/Valor</span><span className="pl-1">Descrição</span>
                     </div>
                     <div className="flex-1 overflow-y-auto">
                         {carregando ? (
                             <div className="flex justify-center py-4"><Loader2 className="w-4 h-4 animate-spin" /></div>
-                        ) : filtrados.length === 0 ? (
+                        ) : filtradosTodos.length === 0 ? (
                             <div className="text-center text-gray-400 py-4 text-xs">Sem lançamentos</div>
                         ) : (
-                            filtrados.map((item, i) => (
+                            filtradosTodos.map((item, i) => (
                                 <div key={item.id}
-                                    onClick={() => setItemSelecionado(itemSelecionado?.id === item.id ? null : item)}
+                                    onClick={() => !item.isSintetico && setItemSelecionado(itemSelecionado?.id === item.id ? null : item)}
                                     className={`grid grid-cols-3 px-1 py-0.5 cursor-pointer border-b border-gray-200 text-xs ${itemSelecionado?.id === item.id ? 'bg-blue-200' : i % 2 === 0 ? 'bg-white' : 'bg-blue-50'} hover:bg-yellow-50`}>
-                                    <span className={`font-bold ${item.tipo === 'SAIDA' ? 'text-red-600' : 'text-green-700'}`}>{item.tipo}</span>
-                                    <span className="text-right">{fmt(item.valor)}</span>
+                                    <span className={`font-bold ${item.tipo === 'SAIDA' ? 'text-red-600' : item.isSintetico ? 'text-blue-600' : 'text-green-700'}`}>
+                                        {item.isSintetico ? 'M³' : item.tipo}
+                                    </span>
+                                    <span className="text-right">{item.isSintetico ? (item.valor > 0 ? item.valor.toFixed(3) : '-') : fmt(item.valor)}</span>
                                     <span className="pl-1 truncate">{item.descricao}</span>
                                 </div>
                             ))
                         )}
                     </div>
-                    {itemSelecionado && (
+                    {itemSelecionado && !itemSelecionado.isSintetico && (
                         <div className="border-t border-gray-300 p-1 bg-yellow-50 flex gap-1">
                             <button type="button" onClick={() => handleRemover(itemSelecionado.id)} disabled={removendo === itemSelecionado.id}
                                 className="text-xs bg-red-600 text-white px-2 py-0.5 rounded hover:bg-red-700 disabled:opacity-50">
@@ -295,7 +297,7 @@ export default function FluxoCaixa() {
                         </div>
                     )}
                     <div className="border-t border-gray-400 px-1 py-0.5 text-xs text-gray-500">
-                        {filtrados.length}/{doDia.length} registros • Realize Entradas Manuais no Caixa.
+                        {filtradosTodos.length} registros • {doDia.length} financ. + {materiaisDoDia.length} m³
                     </div>
                 </div>
 
