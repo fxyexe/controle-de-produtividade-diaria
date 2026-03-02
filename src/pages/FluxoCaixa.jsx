@@ -136,6 +136,7 @@ export default function FluxoCaixa() {
         ? doDia.filter(i => i.descricao?.toLowerCase().includes(busca.toLowerCase()) || i.material?.toLowerCase().includes(busca.toLowerCase()))
         : doDia;
 
+
     const entradas = doDia.filter(i => i.tipo === 'ENTRADA');
     const saidas = doDia.filter(i => i.tipo === 'SAIDA');
     const totalEntradas = entradas.reduce((a, i) => a + (Number(i.valor) || 0), 0);
