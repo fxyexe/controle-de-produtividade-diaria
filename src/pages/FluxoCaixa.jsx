@@ -122,6 +122,19 @@ export default function FluxoCaixa() {
         ? doDia.filter(i => i.descricao?.toLowerCase().includes(busca.toLowerCase()) || i.material?.toLowerCase().includes(busca.toLowerCase()))
         : doDia;
 
+    // Lançamentos sintéticos gerados a partir do MaterialEstoque (para exibir nas colunas)
+    const lancamentosSinteticos = materiaisDoDia.map(m => ({
+        id: `sintetico_${m.id}`,
+        tipo: 'ENTRADA',
+        valor: Number(m.m3_pacote) || 0,
+        descricao: m.material,
+        isSintetico: true
+    }));
+    const todosLancamentos = [...doDia, ...lancamentosSinteticos];
+    const filtradosTodos = busca
+        ? todosLancamentos.filter(i => i.descricao?.toLowerCase().includes(busca.toLowerCase()))
+        : todosLancamentos;
+
 
     const entradas = doDia.filter(i => i.tipo === 'ENTRADA');
     const saidas = doDia.filter(i => i.tipo === 'SAIDA');
