@@ -1,11 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Plus, Trash2, Printer, Loader2, GripVertical } from "lucide-react";
-import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import EtiquetaImpressao from "@/components/acabamento/EtiquetaImpressao";
 import {
@@ -21,69 +18,38 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import VerificarAcesso from "@/components/VerificarAcesso";
-import PullToRefresh from "@/components/PullToRefresh";
+import { Button } from "@/components/ui/button";
+
+const FORM_INICIAL = {
+    material: '',
+    comprimento: '',
+    largura: '',
+    bitola_mm: '',
+    turno: 'TURNO A',
+    po: '',
+    lote: '',
+    mercado: '',
+    observacao: '',
+    chapas: '',
+    peso_kg: '',
+    m3_pacote: '',
+    kg_m3: '',
+    qualidade: '1 qualidade',
+    variacao: '',
+    certificados: [],
+    altura_1_cm: '',
+    altura_2_cm: '',
+    altura_3_cm: '',
+    altura_4_cm: '',
+    bitola_media: '',
+    operador_classificacao: '',
+    acabamento: 'C+/C',
+    secao: 'RESINADO'
+};
 
 export default function Acabamento() {
     const queryClient = useQueryClient();
-    const [user, setUser] = useState(null);
-    const [canReorder, setCanReorder] = useState(false);
-    
-    useEffect(() => {
-        const loadUser = async () => {
-            try {
-                const userData = await base44.auth.me();
-                setUser(userData);
-                setCanReorder(userData?.email === 'pecaftw99@gmail.com');
-            } catch (error) {
-                console.error('Erro ao carregar usuário:', error);
-            }
-        };
-        loadUser();
-    }, []);
-    
-    const [colunas, setColunas] = useState([
-        { id: 'secao', label: 'Seção', width: '130px' },
-        { id: 'material', label: 'Material', width: '450px' },
-        { id: 'comp_larg', label: 'Comprimento Largura', width: '180px' },
-        { id: 'bitola', label: 'Bitola mm', width: '100px' },
-        { id: 'turno', label: 'Turno', width: '120px' },
-        { id: 'po', label: 'P.O.', width: '110px' },
-        { id: 'lote', label: 'Lote', width: '110px' },
-        { id: 'mercado', label: 'Mercado', width: '130px' },
-        { id: 'observacao', label: 'Observação', width: '220px' }
-    ]);
-    
-    const [form, setForm] = useState({
-        material: '',
-        comprimento: '',
-        largura: '',
-        bitola_mm: '',
-        turno: 'TURNO A',
-        po: '',
-        lote: '',
-        mercado: '',
-        observacao: '',
-        chapas: '',
-        peso_kg: '',
-        m3_pacote: '',
-        kg_m3: '',
-        qualidade: '1 qualidade',
-        variacao: '',
-        certificados: [],
-        altura_1_cm: '',
-        altura_2_cm: '',
-        altura_3_cm: '',
-        altura_4_cm: '',
-        altura_media: '',
-        bitola_media: '',
-        operador_classificacao: '',
-        acabamento: 'C+/C',
-        codigo: '',
-        codigo_barras: '',
-        secao: ''
-    });
-
+    const [form, setForm] = useState({ ...FORM_INICIAL });
     const [showCertificadosDialog, setShowCertificadosDialog] = useState(false);
     const [showOperadorDialog, setShowOperadorDialog] = useState(false);
     const [showMateriaisDialog, setShowMateriaisDialog] = useState(false);
@@ -92,730 +58,505 @@ export default function Acabamento() {
     const [buscaMaterial, setBuscaMaterial] = useState('');
     const [qtdEtiquetas, setQtdEtiquetas] = useState(1);
     const [materialParaImprimir, setMaterialParaImprimir] = useState(null);
-    const etiquetaRef = useRef(null);
+
+    const setField = (field, value) => setForm(prev => ({ ...prev, [field]: value }));
 
     const { data: materiais = [], isLoading } = useQuery({
         queryKey: ['materiais-estoque'],
-        queryFn: () => base44.entities.MaterialEstoque.list('-created_date')
+        queryFn: () => base44.entities.MaterialEstoque.list('-created_date'),
+        staleTime: 0,
     });
 
     const { data: materiaisCadastrados = [] } = useQuery({
         queryKey: ['materiais-cadastrados'],
-        queryFn: () => base44.entities.MaterialCadastro.list('codigo')
+        queryFn: () => base44.entities.MaterialCadastro.list('codigo'),
     });
 
     const adicionarMutation = useMutation({
         mutationFn: async (dados) => {
-            // Calcular altura média
             const alturas = [
                 parseFloat(dados.altura_1_cm) || 0,
                 parseFloat(dados.altura_2_cm) || 0,
                 parseFloat(dados.altura_3_cm) || 0,
-                parseFloat(dados.altura_4_cm) || 0
+                parseFloat(dados.altura_4_cm) || 0,
             ].filter(a => a > 0);
-            
-            const alturaMedia = alturas.length > 0 
-                ? alturas.reduce((a, b) => a + b, 0) / alturas.length 
-                : 0;
 
-            // Gerar código de barras único
+            const alturaMedia = alturas.length > 0
+                ? alturas.reduce((a, b) => a + b, 0) / alturas.length
+                : undefined;
+
             const codigoBarras = `20009${Math.floor(Math.random() * 10000000).toString().padStart(7, '0')}`;
-            
+
             const registro = {
-                material: dados.material,
-                comprimento: parseFloat(dados.comprimento) || undefined,
-                largura: parseFloat(dados.largura) || undefined,
-                bitola_mm: parseFloat(dados.bitola_mm) || undefined,
-                turno: dados.turno,
-                po: dados.po,
-                lote: dados.lote,
-                mercado: dados.mercado,
-                observacao: dados.observacao,
+                material: String(dados.material).trim(),
                 chapas: parseFloat(dados.chapas),
-                peso_kg: parseFloat(dados.peso_kg) || undefined,
-                m3_pacote: parseFloat(dados.m3_pacote) || undefined,
-                kg_m3: parseFloat(dados.kg_m3) || undefined,
-                qualidade: dados.qualidade,
-                variacao: dados.variacao,
-                certificados: dados.certificados,
-                altura_1_cm: parseFloat(dados.altura_1_cm) || undefined,
-                altura_2_cm: parseFloat(dados.altura_2_cm) || undefined,
-                altura_3_cm: parseFloat(dados.altura_3_cm) || undefined,
-                altura_4_cm: parseFloat(dados.altura_4_cm) || undefined,
-                altura_media: alturaMedia || undefined,
-                bitola_media: parseFloat(dados.bitola_media) || undefined,
-                operador_classificacao: dados.operador_classificacao,
-                acabamento: dados.acabamento,
-                secao: dados.secao,
+                turno: dados.turno || 'TURNO A',
+                qualidade: dados.qualidade || '1 qualidade',
+                acabamento: dados.acabamento || 'C+/C',
+                secao: dados.secao || 'RESINADO',
                 codigo_barras: codigoBarras,
-                codigo: Math.floor(90000 + Math.random() * 10000).toString()
+                codigo: Math.floor(90000 + Math.random() * 10000).toString(),
             };
-            
-            return await base44.entities.MaterialEstoque.create(registro);
+
+            if (dados.comprimento) registro.comprimento = parseFloat(dados.comprimento);
+            if (dados.largura) registro.largura = parseFloat(dados.largura);
+            if (dados.bitola_mm) registro.bitola_mm = parseFloat(dados.bitola_mm);
+            if (dados.po) registro.po = dados.po;
+            if (dados.lote) registro.lote = dados.lote;
+            if (dados.mercado) registro.mercado = dados.mercado;
+            if (dados.observacao) registro.observacao = dados.observacao;
+            if (dados.peso_kg) registro.peso_kg = parseFloat(dados.peso_kg);
+            if (dados.m3_pacote) registro.m3_pacote = parseFloat(dados.m3_pacote);
+            if (dados.kg_m3) registro.kg_m3 = parseFloat(dados.kg_m3);
+            if (dados.variacao) registro.variacao = dados.variacao;
+            if (dados.certificados?.length) registro.certificados = dados.certificados;
+            if (dados.altura_1_cm) registro.altura_1_cm = parseFloat(dados.altura_1_cm);
+            if (dados.altura_2_cm) registro.altura_2_cm = parseFloat(dados.altura_2_cm);
+            if (dados.altura_3_cm) registro.altura_3_cm = parseFloat(dados.altura_3_cm);
+            if (dados.altura_4_cm) registro.altura_4_cm = parseFloat(dados.altura_4_cm);
+            if (alturaMedia) registro.altura_media = alturaMedia;
+            if (dados.bitola_media) registro.bitola_media = parseFloat(dados.bitola_media);
+            if (dados.operador_classificacao) registro.operador_classificacao = dados.operador_classificacao;
+
+            const resultado = await base44.entities.MaterialEstoque.create(registro);
+            return resultado;
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries(['materiais-estoque']);
-            limparForm();
+        onSuccess: (resultado) => {
+            queryClient.invalidateQueries({ queryKey: ['materiais-estoque'] });
+            setForm({ ...FORM_INICIAL });
             toast.success('Material adicionado com sucesso!');
         },
         onError: (error) => {
-            console.error('Erro ao adicionar material:', error);
-            toast.error('Erro ao adicionar: ' + (error?.message || 'Tente novamente'));
-        }
+            console.error('Erro detalhado:', error);
+            toast.error('Erro ao adicionar: ' + (error?.message || String(error)));
+        },
     });
 
     const removerMutation = useMutation({
         mutationFn: (id) => base44.entities.MaterialEstoque.delete(id),
         onSuccess: () => {
-            queryClient.invalidateQueries(['materiais-estoque']);
+            queryClient.invalidateQueries({ queryKey: ['materiais-estoque'] });
             toast.success('Material removido!');
-        }
+        },
+        onError: (error) => {
+            toast.error('Erro ao remover: ' + error?.message);
+        },
     });
 
-    const limparForm = () => {
-        setForm({
-            material: '',
-            comprimento: '',
-            largura: '',
-            bitola_mm: '',
-            turno: 'TURNO A',
-            po: '',
-            lote: '',
-            mercado: '',
-            observacao: '',
-            chapas: '',
-            peso_kg: '',
-            m3_pacote: '',
-            kg_m3: '',
-            qualidade: '1 qualidade',
-            variacao: '',
-            certificados: [],
-            altura_1_cm: '',
-            altura_2_cm: '',
-            altura_3_cm: '',
-            altura_4_cm: '',
-            altura_media: '',
-            bitola_media: '',
-            operador_classificacao: '',
-            acabamento: 'C+/C',
-            codigo: '',
-            codigo_barras: '',
-            secao: ''
-        });
-    };
-
-    const handleConfirmarCertificados = () => {
-        setForm({...form, certificados: certificadosTemp});
-        setShowCertificadosDialog(false);
-    };
-
-    const handleConfirmarOperador = () => {
-        setForm({...form, operador_classificacao: operadorTemp});
-        setShowOperadorDialog(false);
-    };
-
-    const toggleCertificado = (cert) => {
-        if (certificadosTemp.includes(cert)) {
-            setCertificadosTemp(certificadosTemp.filter(c => c !== cert));
-        } else {
-            setCertificadosTemp([...certificadosTemp, cert]);
-        }
-    };
-
-    const selecionarMaterial = (materialCadastrado) => {
-        setForm({
-            ...form,
-            material: materialCadastrado.produto,
-            comprimento: (materialCadastrado.comprimento_m * 1000).toString(),
-            largura: (materialCadastrado.largura_m * 1000).toString(),
-            bitola_mm: materialCadastrado.bitola_mm?.toString() || '',
-            secao: materialCadastrado.secao || 'RESINADO'
-        });
-        setShowMateriaisDialog(false);
-        setBuscaMaterial('');
-    };
-
-    const buscarMaterialPorCodigo = (codigo) => {
-        const codigoNum = parseInt(codigo);
-        if (!isNaN(codigoNum)) {
-            const materialEncontrado = materiaisCadastrados.find(m => m.codigo === codigoNum);
-            if (materialEncontrado) {
-                selecionarMaterial(materialEncontrado);
-            }
-        }
-    };
-
-    const materiaisFiltrados = materiaisCadastrados.filter(m => 
-        m.codigo.toString().includes(buscaMaterial) || 
-        m.produto.toLowerCase().includes(buscaMaterial.toLowerCase())
-    );
-
     const handleSubmit = () => {
-        if (!form.material || !form.chapas) {
-            toast.error('Preencha os campos obrigatórios');
+        if (!form.material?.trim()) {
+            toast.error('Preencha a descrição do material');
+            return;
+        }
+        if (!form.chapas || parseFloat(form.chapas) <= 0) {
+            toast.error('Preencha a quantidade de chapas');
             return;
         }
         adicionarMutation.mutate(form);
     };
 
+    const selecionarMaterial = (mat) => {
+        setForm(prev => ({
+            ...prev,
+            material: mat.produto,
+            comprimento: mat.comprimento_m ? String(mat.comprimento_m * 1000) : '',
+            largura: mat.largura_m ? String(mat.largura_m * 1000) : '',
+            bitola_mm: mat.bitola_mm ? String(mat.bitola_mm) : '',
+            secao: mat.secao || 'RESINADO',
+        }));
+        setShowMateriaisDialog(false);
+        setBuscaMaterial('');
+    };
+
+    const materiaisFiltrados = materiaisCadastrados.filter(m =>
+        String(m.codigo).includes(buscaMaterial) ||
+        m.produto.toLowerCase().includes(buscaMaterial.toLowerCase())
+    );
+
     const handleImprimirEtiqueta = async (material, quantidade = 1) => {
         setMaterialParaImprimir(material);
-        
-        // Aguardar um momento para o componente renderizar
-        await new Promise(resolve => setTimeout(resolve, 100));
-        
+        await new Promise(r => setTimeout(r, 150));
         for (let i = 0; i < quantidade; i++) {
             window.print();
-            if (i < quantidade - 1) {
-                await new Promise(resolve => setTimeout(resolve, 500));
-            }
+            if (i < quantidade - 1) await new Promise(r => setTimeout(r, 500));
         }
-        
         toast.success(`${quantidade} etiqueta(s) enviada(s) para impressão!`);
     };
-
-    const handleImprimirComQuantidade = () => {
-        if (!form.material || !form.chapas) {
-            toast.error('Preencha os dados do material primeiro');
-            return;
-        }
-        
-        const materialTemp = {
-            ...form,
-            codigo_barras: `20009${Math.floor(Math.random() * 10000000).toString().padStart(7, '0')}`
-        };
-        
-        handleImprimirEtiqueta(materialTemp, qtdEtiquetas);
-    };
-
-    const onDragEnd = (result) => {
-        if (!result.destination || !canReorder) return;
-        
-        const items = Array.from(colunas);
-        const [reorderedItem] = items.splice(result.source.index, 1);
-        items.splice(result.destination.index, 0, reorderedItem);
-        
-        setColunas(items);
-        toast.success('Colunas reorganizadas!');
-    };
-
-    const renderCampo = (coluna) => {
-        switch(coluna.id) {
-            case 'secao':
-                return (
-                    <Select value={form.secao} onValueChange={(val) => setForm({...form, secao: val})}>
-                        <SelectTrigger className="h-8 text-sm">
-                            <SelectValue placeholder="" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="RESINADO">RESINADO</SelectItem>
-                        </SelectContent>
-                    </Select>
-                );
-            case 'material':
-                return (
-                    <div className="flex gap-1">
-                        <Input
-                            value={form.material}
-                            onChange={(e) => {
-                                const valor = e.target.value;
-                                setForm({...form, material: valor});
-                                if (!isNaN(valor) && valor.length > 0) {
-                                    buscarMaterialPorCodigo(valor);
-                                }
-                            }}
-                            className="h-8 text-sm flex-1"
-                            placeholder="Descrição do material..."
-                        />
-                        <button 
-                            onClick={() => setShowMateriaisDialog(true)}
-                            className="h-8 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300 flex items-center whitespace-nowrap"
-                        >
-                            🔍
-                        </button>
-                    </div>
-                );
-            case 'comp_larg':
-                return (
-                    <div className="flex gap-1">
-                        <Input
-                            type="number"
-                            value={form.comprimento}
-                            onChange={(e) => setForm({...form, comprimento: e.target.value})}
-                            className="h-8 text-sm w-20"
-                            placeholder="C"
-                        />
-                        <Input
-                            type="number"
-                            value={form.largura}
-                            onChange={(e) => setForm({...form, largura: e.target.value})}
-                            className="h-8 text-sm w-20"
-                            placeholder="L"
-                        />
-                    </div>
-                );
-            case 'bitola':
-                return (
-                    <Input
-                        type="number"
-                        value={form.bitola_mm}
-                        onChange={(e) => setForm({...form, bitola_mm: e.target.value})}
-                        className="h-8 text-sm"
-                    />
-                );
-            case 'turno':
-                return (
-                    <Select value={form.turno} onValueChange={(val) => setForm({...form, turno: val})}>
-                        <SelectTrigger className="h-8 text-sm">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="TURNO A">TURNO A</SelectItem>
-                            <SelectItem value="TURNO B">TURNO B</SelectItem>
-                        </SelectContent>
-                    </Select>
-                );
-            case 'po':
-                return (
-                    <Input
-                        value={form.po}
-                        onChange={(e) => setForm({...form, po: e.target.value})}
-                        className="h-8 text-sm"
-                    />
-                );
-            case 'lote':
-                return (
-                    <Input
-                        value={form.lote}
-                        onChange={(e) => setForm({...form, lote: e.target.value})}
-                        className="h-8 text-sm"
-                    />
-                );
-            case 'mercado':
-                return (
-                    <Select value={form.mercado} onValueChange={(val) => setForm({...form, mercado: val})}>
-                        <SelectTrigger className="h-8 text-sm">
-                            <SelectValue placeholder="" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="Interno">Interno</SelectItem>
-                            <SelectItem value="Exportação">Exportação</SelectItem>
-                        </SelectContent>
-                    </Select>
-                );
-            case 'observacao':
-                return (
-                    <Input
-                        value={form.observacao}
-                        onChange={(e) => setForm({...form, observacao: e.target.value})}
-                        className="h-8 text-sm"
-                    />
-                );
-            default:
-                return null;
-        }
-    };
-
-    if (isLoading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center">
-                <Loader2 className="w-8 h-8 animate-spin" />
-            </div>
-        );
-    }
 
     const totalChapas = materiais.reduce((acc, m) => acc + (parseFloat(m.chapas) || 0), 0);
     const totalM3 = materiais.reduce((acc, m) => acc + (parseFloat(m.m3_pacote) || 0), 0);
 
     return (
-        <VerificarAcesso setor="acabamento">
-            <PullToRefresh onRefresh={() => queryClient.invalidateQueries(['materiais-estoque'])}>
-            <div className="min-h-screen bg-gray-200 flex flex-col text-sm">
+        <div className="min-h-screen bg-gray-200 flex flex-col text-sm select-none">
 
-                    {/* Barra de título - estilo PDV */}
-                    <div className="bg-gray-800 text-white flex items-center justify-between px-3 py-1 text-xs">
-                        <span className="font-bold">LINTRAX</span>
-                        <span className="text-red-400 font-bold text-base">FINALIZAÇÃO - ETIQUETAS</span>
-                        <span></span>
+            {/* Barra de título */}
+            <div className="bg-gray-800 text-white flex items-center justify-between px-3 py-1 text-xs">
+                <span className="font-bold">LINTRAX</span>
+                <span className="text-red-400 font-bold text-base">FINALIZAÇÃO - ETIQUETAS</span>
+                <span></span>
+            </div>
+
+            {/* Barra de produto selecionado */}
+            <div className="bg-white border-b-2 border-gray-400 px-3 py-1 text-lg font-bold text-gray-800 flex gap-6 items-center">
+                <span>{form.material || '...'}</span>
+                {form.chapas && <span>{form.chapas} UN</span>}
+            </div>
+
+            {/* Área de entrada */}
+            <div className="flex bg-white border-b border-gray-400">
+
+                {/* Coluna esquerda */}
+                <div className="w-80 border-r border-gray-300 p-2 flex-shrink-0">
+                    <div className="bg-blue-600 text-white text-center text-xs py-1 mb-1 font-semibold">
+                        Código de Barras - F4 Localizar
                     </div>
-
-                    {/* Barra de produto selecionado */}
-                    <div className="bg-white border-b-2 border-gray-400 px-3 py-1 text-lg font-bold text-gray-800 flex gap-6 items-center">
-                        <span>{form.material || '...'}</span>
-                        {form.chapas && <span>{form.chapas} UN</span>}
+                    <div className="flex gap-1">
+                        <Input
+                            value={form.material}
+                            onChange={(e) => setField('material', e.target.value)}
+                            className="h-8 text-sm flex-1 border-blue-400 border-2"
+                            placeholder="Descrição do material..."
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowMateriaisDialog(true)}
+                            className="h-8 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300 flex-shrink-0"
+                        >🔍</button>
                     </div>
-
-                    {/* Área de entrada - estilo PDV com duas colunas */}
-                    <div className="flex gap-0 bg-white border-b border-gray-400">
-                        {/* Coluna esquerda - campo de código */}
-                        <div className="w-80 border-r border-gray-300 p-2">
-                            <div className="bg-blue-600 text-white text-center text-xs py-1 mb-1 font-semibold">Código de Barras - F4 Localizar</div>
-                            <div className="flex gap-1">
-                                <Input
-                                    value={form.material}
-                                    onChange={(e) => {
-                                        const valor = e.target.value;
-                                        setForm({...form, material: valor});
-                                        if (!isNaN(valor) && valor.length > 0) {
-                                            buscarMaterialPorCodigo(valor);
-                                        }
-                                    }}
-                                    className="h-8 text-sm flex-1 border-blue-400 border-2"
-                                    placeholder="Descrição do material..."
-                                />
-                                <button
-                                    onClick={() => setShowMateriaisDialog(true)}
-                                    className="h-8 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300"
-                                >🔍</button>
-                            </div>
-                            {/* Seção abaixo do código */}
-                            <div className="mt-2 flex gap-1 items-center">
-                                <Select value={form.secao} onValueChange={(val) => setForm({...form, secao: val})}>
-                                    <SelectTrigger className="h-7 text-xs flex-1">
-                                        <SelectValue placeholder="Seção" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="RESINADO">RESINADO</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <Select value={form.turno} onValueChange={(val) => setForm({...form, turno: val})}>
-                                    <SelectTrigger className="h-7 text-xs w-28">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="TURNO A">TURNO A</SelectItem>
-                                        <SelectItem value="TURNO B">TURNO B</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                        </div>
-
-                        {/* Coluna direita - campos numéricos em grid estilo PDV */}
-                        <div className="flex-1 p-2">
-                            {canReorder && <span className="text-blue-600 text-xs">📌 Arraste para reorganizar colunas</span>}
-                            
-                            {/* Linha 1 de campos */}
-                            <div className="grid grid-cols-[180px_100px_100px_100px_100px_180px_100px] gap-x-2 mb-1">
-                                <div className="text-xs text-gray-600 font-semibold">Comprimento / Largura</div>
-                                <div className="text-xs text-gray-600 font-semibold">Bitola mm</div>
-                                <div className="text-xs text-gray-600 font-semibold">P.O.</div>
-                                <div className="text-xs text-gray-600 font-semibold">Lote</div>
-                                <div className="text-xs text-gray-600 font-semibold">Mercado</div>
-                                <div className="text-xs text-gray-600 font-semibold">Observação</div>
-                                <div></div>
-                            </div>
-                            <div className="grid grid-cols-[180px_100px_100px_100px_100px_180px_100px] gap-x-2 mb-2">
-                                <div className="flex gap-1">
-                                    <Input type="number" value={form.comprimento} onChange={(e) => setForm({...form, comprimento: e.target.value})} className="h-7 text-xs w-20" placeholder="C" />
-                                    <Input type="number" value={form.largura} onChange={(e) => setForm({...form, largura: e.target.value})} className="h-7 text-xs w-20" placeholder="L" />
-                                </div>
-                                <Input type="number" value={form.bitola_mm} onChange={(e) => setForm({...form, bitola_mm: e.target.value})} className="h-7 text-xs" />
-                                <Input value={form.po} onChange={(e) => setForm({...form, po: e.target.value})} className="h-7 text-xs" />
-                                <Input value={form.lote} onChange={(e) => setForm({...form, lote: e.target.value})} className="h-7 text-xs" />
-                                <Select value={form.mercado} onValueChange={(val) => setForm({...form, mercado: val})}>
-                                    <SelectTrigger className="h-7 text-xs"><SelectValue placeholder="" /></SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="Interno">Interno</SelectItem>
-                                        <SelectItem value="Exportação">Exportação</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <Input value={form.observacao} onChange={(e) => setForm({...form, observacao: e.target.value})} className="h-7 text-xs" />
-                                <div></div>
-                            </div>
-
-                            {/* Linha 2 de campos */}
-                            <div className="grid grid-cols-[90px_110px_110px_110px_180px_100px_auto] gap-x-2 mb-1">
-                                <div className="text-xs text-gray-600 font-semibold">Chapas</div>
-                                <div className="text-xs text-gray-600 font-semibold">Peso (Kg)</div>
-                                <div className="text-xs text-gray-600 font-semibold">M3 Pacote</div>
-                                <div className="text-xs text-gray-600 font-semibold">Kg/M3</div>
-                                <div className="text-xs text-gray-600 font-semibold">Qualidade</div>
-                                <div className="text-xs text-gray-600 font-semibold">Variação</div>
-                                <div></div>
-                            </div>
-                            <div className="grid grid-cols-[90px_110px_110px_110px_180px_100px_auto] gap-x-2 mb-2">
-                                <Input type="number" value={form.chapas} onChange={(e) => setForm({...form, chapas: e.target.value})} className="h-7 text-xs" />
-                                <Input type="number" value={form.peso_kg} onChange={(e) => setForm({...form, peso_kg: e.target.value})} className="h-7 text-xs" />
-                                <Input type="number" value={form.m3_pacote} onChange={(e) => setForm({...form, m3_pacote: e.target.value})} className="h-7 text-xs" />
-                                <Input type="number" value={form.kg_m3} onChange={(e) => setForm({...form, kg_m3: e.target.value})} className="h-7 text-xs" />
-                                <Select value={form.qualidade} onValueChange={(val) => setForm({...form, qualidade: val})}>
-                                    <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="1 qualidade">1 qualidade</SelectItem>
-                                        <SelectItem value="2 Qual - FALLDOWN">2 Qual - FALLDOWN</SelectItem>
-                                        <SelectItem value="3 Qual - SHOP GRADE">3 Qual - SHOP GRADE</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <Input value={form.variacao} onChange={(e) => setForm({...form, variacao: e.target.value})} className="h-7 text-xs" />
-                                <button onClick={() => { setCertificadosTemp(form.certificados); setShowCertificadosDialog(true); }} className="h-7 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300 whitespace-nowrap">
-                                    📜 CERT ({form.certificados.length})
-                                </button>
-                            </div>
-
-                            {/* Linha 3 de campos */}
-                            <div className="grid grid-cols-[110px_110px_110px_110px_110px_110px_200px_130px] gap-x-2 mb-1">
-                                <div className="text-xs text-gray-600 font-semibold">Altura 1 (cm)</div>
-                                <div className="text-xs text-gray-600 font-semibold">Altura 2 (cm)</div>
-                                <div className="text-xs text-gray-600 font-semibold">Altura 3 (cm)</div>
-                                <div className="text-xs text-gray-600 font-semibold">Altura 4 (cm)</div>
-                                <div className="text-xs text-gray-600 font-semibold">Altura Média</div>
-                                <div className="text-xs text-gray-600 font-semibold">Bitola Média</div>
-                                <div className="text-xs text-gray-600 font-semibold">Operador</div>
-                                <div></div>
-                            </div>
-                            <div className="grid grid-cols-[110px_110px_110px_110px_110px_110px_200px_130px] gap-x-2">
-                                <Input type="number" value={form.altura_1_cm} onChange={(e) => setForm({...form, altura_1_cm: e.target.value})} className="h-7 text-xs" />
-                                <Input type="number" value={form.altura_2_cm} onChange={(e) => setForm({...form, altura_2_cm: e.target.value})} className="h-7 text-xs" />
-                                <Input type="number" value={form.altura_3_cm} onChange={(e) => setForm({...form, altura_3_cm: e.target.value})} className="h-7 text-xs" />
-                                <Input type="number" value={form.altura_4_cm} onChange={(e) => setForm({...form, altura_4_cm: e.target.value})} className="h-7 text-xs" />
-                                <Input type="number" value={form.altura_media} disabled className="h-7 text-xs bg-gray-100" />
-                                <Input type="number" value={form.bitola_media} onChange={(e) => setForm({...form, bitola_media: e.target.value})} className="h-7 text-xs" />
-                                <Input value={form.operador_classificacao} onChange={(e) => setForm({...form, operador_classificacao: e.target.value})} className="h-7 text-xs" />
-                                <button onClick={() => { setOperadorTemp(form.operador_classificacao); setShowOperadorDialog(true); }} className="h-7 text-xs bg-gray-200 rounded hover:bg-gray-300 px-2">
-                                    Selecionar ...
-                                </button>
-                            </div>
-                        </div>
+                    <div className="mt-2 flex gap-1 items-center">
+                        <Select value={form.secao} onValueChange={(v) => setField('secao', v)}>
+                            <SelectTrigger className="h-7 text-xs flex-1">
+                                <SelectValue placeholder="Seção" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="RESINADO">RESINADO</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <Select value={form.turno} onValueChange={(v) => setField('turno', v)}>
+                            <SelectTrigger className="h-7 text-xs w-28">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="TURNO A">TURNO A</SelectItem>
+                                <SelectItem value="TURNO B">TURNO B</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
-
-                    {/* Botões de ação */}
-                    <div className="bg-gray-100 border-b border-gray-400 px-3 py-1 flex gap-2 items-center">
-                        <button onClick={handleSubmit} disabled={adicionarMutation.isPending} className="px-3 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 flex items-center gap-1">
-                            {adicionarMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
-                            ✅ Adicionar
-                        </button>
-                        <button onClick={limparForm} className="px-3 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700">❌ Remover</button>
-                        <button className="px-3 py-1 bg-gray-300 text-xs rounded hover:bg-gray-400">🔒</button>
-                        <div className="ml-4 flex items-center gap-2">
-                            <button onClick={handleImprimirComQuantidade} className="px-3 py-1 bg-gray-700 text-white text-xs rounded hover:bg-gray-800">🏷️ Etiqueta</button>
-                            <span className="text-xs font-semibold">QTD:</span>
-                            <Input type="number" min="1" value={qtdEtiquetas} onChange={(e) => setQtdEtiquetas(parseInt(e.target.value) || 1)} className="w-16 h-6 text-xs" />
-                        </div>
-                    </div>
-
-                    {/* Tabela de materiais */}
-                    <div className="flex-1 overflow-auto bg-white">
-                        <table className="w-full text-xs" style={{minWidth: '1400px'}}>
-                            <thead className="bg-blue-600 text-white sticky top-0">
-                                <tr>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Nº</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Material</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Qualidade</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Acabamento</th>
-                                    <th className="px-2 py-1 text-right border-r border-blue-500 whitespace-nowrap">Chapas</th>
-                                    <th className="px-2 py-1 text-right border-r border-blue-500 whitespace-nowrap">M³</th>
-                                    <th className="px-2 py-1 text-right border-r border-blue-500 whitespace-nowrap">Peso (Kg)</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Comp x Larg</th>
-                                    <th className="px-2 py-1 text-right border-r border-blue-500 whitespace-nowrap">Bitola mm</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Turno</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">P.O.</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Lote</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Mercado</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Observação</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Registro</th>
-                                    <th className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">Código</th>
-                                    <th className="px-2 py-1 text-center whitespace-nowrap">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {materiais.map((material, idx) => (
-                                    <tr key={material.id} className={`${idx % 2 === 0 ? 'bg-blue-50' : 'bg-white'} hover:bg-yellow-50 cursor-pointer`}>
-                                        <td className="px-2 py-1 border-r border-gray-300 text-gray-500">{materiais.length - idx}</td>
-                                        <td className="px-2 py-1 border-r border-gray-300 font-medium">{material.material}</td>
-                                        <td className="px-2 py-1 border-r border-gray-300">{material.qualidade}</td>
-                                        <td className="px-2 py-1 border-r border-gray-300">{material.acabamento || 'C+/C'}</td>
-                                        <td className="px-2 py-1 text-right border-r border-gray-300 font-semibold">{material.chapas}</td>
-                                        <td className="px-2 py-1 text-right border-r border-gray-300">{material.m3_pacote?.toFixed(3) || '-'}</td>
-                                        <td className="px-2 py-1 text-right border-r border-gray-300">{material.peso_kg ? Number(material.peso_kg).toLocaleString('pt-BR', {minimumFractionDigits: 3}) : '-'}</td>
-                                        <td className="px-2 py-1 border-r border-gray-300">
-                                            {material.comprimento && material.largura ? `${material.comprimento} x ${material.largura}` : material.comprimento || material.largura || '-'}
-                                        </td>
-                                        <td className="px-2 py-1 text-right border-r border-gray-300">{material.bitola_mm || '-'}</td>
-                                        <td className="px-2 py-1 border-r border-gray-300">{material.turno || '-'}</td>
-                                        <td className="px-2 py-1 border-r border-gray-300">{material.po || '-'}</td>
-                                        <td className="px-2 py-1 border-r border-gray-300">{material.lote || '-'}</td>
-                                        <td className="px-2 py-1 border-r border-gray-300">{material.mercado || '-'}</td>
-                                        <td className="px-2 py-1 border-r border-gray-300">{material.observacao || '-'}</td>
-                                        <td className="px-2 py-1 border-r border-gray-300 whitespace-nowrap">
-                                            {new Date(material.created_date).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                                        </td>
-                                        <td className="px-2 py-1 border-r border-gray-300">{material.codigo}</td>
-                                        <td className="px-2 py-1 text-center">
-                                            <div className="flex gap-1 justify-center">
-                                                <button onClick={() => handleImprimirEtiqueta(material)} className="text-blue-600 hover:text-blue-800" title="Imprimir etiqueta">🖨️</button>
-                                                <button onClick={() => removerMutation.mutate(material.id)} disabled={removerMutation.isPending} className="text-red-600 hover:text-red-800" title="Remover">🗑️</button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                                {materiais.length === 0 && (
-                                    <tr>
-                                        <td colSpan={17} className="px-4 py-8 text-center text-gray-400">
-                                            Nenhum item adicionado. Preencha o formulário acima e clique em ✅ Adicionar.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {/* Rodapé SUB TOTAL */}
-                    <div className="bg-gray-800 text-white flex items-center justify-between px-4 py-2 text-sm font-bold">
-                        <span className="text-base">SUB TOTAL</span>
-                        <div className="flex gap-8">
-                            <span>Chapas: {totalChapas.toLocaleString('pt-BR', {minimumFractionDigits: 0})}</span>
-                            <span>M³: {totalM3.toFixed(3)}</span>
-                        </div>
-                    </div>
-
-                    {/* Barra de atalhos */}
-                    <div className="bg-gray-700 text-white flex flex-wrap gap-x-4 gap-y-1 px-3 py-1 text-xs">
-                        <span><span className="bg-gray-500 px-1 rounded">F2</span> Nova Entrada</span>
-                        <span><span className="bg-gray-500 px-1 rounded">F3</span> Finalizar</span>
-                        <span><span className="bg-orange-600 px-1 rounded">F4</span> Localizar Produto</span>
-                        <span><span className="bg-gray-500 px-1 rounded">F7</span> Alterar Qtd</span>
-                        <span><span className="bg-red-600 px-1 rounded">F8</span> Cancelar</span>
-                        <span><span className="bg-gray-500 px-1 rounded">ESC</span> Sair</span>
-                    </div>
-
-                    {/* Dialog Certificados */}
-                    <Dialog open={showCertificadosDialog} onOpenChange={setShowCertificadosDialog}>
-                        <DialogContent className="max-w-md">
-                            <DialogHeader>
-                                <DialogTitle className="text-center">Certificação</DialogTitle>
-                            </DialogHeader>
-                            <div className="py-4">
-                                <div className="flex gap-4 mb-4">
-                                    <Button 
-                                        onClick={handleConfirmarCertificados}
-                                        className="bg-green-600 hover:bg-green-700 h-10"
-                                    >
-                                        ✅ Confirmar
-                                    </Button>
-                                    <Button 
-                                        onClick={() => setShowCertificadosDialog(false)}
-                                        variant="destructive"
-                                        className="h-10"
-                                    >
-                                        ❌ Cancelar
-                                    </Button>
-                                </div>
-                                <div className="space-y-2">
-                                    {['FSC', 'UKCA', 'IRAM', 'CE4', 'CE2+', 'PS1', 'CARB'].map(cert => (
-                                        <button
-                                            key={cert}
-                                            onClick={() => toggleCertificado(cert)}
-                                            className={`w-full text-left px-4 py-3 border text-lg ${
-                                                certificadosTemp.includes(cert) 
-                                                    ? 'bg-blue-600 text-white border-blue-700' 
-                                                    : 'bg-gray-100 text-black border-gray-300 hover:bg-gray-200'
-                                            }`}
-                                        >
-                                            {cert}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </DialogContent>
-                    </Dialog>
-
-                    {/* Dialog Selecionar Operador */}
-                    <Dialog open={showOperadorDialog} onOpenChange={setShowOperadorDialog}>
-                        <DialogContent className="max-w-md">
-                            <DialogHeader>
-                                <DialogTitle>Selecione o operador da classificação</DialogTitle>
-                            </DialogHeader>
-                            <div className="py-4">
-                                <div className="flex gap-4 mb-4">
-                                    <Button 
-                                        onClick={handleConfirmarOperador}
-                                        className="bg-green-600 hover:bg-green-700 h-10"
-                                    >
-                                        ✅ Confirmar
-                                    </Button>
-                                    <Button 
-                                        onClick={() => setShowOperadorDialog(false)}
-                                        variant="destructive"
-                                        className="h-10"
-                                    >
-                                        ❌ Cancelar
-                                    </Button>
-                                </div>
-                                <div>
-                                    <p className="text-sm mb-2 text-gray-600">Linha de classificação</p>
-                                    <div className="space-y-1">
-                                        {['Linha 1', 'Linha 2', 'Linha 3', 'Linha 4'].map(linha => (
-                                            <button
-                                                key={linha}
-                                                onClick={() => setOperadorTemp(linha)}
-                                                className={`w-full text-left px-4 py-3 border text-lg ${
-                                                    operadorTemp === linha 
-                                                        ? 'bg-blue-600 text-white border-blue-700' 
-                                                        : 'bg-white text-black border-gray-300 hover:bg-gray-100'
-                                                }`}
-                                            >
-                                                {linha}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </DialogContent>
-                    </Dialog>
-
-                    {/* Dialog Consulta Produtos */}
-                    <Dialog open={showMateriaisDialog} onOpenChange={setShowMateriaisDialog}>
-                        <DialogContent className="max-w-5xl max-h-[80vh]">
-                            <DialogHeader>
-                                <DialogTitle>Consulta Produtos (Comercial/Estoque)</DialogTitle>
-                            </DialogHeader>
-                            <div className="py-4">
-                                <Input
-                                    value={buscaMaterial}
-                                    onChange={(e) => setBuscaMaterial(e.target.value)}
-                                    placeholder="Buscar por código ou descrição..."
-                                    className="mb-4"
-                                />
-                                <div className="border border-gray-300 rounded overflow-hidden">
-                                    <div className="overflow-y-auto max-h-[500px]">
-                                        <table className="w-full text-sm">
-                                            <thead className="bg-blue-600 text-white sticky top-0">
-                                                <tr>
-                                                    <th className="px-3 py-2 text-left border-r border-blue-500 w-20">Código</th>
-                                                    <th className="px-3 py-2 text-left border-r border-blue-500">Produto</th>
-                                                    <th className="px-3 py-2 text-left border-r border-blue-500 w-16">UN</th>
-                                                    <th className="px-3 py-2 text-left w-32">Seção</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {materiaisFiltrados.map((mat, idx) => (
-                                                    <tr 
-                                                        key={mat.id} 
-                                                        onClick={() => selecionarMaterial(mat)}
-                                                        className={`cursor-pointer hover:bg-blue-200 ${idx % 2 === 0 ? 'bg-blue-100' : 'bg-white'}`}
-                                                    >
-                                                        <td className="px-3 py-2 border-r border-gray-300">{mat.codigo}</td>
-                                                        <td className="px-3 py-2 border-r border-gray-300">{mat.produto}</td>
-                                                        <td className="px-3 py-2 border-r border-gray-300">{mat.unidade || 'M3'}</td>
-                                                        <td className="px-3 py-2">{mat.secao || 'RESINADO'}</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </DialogContent>
-                    </Dialog>
-
                 </div>
-            </PullToRefresh>
+
+                {/* Coluna direita */}
+                <div className="flex-1 p-2 overflow-x-auto">
+                    {/* Linha 1 */}
+                    <div className="flex gap-2 mb-2">
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Comp / Larg</div>
+                            <div className="flex gap-1">
+                                <Input type="number" value={form.comprimento} onChange={(e) => setField('comprimento', e.target.value)} className="h-7 text-xs w-20" placeholder="C" />
+                                <Input type="number" value={form.largura} onChange={(e) => setField('largura', e.target.value)} className="h-7 text-xs w-20" placeholder="L" />
+                            </div>
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Bitola mm</div>
+                            <Input type="number" value={form.bitola_mm} onChange={(e) => setField('bitola_mm', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">P.O.</div>
+                            <Input value={form.po} onChange={(e) => setField('po', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Lote</div>
+                            <Input value={form.lote} onChange={(e) => setField('lote', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Mercado</div>
+                            <Select value={form.mercado} onValueChange={(v) => setField('mercado', v)}>
+                                <SelectTrigger className="h-7 text-xs w-32"><SelectValue placeholder="" /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Interno">Interno</SelectItem>
+                                    <SelectItem value="Exportação">Exportação</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="flex-1">
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Observação</div>
+                            <Input value={form.observacao} onChange={(e) => setField('observacao', e.target.value)} className="h-7 text-xs" />
+                        </div>
+                    </div>
+
+                    {/* Linha 2 */}
+                    <div className="flex gap-2 mb-2">
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Chapas *</div>
+                            <Input type="number" value={form.chapas} onChange={(e) => setField('chapas', e.target.value)} className="h-7 text-xs w-20 border-red-300" />
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Peso (Kg)</div>
+                            <Input type="number" value={form.peso_kg} onChange={(e) => setField('peso_kg', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">M3 Pacote</div>
+                            <Input type="number" value={form.m3_pacote} onChange={(e) => setField('m3_pacote', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Kg/M3</div>
+                            <Input type="number" value={form.kg_m3} onChange={(e) => setField('kg_m3', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Qualidade</div>
+                            <Select value={form.qualidade} onValueChange={(v) => setField('qualidade', v)}>
+                                <SelectTrigger className="h-7 text-xs w-48"><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="1 qualidade">1 qualidade</SelectItem>
+                                    <SelectItem value="2 Qual - FALLDOWN">2 Qual - FALLDOWN</SelectItem>
+                                    <SelectItem value="3 Qual - SHOP GRADE">3 Qual - SHOP GRADE</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Variação</div>
+                            <Input value={form.variacao} onChange={(e) => setField('variacao', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div className="flex items-end">
+                            <button
+                                type="button"
+                                onClick={() => { setCertificadosTemp([...form.certificados]); setShowCertificadosDialog(true); }}
+                                className="h-7 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300 whitespace-nowrap"
+                            >
+                                📜 CERT ({form.certificados.length})
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Linha 3 */}
+                    <div className="flex gap-2">
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Altura 1 (cm)</div>
+                            <Input type="number" value={form.altura_1_cm} onChange={(e) => setField('altura_1_cm', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Altura 2 (cm)</div>
+                            <Input type="number" value={form.altura_2_cm} onChange={(e) => setField('altura_2_cm', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Altura 3 (cm)</div>
+                            <Input type="number" value={form.altura_3_cm} onChange={(e) => setField('altura_3_cm', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Altura 4 (cm)</div>
+                            <Input type="number" value={form.altura_4_cm} onChange={(e) => setField('altura_4_cm', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Bitola Média</div>
+                            <Input type="number" value={form.bitola_media} onChange={(e) => setField('bitola_media', e.target.value)} className="h-7 text-xs w-24" />
+                        </div>
+                        <div className="flex-1">
+                            <div className="text-xs text-gray-600 font-semibold mb-1">Operador</div>
+                            <div className="flex gap-1">
+                                <Input value={form.operador_classificacao} onChange={(e) => setField('operador_classificacao', e.target.value)} className="h-7 text-xs flex-1" />
+                                <button
+                                    type="button"
+                                    onClick={() => { setOperadorTemp(form.operador_classificacao); setShowOperadorDialog(true); }}
+                                    className="h-7 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300 whitespace-nowrap"
+                                >
+                                    Selecionar...
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Botões de ação */}
+            <div className="bg-gray-100 border-b border-gray-400 px-3 py-1 flex gap-2 items-center">
+                <button
+                    type="button"
+                    onClick={handleSubmit}
+                    disabled={adicionarMutation.isPending}
+                    className="px-4 py-1.5 bg-green-600 text-white text-xs rounded hover:bg-green-700 flex items-center gap-1 disabled:opacity-60"
+                >
+                    {adicionarMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
+                    ✅ Adicionar
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setForm({ ...FORM_INICIAL })}
+                    className="px-4 py-1.5 bg-red-600 text-white text-xs rounded hover:bg-red-700"
+                >
+                    ❌ Limpar
+                </button>
+                <div className="ml-4 flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (!form.material?.trim() || !form.chapas) { toast.error('Preencha material e chapas primeiro'); return; }
+                            handleImprimirEtiqueta({ ...form, codigo_barras: `20009${Math.floor(Math.random() * 10000000).toString().padStart(7, '0')}` }, qtdEtiquetas);
+                        }}
+                        className="px-3 py-1 bg-gray-700 text-white text-xs rounded hover:bg-gray-800"
+                    >
+                        🏷️ Etiqueta
+                    </button>
+                    <span className="text-xs font-semibold">QTD:</span>
+                    <Input type="number" min="1" value={qtdEtiquetas} onChange={(e) => setQtdEtiquetas(parseInt(e.target.value) || 1)} className="w-16 h-6 text-xs" />
+                </div>
+            </div>
+
+            {/* Tabela de materiais */}
+            <div className="flex-1 overflow-auto bg-white">
+                {isLoading ? (
+                    <div className="flex justify-center py-10">
+                        <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+                    </div>
+                ) : (
+                    <table className="w-full text-xs" style={{ minWidth: '1400px' }}>
+                        <thead className="bg-blue-600 text-white sticky top-0">
+                            <tr>
+                                {['Nº','Material','Qualidade','Acabamento','Chapas','M³','Peso (Kg)','Comp x Larg','Bitola mm','Turno','P.O.','Lote','Mercado','Observação','Registro','Código','Ações'].map(h => (
+                                    <th key={h} className="px-2 py-1 text-left border-r border-blue-500 whitespace-nowrap">{h}</th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {materiais.map((m, idx) => (
+                                <tr key={m.id} className={`${idx % 2 === 0 ? 'bg-blue-50' : 'bg-white'} hover:bg-yellow-50`}>
+                                    <td className="px-2 py-1 border-r border-gray-300 text-gray-500">{materiais.length - idx}</td>
+                                    <td className="px-2 py-1 border-r border-gray-300 font-medium">{m.material}</td>
+                                    <td className="px-2 py-1 border-r border-gray-300">{m.qualidade}</td>
+                                    <td className="px-2 py-1 border-r border-gray-300">{m.acabamento || 'C+/C'}</td>
+                                    <td className="px-2 py-1 text-right border-r border-gray-300 font-semibold">{m.chapas}</td>
+                                    <td className="px-2 py-1 text-right border-r border-gray-300">{m.m3_pacote?.toFixed(3) || '-'}</td>
+                                    <td className="px-2 py-1 text-right border-r border-gray-300">{m.peso_kg ? Number(m.peso_kg).toLocaleString('pt-BR', { minimumFractionDigits: 3 }) : '-'}</td>
+                                    <td className="px-2 py-1 border-r border-gray-300">{m.comprimento && m.largura ? `${m.comprimento} x ${m.largura}` : m.comprimento || m.largura || '-'}</td>
+                                    <td className="px-2 py-1 text-right border-r border-gray-300">{m.bitola_mm || '-'}</td>
+                                    <td className="px-2 py-1 border-r border-gray-300">{m.turno || '-'}</td>
+                                    <td className="px-2 py-1 border-r border-gray-300">{m.po || '-'}</td>
+                                    <td className="px-2 py-1 border-r border-gray-300">{m.lote || '-'}</td>
+                                    <td className="px-2 py-1 border-r border-gray-300">{m.mercado || '-'}</td>
+                                    <td className="px-2 py-1 border-r border-gray-300">{m.observacao || '-'}</td>
+                                    <td className="px-2 py-1 border-r border-gray-300 whitespace-nowrap">
+                                        {new Date(m.created_date).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                    </td>
+                                    <td className="px-2 py-1 border-r border-gray-300">{m.codigo}</td>
+                                    <td className="px-2 py-1 text-center">
+                                        <div className="flex gap-1 justify-center">
+                                            <button type="button" onClick={() => handleImprimirEtiqueta(m)} className="text-blue-600 hover:text-blue-800" title="Imprimir">🖨️</button>
+                                            <button type="button" onClick={() => removerMutation.mutate(m.id)} disabled={removerMutation.isPending} className="text-red-600 hover:text-red-800" title="Remover">🗑️</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                            {materiais.length === 0 && (
+                                <tr>
+                                    <td colSpan={17} className="px-4 py-8 text-center text-gray-400">
+                                        Nenhum item adicionado. Preencha o formulário acima e clique em ✅ Adicionar.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                )}
+            </div>
+
+            {/* Rodapé SUB TOTAL */}
+            <div className="bg-gray-800 text-white flex items-center justify-between px-4 py-2 text-sm font-bold">
+                <span className="text-base">SUB TOTAL</span>
+                <div className="flex gap-8">
+                    <span>Chapas: {totalChapas.toLocaleString('pt-BR')}</span>
+                    <span>M³: {totalM3.toFixed(3)}</span>
+                </div>
+            </div>
+
+            {/* Barra de atalhos */}
+            <div className="bg-gray-700 text-white flex flex-wrap gap-x-4 gap-y-1 px-3 py-1 text-xs">
+                <span><span className="bg-gray-500 px-1 rounded">F2</span> Nova Entrada</span>
+                <span><span className="bg-gray-500 px-1 rounded">F3</span> Finalizar</span>
+                <span><span className="bg-orange-600 px-1 rounded">F4</span> Localizar Produto</span>
+                <span><span className="bg-red-600 px-1 rounded">F8</span> Cancelar</span>
+                <span><span className="bg-gray-500 px-1 rounded">ESC</span> Sair</span>
+            </div>
+
+            {/* Dialog Certificados */}
+            <Dialog open={showCertificadosDialog} onOpenChange={setShowCertificadosDialog}>
+                <DialogContent className="max-w-md">
+                    <DialogHeader><DialogTitle className="text-center">Certificação</DialogTitle></DialogHeader>
+                    <div className="py-4">
+                        <div className="flex gap-4 mb-4">
+                            <Button onClick={() => { setField('certificados', certificadosTemp); setShowCertificadosDialog(false); }} className="bg-green-600 hover:bg-green-700">✅ Confirmar</Button>
+                            <Button onClick={() => setShowCertificadosDialog(false)} variant="destructive">❌ Cancelar</Button>
+                        </div>
+                        <div className="space-y-2">
+                            {['FSC', 'UKCA', 'IRAM', 'CE4', 'CE2+', 'PS1', 'CARB'].map(cert => (
+                                <button key={cert} type="button"
+                                    onClick={() => setCertificadosTemp(prev => prev.includes(cert) ? prev.filter(c => c !== cert) : [...prev, cert])}
+                                    className={`w-full text-left px-4 py-3 border text-lg ${certificadosTemp.includes(cert) ? 'bg-blue-600 text-white border-blue-700' : 'bg-gray-100 text-black border-gray-300 hover:bg-gray-200'}`}
+                                >{cert}</button>
+                            ))}
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog Operador */}
+            <Dialog open={showOperadorDialog} onOpenChange={setShowOperadorDialog}>
+                <DialogContent className="max-w-md">
+                    <DialogHeader><DialogTitle>Selecione o operador</DialogTitle></DialogHeader>
+                    <div className="py-4">
+                        <div className="flex gap-4 mb-4">
+                            <Button onClick={() => { setField('operador_classificacao', operadorTemp); setShowOperadorDialog(false); }} className="bg-green-600 hover:bg-green-700">✅ Confirmar</Button>
+                            <Button onClick={() => setShowOperadorDialog(false)} variant="destructive">❌ Cancelar</Button>
+                        </div>
+                        <div className="space-y-1">
+                            {['Linha 1', 'Linha 2', 'Linha 3', 'Linha 4'].map(linha => (
+                                <button key={linha} type="button" onClick={() => setOperadorTemp(linha)}
+                                    className={`w-full text-left px-4 py-3 border text-lg ${operadorTemp === linha ? 'bg-blue-600 text-white border-blue-700' : 'bg-white text-black border-gray-300 hover:bg-gray-100'}`}
+                                >{linha}</button>
+                            ))}
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog Consulta Produtos */}
+            <Dialog open={showMateriaisDialog} onOpenChange={setShowMateriaisDialog}>
+                <DialogContent className="max-w-5xl max-h-[80vh]">
+                    <DialogHeader><DialogTitle>Consulta Produtos</DialogTitle></DialogHeader>
+                    <div className="py-4">
+                        <Input value={buscaMaterial} onChange={(e) => setBuscaMaterial(e.target.value)} placeholder="Buscar por código ou descrição..." className="mb-4" autoFocus />
+                        <div className="border border-gray-300 rounded overflow-hidden">
+                            <div className="overflow-y-auto max-h-[450px]">
+                                <table className="w-full text-sm">
+                                    <thead className="bg-blue-600 text-white sticky top-0">
+                                        <tr>
+                                            <th className="px-3 py-2 text-left border-r border-blue-500 w-20">Código</th>
+                                            <th className="px-3 py-2 text-left border-r border-blue-500">Produto</th>
+                                            <th className="px-3 py-2 text-left border-r border-blue-500 w-16">UN</th>
+                                            <th className="px-3 py-2 text-left w-32">Seção</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {materiaisFiltrados.map((mat, idx) => (
+                                            <tr key={mat.id} onClick={() => selecionarMaterial(mat)}
+                                                className={`cursor-pointer hover:bg-blue-200 ${idx % 2 === 0 ? 'bg-blue-50' : 'bg-white'}`}>
+                                                <td className="px-3 py-2 border-r border-gray-300">{mat.codigo}</td>
+                                                <td className="px-3 py-2 border-r border-gray-300">{mat.produto}</td>
+                                                <td className="px-3 py-2 border-r border-gray-300">{mat.unidade || 'M3'}</td>
+                                                <td className="px-3 py-2">{mat.secao || 'RESINADO'}</td>
+                                            </tr>
+                                        ))}
+                                        {materiaisFiltrados.length === 0 && (
+                                            <tr><td colSpan={4} className="px-3 py-4 text-center text-gray-400">Nenhum material encontrado</td></tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+            {/* Etiqueta para impressão */}
             {materialParaImprimir && (
-                <EtiquetaImpressao 
-                    material={materialParaImprimir}
-                    onPrintComplete={() => setMaterialParaImprimir(null)}
-                />
+                <EtiquetaImpressao material={materialParaImprimir} onPrintComplete={() => setMaterialParaImprimir(null)} />
             )}
-        </VerificarAcesso>
+        </div>
     );
 }
