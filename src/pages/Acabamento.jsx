@@ -401,7 +401,7 @@ export default function Acabamento() {
     return (
         <VerificarAcesso setor="acabamento">
             <PullToRefresh onRefresh={() => queryClient.invalidateQueries(['materiais-estoque'])}>
-                <div className="min-h-screen bg-gray-200 flex flex-col text-sm">
+            <div className="min-h-screen bg-gray-200 flex flex-col text-sm">
 
                     {/* Barra de título - estilo PDV */}
                     <div className="bg-gray-800 text-white flex items-center justify-between px-3 py-1 text-xs">
