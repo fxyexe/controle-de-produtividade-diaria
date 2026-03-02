@@ -52,6 +52,7 @@ export default function Layout({ children, currentPageName }) {
     const [showDeleteDialog, setShowDeleteDialog] = React.useState(false);
     const [isDeleting, setIsDeleting] = React.useState(false);
     const [colagemExpanded, setColagemExpanded] = React.useState(false);
+    const [acabamentoExpanded, setAcabamentoExpanded] = React.useState(false);
     const [permissao, setPermissao] = React.useState(null);
     const [gifUrl, setGifUrl] = React.useState('');
     const [mostrarChat, setMostrarChat] = React.useState(false);
@@ -148,7 +149,14 @@ export default function Layout({ children, currentPageName }) {
                 { name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' },
             ]
         },
-        { name: 'Acabamento', icon: CheckSquare, setor: 'acabamento', href: createPageUrl('Acabamento') },
+        {
+            name: 'Acabamento',
+            icon: CheckSquare,
+            setor: 'acabamento',
+            submenu: [
+                { name: 'Finalização', href: createPageUrl('Acabamento'), icon: CheckSquare, active: currentPageName === 'Acabamento' },
+            ]
+        },
         { name: 'Secador', icon: Wind, setor: 'secador', href: '#' },
         { name: 'Laminadora', icon: Package, setor: 'laminadora', href: '#' },
         { name: 'Estoque', icon: Warehouse, setor: 'estoque', href: '#' },
