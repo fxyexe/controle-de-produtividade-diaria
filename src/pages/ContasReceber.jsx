@@ -119,8 +119,9 @@ export default function ContasReceber() {
     // Filtrar por mês e P.O.
     const filtrados = lista.filter(i => {
         const venc = i.data_vencimento ? i.data_vencimento.substring(0, 7) : '';
-        const mesOk = !mesSelecionado || venc === mesSelecionado;
-        const poOk = !poSelecionado || i.cliente === poSelecionado;
+        // Se um P.O. está selecionado, ignorar filtro de mês
+        const mesOk = poSelecionado || !mesSelecionado || venc === mesSelecionado;
+        const poOk = !poSelecionado || String(i.cliente).trim() === String(poSelecionado).trim();
         return mesOk && poOk;
     });
 
