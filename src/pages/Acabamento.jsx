@@ -405,7 +405,7 @@ export default function Acabamento() {
 
                     {/* Barra de título - estilo PDV */}
                     <div className="bg-gray-800 text-white flex items-center justify-between px-3 py-1 text-xs">
-                        <span className="font-bold">HOME PDV ®</span>
+                        <span className="font-bold">LINTRAX</span>
                         <span className="text-red-400 font-bold text-base">FINALIZAÇÃO - ETIQUETAS</span>
                         <span></span>
                     </div>
