@@ -322,51 +322,43 @@ export default function FluxoCaixa() {
                     </div>
                 </div>
 
-                {/* Coluna 4 - Forma de Pagamentos + Gráfico */}
+                {/* Coluna 4 - M³ por Material */}
                 <div className="w-64 flex flex-col bg-gray-100">
-                    <div className="bg-gray-400 text-center font-bold py-1 text-xs border-b border-gray-500">Forma de Pagamentos</div>
+                    <div className="bg-gray-400 text-center font-bold py-1 text-xs border-b border-gray-500">M³ por Material</div>
                     <div className="bg-blue-100 grid grid-cols-3 text-xs font-semibold border-b border-gray-300 px-1 py-0.5">
-                        <span>F.Pagamento</span>
-                        <span className="text-right text-green-700">Entradas</span>
-                        <span className="text-right text-red-600">Saídas</span>
+                        <span className="col-span-2">Material</span>
+                        <span className="text-right text-blue-700">M³</span>
                     </div>
                     <div className="overflow-y-auto" style={{ maxHeight: '160px' }}>
-                        {formasPag.map((f, i) => (
+                        {resumoM3.map((m, i) => (
                             <div key={i} className={`grid grid-cols-3 px-1 py-0.5 text-xs border-b border-gray-200 ${i % 2 === 0 ? 'bg-white' : 'bg-blue-50'}`}>
-                                <span className="truncate font-medium">{f.forma}</span>
-                                <span className="text-right text-green-700">{fmt(f.entradas)}</span>
-                                <span className="text-right text-red-600">{fmt(f.saidas)}</span>
+                                <span className="truncate font-medium col-span-2">{m.material}</span>
+                                <span className="text-right text-blue-700 font-semibold">{m.m3.toFixed(3)}</span>
                             </div>
                         ))}
-                        {formasPag.length === 0 && <div className="text-center text-gray-400 py-4 text-xs">Sem dados</div>}
+                        {resumoM3.length === 0 && <div className="text-center text-gray-400 py-4 text-xs">Sem dados</div>}
                     </div>
 
-                    {/* Gráfico forma pagamento */}
+                    {/* Gráfico M³ */}
                     <div className="flex-1 p-2 bg-white border-t border-gray-300">
-                        <div className="text-xs font-semibold text-center text-gray-600 mb-1">Por Forma de Pagamento</div>
-                        {chartForma.length > 0 ? (
+                        <div className="text-xs font-semibold text-center text-gray-600 mb-1">M³ por Material do Dia</div>
+                        {resumoM3.length > 0 ? (
                             <ResponsiveContainer width="100%" height={120}>
-                                <BarChart data={chartForma} margin={{ top: 2, right: 4, left: -20, bottom: 2 }}>
+                                <BarChart data={resumoM3.map(m => ({ name: m.material.length > 10 ? m.material.substring(0,10)+'...' : m.material, M3: m.m3 }))} margin={{ top: 2, right: 4, left: -20, bottom: 2 }}>
                                     <XAxis dataKey="name" tick={{ fontSize: 8 }} />
                                     <YAxis tick={{ fontSize: 8 }} />
-                                    <Tooltip formatter={(v) => fmt(v)} />
-                                    <Legend wrapperStyle={{ fontSize: 9 }} />
-                                    <Bar dataKey="Entradas" fill="#4ade80" />
-                                    <Bar dataKey="Saídas" fill="#f87171" />
+                                    <Tooltip formatter={(v) => v.toFixed(3) + ' m³'} />
+                                    <Bar dataKey="M3" fill="#3b82f6" />
                                 </BarChart>
                             </ResponsiveContainer>
                         ) : (
                             <div className="flex items-center justify-center h-28 text-gray-300 text-xs">Sem dados</div>
                         )}
 
-                        {/* Legenda de totais */}
-                        <div className="mt-2 text-xs space-y-0.5">
-                            {resumoDiario.map((r, i) => (
-                                <div key={i} className="flex items-center gap-1">
-                                    <span className={`w-2 h-2 rounded-sm flex-shrink-0 ${['bg-red-500','bg-green-500','bg-blue-500','bg-yellow-500','bg-pink-500'][i % 5]}`}></span>
-                                    <span className="truncate text-gray-600">{r.descricao} ({fmt(r.valor)})</span>
-                                </div>
-                            ))}
+                        {/* Total M³ */}
+                        <div className="mt-2 text-xs border-t pt-1 flex justify-between font-bold">
+                            <span className="text-gray-600">Total M³ do dia:</span>
+                            <span className="text-blue-700">{totalM3Dia.toFixed(3)}</span>
                         </div>
                     </div>
                 </div>
