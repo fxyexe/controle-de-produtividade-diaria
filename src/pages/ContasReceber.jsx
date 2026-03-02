@@ -118,8 +118,15 @@ export default function ContasReceber() {
         }
     };
 
-    // Lista de P.O. únicos (do campo cliente que será usado para P.O.)
-    const pos = [...new Set(lista.map(i => i.cliente).filter(Boolean))].sort();
+    // Lista de P.O. únicos combinando contas a receber + materiais do acabamento
+    const posContasReceber = lista.map(i => i.cliente).filter(Boolean);
+    const posAcabamento = materiaisAcabamento.map(m => m.po).filter(Boolean);
+    const pos = [...new Set([...posContasReceber, ...posAcabamento])].sort();
+
+    // Materiais do acabamento com o P.O. selecionado
+    const materiaisDoPoSelecionado = poSelecionado
+        ? materiaisAcabamento.filter(m => String(m.po).trim() === String(poSelecionado).trim())
+        : [];
 
     // Filtrar por mês e P.O.
     const filtrados = lista.filter(i => {
