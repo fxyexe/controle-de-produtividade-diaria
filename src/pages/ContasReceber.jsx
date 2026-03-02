@@ -388,7 +388,7 @@ export default function ContasReceber() {
                     <DialogHeader><DialogTitle>Baixar Conta</DialogTitle></DialogHeader>
                     <div className="space-y-3 py-2">
                         <div className="text-sm text-gray-600">
-                            <p><strong>Cliente:</strong> {itemSelecionado?.cliente}</p>
+                            <p><strong>P.O.:</strong> {itemSelecionado?.cliente}</p>
                             <p><strong>Valor:</strong> R$ {fmt(itemSelecionado?.valor)}</p>
                         </div>
                         <div>
