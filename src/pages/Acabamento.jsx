@@ -48,6 +48,31 @@ export default function Acabamento() {
         base44.entities.MaterialCadastro.list('codigo').then(setMateriaisCadastrados).catch(() => {});
     }, []);
 
+    // Atalhos de teclado
+    React.useEffect(() => {
+        const handleKeyDown = (e) => {
+            // F4 - Localizar Produto
+            if (e.key === 'F4') {
+                e.preventDefault();
+                setShowBusca(true);
+            }
+            // F8 - Cancelar/Limpar formulário
+            if (e.key === 'F8') {
+                e.preventDefault();
+                setForm({ ...FORM_VAZIO });
+            }
+            // ESC - Fechar dialogs ou sair
+            if (e.key === 'Escape') {
+                if (showBusca) { setShowBusca(false); return; }
+                if (showCerts) { setShowCerts(false); return; }
+                if (showOperador) { setShowOperador(false); return; }
+                navigate(createPageUrl('Produtividade'));
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [showBusca, showCerts, showOperador, navigate]);
+
     const carregarLista = async () => {
         setCarregando(true);
         try {
