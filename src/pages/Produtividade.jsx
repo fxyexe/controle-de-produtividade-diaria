@@ -86,7 +86,7 @@ export default function Produtividade() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center px-4 overflow-x-hidden relative py-8">
+        <div className="min-h-screen flex items-center justify-center px-4 overflow-x-hidden relative py-8 bg-slate-900">
             {/* Fundo GIF */}
             {gifUrl && (
                 <div className="absolute inset-0 z-0">
