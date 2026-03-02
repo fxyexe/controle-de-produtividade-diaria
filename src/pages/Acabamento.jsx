@@ -406,7 +406,7 @@ export default function Acabamento() {
             </div>
 
             {/* Atalhos + Fluxo de Caixa */}
-            <div className="bg-gray-700 text-white flex flex-wrap gap-x-4 px-3 py-1 text-xs items-center">
+            <div className="bg-gray-700 text-white flex flex-wrap gap-x-4 px-3 py-1 text-xs items-center mb-16 md:mb-0">
                 <span><span className="bg-orange-600 px-1 rounded">F4</span> Localizar Produto</span>
                 <span><span className="bg-red-600 px-1 rounded">F8</span> Cancelar</span>
                 <span><span className="bg-gray-500 px-1 rounded">ESC</span> Sair</span>
