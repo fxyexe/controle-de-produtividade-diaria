@@ -155,6 +155,7 @@ export default function Layout({ children, currentPageName }) {
             setor: 'acabamento',
             submenu: [
                 { name: 'Finalização', href: createPageUrl('Acabamento'), icon: FileText, active: currentPageName === 'Acabamento' },
+                { name: 'Saída de Estoque', href: createPageUrl('SaidaEstoque'), icon: Package, active: currentPageName === 'SaidaEstoque' },
             ]
         },
         { name: 'Secador', icon: Wind, setor: 'secador', href: '#' },
