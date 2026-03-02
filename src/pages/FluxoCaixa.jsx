@@ -305,32 +305,41 @@ export default function FluxoCaixa() {
                     <div className="border-t border-gray-400 px-1 py-0.5 text-xs text-gray-500">{doDia.length}/{ doDia.length}</div>
                 </div>
 
-                {/* Coluna 3 - Resumo Diário + Gráfico */}
+                {/* Coluna 3 - Resumo Diário + Análises */}
                 <div className="flex-1 flex flex-col border-r border-gray-400 bg-gray-100" style={{ minWidth: 0 }}>
-                    <div className="bg-gray-400 text-center font-bold py-1 text-xs border-b border-gray-500">Resumo Diário</div>
+                    <div className="bg-gray-400 text-center font-bold py-1 text-xs border-b border-gray-500">Resumo Diário - Acabamento</div>
                     <div className="bg-blue-100 grid grid-cols-2 text-xs font-semibold border-b border-gray-300 px-1 py-0.5">
-                        <span>Descrição</span><span className="text-right">Valor</span>
+                        <span>Análise</span><span className="text-right">Detalhe</span>
                     </div>
-                    <div className="overflow-y-auto" style={{ maxHeight: '160px' }}>
-                        {resumoDiario.map((r, i) => (
+                    <div className="overflow-y-auto" style={{ maxHeight: '200px' }}>
+                        {analisesAutomaticas.map((r, i) => (
                             <div key={i} className={`grid grid-cols-2 px-1 py-0.5 text-xs border-b border-gray-200 ${i % 2 === 0 ? 'bg-white' : 'bg-blue-50'}`}>
-                                <span className={`truncate font-medium ${r.tipo === 'SAIDA' ? 'text-red-600' : 'text-green-700'}`}>{r.descricao}</span>
-                                <span className="text-right">{fmt(r.valor)}</span>
+                                <span className={`truncate font-medium ${
+                                    r.tipo === 'NEGATIVO' ? 'text-red-600' :
+                                    r.tipo === 'POSITIVO' ? 'text-green-700' :
+                                    r.tipo === 'FINANCEIRO' ? 'text-blue-700' :
+                                    r.tipo === 'TURNO' ? 'text-purple-700' :
+                                    r.tipo === 'QUALIDADE' ? 'text-orange-600' :
+                                    'text-gray-700'
+                                }`}>{r.descricao}</span>
+                                <span className="text-right font-semibold text-gray-700">{r.detalhe}</span>
                             </div>
                         ))}
-                        {resumoDiario.length === 0 && <div className="text-center text-gray-400 py-4 text-xs">Sem dados</div>}
+                        {analisesAutomaticas.length === 0 && <div className="text-center text-gray-400 py-4 text-xs">Sem dados no dia</div>}
                     </div>
 
-                    {/* Gráfico resumo */}
+                    {/* Gráfico M³ por qualidade */}
                     <div className="flex-1 p-2 bg-white border-t border-gray-300">
-                        <div className="text-xs font-semibold text-center text-gray-600 mb-1">Resumo Diário Caixa</div>
-                        {chartData.length > 0 ? (
+                        <div className="text-xs font-semibold text-center text-gray-600 mb-1">M³ por Qualidade</div>
+                        {resumoQualidade.length > 0 ? (
                             <ResponsiveContainer width="100%" height={140}>
-                                <BarChart data={chartData} margin={{ top: 2, right: 4, left: -20, bottom: 2 }}>
+                                <BarChart data={resumoQualidade.map(q => ({ name: q.qualidade.substring(0,10), M3: q.m3, Chapas: q.chapas }))} margin={{ top: 2, right: 4, left: -20, bottom: 2 }}>
                                     <XAxis dataKey="name" tick={{ fontSize: 9 }} />
                                     <YAxis tick={{ fontSize: 9 }} />
-                                    <Tooltip formatter={(v) => fmt(v)} />
-                                    <Bar dataKey="Valor" fill="#4ade80" />
+                                    <Tooltip formatter={(v, name) => name === 'M3' ? v.toFixed(3) + ' m³' : v + ' ch'} />
+                                    <Legend wrapperStyle={{ fontSize: 9 }} />
+                                    <Bar dataKey="M3" fill="#4ade80" />
+                                    <Bar dataKey="Chapas" fill="#60a5fa" />
                                 </BarChart>
                             </ResponsiveContainer>
                         ) : (
