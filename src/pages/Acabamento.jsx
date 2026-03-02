@@ -404,11 +404,17 @@ export default function Acabamento() {
                 </div>
             </div>
 
-            {/* Atalhos */}
-            <div className="bg-gray-700 text-white flex flex-wrap gap-x-4 px-3 py-1 text-xs">
+            {/* Atalhos + Fluxo de Caixa */}
+            <div className="bg-gray-700 text-white flex flex-wrap gap-x-4 px-3 py-1 text-xs items-center">
                 <span><span className="bg-orange-600 px-1 rounded">F4</span> Localizar Produto</span>
                 <span><span className="bg-red-600 px-1 rounded">F8</span> Cancelar</span>
                 <span><span className="bg-gray-500 px-1 rounded">ESC</span> Sair</span>
+                <div className="ml-auto">
+                    <Link to={createPageUrl('FluxoCaixa')}
+                        className="px-4 py-1 bg-green-600 text-white text-xs font-bold rounded hover:bg-green-500 flex items-center gap-1">
+                        💰 Fluxo de Caixa
+                    </Link>
+                </div>
             </div>
 
             {/* Dialog Certificados */}
