@@ -113,15 +113,15 @@ export default function ContasReceber() {
         }
     };
 
-    // Lista de clientes únicos
-    const clientes = [...new Set(lista.map(i => i.cliente).filter(Boolean))].sort();
+    // Lista de P.O. únicos
+    const pos = [...new Set(lista.map(i => i.po).filter(Boolean))].sort();
 
-    // Filtrar por mês e cliente
+    // Filtrar por mês e P.O.
     const filtrados = lista.filter(i => {
         const venc = i.data_vencimento ? i.data_vencimento.substring(0, 7) : '';
         const mesOk = !mesSelecionado || venc === mesSelecionado;
-        const clienteOk = !clienteSelecionado || i.cliente === clienteSelecionado;
-        return mesOk && clienteOk;
+        const poOk = !poSelecionado || (i.material || '').toLowerCase().includes(poSelecionado.toLowerCase()) || (i.observacao || '').toLowerCase().includes(poSelecionado.toLowerCase()) || (i.descricao || '').toLowerCase().includes(poSelecionado.toLowerCase()) || i.po === poSelecionado;
+        return mesOk && poOk;
     });
 
     const totalAberto = filtrados.filter(i => i.status !== 'Paga').reduce((a, i) => a + (Number(i.valor) || 0), 0);
