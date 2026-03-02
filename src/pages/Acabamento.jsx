@@ -121,17 +121,46 @@ export default function Acabamento() {
             // Gerar código de barras único
             const codigoBarras = `20009${Math.floor(Math.random() * 10000000).toString().padStart(7, '0')}`;
             
-            return await base44.entities.MaterialEstoque.create({
-                ...dados,
-                altura_media: alturaMedia,
+            const registro = {
+                material: dados.material,
+                comprimento: parseFloat(dados.comprimento) || undefined,
+                largura: parseFloat(dados.largura) || undefined,
+                bitola_mm: parseFloat(dados.bitola_mm) || undefined,
+                turno: dados.turno,
+                po: dados.po,
+                lote: dados.lote,
+                mercado: dados.mercado,
+                observacao: dados.observacao,
+                chapas: parseFloat(dados.chapas),
+                peso_kg: parseFloat(dados.peso_kg) || undefined,
+                m3_pacote: parseFloat(dados.m3_pacote) || undefined,
+                kg_m3: parseFloat(dados.kg_m3) || undefined,
+                qualidade: dados.qualidade,
+                variacao: dados.variacao,
+                certificados: dados.certificados,
+                altura_1_cm: parseFloat(dados.altura_1_cm) || undefined,
+                altura_2_cm: parseFloat(dados.altura_2_cm) || undefined,
+                altura_3_cm: parseFloat(dados.altura_3_cm) || undefined,
+                altura_4_cm: parseFloat(dados.altura_4_cm) || undefined,
+                altura_media: alturaMedia || undefined,
+                bitola_media: parseFloat(dados.bitola_media) || undefined,
+                operador_classificacao: dados.operador_classificacao,
+                acabamento: dados.acabamento,
+                secao: dados.secao,
                 codigo_barras: codigoBarras,
                 codigo: Math.floor(90000 + Math.random() * 10000).toString()
-            });
+            };
+            
+            return await base44.entities.MaterialEstoque.create(registro);
         },
         onSuccess: () => {
             queryClient.invalidateQueries(['materiais-estoque']);
             limparForm();
             toast.success('Material adicionado com sucesso!');
+        },
+        onError: (error) => {
+            console.error('Erro ao adicionar material:', error);
+            toast.error('Erro ao adicionar: ' + (error?.message || 'Tente novamente'));
         }
     });
 
