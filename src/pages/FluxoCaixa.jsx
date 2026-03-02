@@ -1,0 +1,436 @@
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Loader2, Plus, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+
+const hoje = () => new Date().toISOString().split('T')[0];
+
+const FORM_VAZIO = {
+    data: hoje(),
+    tipo: 'ENTRADA',
+    descricao: '',
+    valor: '',
+    forma_pagamento: 'A VISTA',
+    material: '',
+    observacao: ''
+};
+
+const fmt = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const diaSemana = (data) => {
+    const dias = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+    const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    const d = new Date(data + 'T12:00:00');
+    return `${dias[d.getDay()]}, ${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()}`;
+};
+
+export default function FluxoCaixa() {
+    const [lista, setLista] = useState([]);
+    const [carregando, setCarregando] = useState(true);
+    const [salvando, setSalvando] = useState(false);
+    const [removendo, setRemovendo] = useState(null);
+    const [form, setForm] = useState({ ...FORM_VAZIO });
+    const [showForm, setShowForm] = useState(false);
+    const [dataSelecionada, setDataSelecionada] = useState(hoje());
+    const [busca, setBusca] = useState('');
+    const [itemSelecionado, setItemSelecionado] = useState(null);
+
+    const set = (f, v) => setForm(prev => ({ ...prev, [f]: v }));
+
+    useEffect(() => { carregarDados(); }, [dataSelecionada]);
+
+    const carregarDados = async () => {
+        setCarregando(true);
+        try {
+            const todos = await base44.entities.FluxoCaixa.list('-created_date');
+            setLista(todos);
+        } catch (e) {
+            toast.error('Erro ao carregar: ' + e.message);
+        }
+        setCarregando(false);
+    };
+
+    const handleSalvar = async () => {
+        if (!form.descricao.trim()) { toast.error('Informe a descrição'); return; }
+        if (!form.valor || Number(form.valor) <= 0) { toast.error('Informe o valor'); return; }
+        setSalvando(true);
+        try {
+            const reg = { ...form, valor: Number(form.valor) };
+            const criado = await base44.entities.FluxoCaixa.create(reg);
+            setLista(prev => [criado, ...prev]);
+            setForm({ ...FORM_VAZIO });
+            setShowForm(false);
+            toast.success('Lançamento adicionado!');
+        } catch (e) {
+            toast.error('Erro ao salvar: ' + e.message);
+        }
+        setSalvando(false);
+    };
+
+    const handleRemover = async (id) => {
+        if (!confirm('Remover este lançamento?')) return;
+        setRemovendo(id);
+        try {
+            await base44.entities.FluxoCaixa.delete(id);
+            setLista(prev => prev.filter(i => i.id !== id));
+            setItemSelecionado(null);
+            toast.success('Removido!');
+        } catch (e) {
+            toast.error('Erro: ' + e.message);
+        }
+        setRemovendo(null);
+    };
+
+    const mudarDia = (delta) => {
+        const d = new Date(dataSelecionada + 'T12:00:00');
+        d.setDate(d.getDate() + delta);
+        setDataSelecionada(d.toISOString().split('T')[0]);
+    };
+
+    // Filtrar pelo dia selecionado
+    const doDia = lista.filter(i => i.data === dataSelecionada);
+    const filtrados = busca
+        ? doDia.filter(i => i.descricao?.toLowerCase().includes(busca.toLowerCase()) || i.material?.toLowerCase().includes(busca.toLowerCase()))
+        : doDia;
+
+    const entradas = doDia.filter(i => i.tipo === 'ENTRADA');
+    const saidas = doDia.filter(i => i.tipo === 'SAIDA');
+    const totalEntradas = entradas.reduce((a, i) => a + (Number(i.valor) || 0), 0);
+    const totalSaidas = saidas.reduce((a, i) => a + (Number(i.valor) || 0), 0);
+    const geral = totalEntradas - totalSaidas;
+
+    // Resumo por descrição (para coluna Resumo Diário)
+    const resumoMap = {};
+    doDia.forEach(i => {
+        const key = i.descricao;
+        if (!resumoMap[key]) resumoMap[key] = { descricao: key, valor: 0, tipo: i.tipo };
+        resumoMap[key].valor += Number(i.valor) || 0;
+    });
+    const resumoDiario = Object.values(resumoMap);
+
+    // Resumo por forma de pagamento
+    const formaPagMap = {};
+    doDia.forEach(i => {
+        const key = i.forma_pagamento || 'A VISTA';
+        if (!formaPagMap[key]) formaPagMap[key] = { forma: key, entradas: 0, saidas: 0 };
+        if (i.tipo === 'ENTRADA') formaPagMap[key].entradas += Number(i.valor) || 0;
+        else formaPagMap[key].saidas += Number(i.valor) || 0;
+    });
+    const formasPag = Object.values(formaPagMap);
+
+    // Dados gráfico
+    const chartData = resumoDiario.map(r => ({
+        name: r.descricao.length > 12 ? r.descricao.substring(0, 12) + '...' : r.descricao,
+        Valor: r.valor
+    }));
+
+    const chartForma = formasPag.map(f => ({
+        name: f.forma,
+        Entradas: f.entradas,
+        Saídas: f.saidas
+    }));
+
+    return (
+        <div className="min-h-screen bg-gray-300 flex flex-col text-xs select-none">
+
+            {/* Header */}
+            <div className="bg-blue-800 text-white px-4 py-2 flex items-center justify-between">
+                <span className="text-2xl font-extrabold tracking-wide">FLUXO DE CAIXA</span>
+                <span className="text-lg font-semibold">{diaSemana(dataSelecionada)}</span>
+                <div className="flex gap-2 text-xs">
+                    <span className="flex items-center gap-1"><span className="w-3 h-3 bg-green-400 inline-block rounded-sm"></span> Entradas</span>
+                    <span className="flex items-center gap-1"><span className="w-3 h-3 bg-red-400 inline-block rounded-sm"></span> Saídas</span>
+                </div>
+            </div>
+
+            {/* Toolbar */}
+            <div className="bg-gray-200 border-b border-gray-400 px-3 py-1 flex items-center gap-3">
+                <button type="button" onClick={() => { setForm({ ...FORM_VAZIO }); setShowForm(true); }}
+                    className="flex flex-col items-center gap-0.5 px-3 py-1 bg-white border border-gray-400 rounded hover:bg-gray-50 min-w-[60px]">
+                    <Plus className="w-5 h-5 text-green-600" />
+                    <span className="text-xs">Lançamento</span>
+                </button>
+                <button type="button" onClick={carregarDados}
+                    className="flex flex-col items-center gap-0.5 px-3 py-1 bg-white border border-gray-400 rounded hover:bg-gray-50 min-w-[60px]">
+                    <Search className="w-5 h-5 text-blue-600" />
+                    <span className="text-xs">Atualizar</span>
+                </button>
+                <button type="button" onClick={() => mudarDia(-1)}
+                    className="flex flex-col items-center gap-0.5 px-3 py-1 bg-white border border-gray-400 rounded hover:bg-gray-50 min-w-[60px]">
+                    <ChevronLeft className="w-5 h-5" />
+                    <span className="text-xs">Anterior</span>
+                </button>
+                <button type="button" onClick={() => mudarDia(1)}
+                    className="flex flex-col items-center gap-0.5 px-3 py-1 bg-white border border-gray-400 rounded hover:bg-gray-50 min-w-[60px]">
+                    <ChevronRight className="w-5 h-5" />
+                    <span className="text-xs">Próximo</span>
+                </button>
+                <button type="button" onClick={() => setDataSelecionada(hoje())}
+                    className="flex flex-col items-center gap-0.5 px-3 py-1 bg-white border border-gray-400 rounded hover:bg-gray-50 min-w-[60px]">
+                    <span className="text-lg font-bold text-blue-700">↔</span>
+                    <span className="text-xs">Hoje</span>
+                </button>
+
+                <div className="ml-4">
+                    <input type="date" value={dataSelecionada} onChange={e => setDataSelecionada(e.target.value)}
+                        className="border border-gray-400 rounded px-2 py-1 text-xs bg-white" />
+                </div>
+
+                <div className="ml-auto flex items-center gap-1">
+                    <Input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar..." className="h-7 text-xs w-36" />
+                </div>
+
+                <div className="flex gap-2 text-xs">
+                    <span className="text-green-700 font-bold">■ Entradas</span>
+                    <span className="text-red-700 font-bold">■ Saídas</span>
+                </div>
+            </div>
+
+            {/* Atalhos */}
+            <div className="bg-blue-700 text-white flex gap-4 px-3 py-0.5 text-xs">
+                <span><span className="bg-blue-900 px-1 rounded">Lançamento Caixa</span></span>
+                <span><span className="bg-blue-900 px-1 rounded">Ctrl+P</span></span>
+                <span><span className="bg-blue-900 px-1 rounded">F5</span></span>
+                <span><span className="bg-blue-900 px-1 rounded">F6</span></span>
+                <span><span className="bg-blue-900 px-1 rounded">F7</span></span>
+                <span><span className="bg-blue-900 px-1 rounded">F8</span></span>
+                <span className="ml-auto">Relatórios Fluxo de Caixa</span>
+                <span className="bg-blue-500 px-2 rounded">Detalhado</span>
+                <span className="bg-blue-500 px-2 rounded">Resumido</span>
+            </div>
+
+            {/* Corpo principal - 4 colunas */}
+            <div className="flex-1 flex gap-0 overflow-hidden" style={{ minHeight: 0 }}>
+
+                {/* Coluna 1 - Lançamentos Diários */}
+                <div className="w-56 flex flex-col border-r border-gray-400 bg-gray-100">
+                    <div className="bg-gray-400 text-center font-bold py-1 text-xs border-b border-gray-500">Lançamentos Diários</div>
+                    <div className="bg-blue-100 grid grid-cols-3 text-xs font-semibold border-b border-gray-300 px-1 py-0.5">
+                        <span>Operação</span><span className="text-right">Valor</span><span className="pl-1">Descrição</span>
+                    </div>
+                    <div className="flex-1 overflow-y-auto">
+                        {carregando ? (
+                            <div className="flex justify-center py-4"><Loader2 className="w-4 h-4 animate-spin" /></div>
+                        ) : filtrados.length === 0 ? (
+                            <div className="text-center text-gray-400 py-4 text-xs">Sem lançamentos</div>
+                        ) : (
+                            filtrados.map((item, i) => (
+                                <div key={item.id}
+                                    onClick={() => setItemSelecionado(itemSelecionado?.id === item.id ? null : item)}
+                                    className={`grid grid-cols-3 px-1 py-0.5 cursor-pointer border-b border-gray-200 text-xs ${itemSelecionado?.id === item.id ? 'bg-blue-200' : i % 2 === 0 ? 'bg-white' : 'bg-blue-50'} hover:bg-yellow-50`}>
+                                    <span className={`font-bold ${item.tipo === 'SAIDA' ? 'text-red-600' : 'text-green-700'}`}>{item.tipo}</span>
+                                    <span className="text-right">{fmt(item.valor)}</span>
+                                    <span className="pl-1 truncate">{item.descricao}</span>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                    {itemSelecionado && (
+                        <div className="border-t border-gray-300 p-1 bg-yellow-50 flex gap-1">
+                            <button type="button" onClick={() => handleRemover(itemSelecionado.id)} disabled={removendo === itemSelecionado.id}
+                                className="text-xs bg-red-600 text-white px-2 py-0.5 rounded hover:bg-red-700 disabled:opacity-50">
+                                🗑️ Excluir
+                            </button>
+                        </div>
+                    )}
+                    <div className="border-t border-gray-400 px-1 py-0.5 text-xs text-gray-500">
+                        {filtrados.length}/{doDia.length} registros • Realize Entradas Manuais no Caixa.
+                    </div>
+                </div>
+
+                {/* Coluna 2 - Detalhado */}
+                <div className="w-56 flex flex-col border-r border-gray-400 bg-gray-100">
+                    <div className="bg-gray-400 text-center font-bold py-1 text-xs border-b border-gray-500">Detalhado</div>
+                    <div className="bg-blue-100 grid grid-cols-3 text-xs font-semibold border-b border-gray-300 px-1 py-0.5">
+                        <span className="col-span-1">Descrição</span>
+                        <span className="text-right text-green-700">Entradas</span>
+                        <span className="text-right text-red-600">Saídas</span>
+                    </div>
+                    <div className="flex-1 overflow-y-auto">
+                        {doDia.map((item, i) => (
+                            <div key={item.id} className={`grid grid-cols-3 px-1 py-0.5 text-xs border-b border-gray-200 ${i % 2 === 0 ? 'bg-white' : 'bg-blue-50'}`}>
+                                <span className="truncate col-span-1">{item.descricao}</span>
+                                <span className="text-right text-green-700">{item.tipo === 'ENTRADA' ? fmt(item.valor) : '0,00'}</span>
+                                <span className="text-right text-red-600">{item.tipo === 'SAIDA' ? fmt(item.valor) : '0,00'}</span>
+                            </div>
+                        ))}
+                        {doDia.length === 0 && <div className="text-center text-gray-400 py-4 text-xs">Sem registros</div>}
+                    </div>
+                    <div className="border-t border-gray-400 px-1 py-0.5 text-xs text-gray-500">{doDia.length}/{ doDia.length}</div>
+                </div>
+
+                {/* Coluna 3 - Resumo Diário + Gráfico */}
+                <div className="flex-1 flex flex-col border-r border-gray-400 bg-gray-100" style={{ minWidth: 0 }}>
+                    <div className="bg-gray-400 text-center font-bold py-1 text-xs border-b border-gray-500">Resumo Diário</div>
+                    <div className="bg-blue-100 grid grid-cols-2 text-xs font-semibold border-b border-gray-300 px-1 py-0.5">
+                        <span>Descrição</span><span className="text-right">Valor</span>
+                    </div>
+                    <div className="overflow-y-auto" style={{ maxHeight: '160px' }}>
+                        {resumoDiario.map((r, i) => (
+                            <div key={i} className={`grid grid-cols-2 px-1 py-0.5 text-xs border-b border-gray-200 ${i % 2 === 0 ? 'bg-white' : 'bg-blue-50'}`}>
+                                <span className={`truncate font-medium ${r.tipo === 'SAIDA' ? 'text-red-600' : 'text-green-700'}`}>{r.descricao}</span>
+                                <span className="text-right">{fmt(r.valor)}</span>
+                            </div>
+                        ))}
+                        {resumoDiario.length === 0 && <div className="text-center text-gray-400 py-4 text-xs">Sem dados</div>}
+                    </div>
+
+                    {/* Gráfico resumo */}
+                    <div className="flex-1 p-2 bg-white border-t border-gray-300">
+                        <div className="text-xs font-semibold text-center text-gray-600 mb-1">Resumo Diário Caixa</div>
+                        {chartData.length > 0 ? (
+                            <ResponsiveContainer width="100%" height={140}>
+                                <BarChart data={chartData} margin={{ top: 2, right: 4, left: -20, bottom: 2 }}>
+                                    <XAxis dataKey="name" tick={{ fontSize: 9 }} />
+                                    <YAxis tick={{ fontSize: 9 }} />
+                                    <Tooltip formatter={(v) => fmt(v)} />
+                                    <Bar dataKey="Valor" fill="#4ade80" />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        ) : (
+                            <div className="flex items-center justify-center h-32 text-gray-300 text-xs">Sem dados para exibir</div>
+                        )}
+                    </div>
+                </div>
+
+                {/* Coluna 4 - Forma de Pagamentos + Gráfico */}
+                <div className="w-64 flex flex-col bg-gray-100">
+                    <div className="bg-gray-400 text-center font-bold py-1 text-xs border-b border-gray-500">Forma de Pagamentos</div>
+                    <div className="bg-blue-100 grid grid-cols-3 text-xs font-semibold border-b border-gray-300 px-1 py-0.5">
+                        <span>F.Pagamento</span>
+                        <span className="text-right text-green-700">Entradas</span>
+                        <span className="text-right text-red-600">Saídas</span>
+                    </div>
+                    <div className="overflow-y-auto" style={{ maxHeight: '160px' }}>
+                        {formasPag.map((f, i) => (
+                            <div key={i} className={`grid grid-cols-3 px-1 py-0.5 text-xs border-b border-gray-200 ${i % 2 === 0 ? 'bg-white' : 'bg-blue-50'}`}>
+                                <span className="truncate font-medium">{f.forma}</span>
+                                <span className="text-right text-green-700">{fmt(f.entradas)}</span>
+                                <span className="text-right text-red-600">{fmt(f.saidas)}</span>
+                            </div>
+                        ))}
+                        {formasPag.length === 0 && <div className="text-center text-gray-400 py-4 text-xs">Sem dados</div>}
+                    </div>
+
+                    {/* Gráfico forma pagamento */}
+                    <div className="flex-1 p-2 bg-white border-t border-gray-300">
+                        <div className="text-xs font-semibold text-center text-gray-600 mb-1">Por Forma de Pagamento</div>
+                        {chartForma.length > 0 ? (
+                            <ResponsiveContainer width="100%" height={120}>
+                                <BarChart data={chartForma} margin={{ top: 2, right: 4, left: -20, bottom: 2 }}>
+                                    <XAxis dataKey="name" tick={{ fontSize: 8 }} />
+                                    <YAxis tick={{ fontSize: 8 }} />
+                                    <Tooltip formatter={(v) => fmt(v)} />
+                                    <Legend wrapperStyle={{ fontSize: 9 }} />
+                                    <Bar dataKey="Entradas" fill="#4ade80" />
+                                    <Bar dataKey="Saídas" fill="#f87171" />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        ) : (
+                            <div className="flex items-center justify-center h-28 text-gray-300 text-xs">Sem dados</div>
+                        )}
+
+                        {/* Legenda de totais */}
+                        <div className="mt-2 text-xs space-y-0.5">
+                            {resumoDiario.map((r, i) => (
+                                <div key={i} className="flex items-center gap-1">
+                                    <span className={`w-2 h-2 rounded-sm flex-shrink-0 ${['bg-red-500','bg-green-500','bg-blue-500','bg-yellow-500','bg-pink-500'][i % 5]}`}></span>
+                                    <span className="truncate text-gray-600">{r.descricao} ({fmt(r.valor)})</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Rodapé totais */}
+            <div className="bg-gray-800 text-white grid grid-cols-4 text-sm font-bold border-t-2 border-gray-600">
+                <div className="px-4 py-2 flex flex-col border-r border-gray-600">
+                    <span className="text-xs font-normal text-gray-400">Entradas</span>
+                    <span className="text-green-400 text-base">{fmt(totalEntradas)}</span>
+                </div>
+                <div className="px-4 py-2 flex flex-col border-r border-gray-600">
+                    <span className="text-xs font-normal text-gray-400">Saídas</span>
+                    <span className="text-red-400 text-base">{fmt(totalSaidas)}</span>
+                </div>
+                <div className="px-4 py-2 flex flex-col border-r border-gray-600">
+                    <span className="text-xs font-normal text-gray-400">Taxas</span>
+                    <span className="text-yellow-300 text-base">0,00</span>
+                </div>
+                <div className="px-4 py-2 flex flex-col">
+                    <span className="text-xs font-normal text-gray-400">Geral</span>
+                    <span className={`text-base ${geral >= 0 ? 'text-green-400' : 'text-red-400'}`}>{fmt(geral)}</span>
+                </div>
+            </div>
+
+            {/* Dialog Novo Lançamento */}
+            <Dialog open={showForm} onOpenChange={setShowForm}>
+                <DialogContent className="max-w-lg">
+                    <DialogHeader><DialogTitle>Novo Lançamento de Caixa</DialogTitle></DialogHeader>
+                    <div className="space-y-3 py-2">
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <label className="text-xs font-semibold text-gray-600 mb-1 block">Data *</label>
+                                <Input type="date" value={form.data} onChange={e => set('data', e.target.value)} className="h-8 text-sm" />
+                            </div>
+                            <div>
+                                <label className="text-xs font-semibold text-gray-600 mb-1 block">Tipo *</label>
+                                <Select value={form.tipo} onValueChange={v => set('tipo', v)}>
+                                    <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="ENTRADA">✅ ENTRADA</SelectItem>
+                                        <SelectItem value="SAIDA">❌ SAÍDA</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                        <div>
+                            <label className="text-xs font-semibold text-gray-600 mb-1 block">Descrição *</label>
+                            <Input value={form.descricao} onChange={e => set('descricao', e.target.value)} className="h-8 text-sm" placeholder="Ex: Venda Compensado, Pagamento Fornecedor..." />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <label className="text-xs font-semibold text-gray-600 mb-1 block">Valor (R$) *</label>
+                                <Input type="number" step="0.01" value={form.valor} onChange={e => set('valor', e.target.value)} className="h-8 text-sm" placeholder="0,00" />
+                            </div>
+                            <div>
+                                <label className="text-xs font-semibold text-gray-600 mb-1 block">Forma de Pagamento</label>
+                                <Select value={form.forma_pagamento} onValueChange={v => set('forma_pagamento', v)}>
+                                    <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="A VISTA">A VISTA</SelectItem>
+                                        <SelectItem value="A PRAZO">A PRAZO</SelectItem>
+                                        <SelectItem value="CARTÃO CRÉDITO">CARTÃO CRÉDITO</SelectItem>
+                                        <SelectItem value="CHEQUE">CHEQUE</SelectItem>
+                                        <SelectItem value="PIX">PIX</SelectItem>
+                                        <SelectItem value="TRANSFERÊNCIA">TRANSFERÊNCIA</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                        <div>
+                            <label className="text-xs font-semibold text-gray-600 mb-1 block">Material/Produto</label>
+                            <Input value={form.material} onChange={e => set('material', e.target.value)} className="h-8 text-sm" placeholder="Ex: Compensado 2,50 x 1,25 x 06mm" />
+                        </div>
+                        <div>
+                            <label className="text-xs font-semibold text-gray-600 mb-1 block">Observação</label>
+                            <Input value={form.observacao} onChange={e => set('observacao', e.target.value)} className="h-8 text-sm" />
+                        </div>
+                    </div>
+                    <div className="flex gap-2 pt-2">
+                        <Button onClick={handleSalvar} disabled={salvando} className="bg-green-600 hover:bg-green-700 flex-1">
+                            {salvando ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                            ✅ Salvar Lançamento
+                        </Button>
+                        <Button onClick={() => setShowForm(false)} variant="destructive" className="flex-1">❌ Cancelar</Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </div>
+    );
+}
