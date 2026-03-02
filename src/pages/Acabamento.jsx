@@ -578,241 +578,89 @@ export default function Acabamento() {
                                                                     {canReorder && <GripVertical className="w-3 h-3 text-gray-400" />}
                                                                     <div>{coluna.label}</div>
                                                                 </div>
-                                                            )}
-                                                        </Draggable>
-                                                    ))}
-                                                </div>
-                                                
-                                                {/* Linha 1 - Inputs */}
-                                                <div className="flex gap-8 mb-3">
-                                                    {colunas.map((coluna) => (
-                                                        <div key={`input-${coluna.id}`} style={{ width: coluna.width }}>
-                                                            {renderCampo(coluna)}
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                                {provided.placeholder}
-                                            </div>
-                                        )}
-                                    </Droppable>
-                                </DragDropContext>
+                                                            {/* fim do DragDrop placeholder que ficou sem uso */}
+                                                            </div>
+                                                            </div>
+                                                            </div>
 
-                                {/* Linha 2 - Labels */}
-                                <div className="grid grid-cols-[100px_120px_120px_120px_200px_120px_1fr] gap-8 mb-1 text-xs text-gray-700">
-                                    <div>Chapas</div>
-                                    <div>Peso (Kg)</div>
-                                    <div>M3 Pacote</div>
-                                    <div>Kg/M3</div>
-                                    <div>Qualidade</div>
-                                    <div>Variação</div>
-                                    <div></div>
-                                </div>
-                                
-                                {/* Linha 2 - Inputs */}
-                                <div className="grid grid-cols-[100px_120px_120px_120px_200px_120px_1fr] gap-8 mb-3">
-                                    <Input
-                                        type="number"
-                                        value={form.chapas}
-                                        onChange={(e) => setForm({...form, chapas: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Input
-                                        type="number"
-                                        value={form.peso_kg}
-                                        onChange={(e) => setForm({...form, peso_kg: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Input
-                                        type="number"
-                                        value={form.m3_pacote}
-                                        onChange={(e) => setForm({...form, m3_pacote: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Input
-                                        type="number"
-                                        value={form.kg_m3}
-                                        onChange={(e) => setForm({...form, kg_m3: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Select value={form.qualidade} onValueChange={(val) => setForm({...form, qualidade: val})}>
-                                        <SelectTrigger className="h-8 text-sm">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="1 qualidade">1 qualidade</SelectItem>
-                                            <SelectItem value="2 Qual - FALLDOWN">2 Qual - FALLDOWN</SelectItem>
-                                            <SelectItem value="3 Qual - SHOP GRADE">3 Qual - SHOP GRADE</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <Input
-                                        value={form.variacao}
-                                        onChange={(e) => setForm({...form, variacao: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <button 
-                                        onClick={() => {
-                                            setCertificadosTemp(form.certificados);
-                                            setShowCertificadosDialog(true);
-                                        }}
-                                        className="h-8 px-3 text-xs bg-gray-200 rounded hover:bg-gray-300 flex items-center gap-2 justify-self-start"
-                                    >
-                                        <span>📜</span>
-                                        CERTIFICADOS ({form.certificados.length})
-                                    </button>
-                                </div>
+                                                            {/* Botões de ação - estilo PDV */}
+                                                            <div className="bg-gray-100 border-b border-gray-400 px-3 py-1 flex gap-2 items-center">
+                                                            <button onClick={handleSubmit} disabled={adicionarMutation.isPending} className="px-3 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 flex items-center gap-1">
+                                                            {adicionarMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
+                                                            ✅ Adicionar
+                                                            </button>
+                                                            <button onClick={limparForm} className="px-3 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700">❌ Remover</button>
+                                                            <button className="px-3 py-1 bg-gray-300 text-xs rounded hover:bg-gray-400">🔒</button>
+                                                            <div className="ml-4 flex items-center gap-2">
+                                                            <button onClick={handleImprimirComQuantidade} className="px-3 py-1 bg-gray-700 text-white text-xs rounded hover:bg-gray-800">🏷️ Etiqueta</button>
+                                                            <span className="text-xs font-semibold">QTD:</span>
+                                                            <Input type="number" min="1" value={qtdEtiquetas} onChange={(e) => setQtdEtiquetas(parseInt(e.target.value) || 1)} className="w-16 h-6 text-xs" />
+                                                            </div>
+                                                            </div>
 
-                                {/* Linha 3 - Labels */}
-                                <div className="grid grid-cols-[120px_120px_120px_120px_120px_120px_220px_140px] gap-8 mb-1 text-xs text-gray-700">
-                                    <div>Altura 1 (cm)</div>
-                                    <div>Altura 2 (cm)</div>
-                                    <div>Altura 3 (cm)</div>
-                                    <div>Altura 4 (cm)</div>
-                                    <div>Altura Média</div>
-                                    <div>Bitola Média</div>
-                                    <div>Operador da classificação</div>
-                                    <div></div>
-                                </div>
-                                
-                                {/* Linha 3 - Inputs */}
-                                <div className="grid grid-cols-[120px_120px_120px_120px_120px_120px_220px_140px] gap-8 mb-3">
-                                    <Input
-                                        type="number"
-                                        value={form.altura_1_cm}
-                                        onChange={(e) => setForm({...form, altura_1_cm: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Input
-                                        type="number"
-                                        value={form.altura_2_cm}
-                                        onChange={(e) => setForm({...form, altura_2_cm: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Input
-                                        type="number"
-                                        value={form.altura_3_cm}
-                                        onChange={(e) => setForm({...form, altura_3_cm: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Input
-                                        type="number"
-                                        value={form.altura_4_cm}
-                                        onChange={(e) => setForm({...form, altura_4_cm: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Input
-                                        type="number"
-                                        value={form.altura_media}
-                                        disabled
-                                        className="h-8 text-sm bg-gray-100"
-                                    />
-                                    <Input
-                                        type="number"
-                                        value={form.bitola_media}
-                                        onChange={(e) => setForm({...form, bitola_media: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <Input
-                                        value={form.operador_classificacao}
-                                        onChange={(e) => setForm({...form, operador_classificacao: e.target.value})}
-                                        className="h-8 text-sm"
-                                    />
-                                    <button 
-                                        onClick={() => {
-                                            setOperadorTemp(form.operador_classificacao);
-                                            setShowOperadorDialog(true);
-                                        }}
-                                        className="h-8 text-xs bg-gray-200 rounded flex items-center justify-center hover:bg-gray-300"
-                                    >
-                                        Selecionar ...
-                                    </button>
-                                </div>
+                                                            {/* Tabela de materiais */}
+                                                            <div className="flex-1 overflow-auto bg-white">
+                                                            <table className="w-full text-xs">
+                                                            <thead className="bg-blue-600 text-white sticky top-0">
+                                                                <tr>
+                                                                    <th className="px-2 py-1 text-left border-r border-blue-500">Material</th>
+                                                                    <th className="px-2 py-1 text-left border-r border-blue-500">Qualidade</th>
+                                                                    <th className="px-2 py-1 text-left border-r border-blue-500">Acabamento</th>
+                                                                    <th className="px-2 py-1 text-right border-r border-blue-500">Chapas</th>
+                                                                    <th className="px-2 py-1 text-right border-r border-blue-500">M3</th>
+                                                                    <th className="px-2 py-1 text-right border-r border-blue-500">Peso</th>
+                                                                    <th className="px-2 py-1 text-left border-r border-blue-500">Registro</th>
+                                                                    <th className="px-2 py-1 text-left border-r border-blue-500">Código</th>
+                                                                    <th className="px-2 py-1 text-left border-r border-blue-500">Barras</th>
+                                                                    <th className="px-2 py-1 text-center">Ações</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {materiais.map((material, idx) => (
+                                                                    <tr key={material.id} className={idx % 2 === 0 ? 'bg-blue-100' : 'bg-white'}>
+                                                                        <td className="px-2 py-1 border-r border-gray-300">{material.material}</td>
+                                                                        <td className="px-2 py-1 border-r border-gray-300">{material.qualidade}</td>
+                                                                        <td className="px-2 py-1 border-r border-gray-300">{material.acabamento || 'C+/C'}</td>
+                                                                        <td className="px-2 py-1 text-right border-r border-gray-300">{material.chapas}</td>
+                                                                        <td className="px-2 py-1 text-right border-r border-gray-300">{material.m3_pacote?.toFixed(3) || '-'}</td>
+                                                                        <td className="px-2 py-1 text-right border-r border-gray-300">{material.peso_kg?.toLocaleString('pt-BR', {minimumFractionDigits: 3}) || '-'}</td>
+                                                                        <td className="px-2 py-1 border-r border-gray-300">
+                                                                            {new Date(material.created_date).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                                                        </td>
+                                                                        <td className="px-2 py-1 border-r border-gray-300">{material.codigo}</td>
+                                                                        <td className="px-2 py-1 border-r border-gray-300">{material.codigo_barras}</td>
+                                                                        <td className="px-2 py-1 text-center">
+                                                                            <div className="flex gap-1 justify-center">
+                                                                                <button onClick={() => handleImprimirEtiqueta(material)} className="text-blue-600 hover:text-blue-800">🖨️</button>
+                                                                                <button onClick={() => removerMutation.mutate(material.id)} disabled={removerMutation.isPending} className="text-red-600 hover:text-red-800">🗑️</button>
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                ))}
+                                                            </tbody>
+                                                            </table>
+                                                            </div>
 
-                                {/* Botões */}
-                                <div className="flex gap-2 mt-2">
-                                    <Button 
-                                        onClick={handleSubmit}
-                                        disabled={adicionarMutation.isPending}
-                                        className="bg-green-600 hover:bg-green-700 h-8 text-sm"
-                                    >
-                                        {adicionarMutation.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : null}
-                                        ✅ Adicionar
-                                    </Button>
-                                    <Button 
-                                        variant="destructive"
-                                        onClick={limparForm}
-                                        className="h-8 text-sm"
-                                    >
-                                        ❌ Remover
-                                    </Button>
-                                    <Button variant="outline" className="h-8 text-sm">
-                                        🔒
-                                    </Button>
-                                </div>
-                            </div>
-                        </div>
+                                                            {/* Rodapé SUB TOTAL - estilo PDV */}
+                                                            <div className="bg-gray-800 text-white flex items-center justify-between px-4 py-2 text-sm font-bold mt-auto">
+                                                            <span className="text-base">SUB TOTAL</span>
+                                                            <div className="flex gap-8">
+                                                            <span>Chapas: {totalChapas.toLocaleString('pt-BR', {minimumFractionDigits: 0})}</span>
+                                                            <span>M³: {totalM3.toFixed(3)}</span>
+                                                            </div>
+                                                            </div>
 
-                            <div className="overflow-x-auto border border-gray-300">
-                                <table className="w-full text-xs">
-                                    <thead className="bg-blue-600 text-white">
-                                        <tr>
-                                            <th className="px-2 py-1 text-left border-r border-blue-500">Material</th>
-                                            <th className="px-2 py-1 text-left border-r border-blue-500">Qualidade</th>
-                                            <th className="px-2 py-1 text-left border-r border-blue-500">Acabamento</th>
-                                            <th className="px-2 py-1 text-right border-r border-blue-500">Chapas</th>
-                                            <th className="px-2 py-1 text-right border-r border-blue-500">M3</th>
-                                            <th className="px-2 py-1 text-right border-r border-blue-500">Peso</th>
-                                            <th className="px-2 py-1 text-left border-r border-blue-500">Registro</th>
-                                            <th className="px-2 py-1 text-left border-r border-blue-500">Código</th>
-                                            <th className="px-2 py-1 text-left border-r border-blue-500">Barras</th>
-                                            <th className="px-2 py-1 text-center">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {materiais.map((material, idx) => (
-                                            <tr key={material.id} className={idx % 2 === 0 ? 'bg-blue-100' : 'bg-white'}>
-                                                <td className="px-2 py-1 border-r border-gray-300">{material.material}</td>
-                                                <td className="px-2 py-1 border-r border-gray-300">{material.qualidade}</td>
-                                                <td className="px-2 py-1 border-r border-gray-300">{material.acabamento || 'C+/C'}</td>
-                                                <td className="px-2 py-1 text-right border-r border-gray-300">{material.chapas}</td>
-                                                <td className="px-2 py-1 text-right border-r border-gray-300">{material.m3_pacote?.toFixed(3) || '-'}</td>
-                                                <td className="px-2 py-1 text-right border-r border-gray-300">{material.peso_kg?.toLocaleString('pt-BR', {minimumFractionDigits: 3}) || '-'}</td>
-                                                <td className="px-2 py-1 border-r border-gray-300">
-                                                    {new Date(material.created_date).toLocaleString('pt-BR', {
-                                                        day: '2-digit',
-                                                        month: '2-digit',
-                                                        year: 'numeric',
-                                                        hour: '2-digit',
-                                                        minute: '2-digit'
-                                                    })}
-                                                </td>
-                                                <td className="px-2 py-1 border-r border-gray-300">{material.codigo}</td>
-                                                <td className="px-2 py-1 border-r border-gray-300">{material.codigo_barras}</td>
-                                                <td className="px-2 py-1 text-center">
-                                                    <div className="flex gap-1 justify-center">
-                                                        <button
-                                                            onClick={() => handleImprimirEtiqueta(material)}
-                                                            className="text-blue-600 hover:text-blue-800"
-                                                        >
-                                                            🖨️
-                                                        </button>
-                                                        <button
-                                                            onClick={() => removerMutation.mutate(material.id)}
-                                                            disabled={removerMutation.isPending}
-                                                            className="text-red-600 hover:text-red-800"
-                                                        >
-                                                            🗑️
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
+                                                            {/* Barra de atalhos - estilo PDV */}
+                                                            <div className="bg-gray-700 text-white flex flex-wrap gap-x-4 gap-y-1 px-3 py-1 text-xs">
+                                                            <span><span className="bg-gray-500 px-1 rounded">F2</span> Nova Entrada</span>
+                                                            <span><span className="bg-gray-500 px-1 rounded">F3</span> Finalizar</span>
+                                                            <span><span className="bg-orange-600 px-1 rounded">F4</span> Localizar Produto</span>
+                                                            <span><span className="bg-gray-500 px-1 rounded">F7</span> Alterar Qtd</span>
+                                                            <span><span className="bg-red-600 px-1 rounded">F8</span> Cancelar</span>
+                                                            <span><span className="bg-gray-500 px-1 rounded">ESC</span> Sair</span>
+                                                            </div>
 
-                    {/* Dialog Certificados */}
+                                                            {/* Dialog Certificados */}
                     <Dialog open={showCertificadosDialog} onOpenChange={setShowCertificadosDialog}>
                         <DialogContent className="max-w-md">
                             <DialogHeader>
