@@ -755,14 +755,15 @@ export default function Acabamento() {
                             </div>
                         </DialogContent>
                     </Dialog>
+
+                </div>
             </PullToRefresh>
-        {/* Componente de Etiqueta para Impressão */}
-        {materialParaImprimir && (
-            <EtiquetaImpressao 
-                material={materialParaImprimir}
-                onPrintComplete={() => setMaterialParaImprimir(null)}
-            />
-        )}
+            {materialParaImprimir && (
+                <EtiquetaImpressao 
+                    material={materialParaImprimir}
+                    onPrintComplete={() => setMaterialParaImprimir(null)}
+                />
+            )}
         </VerificarAcesso>
-        );
-        }
+    );
+}
