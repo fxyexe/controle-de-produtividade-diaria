@@ -789,7 +789,6 @@ export default function Acabamento() {
                             </div>
                         </DialogContent>
                     </Dialog>
-                </div>
             </PullToRefresh>
         {/* Componente de Etiqueta para Impressão */}
         {materialParaImprimir && (
