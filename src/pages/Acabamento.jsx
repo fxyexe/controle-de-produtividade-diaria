@@ -395,39 +395,166 @@ export default function Acabamento() {
         );
     }
 
+    const totalChapas = materiais.reduce((acc, m) => acc + (parseFloat(m.chapas) || 0), 0);
+    const totalM3 = materiais.reduce((acc, m) => acc + (parseFloat(m.m3_pacote) || 0), 0);
+
     return (
         <VerificarAcesso setor="acabamento">
             <PullToRefresh onRefresh={() => queryClient.invalidateQueries(['materiais-estoque'])}>
-                <div className="min-h-screen bg-white p-4">
-                    <div className="w-full">
-                        {/* Tabs superiores */}
-                        <div className="flex gap-2 mb-4 items-center">
-                            <button className="px-4 py-2 bg-gray-200 rounded">⭕ Fechado</button>
-                            <button 
-                                onClick={handleImprimirComQuantidade}
-                                className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
-                            >
-                                🏷️ Etiqueta
-                            </button>
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm font-semibold">QTD:</span>
+                <div className="min-h-screen bg-gray-200 flex flex-col text-sm">
+
+                    {/* Barra de título - estilo PDV */}
+                    <div className="bg-gray-800 text-white flex items-center justify-between px-3 py-1 text-xs">
+                        <span className="font-bold">HOME PDV ®</span>
+                        <span className="text-red-400 font-bold text-base">FINALIZAÇÃO - ETIQUETAS</span>
+                        <span></span>
+                    </div>
+
+                    {/* Barra de produto selecionado */}
+                    <div className="bg-white border-b-2 border-gray-400 px-3 py-1 text-lg font-bold text-gray-800 flex gap-6 items-center">
+                        <span>{form.material || '...'}</span>
+                        {form.chapas && <span>{form.chapas} UN</span>}
+                    </div>
+
+                    {/* Área de entrada - estilo PDV com duas colunas */}
+                    <div className="flex gap-0 bg-white border-b border-gray-400">
+                        {/* Coluna esquerda - campo de código */}
+                        <div className="w-80 border-r border-gray-300 p-2">
+                            <div className="bg-blue-600 text-white text-center text-xs py-1 mb-1 font-semibold">Código de Barras - F4 Localizar</div>
+                            <div className="flex gap-1">
                                 <Input
-                                    type="number"
-                                    min="1"
-                                    value={qtdEtiquetas}
-                                    onChange={(e) => setQtdEtiquetas(parseInt(e.target.value) || 1)}
-                                    className="w-20 h-8 text-sm"
+                                    value={form.material}
+                                    onChange={(e) => {
+                                        const valor = e.target.value;
+                                        setForm({...form, material: valor});
+                                        if (!isNaN(valor) && valor.length > 0) {
+                                            buscarMaterialPorCodigo(valor);
+                                        }
+                                    }}
+                                    className="h-8 text-sm flex-1 border-blue-400 border-2"
+                                    placeholder="Descrição do material..."
                                 />
+                                <button
+                                    onClick={() => setShowMateriaisDialog(true)}
+                                    className="h-8 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300"
+                                >🔍</button>
+                            </div>
+                            {/* Seção abaixo do código */}
+                            <div className="mt-2 flex gap-1 items-center">
+                                <Select value={form.secao} onValueChange={(val) => setForm({...form, secao: val})}>
+                                    <SelectTrigger className="h-7 text-xs flex-1">
+                                        <SelectValue placeholder="Seção" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="RESINADO">RESINADO</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <Select value={form.turno} onValueChange={(val) => setForm({...form, turno: val})}>
+                                    <SelectTrigger className="h-7 text-xs w-28">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="TURNO A">TURNO A</SelectItem>
+                                        <SelectItem value="TURNO B">TURNO B</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                         </div>
 
-                        {/* Header */}
-                        <div className="mb-6">
-                            <h1 className="text-xl font-bold text-center mb-4">ADICIONAR ETIQUETAS</h1>
+                        {/* Coluna direita - campos numéricos em grid estilo PDV */}
+                        <div className="flex-1 p-2">
+                            {canReorder && <span className="text-blue-600 text-xs">📌 Arraste para reorganizar colunas</span>}
                             
+                            {/* Linha 1 de campos */}
+                            <div className="grid grid-cols-[180px_100px_100px_100px_100px_180px_100px] gap-x-2 mb-1">
+                                <div className="text-xs text-gray-600 font-semibold">Comprimento / Largura</div>
+                                <div className="text-xs text-gray-600 font-semibold">Bitola mm</div>
+                                <div className="text-xs text-gray-600 font-semibold">P.O.</div>
+                                <div className="text-xs text-gray-600 font-semibold">Lote</div>
+                                <div className="text-xs text-gray-600 font-semibold">Mercado</div>
+                                <div className="text-xs text-gray-600 font-semibold">Observação</div>
+                                <div></div>
+                            </div>
+                            <div className="grid grid-cols-[180px_100px_100px_100px_100px_180px_100px] gap-x-2 mb-2">
+                                <div className="flex gap-1">
+                                    <Input type="number" value={form.comprimento} onChange={(e) => setForm({...form, comprimento: e.target.value})} className="h-7 text-xs w-20" placeholder="C" />
+                                    <Input type="number" value={form.largura} onChange={(e) => setForm({...form, largura: e.target.value})} className="h-7 text-xs w-20" placeholder="L" />
+                                </div>
+                                <Input type="number" value={form.bitola_mm} onChange={(e) => setForm({...form, bitola_mm: e.target.value})} className="h-7 text-xs" />
+                                <Input value={form.po} onChange={(e) => setForm({...form, po: e.target.value})} className="h-7 text-xs" />
+                                <Input value={form.lote} onChange={(e) => setForm({...form, lote: e.target.value})} className="h-7 text-xs" />
+                                <Select value={form.mercado} onValueChange={(val) => setForm({...form, mercado: val})}>
+                                    <SelectTrigger className="h-7 text-xs"><SelectValue placeholder="" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Interno">Interno</SelectItem>
+                                        <SelectItem value="Exportação">Exportação</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <Input value={form.observacao} onChange={(e) => setForm({...form, observacao: e.target.value})} className="h-7 text-xs" />
+                                <div></div>
+                            </div>
+
+                            {/* Linha 2 de campos */}
+                            <div className="grid grid-cols-[90px_110px_110px_110px_180px_100px_auto] gap-x-2 mb-1">
+                                <div className="text-xs text-gray-600 font-semibold">Chapas</div>
+                                <div className="text-xs text-gray-600 font-semibold">Peso (Kg)</div>
+                                <div className="text-xs text-gray-600 font-semibold">M3 Pacote</div>
+                                <div className="text-xs text-gray-600 font-semibold">Kg/M3</div>
+                                <div className="text-xs text-gray-600 font-semibold">Qualidade</div>
+                                <div className="text-xs text-gray-600 font-semibold">Variação</div>
+                                <div></div>
+                            </div>
+                            <div className="grid grid-cols-[90px_110px_110px_110px_180px_100px_auto] gap-x-2 mb-2">
+                                <Input type="number" value={form.chapas} onChange={(e) => setForm({...form, chapas: e.target.value})} className="h-7 text-xs" />
+                                <Input type="number" value={form.peso_kg} onChange={(e) => setForm({...form, peso_kg: e.target.value})} className="h-7 text-xs" />
+                                <Input type="number" value={form.m3_pacote} onChange={(e) => setForm({...form, m3_pacote: e.target.value})} className="h-7 text-xs" />
+                                <Input type="number" value={form.kg_m3} onChange={(e) => setForm({...form, kg_m3: e.target.value})} className="h-7 text-xs" />
+                                <Select value={form.qualidade} onValueChange={(val) => setForm({...form, qualidade: val})}>
+                                    <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="1 qualidade">1 qualidade</SelectItem>
+                                        <SelectItem value="2 Qual - FALLDOWN">2 Qual - FALLDOWN</SelectItem>
+                                        <SelectItem value="3 Qual - SHOP GRADE">3 Qual - SHOP GRADE</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <Input value={form.variacao} onChange={(e) => setForm({...form, variacao: e.target.value})} className="h-7 text-xs" />
+                                <button onClick={() => { setCertificadosTemp(form.certificados); setShowCertificadosDialog(true); }} className="h-7 px-2 text-xs bg-gray-200 rounded hover:bg-gray-300 whitespace-nowrap">
+                                    📜 CERT ({form.certificados.length})
+                                </button>
+                            </div>
+
+                            {/* Linha 3 de campos */}
+                            <div className="grid grid-cols-[110px_110px_110px_110px_110px_110px_200px_130px] gap-x-2 mb-1">
+                                <div className="text-xs text-gray-600 font-semibold">Altura 1 (cm)</div>
+                                <div className="text-xs text-gray-600 font-semibold">Altura 2 (cm)</div>
+                                <div className="text-xs text-gray-600 font-semibold">Altura 3 (cm)</div>
+                                <div className="text-xs text-gray-600 font-semibold">Altura 4 (cm)</div>
+                                <div className="text-xs text-gray-600 font-semibold">Altura Média</div>
+                                <div className="text-xs text-gray-600 font-semibold">Bitola Média</div>
+                                <div className="text-xs text-gray-600 font-semibold">Operador</div>
+                                <div></div>
+                            </div>
+                            <div className="grid grid-cols-[110px_110px_110px_110px_110px_110px_200px_130px] gap-x-2">
+                                <Input type="number" value={form.altura_1_cm} onChange={(e) => setForm({...form, altura_1_cm: e.target.value})} className="h-7 text-xs" />
+                                <Input type="number" value={form.altura_2_cm} onChange={(e) => setForm({...form, altura_2_cm: e.target.value})} className="h-7 text-xs" />
+                                <Input type="number" value={form.altura_3_cm} onChange={(e) => setForm({...form, altura_3_cm: e.target.value})} className="h-7 text-xs" />
+                                <Input type="number" value={form.altura_4_cm} onChange={(e) => setForm({...form, altura_4_cm: e.target.value})} className="h-7 text-xs" />
+                                <Input type="number" value={form.altura_media} disabled className="h-7 text-xs bg-gray-100" />
+                                <Input type="number" value={form.bitola_media} onChange={(e) => setForm({...form, bitola_media: e.target.value})} className="h-7 text-xs" />
+                                <Input value={form.operador_classificacao} onChange={(e) => setForm({...form, operador_classificacao: e.target.value})} className="h-7 text-xs" />
+                                <button onClick={() => { setOperadorTemp(form.operador_classificacao); setShowOperadorDialog(true); }} className="h-7 text-xs bg-gray-200 rounded hover:bg-gray-300 px-2">
+                                    Selecionar ...
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Tabela de materiais - estilo PDV */}
+                    <div className="flex-1 overflow-auto bg-white mx-0">
+                        <div className="w-full">
                             <div className="mb-2">
-                                <h2 className="text-sm mb-2">🔧 Lançamento Manual Seção {canReorder && <span className="text-blue-600 text-xs ml-2">📌 Arraste para reorganizar</span>}</h2>
-                                <h3 className="text-sm font-semibold mb-3">Material</h3>
+                                <div className="mb-2">
+                                <h3 className="text-sm font-semibold mb-0">Material</h3>
                                 
                                 <DragDropContext onDragEnd={onDragEnd}>
                                     <Droppable droppableId="colunas" direction="horizontal" isDropDisabled={!canReorder}>
