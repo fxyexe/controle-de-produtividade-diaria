@@ -44,6 +44,7 @@ export default function ContasReceber() {
     const [itemSelecionado, setItemSelecionado] = useState(null);
     const [showBaixar, setShowBaixar] = useState(false);
     const [valorBaixa, setValorBaixa] = useState('');
+    const [materiaisAcabamento, setMateriaisAcabamento] = useState([]);
 
     const set = (f, v) => setForm(prev => ({ ...prev, [f]: v }));
 
@@ -52,7 +53,10 @@ export default function ContasReceber() {
     const carregar = async () => {
         setCarregando(true);
         try {
-            const dados = await base44.entities.ContaReceber.list('-data_vencimento');
+            const [dados, materiais] = await Promise.all([
+                base44.entities.ContaReceber.list('-data_vencimento'),
+                base44.entities.MaterialEstoque.list('-created_date')
+            ]);
             // Atualizar status de vencidas automaticamente
             const hoje = new Date().toISOString().split('T')[0];
             const atualizadas = dados.map(d => {
@@ -60,6 +64,7 @@ export default function ContasReceber() {
                 return d;
             });
             setLista(atualizadas);
+            setMateriaisAcabamento(materiais);
         } catch (e) {
             toast.error('Erro ao carregar: ' + e.message);
         }
