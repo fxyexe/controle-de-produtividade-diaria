@@ -103,20 +103,6 @@ export default function FluxoCaixa() {
         return dataItem === dataSelecionada;
     });
 
-    // Lançamentos sintéticos gerados a partir do MaterialEstoque (para exibir nas colunas)
-    const lancamentosSinteticos = materiaisDoDia.map(m => ({
-        id: `sintetico_${m.id}`,
-        tipo: 'ENTRADA',
-        valor: Number(m.m3_pacote) || 0,
-        descricao: m.material,
-        detalhe: `${m.chapas} ch | ${m.m3_pacote ? Number(m.m3_pacote).toFixed(3) : '0.000'} m³${m.turno ? ' | ' + m.turno : ''}${m.qualidade ? ' | ' + m.qualidade : ''}`,
-        isSintetico: true
-    }));
-    const todosLancamentos = [...doDia, ...lancamentosSinteticos];
-    const filtradosTodos = busca
-        ? todosLancamentos.filter(i => i.descricao?.toLowerCase().includes(busca.toLowerCase()))
-        : todosLancamentos;
-
     // M³ por material do dia (MaterialEstoque criado na data selecionada)
     const materiaisDoDia = materiaisEstoque.filter(m => {
         const dataItem = m.created_date ? m.created_date.split('T')[0] : '';
