@@ -304,22 +304,39 @@ export default function FluxoCaixa() {
                 {/* Coluna 2 - Detalhado */}
                 <div className="w-56 flex flex-col border-r border-gray-400 bg-gray-100">
                     <div className="bg-gray-400 text-center font-bold py-1 text-xs border-b border-gray-500">Detalhado</div>
-                    <div className="bg-blue-100 grid grid-cols-3 text-xs font-semibold border-b border-gray-300 px-1 py-0.5">
-                        <span className="col-span-1">Descrição</span>
-                        <span className="text-right text-green-700">Entradas</span>
-                        <span className="text-right text-red-600">Saídas</span>
-                    </div>
                     <div className="flex-1 overflow-y-auto">
+                        {/* Lançamentos financeiros */}
+                        {doDia.length > 0 && (
+                            <div className="bg-green-700 text-white text-xs font-bold px-2 py-0.5">💰 Financeiro</div>
+                        )}
                         {doDia.map((item, i) => (
-                            <div key={item.id} className={`grid grid-cols-3 px-1 py-0.5 text-xs border-b border-gray-200 ${i % 2 === 0 ? 'bg-white' : 'bg-blue-50'}`}>
-                                <span className="truncate col-span-1">{item.descricao}</span>
-                                <span className="text-right text-green-700">{item.tipo === 'ENTRADA' ? fmt(item.valor) : '0,00'}</span>
-                                <span className="text-right text-red-600">{item.tipo === 'SAIDA' ? fmt(item.valor) : '0,00'}</span>
+                            <div key={item.id} className={`px-2 py-1 text-xs border-b border-gray-200 ${i % 2 === 0 ? 'bg-white' : 'bg-green-50'}`}>
+                                <div className="flex justify-between">
+                                    <span className="font-semibold truncate max-w-[120px]">{item.descricao}</span>
+                                    <span className={`font-bold ${item.tipo === 'SAIDA' ? 'text-red-600' : 'text-green-700'}`}>
+                                        {item.tipo === 'SAIDA' ? '-' : '+'}R$ {fmt(item.valor)}
+                                    </span>
+                                </div>
+                                {item.forma_pagamento && <div className="text-gray-400">{item.forma_pagamento}</div>}
+                                {item.observacao && <div className="text-gray-400 truncate">{item.observacao}</div>}
                             </div>
                         ))}
-                        {doDia.length === 0 && <div className="text-center text-gray-400 py-4 text-xs">Sem registros</div>}
+                        {/* Materiais do dia */}
+                        {materiaisDoDia.length > 0 && (
+                            <div className="bg-blue-700 text-white text-xs font-bold px-2 py-0.5 mt-1">📦 Acabamento</div>
+                        )}
+                        {materiaisDoDia.map((m, i) => (
+                            <div key={m.id} className={`px-2 py-1 text-xs border-b border-gray-200 ${i % 2 === 0 ? 'bg-white' : 'bg-blue-50'}`}>
+                                <div className="font-semibold truncate text-blue-800">{m.material}</div>
+                                <div className="text-gray-500">{m.chapas} chapas{m.m3_pacote ? ` | ${Number(m.m3_pacote).toFixed(3)} m³` : ''}{m.qualidade ? ` | ${m.qualidade}` : ''}</div>
+                                <div className="text-gray-400">{m.turno}{m.acabamento ? ` | Acab: ${m.acabamento}` : ''}</div>
+                            </div>
+                        ))}
+                        {doDia.length === 0 && materiaisDoDia.length === 0 && (
+                            <div className="text-center text-gray-400 py-4 text-xs">Sem registros</div>
+                        )}
                     </div>
-                    <div className="border-t border-gray-400 px-1 py-0.5 text-xs text-gray-500">{doDia.length}/{ doDia.length}</div>
+                    <div className="border-t border-gray-400 px-1 py-0.5 text-xs text-gray-500">{doDia.length} financ. | {materiaisDoDia.length} pacotes</div>
                 </div>
 
                 {/* Coluna 3 - Resumo Diário + Análises */}
