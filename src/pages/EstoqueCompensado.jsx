@@ -142,7 +142,7 @@ export default function EstoqueCompensado() {
         setModalDuplicar(true);
     };
     const handleDuplicar = async () => {
-        if (!formCadastro.produto.trim()) { toast.error('Informe o produto'; return; }
+        if (!formCadastro.produto.trim()) { toast.error('Informe o produto'); return; }
         setSalvando(true);
         await base44.entities.MaterialCadastro.create({ ...formCadastro, codigo: Number(formCadastro.codigo) || undefined });
         await carregar();
