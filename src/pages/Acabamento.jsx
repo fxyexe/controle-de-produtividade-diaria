@@ -187,20 +187,29 @@ export default function Acabamento() {
     };
 
     const selecionarMaterial = (mat) => {
+        const comprimento = mat.comprimento_m ? String(mat.comprimento_m * 1000) : '';
+        const largura = mat.largura_m ? String(mat.largura_m * 1000) : '';
+        const bitola_mm = mat.bitola_mm ? String(mat.bitola_mm) : '';
+        const chapas = mat.chapas ? String(mat.chapas) : '';
+        // Calcular M3 automaticamente: comp(m) x larg(m) x bitola(m) x chapas
+        const m3Auto = calcularM3(comprimento, largura, bitola_mm, chapas);
+        // Detectar mercado pela descrição do produto
+        const mercadoAuto = detectarMercado(mat.produto);
+
         setForm(prev => ({
             ...prev,
             material: mat.produto,
-            comprimento: mat.comprimento_m ? String(mat.comprimento_m * 1000) : '',
-            largura: mat.largura_m ? String(mat.largura_m * 1000) : '',
-            bitola_mm: mat.bitola_mm ? String(mat.bitola_mm) : '',
+            comprimento,
+            largura,
+            bitola_mm,
             secao: mat.secao || 'RESINADO',
-            chapas: mat.chapas ? String(mat.chapas) : prev.chapas,
-            m3_pacote: mat.m3_pacote ? String(mat.m3_pacote) : '',
+            chapas,
+            m3_pacote: mat.m3_pacote ? String(mat.m3_pacote) : (m3Auto || ''),
             kg_m3: mat.kg_m3 ? String(mat.kg_m3) : '',
             peso_kg: mat.peso_kg ? String(mat.peso_kg) : '',
             qualidade: mat.qualidade || prev.qualidade,
             acabamento: mat.acabamento || prev.acabamento,
-            mercado: mat.mercado || '',
+            mercado: mat.mercado || mercadoAuto,
             certificados: mat.certificados?.length ? mat.certificados : prev.certificados,
             variacao: mat.variacao || '',
             altura_1_cm: mat.altura_1_cm ? String(mat.altura_1_cm) : '',
