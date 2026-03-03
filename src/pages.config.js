@@ -55,14 +55,14 @@ import ArquivoMorto from './pages/ArquivoMorto';
 import Colagem from './pages/Colagem';
 import Comissao from './pages/Comissao';
 import ContasReceber from './pages/ContasReceber';
+import EstoqueCompensado from './pages/EstoqueCompensado';
 import FluxoCaixa from './pages/FluxoCaixa';
 import GerenciarUsuarios from './pages/GerenciarUsuarios';
 import PoliticaDePrivacidade from './pages/PoliticaDePrivacidade';
 import ProducaoColagem from './pages/ProducaoColagem';
 import Produtividade from './pages/Produtividade';
-import TelaInicial from './pages/TelaInicial';
 import SaidaEstoque from './pages/SaidaEstoque';
-import EstoqueCompensado from './pages/EstoqueCompensado';
+import TelaInicial from './pages/TelaInicial';
 import __Layout from './Layout.jsx';
 
 
@@ -75,14 +75,14 @@ export const PAGES = {
     "Colagem": Colagem,
     "Comissao": Comissao,
     "ContasReceber": ContasReceber,
+    "EstoqueCompensado": EstoqueCompensado,
     "FluxoCaixa": FluxoCaixa,
     "GerenciarUsuarios": GerenciarUsuarios,
     "PoliticaDePrivacidade": PoliticaDePrivacidade,
     "ProducaoColagem": ProducaoColagem,
     "Produtividade": Produtividade,
-    "TelaInicial": TelaInicial,
     "SaidaEstoque": SaidaEstoque,
-    "EstoqueCompensado": EstoqueCompensado,
+    "TelaInicial": TelaInicial,
 }
 
 export const pagesConfig = {
