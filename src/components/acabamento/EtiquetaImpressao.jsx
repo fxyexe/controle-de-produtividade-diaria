@@ -10,10 +10,10 @@ export default function EtiquetaImpressao({ material, onPrintComplete }) {
                 JsBarcode(barcodeRef.current, material.codigo_barras, {
                     format: 'CODE128',
                     width: 2,
-                    height: 60,
+                    height: 55,
                     displayValue: true,
-                    fontSize: 14,
-                    margin: 5
+                    fontSize: 11,
+                    margin: 2
                 });
             } catch (error) {
                 console.error('Erro ao gerar código de barras:', error);
@@ -29,23 +29,24 @@ export default function EtiquetaImpressao({ material, onPrintComplete }) {
         const horas = String(data.getHours()).padStart(2, '0');
         const minutos = String(data.getMinutes()).padStart(2, '0');
         const segundos = String(data.getSeconds()).padStart(2, '0');
-        return `${dia}/${mes}/${ano}T${horas}:${minutos}:${segundos}:11`;
+        return `${dia}/${mes}/${ano} ${horas}:${minutos}:${segundos}`;
     };
 
     const calcularDensidade = () => {
         const peso = parseFloat(material.peso_kg) || 0;
         const m3 = parseFloat(material.m3_pacote) || 0;
         if (peso === 0 || m3 === 0) return '0';
-        const densidade = peso / m3;
-        return densidade.toFixed(1);
+        return (peso / m3).toFixed(1);
     };
 
     const formatarDimensoes = () => {
         const comp = ((parseFloat(material.comprimento) || 0) / 1000).toFixed(2);
-        const larg = ((parseFloat(material.largura) || 0) / 1000).toFixed(3);
+        const larg = ((parseFloat(material.largura) || 0) / 1000).toFixed(2);
         const bitola = parseFloat(material.bitola_mm) || 0;
-        return `${comp} X ${larg} X ${bitola}MM`;
+        return `${comp} X ${larg} X ${bitola < 10 ? '0' + bitola : bitola}MM`;
     };
+
+    const certs = material.certificados?.length ? material.certificados.join(' / ') : 'FSC / CARB';
 
     return (
         <div className="etiqueta-container" style={{ display: 'none' }}>
@@ -53,93 +54,63 @@ export default function EtiquetaImpressao({ material, onPrintComplete }) {
                 width: '100mm',
                 height: '75mm',
                 padding: '3mm',
-                fontFamily: 'monospace',
-                fontSize: '10pt',
+                fontFamily: 'Arial, sans-serif',
+                fontSize: '9pt',
                 backgroundColor: 'white',
                 color: 'black',
                 display: 'flex',
-                flexDirection: 'column'
+                flexDirection: 'column',
+                boxSizing: 'border-box',
             }}>
-                {/* Código de Barras */}
-                <div style={{ textAlign: 'center', marginBottom: '2mm' }}>
-                    <svg ref={barcodeRef}></svg>
-                </div>
-
-                {/* Título */}
-                <div style={{ 
-                    textAlign: 'center', 
-                    fontWeight: 'bold', 
-                    fontSize: '11pt',
-                    marginBottom: '2mm',
-                    lineHeight: '1.2'
-                }}>
-                    COMPENSADO EXPORTAÇÃO {material.acabamento || 'C+/C'}
-                </div>
-
-                {/* Data */}
-                <div style={{ 
-                    textAlign: 'right', 
-                    fontSize: '8pt',
-                    marginBottom: '3mm'
-                }}>
+                {/* Data - topo direito */}
+                <div style={{ textAlign: 'right', fontSize: '8pt', marginBottom: '1mm' }}>
                     {formatarData()}
                 </div>
 
-                {/* Dados em duas colunas */}
-                <div style={{ 
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
-                    gap: '2mm',
+                {/* Título */}
+                <div style={{
+                    textAlign: 'center',
+                    fontWeight: 'bold',
                     fontSize: '10pt',
-                    lineHeight: '1.4'
+                    marginBottom: '1mm',
+                    lineHeight: '1.2'
                 }}>
-                    <div>
-                        <div><strong>Quantidade:</strong></div>
-                        <div style={{ fontSize: '14pt', fontWeight: 'bold' }}>{material.chapas}</div>
-                    </div>
-                    <div>
-                        <div><strong>Densidade:</strong></div>
-                        <div style={{ fontSize: '14pt', fontWeight: 'bold' }}>{calcularDensidade()} Kg/M³</div>
+                    COMPENSADO EXPORTAÇÃO {formatarDimensoes()}
+                </div>
+
+                {/* Acabamento */}
+                <div style={{
+                    textAlign: 'center',
+                    fontWeight: 'bold',
+                    fontSize: '10pt',
+                    marginBottom: '2mm'
+                }}>
+                    {material.acabamento || 'C+ / B'}
+                </div>
+
+                {/* Corpo: dados esquerda | dados direita */}
+                <div style={{ display: 'flex', gap: '3mm', flex: 1 }}>
+                    {/* Coluna Esquerda */}
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.5mm', fontSize: '8.5pt' }}>
+                        <div><strong>Quantidade:</strong> {material.chapas}</div>
+                        <div><strong>Densidade:</strong> {calcularDensidade()} Kg/M³</div>
+                        <div><strong>Certificados:</strong> {certs}</div>
+                        <div><strong>Lote:</strong> {material.lote || ''}</div>
+                        <div><strong>Qualidade:</strong> <strong>{material.qualidade || '1 qualidade'} - PLAUT</strong></div>
                     </div>
 
-                    <div>
-                        <div><strong>Lote:</strong></div>
-                        <div style={{ fontSize: '14pt', fontWeight: 'bold' }}>{material.lote || '---'}</div>
+                    {/* Coluna Direita */}
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.5mm', fontSize: '8.5pt' }}>
+                        <div><strong>Volume:</strong> {(parseFloat(material.m3_pacote) || 0).toFixed(3)} M³</div>
+                        <div><strong>Peso:</strong> {(parseFloat(material.peso_kg) || 0).toFixed(3)} Kg</div>
+                        <div><strong>P.O.:</strong> {material.po || ''}</div>
+                        <div><strong>Espécie:</strong> Pinus</div>
                     </div>
-                    <div>
-                        <div><strong>Qualidade:</strong></div>
-                        <div style={{ fontSize: '11pt', fontWeight: 'bold' }}>{material.qualidade} - PLAUT</div>
-                    </div>
+                </div>
 
-                    <div style={{ gridColumn: 'span 2' }}>
-                        <div><strong>Certificados:</strong></div>
-                        <div style={{ fontSize: '12pt', fontWeight: 'bold' }}>
-                            {material.certificados?.join(', ') || 'FSC, CE2+'}
-                        </div>
-                    </div>
-
-                    <div>
-                        <div><strong>Peso:</strong></div>
-                        <div style={{ fontSize: '14pt', fontWeight: 'bold' }}>{(parseFloat(material.peso_kg) || 0).toFixed(3)} Kg</div>
-                    </div>
-                    <div>
-                        <div><strong>Volume:</strong></div>
-                        <div style={{ fontSize: '11pt', fontWeight: 'bold' }}>{(parseFloat(material.m3_pacote) || 0).toFixed(2)} M³</div>
-                    </div>
-
-                    <div style={{ gridColumn: 'span 2' }}>
-                        <div><strong>Dimensões:</strong></div>
-                        <div style={{ fontSize: '12pt', fontWeight: 'bold' }}>{formatarDimensoes()}</div>
-                    </div>
-
-                    <div>
-                        <div><strong>Espécie:</strong></div>
-                        <div style={{ fontSize: '14pt', fontWeight: 'bold' }}>Pinus</div>
-                    </div>
-                    <div>
-                        <div><strong>P.O.:</strong></div>
-                        <div style={{ fontSize: '14pt', fontWeight: 'bold' }}>{material.po || '---'}</div>
-                    </div>
+                {/* Código de Barras - rodapé */}
+                <div style={{ textAlign: 'center', marginTop: '2mm' }}>
+                    <svg ref={barcodeRef}></svg>
                 </div>
             </div>
 
@@ -149,16 +120,13 @@ export default function EtiquetaImpressao({ material, onPrintComplete }) {
                         size: 100mm 75mm;
                         margin: 0;
                     }
-                    
                     body * {
                         visibility: hidden;
                     }
-                    
                     .etiqueta-container,
                     .etiqueta-container * {
                         visibility: visible;
                     }
-                    
                     .etiqueta-container {
                         position: absolute;
                         left: 0;
