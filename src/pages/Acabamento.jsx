@@ -156,6 +156,23 @@ export default function Acabamento() {
             largura: mat.largura_m ? String(mat.largura_m * 1000) : '',
             bitola_mm: mat.bitola_mm ? String(mat.bitola_mm) : '',
             secao: mat.secao || 'RESINADO',
+            chapas: mat.chapas ? String(mat.chapas) : prev.chapas,
+            m3_pacote: mat.m3_pacote ? String(mat.m3_pacote) : '',
+            kg_m3: mat.kg_m3 ? String(mat.kg_m3) : '',
+            peso_kg: mat.peso_kg ? String(mat.peso_kg) : '',
+            qualidade: mat.qualidade || prev.qualidade,
+            acabamento: mat.acabamento || prev.acabamento,
+            mercado: mat.mercado || '',
+            certificados: mat.certificados?.length ? mat.certificados : prev.certificados,
+            variacao: mat.variacao || '',
+            altura_1_cm: mat.altura_1_cm ? String(mat.altura_1_cm) : '',
+            altura_2_cm: mat.altura_2_cm ? String(mat.altura_2_cm) : '',
+            altura_3_cm: mat.altura_3_cm ? String(mat.altura_3_cm) : '',
+            altura_4_cm: mat.altura_4_cm ? String(mat.altura_4_cm) : '',
+            bitola_media: mat.bitola_media ? String(mat.bitola_media) : '',
+            observacao: mat.observacao || '',
+            po: mat.po || '',
+            lote: mat.lote || '',
         }));
         setShowBusca(false);
         setBusca('');
