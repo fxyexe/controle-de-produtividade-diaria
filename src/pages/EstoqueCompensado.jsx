@@ -147,6 +147,7 @@ export default function EstoqueCompensado() {
         await base44.entities.MaterialCadastro.create({ ...formCadastro, codigo: Number(formCadastro.codigo) || undefined });
         await carregar();
         setModalDuplicar(false);
+
         toast.success('Produto duplicado!');
         setSalvando(false);
     };
