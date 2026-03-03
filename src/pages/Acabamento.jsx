@@ -76,6 +76,14 @@ export default function Acabamento() {
             if (field === 'material') {
                 next.mercado = detectarMercado(value);
             }
+            // Calcular Kg/M3 quando Peso ou M3 muda
+            if (field === 'peso_kg' || field === 'm3_pacote') {
+                const peso = parseFloat(field === 'peso_kg' ? value : prev.peso_kg);
+                const m3 = parseFloat(field === 'm3_pacote' ? value : prev.m3_pacote);
+                if (peso > 0 && m3 > 0) {
+                    next.kg_m3 = (peso / m3).toFixed(2);
+                }
+            }
             return next;
         });
     };
