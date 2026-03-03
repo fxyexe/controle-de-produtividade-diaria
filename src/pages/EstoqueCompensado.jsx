@@ -322,7 +322,7 @@ export default function EstoqueCompensado() {
                 <ToolBtn icon="📤" label="Saída do" sub="Estoque (F6)" onClick={() => adminOnly(() => { setFormEstoque({ ...FORM_VAZIO, material: materialSelecionado || '' }); setModalSaida(true); })} />
                 <ToolBtn icon="✏️" label="Alterar" sub="Registro (F7)" onClick={() => adminOnly(handleAbrirAlterarReg)} />
                 <ToolBtn icon="❌" label="Excluir" sub="Registro (F8)" red onClick={() => adminOnly(() => { if (!entradaSelecionada) { toast.error('Selecione um registro na tabela inferior'); return; } setModalExcluirReg(true); })} />
-                <ToolBtn icon="📊" label="Grade de" sub="Produtos (F10)" onClick={() => { setBuscaGrade(''); setModalGrade(true); }} />
+                <ToolBtn icon="📊" label="Grade de Produtos" sub="(F10)" onClick={() => { setBuscaGrade(''); setModalGrade(true); }} />
             </div>
 
             {/* Tabela inferior - Movimentações */}
