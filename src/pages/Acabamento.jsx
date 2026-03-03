@@ -40,7 +40,45 @@ export default function Acabamento() {
     const [materialParaImprimir, setMaterialParaImprimir] = useState(null);
 
     const navigate = useNavigate();
-    const set = (field, value) => setForm(prev => ({ ...prev, [field]: value }));
+
+    const calcularM3 = (comprimento, largura, bitola_mm, chapas) => {
+        const c = parseFloat(comprimento) / 1000; // mm → m
+        const l = parseFloat(largura) / 1000;     // mm → m
+        const b = parseFloat(bitola_mm) / 1000;   // mm → m
+        const q = parseInt(chapas);
+        if (c > 0 && l > 0 && b > 0 && q > 0) {
+            return (c * l * b * q).toFixed(4);
+        }
+        return '';
+    };
+
+    const detectarMercado = (descricao) => {
+        if (!descricao) return '';
+        return descricao.toUpperCase().includes('EXPORTAÇÃO') || descricao.toUpperCase().includes('EXPORTACAO')
+            ? 'Exportação'
+            : 'Interno';
+    };
+
+    const set = (field, value) => {
+        setForm(prev => {
+            const next = { ...prev, [field]: value };
+            // Recalcular M3 quando qualquer campo relevante muda
+            if (['comprimento', 'largura', 'bitola_mm', 'chapas'].includes(field)) {
+                const m3 = calcularM3(
+                    field === 'comprimento' ? value : prev.comprimento,
+                    field === 'largura' ? value : prev.largura,
+                    field === 'bitola_mm' ? value : prev.bitola_mm,
+                    field === 'chapas' ? value : prev.chapas
+                );
+                if (m3) next.m3_pacote = m3;
+            }
+            // Detectar mercado quando descrição do material muda
+            if (field === 'material') {
+                next.mercado = detectarMercado(value);
+            }
+            return next;
+        });
+    };
 
     // Carregar lista ao montar
     React.useEffect(() => {
