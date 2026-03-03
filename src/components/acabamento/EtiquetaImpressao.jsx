@@ -119,6 +119,11 @@ export default function EtiquetaImpressao({ material, onPrintComplete }) {
                     @page {
                         size: 100mm 75mm;
                         margin: 0;
+                        -webkit-print-color-adjust: exact;
+                    }
+                    html, body {
+                        margin: 0 !important;
+                        padding: 0 !important;
                     }
                     body * {
                         visibility: hidden;
