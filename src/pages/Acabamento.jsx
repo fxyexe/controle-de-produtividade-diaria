@@ -309,10 +309,23 @@ export default function Acabamento() {
                 <span></span>
             </div>
 
+            {/* Layout principal: painel semanal + conteúdo */}
+            <div className="flex flex-1 overflow-hidden">
+            <PainelSemanal
+                onSelecionarPedido={handleSelecionarPedido}
+                pedidoSelecionadoId={pedidoSelecionado?.id}
+            />
+            <div className="flex-1 flex flex-col overflow-hidden">
+
             {/* Material selecionado */}
             <div className="bg-white border-b-2 border-gray-400 px-3 py-1 text-lg font-bold text-gray-800 flex gap-6 items-center min-h-[36px]">
                 <span>{form.material || '...'}</span>
                 {form.chapas && <span className="text-gray-500">{form.chapas} UN</span>}
+                {pedidoSelecionado && (
+                    <span className="ml-auto text-sm font-normal text-yellow-700 bg-yellow-100 px-2 py-0.5 rounded border border-yellow-300">
+                        Cliente: <b>{pedidoSelecionado.cliente}</b>
+                    </span>
+                )}
             </div>
 
             {/* Formulário */}
