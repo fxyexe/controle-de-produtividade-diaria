@@ -33,9 +33,9 @@ const Section = ({ icon: Icon, title, color = 'blue', children, defaultOpen = fa
                     <Icon className={`w-5 h-5 ${iconColors[color]}`} />
                     {title}
                 </span>
-                {open ? <ChevronDown className="w-4 h-4 opacity-60" /> : <ChevronRight className="w-4 h-4 opacity-60" />}
+                {isOpen ? <ChevronDown className="w-4 h-4 opacity-60" /> : <ChevronRight className="w-4 h-4 opacity-60" />}
             </button>
-            {open && <div className="px-5 py-4 bg-white text-sm text-slate-700 space-y-3">{children}</div>}
+            {isOpen && <div className="px-5 py-4 bg-white text-sm text-slate-700 space-y-3">{children}</div>}
         </div>
     );
 };
