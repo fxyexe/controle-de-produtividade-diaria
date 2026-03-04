@@ -58,12 +58,12 @@ import ContasReceber from './pages/ContasReceber';
 import EstoqueCompensado from './pages/EstoqueCompensado';
 import FluxoCaixa from './pages/FluxoCaixa';
 import GerenciarUsuarios from './pages/GerenciarUsuarios';
+import ManualColagem from './pages/ManualColagem';
 import PoliticaDePrivacidade from './pages/PoliticaDePrivacidade';
 import ProducaoColagem from './pages/ProducaoColagem';
 import Produtividade from './pages/Produtividade';
 import SaidaEstoque from './pages/SaidaEstoque';
 import TelaInicial from './pages/TelaInicial';
-import ManualColagem from './pages/ManualColagem';
 import __Layout from './Layout.jsx';
 
 
@@ -79,12 +79,12 @@ export const PAGES = {
     "EstoqueCompensado": EstoqueCompensado,
     "FluxoCaixa": FluxoCaixa,
     "GerenciarUsuarios": GerenciarUsuarios,
+    "ManualColagem": ManualColagem,
     "PoliticaDePrivacidade": PoliticaDePrivacidade,
     "ProducaoColagem": ProducaoColagem,
     "Produtividade": Produtividade,
     "SaidaEstoque": SaidaEstoque,
     "TelaInicial": TelaInicial,
-    "ManualColagem": ManualColagem,
 }
 
 export const pagesConfig = {
