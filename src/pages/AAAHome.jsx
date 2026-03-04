@@ -870,8 +870,7 @@ export default function AAAHome() {
             {/* Conteúdo */}
             <div className="px-4 py-4">
                 {folhaAtual ? (
-                    <>
-                        <div id="folha-producao-print">
+                    <div id="folha-producao-print">
                             <div className="flex items-center justify-end mb-2 print:hidden">
                                 <Button
                                     variant="ghost"
