@@ -347,6 +347,64 @@ export default function ManualColagem() {
                     </div>
                 </div>
             </div>
+
+            <style>{`
+                @media print {
+                    @page {
+                        size: A4 portrait;
+                        margin: 15mm 12mm;
+                    }
+                    * {
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+                    body, html { background: white !important; }
+                    /* Ocultar header sticky e botões */
+                    .sticky { position: static !important; box-shadow: none !important; }
+                    button { display: none !important; }
+                    a button { display: none !important; }
+                    /* Expandir todas as seções */
+                    [class*="px-5 py-4 bg-white"] { display: block !important; }
+                    /* Layout */
+                    .min-h-screen { min-height: auto !important; }
+                    .max-w-3xl { max-width: 100% !important; padding: 0 !important; }
+                    .px-4 { padding-left: 0 !important; padding-right: 0 !important; }
+                    .py-6 { padding-top: 8px !important; padding-bottom: 0 !important; }
+                    .mb-6 { margin-bottom: 8px !important; }
+                    .mb-4 { margin-bottom: 6px !important; }
+                    .space-y-2 > * + * { margin-top: 4px !important; }
+                    .space-y-3 > * + * { margin-top: 6px !important; }
+                    /* Tipografia */
+                    p, li, span { font-size: 9px !important; line-height: 1.4 !important; }
+                    h1 { font-size: 14px !important; }
+                    h2 { font-size: 12px !important; }
+                    .text-lg { font-size: 11px !important; }
+                    .text-base { font-size: 10px !important; }
+                    .text-sm { font-size: 9px !important; }
+                    .text-xs { font-size: 8px !important; }
+                    .font-semibold { font-weight: 600 !important; }
+                    /* Cores de fundo */
+                    .bg-gradient-to-r { background: #1e40af !important; color: white !important; }
+                    .bg-blue-50 { background: #eff6ff !important; }
+                    .bg-green-50 { background: #f0fdf4 !important; }
+                    .bg-orange-50 { background: #fff7ed !important; }
+                    .bg-purple-50 { background: #faf5ff !important; }
+                    .bg-red-50 { background: #fef2f2 !important; }
+                    .bg-slate-50 { background: #f8fafc !important; }
+                    .bg-gray-50 { background: #f9fafb !important; }
+                    /* Bordas */
+                    .border { border: 0.5px solid #ccc !important; }
+                    .rounded-xl { border-radius: 4px !important; }
+                    .rounded-lg { border-radius: 3px !important; }
+                    .shadow-sm { box-shadow: none !important; }
+                    /* Grids */
+                    .grid-cols-2 { grid-template-columns: 1fr 1fr !important; gap: 4px !important; }
+                    /* Overflow */
+                    .overflow-hidden { overflow: visible !important; }
+                    /* Evitar quebra de seção no meio */
+                    .border.border-gray-200.rounded-xl { page-break-inside: avoid; }
+                }
+            `}</style>
         </VerificarAcesso>
     );
 }
