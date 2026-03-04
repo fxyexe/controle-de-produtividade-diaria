@@ -1060,12 +1060,7 @@ export default function AAAHome() {
                                             } finally {
                                                 setFechando(false);
                                             }
-                                        }}
-                                        variant="outline"
-                                        >
-                                        {fechando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
-                                        {fechando ? 'Fechando...' : 'Fechar'}
-                                        </Button>
+                                        }}>OLD</Button>}
                                 </>
                             )}
                             <Link to={createPageUrl('ArquivoMorto')}>
