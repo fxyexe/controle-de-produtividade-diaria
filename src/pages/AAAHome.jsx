@@ -822,7 +822,7 @@ export default function AAAHome() {
                                             <Button
                                                 className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50"
                                                 disabled={fechando}
-                                                onClick={fecharFolha}
+                                                onClick={() => setShowFecharDialog(true)}
                                                 variant="outline"
                                             >
                                                 {fechando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
