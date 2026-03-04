@@ -97,11 +97,19 @@ export default function ManualColagem() {
                                 </div>
                             </div>
                         </div>
-                        <Link to={createPageUrl('AAAHome')}>
-                            <button className="h-8 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors">
-                                Ir para Controle de Produção
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => window.print()}
+                                className="h-8 px-3 bg-slate-700 hover:bg-slate-800 text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1"
+                            >
+                                <Printer className="w-3 h-3" /> Imprimir
                             </button>
-                        </Link>
+                            <Link to={createPageUrl('AAAHome')}>
+                                <button className="h-8 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors">
+                                    Ir para Controle de Produção
+                                </button>
+                            </Link>
+                        </div>
                     </div>
                 </div>
 
