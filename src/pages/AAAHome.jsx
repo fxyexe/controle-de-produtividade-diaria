@@ -911,7 +911,6 @@ export default function AAAHome() {
                                 dataFolha={folhaAtual.data}
                             />
                             </div>
-                        </div>
                     ) : (
                     <div className="bg-card border border-border rounded-lg p-8 text-center">
                         <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-primary/40 rounded-xl flex items-center justify-center mx-auto mb-4">
