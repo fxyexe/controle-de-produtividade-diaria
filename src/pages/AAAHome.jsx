@@ -79,6 +79,7 @@ export default function AAAHome() {
     const [folhasSelecionadas, setFolhasSelecionadas] = useState([]);
     const [pedidos, setPedidos] = useState([]);
     const [fechando, setFechando] = useState(false);
+    const [showFecharDialog, setShowFecharDialog] = useState(false);
 
     const { data: folhasHoje = [], isLoading } = useQuery({
         queryKey: ['folhas-hoje', hoje],
