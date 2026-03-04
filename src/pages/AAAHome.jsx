@@ -1054,26 +1054,152 @@ export default function AAAHome() {
 
             <style>{`
                 @media print {
-                    @page { size: A4 landscape; margin: 5mm; }
-                    .print\\:hidden { display: none !important; }
-                    body { background: white; }
-                    .min-h-screen { min-height: auto; }
-                    .max-w-\\[1600px\\] { max-width: 100%; }
-                    .px-4 { padding-left: 2px; padding-right: 2px; }
-                    .py-6 { padding-top: 2px; padding-bottom: 2px; }
-                    .p-4 { padding: 2px; }
-                    .mb-4 { margin-bottom: 2px; }
-                    .mt-4 { margin-top: 2px; }
-                    table { font-size: 7px; width: 100%; }
-                    th, td { padding: 1px 2px !important; }
-                    input { font-size: 7px; height: 14px; padding: 0; border: none; background: transparent; }
-                    .rounded-lg { border-radius: 2px; }
-                    .text-lg { font-size: 11px; }
-                    .text-sm { font-size: 8px; }
-                    .text-xs { font-size: 7px; }
-                    .w-12, .h-12 { width: 24px; height: 24px; }
-                    .gap-3 { gap: 4px; }
-                    .gap-6 { gap: 8px; }
+                    @page {
+                        size: A4 landscape;
+                        margin: 8mm 6mm;
+                    }
+
+                    * {
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+
+                    body, html {
+                        background: white !important;
+                        width: 100%;
+                    }
+
+                    /* Ocultar tudo que não é impressão */
+                    .print\\:hidden,
+                    header,
+                    nav,
+                    aside,
+                    [data-sidebar],
+                    .sticky { display: none !important; }
+
+                    /* Reset layout */
+                    .min-h-screen { min-height: auto !important; }
+                    .px-4, .px-6 { padding-left: 0 !important; padding-right: 0 !important; }
+                    .py-4, .py-6 { padding-top: 0 !important; padding-bottom: 0 !important; }
+                    .mb-4, .mt-4, .mb-6, .mt-6 { margin-bottom: 3px !important; margin-top: 3px !important; }
+                    .gap-4, .gap-3 { gap: 3px !important; }
+
+                    /* Cabeçalho da folha */
+                    .bg-gradient-to-r, .bg-gradient-to-br { background: white !important; }
+                    .rounded-xl, .rounded-lg { border-radius: 2px !important; }
+                    .shadow-sm, .shadow { box-shadow: none !important; }
+                    .border { border: 0.5px solid #555 !important; }
+                    .border-slate-200 { border-color: #aaa !important; }
+
+                    /* Cabeçalho: empresa + data lado a lado compacto */
+                    .bg-gradient-to-r.from-white.to-blue-50\\/50 {
+                        padding: 4px 6px !important;
+                        margin-bottom: 4px !important;
+                    }
+                    .h-16 { height: 36px !important; }
+
+                    /* Tabela principal */
+                    table {
+                        font-size: 7px !important;
+                        width: 100% !important;
+                        border-collapse: collapse !important;
+                        table-layout: fixed !important;
+                    }
+
+                    th, td {
+                        padding: 1px 2px !important;
+                        font-size: 7px !important;
+                        line-height: 1.2 !important;
+                        word-break: break-word !important;
+                        border: 0.5px solid #555 !important;
+                    }
+
+                    /* Inputs dentro da tabela */
+                    input[type="number"], input {
+                        font-size: 7px !important;
+                        height: 14px !important;
+                        padding: 0 1px !important;
+                        border: none !important;
+                        background: transparent !important;
+                        text-align: center !important;
+                        width: 100% !important;
+                    }
+
+                    /* Cabeçalhos da tabela — fundo cinza claro p/ P&B */
+                    thead tr:nth-child(1) th { background: #f0f0f0 !important; color: #000 !important; }
+                    thead tr:nth-child(2) th { background: #f5f5f5 !important; color: #000 !important; }
+                    thead tr:nth-child(3) th { background: #e8e8e8 !important; color: #000 !important; font-weight: bold !important; }
+
+                    /* Linhas zebradas — leve */
+                    tbody tr:nth-child(even) td { background: #fafafa !important; }
+                    tbody tr:nth-child(odd) td { background: white !important; }
+
+                    /* Linha TOTAL */
+                    .bg-slate-200 td { background: #e0e0e0 !important; color: #000 !important; font-weight: bold !important; }
+
+                    /* Linha TOTAL M³ */
+                    .bg-green-100 td { background: #ececec !important; color: #000 !important; font-weight: bold !important; }
+                    .bg-green-600 { background: #555 !important; color: white !important; }
+
+                    /* Linha Capa */
+                    .bg-blue-100 td { background: #f0f0f0 !important; color: #000 !important; }
+                    .bg-blue-600 { background: #333 !important; color: white !important; }
+
+                    /* Linha RT */
+                    .bg-purple-100 td { background: #eeeeee !important; color: #000 !important; }
+                    .bg-purple-600 { background: #444 !important; color: white !important; }
+
+                    /* Linha de mudança de material */
+                    .bg-gradient-to-r.from-orange-100 td,
+                    tr.bg-gradient-to-r td {
+                        background: #e8e8e8 !important;
+                        color: #000 !important;
+                        font-weight: bold !important;
+                        border: 0.5px solid #666 !important;
+                    }
+
+                    /* Rodapé da folha */
+                    .bg-white.border.border-slate-200.rounded-lg {
+                        padding: 4px 6px !important;
+                        margin-top: 4px !important;
+                    }
+
+                    /* Resumo por equipe — ocultar na impressão (ocupa muita área) */
+                    #resumo-producao { display: none !important; }
+
+                    /* Controle de pedidos — ocultar na impressão */
+                    #controle-pedidos { display: none !important; }
+
+                    /* Textos coloridos → preto */
+                    .text-blue-600, .text-blue-700, .text-blue-800,
+                    .text-green-600, .text-green-700, .text-green-800,
+                    .text-purple-600, .text-purple-700, .text-purple-800,
+                    .text-orange-600, .text-orange-800,
+                    .text-slate-500, .text-slate-600, .text-slate-700 {
+                        color: #000 !important;
+                    }
+
+                    .text-white { color: white !important; }
+
+                    /* Botões e ícones ocultos */
+                    button svg, button .lucide { display: none !important; }
+                    .hover\\:bg-blue-100, .hover\\:bg-amber-100 { background: transparent !important; }
+
+                    /* Tamanhos de texto */
+                    .text-xl { font-size: 11px !important; }
+                    .text-lg { font-size: 9px !important; }
+                    .text-sm { font-size: 7px !important; }
+                    .text-xs { font-size: 6.5px !important; }
+                    .text-\\[10px\\] { font-size: 6px !important; }
+
+                    /* Overflow visível para tabela não cortar */
+                    .overflow-x-auto, .overflow-hidden { overflow: visible !important; }
+
+                    /* Forçar tudo numa página só */
+                    #folha-producao-print {
+                        page-break-inside: avoid;
+                        width: 100% !important;
+                    }
                 }
             `}</style>
                 </div>
