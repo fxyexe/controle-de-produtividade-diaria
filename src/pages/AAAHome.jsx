@@ -672,7 +672,7 @@ export default function AAAHome() {
                 observacoes,
                 qualidade,
                 contrato,
-                turno: folhaAtual.turno,
+                turno: folhaAtual.turno || 'dia',
                 totalM3Mesclado: {
                     total: Object.values(m3PorEquipe).reduce((a, b) => a + b, 0),
                     porEquipe: m3PorEquipe,
