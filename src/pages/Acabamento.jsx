@@ -298,7 +298,14 @@ export default function Acabamento() {
             {/* Título */}
             <div className="bg-gray-800 text-white flex items-center justify-between px-3 py-1 text-xs">
                 <span className="font-bold">LINTRAX</span>
-                <span className="text-red-400 font-bold text-base">FINALIZAÇÃO - ETIQUETAS</span>
+                <div className="flex items-center gap-3">
+                    <span className="text-red-400 font-bold text-base">FINALIZAÇÃO - ETIQUETAS</span>
+                    {pedidoSelecionado && (
+                        <span className="bg-yellow-400 text-yellow-900 px-2 py-0.5 rounded font-bold text-xs animate-pulse">
+                            📦 OP: {pedidoSelecionado.pedido} | {pedidoSelecionado.cliente}
+                        </span>
+                    )}
+                </div>
                 <span></span>
             </div>
 
