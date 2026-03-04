@@ -478,6 +478,7 @@ export default function AAAHome() {
             qualidade: folhasParaMesclar[0]?.qualidade || '',
             contrato: folhasParaMesclar[0]?.contrato || '',
             status: 'em_andamento',
+            turno: turnoBase,
             totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe, capaPorEquipe, rtPorEquipe },
             pedidos: pedidosMesclados
         });
