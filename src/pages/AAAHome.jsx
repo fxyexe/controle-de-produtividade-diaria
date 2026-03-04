@@ -516,7 +516,7 @@ export default function AAAHome() {
     };
 
     const fecharFolha = async () => {
-        if (!confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto e será gerada a folha de colagem.')) return;
+        setShowFecharDialog(false);
         setFechando(true);
         try {
             const equipesArray = folhaAtual.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
