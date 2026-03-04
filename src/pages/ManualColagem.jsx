@@ -322,7 +322,7 @@ export default function ManualColagem() {
                     </Section>
 
                     {/* Resumo dos Botões */}
-                    <Section icon={BookOpen} title="Resumo dos Botões Principais" color="slate">
+                    <Section icon={BookOpen} title="Resumo dos Botões Principais" color="slate" forceOpen={allOpen}>
                         <div className="space-y-2">
                             {[
                                 { icon: <Plus className="w-3 h-3" />, label: 'Nova Folha', color: 'blue', desc: 'Cria uma nova folha de produção para o dia atual.' },
