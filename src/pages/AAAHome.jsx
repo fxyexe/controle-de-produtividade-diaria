@@ -899,8 +899,11 @@ export default function AAAHome() {
                                 />
                             </div>
 
-                            <ResumoProducaoPorEquipe producao={producao} equipes={equipes} totalM3Mesclado={totalM3Mesclado} />
+                            <div id="resumo-producao">
+                                <ResumoProducaoPorEquipe producao={producao} equipes={equipes} totalM3Mesclado={totalM3Mesclado} />
+                            </div>
 
+                            <div id="controle-pedidos">
                             <ControlePedidos 
                                 pedidos={pedidos}
                                 onUpdatePedidos={handleUpdatePedidos}
