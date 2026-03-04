@@ -868,8 +868,13 @@ export default function AAAHome() {
                                                     console.log('Folha fechada com sucesso!');
                                                     queryClient.invalidateQueries(['folhas-hoje']);
                                                     setFolhaAtual(null);
-                                                    toast.success('Folha fechada, movida para arquivo morto e folha de colagem gerada!');
+                                                    toast.success('Folha fechada com sucesso!');
+                                                    } catch (err) {
+                                                    console.error('Erro ao fechar folha:', err);
+                                                    toast.error('Erro ao fechar folha: ' + err.message);
+                                                    } finally {
                                                     setFechando(false);
+                                                    }
                                                     }
                                                     }}
                                         variant="outline"
