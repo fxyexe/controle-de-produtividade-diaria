@@ -196,6 +196,37 @@ export default function Acabamento() {
             setLista(prev => [criado, ...prev]);
             setForm({ ...FORM_VAZIO });
             toast.success('Material adicionado!');
+
+            // Incrementar pacotes feitos no pedido selecionado
+            if (pedidoSelecionado && semanaSelecionada) {
+                try {
+                    const pedidosAtualizados = (semanaSelecionada.pedidos || []).map(p => {
+                        if (p.id !== pedidoSelecionado.id) return p;
+                        const novosFeitos = (p.pacotes_feitos || 0) + 1;
+                        const totalCx = p.n_cx || 0;
+                        const concluido = totalCx > 0 && novosFeitos >= totalCx;
+                        return { ...p, pacotes_feitos: novosFeitos, concluido };
+                    });
+                    const atualizada = await base44.entities['SemanaProdução'].update(semanaSelecionada.id, { pedidos: pedidosAtualizados });
+                    setSemanaSelecionada(atualizada);
+                    const pedidoAtualizado = atualizada.pedidos.find(p => p.id === pedidoSelecionado.id);
+                    if (pedidoAtualizado) {
+                        setPedidoSelecionado(pedidoAtualizado);
+                        if (pedidoAtualizado.concluido) {
+                            toast.success('✅ Pedido concluído! Pronto para exportação.');
+                        } else if (pedidoAtualizado.cx_por_container > 0) {
+                            const feitos = pedidoAtualizado.pacotes_feitos || 0;
+                            const cxCont = pedidoAtualizado.cx_por_container;
+                            const conts = Math.floor(feitos / cxCont);
+                            if (feitos % cxCont === 0 && conts > 0) {
+                                toast.success(`📦 Container ${conts} completo!`);
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('Erro ao atualizar pedido:', e);
+                }
+            }
         } catch (e) {
             console.error(e);
             toast.error('Erro ao salvar: ' + e.message);
