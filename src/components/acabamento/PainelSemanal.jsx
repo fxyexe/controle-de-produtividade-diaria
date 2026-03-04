@@ -315,6 +315,19 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
                 </div>
             )}
 
+            {/* Importar Folha por Foto */}
+            {showImportarFoto && semanaSelecionada && (
+                <ImportarFolhaFoto
+                    semanaId={semanaSelecionada.id}
+                    semanaAtual={semanaSelecionada}
+                    onSemanaAtualizada={(atualizada) => {
+                        setSemanaSelecionada(atualizada);
+                        setSemanas(prev => prev.map(s => s.id === atualizada.id ? atualizada : s));
+                    }}
+                    onClose={() => setShowImportarFoto(false)}
+                />
+            )}
+
             {/* Dialog Nova Semana */}
             <Dialog open={showNovasemana} onOpenChange={setShowNovaSemana}>
                 <DialogContent className="max-w-sm">
