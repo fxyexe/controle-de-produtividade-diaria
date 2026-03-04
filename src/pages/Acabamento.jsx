@@ -39,6 +39,8 @@ export default function Acabamento() {
     const [materiaisCadastrados, setMateriaisCadastrados] = useState([]);
     const [qtdEtiquetas, setQtdEtiquetas] = useState(1);
     const [materialParaImprimir, setMaterialParaImprimir] = useState(null);
+    const [pedidoSelecionado, setPedidoSelecionado] = useState(null);
+    const [semanaSelecionada, setSemanaSelecionada] = useState(null);
 
     const navigate = useNavigate();
 
