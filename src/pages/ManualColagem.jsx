@@ -8,13 +8,8 @@ import {
 } from 'lucide-react';
 import VerificarAcesso from '@/components/VerificarAcesso';
 
-const Section = ({ icon: Icon, title, color = 'blue', children, defaultOpen = false }) => {
+const Section = ({ icon: Icon, title, color = 'blue', children, defaultOpen = false, forceOpen = false }) => {
     const [open, setOpen] = useState(defaultOpen);
-    const [isPrinting, setIsPrinting] = React.useEffect(() => {
-        const before = () => setOpen(true);
-        window.addEventListener('beforeprint', before);
-        return () => window.removeEventListener('beforeprint', before);
-    }, []);
     const colors = {
         blue: 'bg-blue-50 border-blue-200 text-blue-800',
         green: 'bg-green-50 border-green-200 text-green-800',
