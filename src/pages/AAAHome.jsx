@@ -514,6 +514,184 @@ export default function AAAHome() {
         setHasChanges(true);
     };
 
+    const fecharFolha = async () => {
+        if (!confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto e será gerada a folha de colagem.')) return;
+        setFechando(true);
+        try {
+            const equipesArray = folhaAtual.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+
+            // --- GERAR FOLHA DE COLAGEM ---
+            const itensAgrupados = {};
+            equipesArray.forEach(eqNum => {
+                const config = equipes.find(e => e.numero === eqNum);
+                let materialAtual = {
+                    espessura: config?.espessura_mm,
+                    largura: config?.largura_mm,
+                    comprimento: config?.comprimento_mm,
+                    contrato: config?.contrato || contrato || 'S/N'
+                };
+                let pecas = 0;
+
+                producao.forEach(row => {
+                    const qtd = row[`equipe${eqNum}`] || 0;
+                    if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                        // Salvar segmento anterior
+                        if (pecas > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
+                            const dim = `${materialAtual.largura}x${materialAtual.comprimento}`;
+                            const chave = `${materialAtual.espessura}_${dim}_${materialAtual.contrato}`;
+                            const m3val = pecas * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000);
+                            if (!itensAgrupados[chave]) itensAgrupados[chave] = { pedido: materialAtual.contrato, espessura: materialAtual.espessura, dimensoes: dim, pcs: 0, m3: 0 };
+                            itensAgrupados[chave].pcs += pecas;
+                            itensAgrupados[chave].m3 += m3val;
+                        }
+                        const mudanca = row.mudancasEquipes[eqNum];
+                        materialAtual = {
+                            espessura: mudanca.espessura,
+                            largura: parseInt(mudanca.dimensao?.split('x')[1]) || 0,
+                            comprimento: parseInt(mudanca.dimensao?.split('x')[2]) || 0,
+                            contrato: mudanca.contrato || 'S/N'
+                        };
+                        pecas = qtd;
+                    } else {
+                        pecas += qtd;
+                    }
+                });
+
+                // Salvar último segmento
+                if (pecas > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
+                    const dim = `${materialAtual.largura}x${materialAtual.comprimento}`;
+                    const chave = `${materialAtual.espessura}_${dim}_${materialAtual.contrato}`;
+                    const m3val = pecas * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000);
+                    if (!itensAgrupados[chave]) itensAgrupados[chave] = { pedido: materialAtual.contrato, espessura: materialAtual.espessura, dimensoes: dim, pcs: 0, m3: 0 };
+                    itensAgrupados[chave].pcs += pecas;
+                    itensAgrupados[chave].m3 += m3val;
+                }
+            });
+
+            const itensColagem = Object.values(itensAgrupados);
+            if (itensColagem.length > 0) {
+                await base44.entities.FolhaColagem.create({
+                    data: folhaAtual.data,
+                    turno: folhaAtual.turno,
+                    itens: itensColagem,
+                    total_m3: itensColagem.reduce((acc, i) => acc + i.m3, 0),
+                    folha_produtividade_id: folhaAtual.id
+                });
+            }
+
+            // --- CALCULAR M³, CAPA E RT ---
+            // Para folha mesclada: usar valores já calculados durante a mesclagem
+            // Para folha normal: calcular agora
+            let m3PorEquipe = {};
+            let capaPorEquipe = {};
+            let rtPorEquipe = {};
+
+            const isMesclada = totalM3Mesclado && totalM3Mesclado.porEquipe && Object.keys(totalM3Mesclado.porEquipe).length > 0;
+
+            if (isMesclada) {
+                // Folha mesclada: usar os valores pré-calculados
+                equipesArray.forEach(eqNum => {
+                    m3PorEquipe[eqNum] = totalM3Mesclado.porEquipe[eqNum] || 0;
+                    capaPorEquipe[eqNum] = totalM3Mesclado.capaPorEquipe?.[eqNum] || 0;
+                    rtPorEquipe[eqNum] = totalM3Mesclado.rtPorEquipe?.[eqNum] || 0;
+                });
+            } else {
+                // Folha normal: calcular M³, Capa e RT
+                const TABELA_VALORES = {
+                    '800': { rt: 15.1, capa: 22.1 },
+                    '650': { rt: 14.1, capa: 21.1 },
+                    '500': { rt: 13.1, capa: 19.1 },
+                    '400': { rt: 12.1, capa: 18.1 },
+                    '300': { rt: 11.1, capa: 17.1 },
+                    '200': { rt: 10.1, capa: 15.1 },
+                    '80':  { rt: 9.1,  capa: 10.1 }
+                };
+
+                equipesArray.forEach(eqNum => {
+                    const config = equipes.find(e => e.numero === eqNum);
+                    let totalM3Eq = 0;
+                    let matAtual = config;
+                    let pecasSeg = 0;
+
+                    producao.forEach(row => {
+                        const qtd = row[`equipe${eqNum}`] || 0;
+                        if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                            if (pecasSeg > 0 && matAtual?.espessura_mm && matAtual?.largura_mm && matAtual?.comprimento_mm) {
+                                totalM3Eq += pecasSeg * (matAtual.espessura_mm / 1000) * (matAtual.largura_mm / 1000) * (matAtual.comprimento_mm / 1000);
+                            }
+                            const m = row.mudancasEquipes[eqNum];
+                            matAtual = { espessura_mm: m.espessura, largura_mm: parseInt(m.dimensao?.split('x')[1]) || 0, comprimento_mm: parseInt(m.dimensao?.split('x')[2]) || 0 };
+                            pecasSeg = qtd;
+                        } else {
+                            pecasSeg += qtd;
+                        }
+                    });
+
+                    if (pecasSeg > 0 && matAtual?.espessura_mm && matAtual?.largura_mm && matAtual?.comprimento_mm) {
+                        totalM3Eq += pecasSeg * (matAtual.espessura_mm / 1000) * (matAtual.largura_mm / 1000) * (matAtual.comprimento_mm / 1000);
+                    }
+
+                    m3PorEquipe[eqNum] = totalM3Eq;
+
+                    const horasRT = (config?.periodos_retalho || []).reduce((total, p) => {
+                        if (!p.inicio || !p.fim) return total;
+                        const [hI, mI] = p.inicio.split(':').map(Number);
+                        const [hF, mF] = p.fim.split(':').map(Number);
+                        let ini = hI * 60 + mI, fim = hF * 60 + mF;
+                        if (fim < ini) fim += 24 * 60;
+                        return total + (fim - ini) / 60;
+                    }, 0);
+
+                    const horasCapa = 9 - horasRT;
+                    const resultados = {};
+                    Object.keys(TABELA_VALORES).forEach(col => {
+                        const v = TABELA_VALORES[col];
+                        resultados[col] = { resultado: ((horasRT * v.rt) + (horasCapa * v.capa)) / 9, valores: v };
+                    });
+
+                    let colMaisProxima = '800', menorDiff = Infinity;
+                    Object.keys(resultados).forEach(col => {
+                        const diff = Math.abs(totalM3Eq - resultados[col].resultado);
+                        if (diff < menorDiff) { menorDiff = diff; colMaisProxima = col; }
+                    });
+
+                    const res = resultados[colMaisProxima];
+                    capaPorEquipe[eqNum] = totalM3Eq - res.resultado + res.valores.capa;
+                    rtPorEquipe[eqNum] = capaPorEquipe[eqNum] - 7;
+                });
+            }
+
+            // --- SALVAR E FECHAR ---
+            await base44.entities.FolhaProdutividade.update(folhaAtual.id, {
+                status: 'finalizada',
+                producao,
+                equipes,
+                capa,
+                retalho,
+                observacoes,
+                qualidade,
+                contrato,
+                turno: folhaAtual.turno,
+                totalM3Mesclado: {
+                    total: Object.values(m3PorEquipe).reduce((a, b) => a + b, 0),
+                    porEquipe: m3PorEquipe,
+                    capaPorEquipe,
+                    rtPorEquipe
+                },
+                pedidos
+            });
+
+            queryClient.invalidateQueries(['folhas-hoje']);
+            setFolhaAtual(null);
+            toast.success('Folha fechada com sucesso!');
+        } catch (err) {
+            console.error('Erro ao fechar folha:', err);
+            toast.error('Erro ao fechar: ' + err.message);
+        } finally {
+            setFechando(false);
+        }
+    };
+
     const gerarPDF = async () => {
         const elemento = document.getElementById('folha-producao-print');
         if (!elemento) return;
