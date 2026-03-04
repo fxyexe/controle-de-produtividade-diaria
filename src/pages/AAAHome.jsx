@@ -911,6 +911,7 @@ export default function AAAHome() {
                                 equipes={equipes}
                                 dataFolha={folhaAtual.data}
                             />
+                            </div>
                         </div>
                     </>
                 ) : (
