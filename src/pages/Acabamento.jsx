@@ -668,6 +668,7 @@ export default function Acabamento() {
             )}
 
             </div>{/* fim coluna direita (flex-1) */}
-        </div>{/* fim flex layout principal */}
+            </div>{/* fim flex layout principal */}
+        </div>
     );
 }
