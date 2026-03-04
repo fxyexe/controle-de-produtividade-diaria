@@ -776,90 +776,88 @@ export default function AAAHome() {
         <VerificarAcesso setor="colagem">
             <PullToRefresh onRefresh={() => queryClient.invalidateQueries(['folhas-hoje'])}>
                 <div className="min-h-screen bg-background">
-                {/* Header */}
-                <div className="bg-card/90 backdrop-blur-sm border-b border-border sticky top-0 z-10 print:hidden shadow-sm">
-                <div className="px-4 py-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                        <div>
-                            <h1 className="text-lg font-bold text-foreground flex items-center gap-2">
-                                <div className="w-7 h-7 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
-                                    <span className="text-white text-xs">📊</span>
+                    {/* Header */}
+                    <div className="bg-card/90 backdrop-blur-sm border-b border-border sticky top-0 z-10 print:hidden shadow-sm">
+                        <div className="px-4 py-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                <div>
+                                    <h1 className="text-lg font-bold text-foreground flex items-center gap-2">
+                                        <div className="w-7 h-7 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                                            <span className="text-white text-xs">📊</span>
+                                        </div>
+                                        Produtividade Das Equipes - COLAGEM
+                                    </h1>
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        {format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} • {folhasHoje.length} folha(s) hoje
+                                    </p>
                                 </div>
-                                Produtividade Das Equipes - COLAGEM
-                            </h1>
-                            <p className="text-xs text-muted-foreground mt-1">
-                                {format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} • {folhasHoje.length} folha(s) hoje
-                            </p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                            <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 h-8 text-xs">
-                                <Plus className="w-3 h-3 mr-1" /> Nova Folha
-                            </Button>
-                            {folhasHoje.length >= 2 && (
-                                <Button onClick={() => setShowMesclarDialog(true)} variant="outline" className="border-blue-200 hover:bg-blue-50 h-8 text-xs">
-                                    <Merge className="w-3 h-3 mr-1" /> Mesclar
-                                </Button>
-                            )}
-                            {folhaAtual && (
-                                <>
-                                    <Button
-                                        onClick={() => salvarMutation.mutate()}
-                                        disabled={salvarMutation.isPending || !hasChanges}
-                                        variant={hasChanges ? "default" : "outline"}
-                                        className={hasChanges ? "bg-green-600 hover:bg-green-700 h-8 text-xs" : "h-8 text-xs"}
-                                    >
-                                        {salvarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : 
-                                         hasChanges ? <Save className="w-3 h-3 mr-1" /> : <CheckCircle className="w-3 h-3 mr-1" />}
-                                        {hasChanges ? 'Salvar' : 'Salvo'}
+                                <div className="flex flex-wrap gap-2">
+                                    <Button onClick={() => setShowNovaFolhaDialog(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 h-8 text-xs">
+                                        <Plus className="w-3 h-3 mr-1" /> Nova Folha
                                     </Button>
-                                    <Button onClick={() => window.print()} variant="outline" className="h-8 text-xs">
-                                            <Printer className="w-3 h-3 mr-1" /> Imprimir
+                                    {folhasHoje.length >= 2 && (
+                                        <Button onClick={() => setShowMesclarDialog(true)} variant="outline" className="border-blue-200 hover:bg-blue-50 h-8 text-xs">
+                                            <Merge className="w-3 h-3 mr-1" /> Mesclar
                                         </Button>
-                                        <Button onClick={gerarPDF} variant="outline" className="h-8 text-xs">
-                                            <FileText className="w-3 h-3 mr-1" /> PDF
+                                    )}
+                                    {folhaAtual && (
+                                        <>
+                                            <Button
+                                                onClick={() => salvarMutation.mutate()}
+                                                disabled={salvarMutation.isPending || !hasChanges}
+                                                variant={hasChanges ? "default" : "outline"}
+                                                className={hasChanges ? "bg-green-600 hover:bg-green-700 h-8 text-xs" : "h-8 text-xs"}
+                                            >
+                                                {salvarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : 
+                                                 hasChanges ? <Save className="w-3 h-3 mr-1" /> : <CheckCircle className="w-3 h-3 mr-1" />}
+                                                {hasChanges ? 'Salvar' : 'Salvo'}
+                                            </Button>
+                                            <Button onClick={() => window.print()} variant="outline" className="h-8 text-xs">
+                                                <Printer className="w-3 h-3 mr-1" /> Imprimir
+                                            </Button>
+                                            <Button onClick={gerarPDF} variant="outline" className="h-8 text-xs">
+                                                <FileText className="w-3 h-3 mr-1" /> PDF
+                                            </Button>
+                                            <Button
+                                                className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50"
+                                                disabled={fechando}
+                                                onClick={fecharFolha}
+                                                variant="outline"
+                                            >
+                                                {fechando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
+                                                {fechando ? 'Fechando...' : 'Fechar'}
+                                            </Button>
+                                        </>
+                                    )}
+                                    <Link to={createPageUrl('ArquivoMorto')}>
+                                        <Button variant="outline" className="h-8 text-xs">
+                                            <Archive className="w-3 h-3 mr-1" /> Arquivo
                                         </Button>
-                                    <Button
-                                        className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50"
-                                        disabled={fechando}
-                                        onClick={fecharFolha}
-                                        variant="outline"
-                                        >
-                                        {fechando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
-                                        {fechando ? 'Fechando...' : 'Fechar'}
-                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
 
-                                </>
+                            {/* Tabs das folhas do dia */}
+                            {folhasHoje.length > 0 && (
+                                <div className="flex gap-2 mt-3 overflow-x-auto pb-2">
+                                    {folhasHoje.map(folha => (
+                                        <button
+                                            key={folha.id}
+                                            onClick={() => carregarFolha(folha)}
+                                            className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 ${
+                                                folhaAtual?.id === folha.id
+                                                    ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md'
+                                                    : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 hover:border-blue-200'
+                                            }`}
+                                        >
+                                            <FileText className="w-3 h-3" />
+                                            {folha.descricao || `Folha ${folha.numero_folha}`}
+                                        </button>
+                                    ))}
+                                </div>
                             )}
-                            <Link to={createPageUrl('ArquivoMorto')}>
-                                <Button variant="outline" className="h-8 text-xs">
-                                    <Archive className="w-3 h-3 mr-1" /> Arquivo
-                                </Button>
-                            </Link>
                         </div>
                     </div>
-
-                    {/* Tabs das folhas do dia */}
-                    {folhasHoje.length > 0 && (
-                        <div className="flex gap-2 mt-3 overflow-x-auto pb-2">
-                            {folhasHoje.map(folha => (
-                                <button
-                                    key={folha.id}
-                                    onClick={() => carregarFolha(folha)}
-                                    className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 ${
-                                        folhaAtual?.id === folha.id
-                                            ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md'
-                                            : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 hover:border-blue-200'
-                                    }`}
-                                >
-                                    <FileText className="w-3 h-3" />
-                                    {folha.descricao || `Folha ${folha.numero_folha}`}
-                                </button>
-                            ))}
-                        </div>
-                    )}
-                </div>
-                </div>
-            </div>
 
             {/* Conteúdo */}
             <div className="px-4 py-4">
