@@ -255,7 +255,7 @@ export default function ManualColagem() {
                     </Section>
 
                     {/* RODAPÉ DA FOLHA */}
-                    <Section icon={Info} title="Rodapé da Folha (Qualidade, Contrato, Capa, Retalho)" color="purple">
+                    <Section icon={Info} title="Rodapé da Folha (Qualidade, Contrato, Capa, Retalho)" color="purple" forceOpen={allOpen}>
                         <p>No rodapé da tabela de produção existem campos importantes:</p>
                         <div className="space-y-3 mt-2">
                             {[
