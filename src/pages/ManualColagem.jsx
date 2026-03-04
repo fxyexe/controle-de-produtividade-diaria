@@ -151,7 +151,7 @@ export default function ManualColagem() {
                     </Section>
 
                     {/* CONTROLE DE PRODUÇÃO */}
-                    <Section icon={ClipboardList} title="Controle de Produção" color="blue" defaultOpen>
+                    <Section icon={ClipboardList} title="Controle de Produção" color="blue" defaultOpen forceOpen={allOpen}>
                         <p className="font-semibold text-slate-900 mb-2">📋 O que é?</p>
                         <p>É a tela principal da colagem. Aqui você registra a quantidade de peças produzidas por cada equipe a cada hora do turno.</p>
 
