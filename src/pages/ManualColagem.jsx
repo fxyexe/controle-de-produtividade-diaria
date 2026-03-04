@@ -107,7 +107,7 @@ export default function ManualColagem() {
                         </div>
                         <div className="flex items-center gap-2">
                             <button
-                                onClick={() => window.print()}
+                                onClick={handlePrint}
                                 className="h-8 px-3 bg-slate-700 hover:bg-slate-800 text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1"
                             >
                                 <Printer className="w-3 h-3" /> Imprimir
