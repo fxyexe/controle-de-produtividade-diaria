@@ -310,7 +310,7 @@ export default function ManualColagem() {
                     </Section>
 
                     {/* DICAS E CUIDADOS */}
-                    <Section icon={AlertTriangle} title="Dicas Importantes e Cuidados" color="red">
+                    <Section icon={AlertTriangle} title="Dicas Importantes e Cuidados" color="red" forceOpen={allOpen}>
                         <div className="space-y-2">
                             <Tip type="warn">Sempre salve a folha antes de fechar o navegador ou trocar de página.</Tip>
                             <Tip type="warn">Preencha a dimensão das equipes corretamente — ela é usada para calcular o M³ automaticamente.</Tip>
