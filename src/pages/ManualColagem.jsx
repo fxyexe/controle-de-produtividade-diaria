@@ -299,7 +299,7 @@ export default function ManualColagem() {
                     </Section>
 
                     {/* COMISSÃO */}
-                    <Section icon={Award} title="Comissão" color="purple">
+                    <Section icon={Award} title="Comissão" color="purple" forceOpen={allOpen}>
                         <p>A tela de Comissão calcula o valor de comissão de cada equipe com base na produção registrada nas folhas.</p>
                         <ul className="list-disc ml-5 space-y-1 text-slate-600 text-xs mt-2">
                             <li>Selecione o período desejado (data início e fim).</li>
