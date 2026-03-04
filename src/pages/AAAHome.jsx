@@ -646,6 +646,7 @@ export default function AAAHome() {
                                         onClick={async () => {
                                             if (confirm('Fechar esta folha de produção? Ela será movida para o arquivo morto e será gerada a folha de colagem.')) {
                                                 setFechando(true);
+                                                try {
                                                 // Gerar folha de colagem considerando mudanças de material
                                                 const itensAgrupados = {};
                                                 const equipesArray = folhaAtual.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
