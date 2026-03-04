@@ -318,14 +318,15 @@ export default function Acabamento() {
             />
             <div className="flex-1 flex flex-col overflow-hidden">
 
+            {/* Barra de controle do pedido ativo */}
+            <ControlePedidoAtivo pedido={pedidoSelecionado} />
+
             {/* Material selecionado */}
             <div className="bg-white border-b-2 border-gray-400 px-3 py-1 text-lg font-bold text-gray-800 flex gap-6 items-center min-h-[36px]">
                 <span>{form.material || '...'}</span>
                 {form.chapas && <span className="text-gray-500">{form.chapas} UN</span>}
-                {pedidoSelecionado && (
-                    <span className="ml-auto text-sm font-normal text-yellow-700 bg-yellow-100 px-2 py-0.5 rounded border border-yellow-300">
-                        Cliente: <b>{pedidoSelecionado.cliente}</b>
-                    </span>
+                {!pedidoSelecionado && (
+                    <span className="ml-auto text-xs text-gray-400 italic">← Clique em um pedido no painel para rastrear</span>
                 )}
             </div>
 
