@@ -1051,7 +1051,6 @@ export default function AAAHome() {
                 }
             `}</style>
                 </div>
-                </div>
             </PullToRefresh>
         </VerificarAcesso>
     );
