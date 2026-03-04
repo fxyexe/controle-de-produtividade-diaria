@@ -869,14 +869,13 @@ export default function AAAHome() {
                                                     queryClient.invalidateQueries(['folhas-hoje']);
                                                     setFolhaAtual(null);
                                                     toast.success('Folha fechada com sucesso!');
-                                                    } catch (err) {
-                                                    console.error('Erro ao fechar folha:', err);
-                                                    toast.error('Erro ao fechar folha: ' + err.message);
-                                                    } finally {
-                                                    setFechando(false);
-                                                    }
-                                                    }
-                                                    }}
+                                            } catch (err) {
+                                                console.error('Erro ao fechar folha:', err);
+                                                toast.error('Erro ao fechar folha: ' + err.message);
+                                            } finally {
+                                                setFechando(false);
+                                            }
+                                        }}
                                         variant="outline"
                                         >
                                         {fechando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
