@@ -130,7 +130,7 @@ export default function ManualColagem() {
                     </div>
 
                     {/* Visão Geral */}
-                    <Section icon={Layers} title="Visão Geral do Módulo" color="slate" defaultOpen>
+                    <Section icon={Layers} title="Visão Geral do Módulo" color="slate" defaultOpen forceOpen={allOpen}>
                         <p>O módulo de Colagem é composto por 4 telas principais:</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                             {[
