@@ -873,7 +873,8 @@ export default function AAAHome() {
                                                     }}
                                         variant="outline"
                                         >
-                                        <Archive className="w-3 h-3 mr-1" /> Fechar
+                                        {fechando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
+                                        {fechando ? 'Fechando...' : 'Fechar'}
                                         </Button>
                                 </>
                             )}
