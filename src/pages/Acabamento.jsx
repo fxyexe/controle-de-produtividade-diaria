@@ -6,6 +6,7 @@ import { createPageUrl } from '@/utils';
 import { toast } from "sonner";
 import EtiquetaImpressao from "@/components/acabamento/EtiquetaImpressao";
 import PainelSemanal from "@/components/acabamento/PainelSemanal";
+import ControlePedidoAtivo from "@/components/acabamento/ControlePedidoAtivo";
 import {
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
