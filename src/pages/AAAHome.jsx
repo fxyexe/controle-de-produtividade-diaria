@@ -865,11 +865,12 @@ export default function AAAHome() {
                                                     });
                                                     
                                                     console.log('Folha fechada com sucesso!');
-                                                queryClient.invalidateQueries(['folhas-hoje']);
-                                                setFolhaAtual(null);
-                                                toast.success('Folha fechada, movida para arquivo morto e folha de colagem gerada!');
-                                            }
-                                        }}
+                                                    queryClient.invalidateQueries(['folhas-hoje']);
+                                                    setFolhaAtual(null);
+                                                    toast.success('Folha fechada, movida para arquivo morto e folha de colagem gerada!');
+                                                    setFechando(false);
+                                                    }
+                                                    }}
                                         variant="outline"
                                         >
                                         <Archive className="w-3 h-3 mr-1" /> Fechar
