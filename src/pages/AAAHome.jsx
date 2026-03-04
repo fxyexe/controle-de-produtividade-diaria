@@ -520,7 +520,8 @@ export default function AAAHome() {
         setShowFecharDialog(false);
         setFechando(true);
         try {
-            const equipesArray = folhaAtual.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+            const turnoAtual = folhaAtual.turno || 'dia';
+            const equipesArray = turnoAtual === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
 
             // --- GERAR FOLHA DE COLAGEM ---
             const itensAgrupados = {};
