@@ -274,7 +274,7 @@ export default function ManualColagem() {
                     </Section>
 
                     {/* ARQUIVO MORTO */}
-                    <Section icon={FolderOpen} title="Arquivo Morto" color="orange">
+                    <Section icon={FolderOpen} title="Arquivo Morto" color="orange" forceOpen={allOpen}>
                         <p>O Arquivo Morto guarda todas as folhas que foram fechadas. Aqui você pode:</p>
                         <ul className="list-disc ml-5 space-y-1 text-slate-600 text-xs mt-2">
                             <li><strong>Buscar</strong> folhas por data ou descrição.</li>
