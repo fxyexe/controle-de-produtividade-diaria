@@ -133,6 +133,24 @@ export default function Acabamento() {
         setCarregando(false);
     };
 
+    const handleSelecionarPedido = async (pedido, semana) => {
+        if (pedidoSelecionado?.id === pedido.id) {
+            // Deselecionar
+            setPedidoSelecionado(null);
+            setSemanaSelecionada(null);
+            return;
+        }
+        setPedidoSelecionado(pedido);
+        setSemanaSelecionada(semana);
+        // Preencher campos da OP/Pedido e observação
+        setForm(prev => ({
+            ...prev,
+            po: pedido.pedido || prev.po,
+            observacao: pedido.observacoes || prev.observacao,
+        }));
+        toast.success(`Pedido ${pedido.pedido} selecionado`);
+    };
+
     const handleAdicionar = async () => {
         if (!form.material.trim()) { toast.error('Informe a descrição do material'); return; }
         if (!form.chapas || Number(form.chapas) <= 0) { toast.error('Informe a quantidade de chapas'); return; }
