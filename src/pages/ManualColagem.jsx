@@ -75,6 +75,13 @@ const Badge = ({ label, color = 'blue' }) => {
 };
 
 export default function ManualColagem() {
+    const [allOpen, setAllOpen] = React.useState(false);
+
+    const handlePrint = () => {
+        setAllOpen(true);
+        setTimeout(() => window.print(), 300);
+    };
+
     return (
         <VerificarAcesso setor="colagem">
             <div className="min-h-screen bg-slate-50">
