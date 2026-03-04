@@ -917,6 +917,24 @@ export default function AAAHome() {
                 )}
             </div>
 
+            {/* Dialog Confirmar Fechar */}
+            <Dialog open={showFecharDialog} onOpenChange={setShowFecharDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Fechar Folha de Produção</DialogTitle>
+                    </DialogHeader>
+                    <p className="text-sm text-slate-600 py-2">
+                        Fechar esta folha? Ela será movida para o arquivo morto e será gerada a folha de colagem.
+                    </p>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setShowFecharDialog(false)}>Cancelar</Button>
+                        <Button onClick={fecharFolha} className="bg-orange-600 hover:bg-orange-700">
+                            <Archive className="w-4 h-4 mr-2" /> Confirmar Fechamento
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
             {/* Dialog Nova Folha */}
             <Dialog open={showNovaFolhaDialog} onOpenChange={() => {
                 setShowNovaFolhaDialog(false);
