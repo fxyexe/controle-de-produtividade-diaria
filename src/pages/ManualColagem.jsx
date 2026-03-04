@@ -288,7 +288,7 @@ export default function ManualColagem() {
                     </Section>
 
                     {/* CONTROLE DE COLA */}
-                    <Section icon={Layers} title="Controle de Cola" color="green">
+                    <Section icon={Layers} title="Controle de Cola" color="green" forceOpen={allOpen}>
                         <p>Registra o consumo de cola utilizado na produção. Para usar:</p>
                         <div className="space-y-2 mt-2">
                             <Step number="1" text="Acesse Colagem → Controle de Cola." />
