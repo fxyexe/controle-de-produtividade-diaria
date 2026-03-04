@@ -668,7 +668,80 @@ export default function Acabamento() {
             )}
 
             </div>{/* fim coluna direita (flex-1) */}
-            </div>{/* fim flex layout principal */}
+            </div>{/* fim flex layout principal (painel + coluna) */}
+
+            {/* Dialog Certificados */}
+            <Dialog open={showCerts} onOpenChange={setShowCerts}>
+                <DialogContent className="max-w-sm">
+                    <DialogHeader><DialogTitle>Certificações</DialogTitle></DialogHeader>
+                    <div className="space-y-2 py-2">
+                        {['FSC', 'UKCA', 'IRAM', 'CE4', 'CE2+', 'PS1', 'CARB'].map(c => (
+                            <button key={c} type="button"
+                                onClick={() => setCertsTemp(prev => prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c])}
+                                className={`w-full text-left px-4 py-3 border text-base font-medium rounded ${certsTemp.includes(c) ? 'bg-blue-600 text-white' : 'bg-gray-100 hover:bg-gray-200'}`}>
+                                {c}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="flex gap-2 pt-2">
+                        <Button onClick={() => { set('certificados', certsTemp); setShowCerts(false); }} className="bg-green-600 hover:bg-green-700 flex-1">✅ Confirmar</Button>
+                        <Button onClick={() => setShowCerts(false)} variant="destructive" className="flex-1">❌ Cancelar</Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog Operador */}
+            <Dialog open={showOperador} onOpenChange={setShowOperador}>
+                <DialogContent className="max-w-sm">
+                    <DialogHeader><DialogTitle>Selecione o Operador</DialogTitle></DialogHeader>
+                    <div className="space-y-2 py-2">
+                        {['Linha 1', 'Linha 2', 'Linha 3', 'Linha 4'].map(l => (
+                            <button key={l} type="button" onClick={() => setOperadorTemp(l)}
+                                className={`w-full text-left px-4 py-3 border text-base font-medium rounded ${operadorTemp === l ? 'bg-blue-600 text-white' : 'bg-white hover:bg-gray-100'}`}>
+                                {l}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="flex gap-2 pt-2">
+                        <Button onClick={() => { set('operador_classificacao', operadorTemp); setShowOperador(false); }} className="bg-green-600 hover:bg-green-700 flex-1">✅ Confirmar</Button>
+                        <Button onClick={() => setShowOperador(false)} variant="destructive" className="flex-1">❌ Cancelar</Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog Busca Produto */}
+            <Dialog open={showBusca} onOpenChange={setShowBusca}>
+                <DialogContent className="max-w-4xl max-h-[80vh] flex flex-col">
+                    <DialogHeader><DialogTitle>Consulta Produtos</DialogTitle></DialogHeader>
+                    <Input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por código ou descrição..." className="mb-3" autoFocus />
+                    <div className="flex-1 overflow-y-auto border rounded">
+                        <table className="w-full text-sm">
+                            <thead className="bg-blue-600 text-white sticky top-0">
+                                <tr>
+                                    <th className="px-3 py-2 text-left w-20">Código</th>
+                                    <th className="px-3 py-2 text-left">Produto</th>
+                                    <th className="px-3 py-2 text-left w-16">UN</th>
+                                    <th className="px-3 py-2 text-left w-28">Seção</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {matsFiltrados.map((mat, i) => (
+                                    <tr key={mat.id} onClick={() => selecionarMaterial(mat)}
+                                        className={`cursor-pointer hover:bg-blue-100 ${i % 2 === 0 ? 'bg-blue-50' : 'bg-white'}`}>
+                                        <td className="px-3 py-2">{mat.codigo}</td>
+                                        <td className="px-3 py-2">{mat.produto}</td>
+                                        <td className="px-3 py-2">{mat.unidade || 'M3'}</td>
+                                        <td className="px-3 py-2">{mat.secao || 'RESINADO'}</td>
+                                    </tr>
+                                ))}
+                                {matsFiltrados.length === 0 && (
+                                    <tr><td colSpan={4} className="py-6 text-center text-gray-400">Nenhum produto encontrado</td></tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
