@@ -837,6 +837,11 @@ export default function AAAHome() {
                                             <Archive className="w-3 h-3 mr-1" /> Arquivo
                                         </Button>
                                     </Link>
+                                    <Link to={createPageUrl('ManualColagem')}>
+                                        <Button variant="outline" className="h-8 text-xs border-purple-200 text-purple-700 hover:bg-purple-50">
+                                            <BookOpen className="w-3 h-3 mr-1" /> Manual
+                                        </Button>
+                                    </Link>
                                 </div>
                             </div>
 
