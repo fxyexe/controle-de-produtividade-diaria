@@ -667,8 +667,7 @@ export default function Acabamento() {
                 <EtiquetaImpressao material={materialParaImprimir} onPrintComplete={() => setMaterialParaImprimir(null)} />
             )}
 
-            </div>{/* fim coluna direita */}
-            </div>{/* fim flex layout principal */}
-        </div>
+            </div>{/* fim coluna direita (flex-1) */}
+        </div>{/* fim flex layout principal */}
     );
 }
