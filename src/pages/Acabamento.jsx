@@ -340,9 +340,6 @@ export default function Acabamento() {
             />
             <div className="flex-1 flex flex-col overflow-hidden">
 
-            {/* Barra de controle do pedido ativo */}
-            <ControlePedidoAtivo pedido={pedidoSelecionado} />
-
             {/* Material selecionado */}
             <div className="bg-white border-b-2 border-gray-400 px-3 py-1 text-lg font-bold text-gray-800 flex gap-6 items-center min-h-[36px]">
                 <span>{form.material || '...'}</span>
