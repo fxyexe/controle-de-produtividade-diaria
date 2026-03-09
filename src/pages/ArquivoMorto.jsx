@@ -389,7 +389,7 @@ export default function ArquivoMorto() {
                                         <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-3 border border-slate-200">
                                             <p className="text-xs text-slate-500 mb-1">Total peças</p>
                                             <p className="font-bold text-blue-600 text-lg">
-                                                {calcularTotalFolha(folha.producao)}
+                                                {calcularTotalFolha(folha)}
                                             </p>
                                         </div>
                                         <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
