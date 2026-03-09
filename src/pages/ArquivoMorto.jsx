@@ -162,9 +162,20 @@ export default function ArquivoMorto() {
         return dataFormatada.includes(busca);
     });
 
-    const calcularTotalFolha = (producao) => {
-        if (!producao || !Array.isArray(producao)) return 0;
-        return producao.reduce((acc, row) => acc + (row.total || 0), 0);
+    const calcularTotalFolha = (folha) => {
+        if (!folha.producao || !Array.isArray(folha.producao)) return 0;
+        // Somar apenas equipes do turno correto para não pegar zeros cruzados
+        const EQUIPES_DIA_CALC = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')).filter(eq => eq !== '13');
+        const EQUIPES_NOITE_CALC = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '0')).filter(eq => !['23', '24'].includes(eq));
+        const equipesCalc = folha.turno === 'noite' ? EQUIPES_NOITE_CALC : EQUIPES_DIA_CALC;
+        let total = 0;
+        folha.producao.forEach(row => {
+            equipesCalc.forEach(eq => {
+                const val = row[`equipe${eq}`];
+                if (val && !isNaN(val)) total += val;
+            });
+        });
+        return total;
     };
 
     const calcularTotalM3Folha = (folha) => {
