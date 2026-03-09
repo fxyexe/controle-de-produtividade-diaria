@@ -337,7 +337,13 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
                             </button>
                         </DialogTitle>
                     </DialogHeader>
-                    <FolhaSemanaPrint semana={semanaSelecionada} />
+                    <FolhaSemanaPrint
+                        semana={semanaSelecionada}
+                        onSelecionarPedido={(pedido, semana) => {
+                            onSelecionarPedido && onSelecionarPedido(pedido, semana);
+                        }}
+                        pedidoSelecionadoId={pedidoSelecionadoId}
+                    />
                 </DialogContent>
             </Dialog>
 
