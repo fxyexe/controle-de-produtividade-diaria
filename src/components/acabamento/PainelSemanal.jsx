@@ -323,6 +323,24 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
                 </div>
             )}
 
+            {/* Dialog Folha de Semana de Produção */}
+            <Dialog open={showFolhaSemana} onOpenChange={setShowFolhaSemana}>
+                <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center justify-between">
+                            <span>Folha de Produção Semanal</span>
+                            <button
+                                onClick={() => window.print()}
+                                className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded text-xs font-bold hover:bg-blue-700 mr-8"
+                            >
+                                <Printer className="w-3 h-3" /> Imprimir
+                            </button>
+                        </DialogTitle>
+                    </DialogHeader>
+                    <FolhaSemanaPrint semana={semanaSelecionada} />
+                </DialogContent>
+            </Dialog>
+
             {/* Importar Folha por Foto */}
             {showImportarFoto && semanaSelecionada && (
                 <ImportarFolhaFoto
