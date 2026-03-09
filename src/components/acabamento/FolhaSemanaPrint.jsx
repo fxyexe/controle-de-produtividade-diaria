@@ -85,7 +85,11 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.ch_cx}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.n_cx}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.t_chapa}</td>
-                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.n_container}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>
+                                    {pedido.cx_por_container > 0
+                                        ? `${Math.ceil((pedido.n_cx || 0) / pedido.cx_por_container)} ${pedido.n_container || 'HC'}`
+                                        : (pedido.n_container || '')}
+                                </td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px' }}>{pedido.observacoes}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', whiteSpace: 'nowrap' }}>{pedido.dimensao}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', width: '32px' }}>
