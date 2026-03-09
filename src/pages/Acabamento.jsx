@@ -136,19 +136,42 @@ export default function Acabamento() {
 
     const handleSelecionarPedido = async (pedido, semana) => {
         if (pedidoSelecionado?.id === pedido.id) {
-            // Deselecionar
             setPedidoSelecionado(null);
             setSemanaSelecionada(null);
             return;
         }
         setPedidoSelecionado(pedido);
         setSemanaSelecionada(semana);
-        // Preencher campos da OP/Pedido e observação
-        setForm(prev => ({
-            ...prev,
-            po: pedido.pedido || prev.po,
-            observacao: pedido.observacoes || prev.observacao,
-        }));
+
+        // Parse Dimensão: "2440 x 1220MM" → comp=2440, larg=1220
+        let comprimento = '';
+        let largura = '';
+        if (pedido.dimensao) {
+            const partes = pedido.dimensao.replace(/mm/gi, '').replace(/\s/g, '').split('x');
+            if (partes.length >= 2) {
+                comprimento = partes[0].trim();
+                largura = partes[1].trim();
+            }
+        }
+
+        const bitola_mm = pedido.espessura ? String(pedido.espessura) : '';
+        const chapas = pedido.ch_cx ? String(pedido.ch_cx) : '';
+
+        setForm(prev => {
+            const next = {
+                ...prev,
+                po: pedido.pedido || prev.po,
+                observacao: pedido.observacoes || prev.observacao,
+                comprimento: comprimento || prev.comprimento,
+                largura: largura || prev.largura,
+                bitola_mm: bitola_mm || prev.bitola_mm,
+                chapas: chapas || prev.chapas,
+            };
+            const m3 = calcularM3(next.comprimento, next.largura, next.bitola_mm, next.chapas);
+            if (m3) next.m3_pacote = m3;
+            return next;
+        });
+
         toast.success(`Pedido ${pedido.pedido} selecionado`);
     };
 
