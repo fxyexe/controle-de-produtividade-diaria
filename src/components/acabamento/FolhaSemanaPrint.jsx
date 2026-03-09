@@ -1,89 +1,123 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 
-export default function FolhaSemanaPrint({ semana }) {
+export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSelecionadoId }) {
     const pedidos = semana?.pedidos || [];
 
     return (
-        <div id="folha-semana-print" className="bg-white p-6 max-w-5xl mx-auto text-xs font-sans">
+        <div id="folha-semana-print" className="bg-white text-[11px] font-sans">
             {/* Cabeçalho */}
-            <table className="w-full border-collapse border-2 border-black mb-0">
+            <table className="w-full border-collapse mb-0" style={{ border: '2px solid black' }}>
                 <tbody>
                     <tr>
-                        <td className="border-2 border-black p-2 w-28 align-middle">
+                        <td style={{ border: '2px solid black', padding: '6px', width: '120px', verticalAlign: 'middle' }}>
                             <img
-                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d6b3cd22b_image.png"
+                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
                                 alt="Brasnile"
-                                className="h-14 object-contain"
+                                style={{ height: '52px', objectFit: 'contain' }}
                             />
                         </td>
-                        <td className="border-2 border-black p-2 text-center align-middle">
-                            <div className="text-xl font-bold tracking-wide">CONTROLE DE PRODUÇÃO SEMANAL</div>
+                        <td style={{ border: '2px solid black', padding: '6px', textAlign: 'center', verticalAlign: 'middle' }}>
+                            <div style={{ fontSize: '18px', fontWeight: 'bold', letterSpacing: '1px' }}>CONTROLE DE PRODUÇÃO SEMANAL</div>
                         </td>
-                        <td className="border-2 border-black p-2 text-center align-middle w-32 text-xs leading-relaxed">
-                            <div className="font-bold">RP - 18</div>
+                        <td style={{ border: '2px solid black', padding: '6px', textAlign: 'center', verticalAlign: 'middle', width: '130px', lineHeight: '1.6' }}>
+                            <div style={{ fontWeight: 'bold' }}>RP - 18</div>
                             <div>Revisão: 01</div>
                             <div>Data: 17/09/2024</div>
                             <div>Aprovado: Joelson</div>
                         </td>
                     </tr>
                     <tr>
-                        <td className="border-2 border-black px-2 py-1">
-                            <span className="font-semibold">Produto:</span> Compensado
+                        <td style={{ border: '2px solid black', padding: '4px 8px' }}>
+                            <span style={{ fontWeight: '600' }}>Produto:</span><br />Compensado
                         </td>
-                        <td className="border-2 border-black px-2 py-1" colSpan={2}>
-                            <span className="font-semibold">Sequência de Produção</span>
+                        <td style={{ border: '2px solid black', padding: '4px 8px' }} colSpan={2}>
+                            <span style={{ fontWeight: '600' }}>Sequência de Produção</span>
                         </td>
                     </tr>
                 </tbody>
             </table>
 
-            {/* Header semana */}
-            <table className="w-full border-collapse border-2 border-black border-t-0">
-                <tbody>
-                    <tr className="bg-green-700 text-white">
-                        <td colSpan={11} className="text-center font-bold py-1 px-2 border-2 border-black text-sm">
+            {/* Tabela de pedidos */}
+            <table className="w-full border-collapse" style={{ border: '2px solid black', borderTop: 'none' }}>
+                <thead>
+                    <tr style={{ backgroundColor: '#15803d', color: 'white' }}>
+                        <th colSpan={12} style={{ textAlign: 'center', fontWeight: 'bold', padding: '6px', border: '2px solid black', fontSize: '13px' }}>
                             Semana {semana?.numero_semana}
                             {semana?.descricao ? ` (${semana.descricao})` : ''}
                             {semana?.data_inicio && semana?.data_fim
                                 ? ` (${semana.data_inicio.split('-').reverse().join('/')} – ${semana.data_fim.split('-').reverse().join('/')})`
                                 : ''}
-                        </td>
+                        </th>
                     </tr>
-
-                    {/* Cabeçalho colunas */}
-                    <tr className="bg-gray-200 font-bold text-center text-xs">
-                        {['Cliente', 'Pedido', 'Qual.', 'Esp.', 'Cam.', 'Ch/Cx', 'Nº Cx', 'T. Chapa', 'Nº Cont.', 'Observações', 'Dimensão'].map(col => (
-                            <td key={col} className="border border-black px-1 py-1">{col}</td>
+                    <tr style={{ backgroundColor: '#e5e7eb', fontWeight: 'bold', textAlign: 'center' }}>
+                        {['Cliente', 'Pedido', 'Qual.', 'Esp.', 'Cam.', 'Ch/Cx', 'Nº Cx', 'T. Chapa', 'Nº Cont.', 'Observações', 'Dimensão', ''].map((col, i) => (
+                            <th key={i} style={{ border: '1px solid black', padding: '4px 6px', whiteSpace: 'nowrap' }}>{col}</th>
                         ))}
                     </tr>
+                </thead>
+                <tbody>
+                    {pedidos.map((pedido, idx) => {
+                        const selecionado = pedidoSelecionadoId === pedido.id;
+                        const concluido = pedido.concluido || ((pedido.pacotes_feitos || 0) >= (pedido.n_cx || 0) && (pedido.n_cx || 0) > 0);
 
-                    {/* Linhas dos pedidos */}
-                    {pedidos.map((pedido, idx) => (
-                        <tr key={pedido.id || idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                            <td className="border border-black px-1 py-1 text-center">{pedido.cliente}</td>
-                            <td className="border border-black px-1 py-1 text-center">{pedido.pedido}</td>
-                            <td className="border border-black px-1 py-1 text-center">{pedido.qualidade}</td>
-                            <td className="border border-black px-1 py-1 text-center">{pedido.espessura}</td>
-                            <td className="border border-black px-1 py-1 text-center">{pedido.camadas}</td>
-                            <td className="border border-black px-1 py-1 text-center">{pedido.ch_cx}</td>
-                            <td className="border border-black px-1 py-1 text-center">{pedido.n_cx}</td>
-                            <td className="border border-black px-1 py-1 text-center">{pedido.t_chapa}</td>
-                            <td className="border border-black px-1 py-1 text-center">{pedido.n_container}</td>
-                            <td className="border border-black px-1 py-1">{pedido.observacoes}</td>
-                            <td className="border border-black px-1 py-1 text-center">{pedido.dimensao}</td>
-                        </tr>
-                    ))}
+                        return (
+                            <tr
+                                key={pedido.id || idx}
+                                onClick={() => onSelecionarPedido && onSelecionarPedido(pedido, semana)}
+                                style={{
+                                    backgroundColor: selecionado
+                                        ? '#fef08a'
+                                        : concluido
+                                        ? '#dbeafe'
+                                        : idx % 2 === 0 ? '#ffffff' : '#f9fafb',
+                                    cursor: onSelecionarPedido ? 'pointer' : 'default',
+                                    outline: selecionado ? '2px solid #ca8a04' : 'none',
+                                    fontWeight: selecionado ? '600' : 'normal',
+                                }}
+                                className="hover:brightness-95 transition-all"
+                            >
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.cliente}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.pedido}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.qualidade}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.espessura}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.camadas}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.ch_cx}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.n_cx}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.t_chapa}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.n_container}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px' }}>{pedido.observacoes}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', whiteSpace: 'nowrap' }}>{pedido.dimensao}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', width: '32px' }}>
+                                    {selecionado && (
+                                        <span style={{ background: '#ca8a04', color: 'white', borderRadius: '9999px', padding: '2px 6px', fontSize: '10px', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+                                            EM PROD.
+                                        </span>
+                                    )}
+                                    {concluido && !selecionado && (
+                                        <Check style={{ width: '14px', height: '14px', color: '#16a34a', margin: '0 auto' }} />
+                                    )}
+                                </td>
+                            </tr>
+                        );
+                    })}
 
-                    {/* Linhas vazias para completar */}
+                    {/* Linhas vazias */}
                     {Array.from({ length: Math.max(0, 5 - pedidos.length) }).map((_, i) => (
                         <tr key={`empty-${i}`}>
-                            {Array.from({ length: 11 }).map((_, j) => (
-                                <td key={j} className="border border-black px-1 py-3">&nbsp;</td>
+                            {Array.from({ length: 12 }).map((_, j) => (
+                                <td key={j} style={{ border: '1px solid black', padding: '4px 6px', height: '24px' }}>&nbsp;</td>
                             ))}
                         </tr>
                     ))}
                 </tbody>
             </table>
+
+            {onSelecionarPedido && (
+                <div style={{ marginTop: '8px', fontSize: '10px', color: '#6b7280', textAlign: 'center' }}>
+                    Clique em uma linha para marcar o pedido em produção
+                </div>
+            )}
 
             <style>{`
                 @media print {
