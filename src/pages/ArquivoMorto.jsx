@@ -65,11 +65,16 @@ export default function ArquivoMorto() {
     };
 
     const { data: folhaColagem = null } = useQuery({
-        queryKey: ['folha-colagem', folhaSelecionada?.data],
+        queryKey: ['folha-colagem', folhaSelecionada?.id],
         queryFn: async () => {
-            if (!folhaSelecionada?.data) return null;
-            const folhas = await base44.entities.FolhaColagem.filter({ data: folhaSelecionada.data }, '-created_date', 1);
-            return folhas[0] || null;
+            if (!folhaSelecionada?.id) return null;
+            // Buscar pelo id da folha de produtividade para garantir que é a correta (dia ou noite)
+            const resultado = await base44.entities.FolhaColagem.filter({ folha_produtividade_id: folhaSelecionada.id });
+            if (resultado.length > 0) return resultado[0];
+            // Fallback: se não tem vínculo direto, buscar pela data+turno
+            const porDataTurno = await base44.entities.FolhaColagem.filter({ data: folhaSelecionada.data });
+            const correta = porDataTurno.find(f => f.turno === folhaSelecionada.turno);
+            return correta || null;
         },
         enabled: !!folhaSelecionada
     });
