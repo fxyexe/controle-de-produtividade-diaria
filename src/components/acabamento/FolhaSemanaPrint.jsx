@@ -123,7 +123,7 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                     {/* Linhas vazias */}
                     {Array.from({ length: Math.max(0, 5 - pedidos.length) }).map((_, i) => (
                         <tr key={`empty-${i}`}>
-                            {Array.from({ length: 12 }).map((_, j) => (
+                            {Array.from({ length: 13 }).map((_, j) => (
                                 <td key={j} style={{ border: '1px solid black', padding: '4px 6px', height: '24px' }}>&nbsp;</td>
                             ))}
                         </tr>
