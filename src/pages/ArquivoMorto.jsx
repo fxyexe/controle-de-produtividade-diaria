@@ -172,8 +172,13 @@ export default function ArquivoMorto() {
         
         if (!folha.producao || !folha.equipes) return 0;
         
+        // Usar equipes corretas de acordo com o turno da folha
+        const EQUIPES_DIA_CALC = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')).filter(eq => eq !== '13');
+        const EQUIPES_NOITE_CALC = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '0')).filter(eq => !['23', '24'].includes(eq));
+        const equipesCalc = folha.turno === 'noite' ? EQUIPES_NOITE_CALC : EQUIPES_DIA_CALC;
+        
         let totalM3 = 0;
-        EQUIPES.forEach(eqNum => {
+        equipesCalc.forEach(eqNum => {
             const config = folha.equipes?.find(e => e.numero === eqNum) || {};
             const totalPecas = folha.producao.reduce((acc, row) => {
                 const val = row[`equipe${eqNum}`];
