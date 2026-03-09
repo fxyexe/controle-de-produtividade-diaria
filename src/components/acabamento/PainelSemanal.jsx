@@ -33,6 +33,7 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
     const [formPedido, setFormPedido] = useState({ ...PEDIDO_VAZIO });
     const [salvando, setSalvando] = useState(false);
     const [showImportarFoto, setShowImportarFoto] = useState(false);
+    const [showFolhaSemana, setShowFolhaSemana] = useState(false);
 
     useEffect(() => {
         carregarSemanas();
