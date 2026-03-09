@@ -573,13 +573,38 @@ export default function AAAHome() {
 
             const itensColagem = Object.values(itensAgrupados);
             if (itensColagem.length > 0) {
-                await base44.entities.FolhaColagem.create({
-                    data: folhaAtual.data,
-                    turno: turnoAtual,
-                    itens: itensColagem,
-                    total_m3: itensColagem.reduce((acc, i) => acc + i.m3, 0),
-                    folha_produtividade_id: folhaAtual.id
-                });
+                // Verificar se já existe FolhaColagem para este dia (ex: turno dia já fechado)
+                const colagemExistente = await base44.entities.FolhaColagem.filter({ data: folhaAtual.data });
+                
+                if (colagemExistente.length > 0) {
+                    // Mesclar: combinar itens do dia + noite agrupando por espessura+dimensões+pedido
+                    const existente = colagemExistente[0];
+                    const itensCombinados = [...(existente.itens || []), ...itensColagem];
+                    const agrupado = {};
+                    itensCombinados.forEach(item => {
+                        const chave = `${item.espessura}_${item.dimensoes}_${item.pedido}`;
+                        if (!agrupado[chave]) {
+                            agrupado[chave] = { ...item };
+                        } else {
+                            agrupado[chave].pcs += item.pcs;
+                            agrupado[chave].m3 += item.m3;
+                        }
+                    });
+                    const itensMesclados = Object.values(agrupado);
+                    await base44.entities.FolhaColagem.update(existente.id, {
+                        itens: itensMesclados,
+                        total_m3: itensMesclados.reduce((acc, i) => acc + i.m3, 0),
+                    });
+                } else {
+                    // Primeira vez (turno dia), criar nova
+                    await base44.entities.FolhaColagem.create({
+                        data: folhaAtual.data,
+                        turno: turnoAtual,
+                        itens: itensColagem,
+                        total_m3: itensColagem.reduce((acc, i) => acc + i.m3, 0),
+                        folha_produtividade_id: folhaAtual.id
+                    });
+                }
             }
 
             // --- CALCULAR M³, CAPA E RT ---
