@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
-import { Loader2, Plus, CheckCircle, Package, Container, ChevronDown, ChevronUp, Trash2, Edit2, Check, Camera } from 'lucide-react';
+import { Loader2, Plus, Package, Trash2, Edit2, Check, Camera, FileText, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import ImportarFolhaFoto from './ImportarFolhaFoto';
+import FolhaSemanaPrint from './FolhaSemanaPrint';
 
 function calcContainers(pacotesFeitos, chCx, cxPorContainer) {
     if (!chCx || !cxPorContainer) return { containersCompletos: 0, caixasNoContainer: 0 };
