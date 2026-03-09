@@ -160,10 +160,16 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
                 <span className="font-bold text-sm">📅 Controle Semanal</span>
                 <div className="flex gap-1">
                     {semanaSelecionada && (
-                        <button onClick={() => setShowImportarFoto(true)}
-                            className="bg-yellow-400 text-yellow-900 text-xs px-2 py-1 rounded font-bold hover:bg-yellow-300 flex items-center gap-1">
-                            <Camera className="w-3 h-3" /> Foto
-                        </button>
+                        <>
+                            <button onClick={() => setShowFolhaSemana(true)}
+                                className="bg-green-500 text-white text-xs px-2 py-1 rounded font-bold hover:bg-green-400 flex items-center gap-1">
+                                <FileText className="w-3 h-3" /> Semana de Produção
+                            </button>
+                            <button onClick={() => setShowImportarFoto(true)}
+                                className="bg-yellow-400 text-yellow-900 text-xs px-2 py-1 rounded font-bold hover:bg-yellow-300 flex items-center gap-1">
+                                <Camera className="w-3 h-3" /> Foto
+                            </button>
+                        </>
                     )}
                     <button onClick={() => setShowNovaSemana(true)}
                         className="bg-white text-blue-700 text-xs px-2 py-1 rounded font-bold hover:bg-blue-50 flex items-center gap-1">
