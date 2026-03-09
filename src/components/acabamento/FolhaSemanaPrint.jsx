@@ -51,7 +51,7 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                         </th>
                     </tr>
                     <tr style={{ backgroundColor: '#e5e7eb', fontWeight: 'bold', textAlign: 'center' }}>
-                        {['Cliente', 'Pedido', 'Qual.', 'Esp.', 'Cam.', 'Ch/Cx', 'Nº Cx', 'T. Chapa', 'Nº Cont.', 'Observações', 'Dimensão', ''].map((col, i) => (
+                        {['Cliente', 'Pedido', 'Qual.', 'Esp.', 'Cam.', 'Ch/Cx', 'Nº Cx', 'T. Chapa', 'Nº Cont.', 'Cx Feitas', 'Observações', 'Dimensão', ''].map((col, i) => (
                             <th key={i} style={{ border: '1px solid black', padding: '4px 6px', whiteSpace: 'nowrap' }}>{col}</th>
                         ))}
                     </tr>
