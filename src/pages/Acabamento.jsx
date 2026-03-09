@@ -156,11 +156,24 @@ export default function Acabamento() {
         const bitola_mm = pedido.espessura ? String(pedido.espessura) : '';
         const chapas = pedido.ch_cx ? String(pedido.ch_cx) : '';
 
+        // Montar descrição do material a partir dos dados do pedido
+        const partesDimensao = pedido.dimensao ? pedido.dimensao.replace(/mm/gi, '').replace(/\s/g, '').split('x') : [];
+        const compM = partesDimensao[0] ? parseFloat(partesDimensao[0]) : null;
+        const largM = partesDimensao[1] ? parseFloat(partesDimensao[1]) : null;
+        const descMaterial = [
+            compM && largM ? `${compM} x ${largM}` : pedido.dimensao,
+            pedido.espessura ? `${pedido.espessura}mm` : null,
+            pedido.qualidade || null,
+            pedido.camadas ? `${pedido.camadas}L` : null,
+            pedido.observacoes || null,
+        ].filter(Boolean).join(' ');
+
         setForm(prev => {
             const next = {
                 ...prev,
                 po: pedido.pedido || prev.po,
                 observacao: pedido.observacoes || prev.observacao,
+                material: descMaterial || prev.material,
                 comprimento: comprimento || prev.comprimento,
                 largura: largura || prev.largura,
                 bitola_mm: bitola_mm || prev.bitola_mm,
