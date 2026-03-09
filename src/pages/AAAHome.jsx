@@ -573,13 +573,23 @@ export default function AAAHome() {
 
             const itensColagem = Object.values(itensAgrupados);
             if (itensColagem.length > 0) {
-                await base44.entities.FolhaColagem.create({
-                    data: folhaAtual.data,
-                    turno: turnoAtual,
-                    itens: itensColagem,
-                    total_m3: itensColagem.reduce((acc, i) => acc + i.m3, 0),
-                    folha_produtividade_id: folhaAtual.id
-                });
+                // Upsert: atualiza se já existe (evita duplicatas e corrige dados corrompidos)
+                const colagemExistente = await base44.entities.FolhaColagem.filter({ folha_produtividade_id: folhaAtual.id });
+                if (colagemExistente.length > 0) {
+                    await base44.entities.FolhaColagem.update(colagemExistente[0].id, {
+                        turno: turnoAtual,
+                        itens: itensColagem,
+                        total_m3: itensColagem.reduce((acc, i) => acc + i.m3, 0),
+                    });
+                } else {
+                    await base44.entities.FolhaColagem.create({
+                        data: folhaAtual.data,
+                        turno: turnoAtual,
+                        itens: itensColagem,
+                        total_m3: itensColagem.reduce((acc, i) => acc + i.m3, 0),
+                        folha_produtividade_id: folhaAtual.id
+                    });
+                }
             }
 
             // --- CALCULAR M³, CAPA E RT ---
