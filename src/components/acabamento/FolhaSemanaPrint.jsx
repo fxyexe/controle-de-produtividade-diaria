@@ -59,20 +59,33 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                 <tbody>
                     {pedidos.map((pedido, idx) => {
                         const selecionado = pedidoSelecionadoId === pedido.id;
-                        const concluido = pedido.concluido || ((pedido.pacotes_feitos || 0) >= (pedido.n_cx || 0) && (pedido.n_cx || 0) > 0);
+                        const feitos = pedido.pacotes_feitos || 0;
+                        const totalCx = pedido.n_cx || 0;
+                        const concluido = pedido.concluido || (feitos >= totalCx && totalCx > 0);
+                        const emProducao = !concluido && feitos > 0;
+
+                        // N° Cont: quantidade total de containers = n_cx / cx_por_container
+                        const nCont = pedido.cx_por_container > 0
+                            ? Math.ceil(totalCx / pedido.cx_por_container)
+                            : null;
+                        const tipoContainer = pedido.n_container || 'HC';
+
+                        let bgColor;
+                        if (concluido) bgColor = '#1d4ed8'; // azul forte
+                        else if (selecionado) bgColor = '#fef08a'; // amarelo selecionado
+                        else if (emProducao) bgColor = '#fef9c3'; // amarelo claro (em produção)
+                        else bgColor = idx % 2 === 0 ? '#ffffff' : '#f9fafb';
+
+                        const textColor = concluido ? 'white' : 'inherit';
 
                         return (
                             <tr
                                 key={pedido.id || idx}
                                 onClick={() => onSelecionarPedido && onSelecionarPedido(pedido, semana)}
                                 style={{
-                                    backgroundColor: selecionado
-                                        ? '#fef08a'
-                                        : concluido
-                                        ? '#dbeafe'
-                                        : idx % 2 === 0 ? '#ffffff' : '#f9fafb',
+                                    backgroundColor: bgColor,
+                                    color: textColor,
                                     cursor: onSelecionarPedido ? 'pointer' : 'default',
-                                    outline: selecionado ? '2px solid #ca8a04' : 'none',
                                     fontWeight: selecionado ? '600' : 'normal',
                                 }}
                                 className="hover:brightness-95 transition-all"
@@ -83,23 +96,24 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.espessura}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.camadas}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.ch_cx}</td>
-                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.n_cx}</td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{totalCx}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.t_chapa}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>
-                                    {pedido.cx_por_container > 0
-                                        ? `${Math.ceil((pedido.n_cx || 0) / pedido.cx_por_container)} ${pedido.n_container || 'HC'}`
-                                        : (pedido.n_container || '')}
+                                    {nCont !== null ? `${nCont} ${tipoContainer}` : tipoContainer}
+                                </td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', fontWeight: 'bold' }}>
+                                    {feitos > 0 ? `${feitos}/${totalCx}` : ''}
                                 </td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px' }}>{pedido.observacoes}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', whiteSpace: 'nowrap' }}>{pedido.dimensao}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', width: '32px' }}>
-                                    {selecionado && (
+                                    {selecionado && !concluido && (
                                         <span style={{ background: '#ca8a04', color: 'white', borderRadius: '9999px', padding: '2px 6px', fontSize: '10px', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
                                             EM PROD.
                                         </span>
                                     )}
-                                    {concluido && !selecionado && (
-                                        <Check style={{ width: '14px', height: '14px', color: '#16a34a', margin: '0 auto' }} />
+                                    {concluido && (
+                                        <Check style={{ width: '14px', height: '14px', color: 'white', margin: '0 auto' }} />
                                     )}
                                 </td>
                             </tr>
