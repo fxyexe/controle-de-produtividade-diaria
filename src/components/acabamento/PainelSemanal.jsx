@@ -205,7 +205,13 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
                                 Nenhum pedido nesta semana.<br />Clique em "+" para adicionar.
                             </div>
                         )}
-                        {(semanaSelecionada.pedidos || []).map(pedido => {
+                        {pedidoSelecionadoId && !semanaSelecionada.pedidos?.find(p => p.id === pedidoSelecionadoId) && (
+                            <div className="text-center text-gray-400 text-xs py-6">Pedido não encontrado nesta semana.</div>
+                        )}
+                        {(pedidoSelecionadoId
+                            ? (semanaSelecionada.pedidos || []).filter(p => p.id === pedidoSelecionadoId)
+                            : (semanaSelecionada.pedidos || [])
+                        ).map(pedido => {
                             const selecionado = pedidoSelecionadoId === pedido.id;
                             const { containersCompletos, caixasNoContainer } = calcContainers(
                                 pedido.pacotes_feitos || 0,
