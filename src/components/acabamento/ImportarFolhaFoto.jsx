@@ -197,8 +197,8 @@ Extraia TODOS os pedidos visíveis na folha.`,
             onClose();
         } catch (e) {
             toast.error('Erro ao salvar: ' + e.message);
+            setSalvando(false);
         }
-        setSalvando(false);
     };
 
     return (
