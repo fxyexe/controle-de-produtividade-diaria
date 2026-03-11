@@ -92,8 +92,10 @@ Extraia TODOS os pedidos visíveis na folha.`,
             setDataFim(fim);
             setNumeroSemanaDetectado(resultado.numero_semana);
 
-            // Verifica se é uma atualização de datas (mesma semana)
-            const semanaExistente = semanaAtual?.numero_semana === resultado.numero_semana;
+            // Verifica se é atualização: mesma semana E já tem pedidos
+            const temPedidosExistentes = (semanaAtual?.pedidos || []).length > 0;
+            const mesmoNumero = semanaAtual?.numero_semana === resultado.numero_semana;
+            const semanaExistente = mesmoNumero && temPedidosExistentes;
             setModoAtualizacaoDatas(semanaExistente);
 
             const pedidos = (resultado.pedidos || []).map(p => ({
@@ -104,7 +106,7 @@ Extraia TODOS os pedidos visíveis na folha.`,
                 _selecionado: true
             }));
 
-            if (pedidos.length === 0 && !semanaExistente) {
+            if (pedidos.length === 0) {
                 toast.error('Não foi possível identificar pedidos na imagem. Tente uma foto mais nítida.');
                 setEtapa('upload');
                 return;
