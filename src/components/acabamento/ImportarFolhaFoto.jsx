@@ -50,7 +50,21 @@ export default function ImportarFolhaFoto({ semanaId, semanaAtual, onSemanaAtual
    
    NUNCA deixe o campo data vazio - SEMPRE extraia ao menos a data numérica
 
-4. DADOS DOS PEDIDOS: Para cada linha de pedido, extraia Cliente, Pedido/OP, Qualidade, Espessura, Camadas, Ch/Cx (chapas por caixa), N.Cx (número de caixas), T.Chapa (total de chapas), Cx/Container, N.Container, Dimensão, Observações.
+4. DADOS DOS PEDIDOS: Para cada linha de pedido, extraia os seguintes campos (quando disponíveis):
+   - Cliente
+   - Pedido/OP
+   - Qualidade
+   - Espessura
+   - Camadas
+   - Ch/Cx (chapas por caixa)
+   - N.Cx (número de caixas)
+   - T.Chapa (total de chapas)
+   - Cx/Container
+   - N.Container
+   - Dimensão (ex: 2440x1220mm)
+   - Observações
+   
+   IMPORTANTE: Se algum campo estiver vazio ou ilegível em uma linha, deixe-o como null ou string vazia, mas SEMPRE extraia os outros campos disponíveis. NÃO ignore o pedido inteiro por causa de um campo faltando.
 
 Extraia TODOS os pedidos visíveis na folha.`,
                 file_urls: [file_url],
