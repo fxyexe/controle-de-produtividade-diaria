@@ -19,7 +19,7 @@ function calcContainers(pacotesFeitos, chCx, cxPorContainer) {
 const PEDIDO_VAZIO = {
     cliente: '', pedido: '', qualidade: 'C+C', espessura: '', camadas: '',
     ch_cx: '', n_cx: '', t_chapa: '', cx_por_container: '',
-    n_container: '', observacoes: '', dimensao: ''
+    n_container: '', observacoes: '', dimensao: '', data: ''
 };
 
 export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId }) {
@@ -150,7 +150,8 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
             cx_por_container: pedido.cx_por_container || '',
             n_container: pedido.n_container || '',
             observacoes: pedido.observacoes || '',
-            dimensao: pedido.dimensao || ''
+            dimensao: pedido.dimensao || '',
+            data: pedido.data || ''
         });
         setShowNovoPedido(true);
     };
@@ -504,6 +505,10 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
                         <div>
                             <label className="text-xs font-semibold text-gray-600 mb-1 block">Dimensão</label>
                             <Input value={formPedido.dimensao} onChange={e => setF('dimensao', e.target.value)} className="h-8 text-sm" placeholder="2440x1220mm" />
+                        </div>
+                        <div>
+                            <label className="text-xs font-semibold text-gray-600 mb-1 block">Data</label>
+                            <Input value={formPedido.data} onChange={e => setF('data', e.target.value)} className="h-8 text-sm" placeholder="04/01" />
                         </div>
                         <div>
                             <label className="text-xs font-semibold text-gray-600 mb-1 block">Espessura (mm)</label>
