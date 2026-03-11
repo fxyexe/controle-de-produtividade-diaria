@@ -109,6 +109,9 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', fontWeight: 'bold' }}>
                                     {feitos > 0 ? `${feitos}/${totalCx}` : ''}
                                 </td>
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', fontWeight: 'bold' }}>
+                                    {hcProntos > 0 && nCont !== null ? `${hcProntos}/${nCont}` : ''}
+                                </td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px' }}>{pedido.observacoes}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', whiteSpace: 'nowrap' }}>{pedido.dimensao}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', width: '32px' }}>
