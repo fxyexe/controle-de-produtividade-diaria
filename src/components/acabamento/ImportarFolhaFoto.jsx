@@ -34,12 +34,21 @@ export default function ImportarFolhaFoto({ semanaId, semanaAtual, onSemanaAtual
 2. PERÍODO DA SEMANA: Procure no topo da folha o texto da semana (ex: "Semana 08 (16/02 – 20/02)"). Extraia a data de início e fim no formato DD/MM.
 
 3. DATAS INDIVIDUAIS na coluna "Data" (ÚLTIMA COLUNA À DIREITA):
-   IMPORTANTE: Para cada linha de pedido, SEMPRE extraia a data da última coluna à direita.
-   - Procure por números escritos no formato DD/MM, DD.MM, ou DD-MM
-   - Veja se há QUALQUER texto escrito à caneta ao lado da data (Paranaguá, PNG, P, etc.)
-   - Se encontrar texto começando com "P", adicione " PNG" depois da data
-   - Formato: "04/03 PNG" se tiver anotação com P, ou "04/03" se não tiver
-   - NUNCA deixe o campo data vazio - SEMPRE extraia a data de cada linha
+   CRÍTICO: Para cada linha de pedido, SEMPRE extraia a data da última coluna à direita.
+   
+   REGRA DE RECONHECIMENTO DE TEXTO:
+   - Primeiro, identifique a data no formato DD/MM, DD.MM, ou DD-MM
+   - Depois, OLHE ATENTAMENTE ao lado direito ou embaixo da data
+   - Procure por QUALQUER palavra manuscrita que comece com "P" (maiúsculo ou minúsculo)
+   - Exemplos: "Paranaguá", "Paranagua", "PNG", "Parana", "P", "p", ou qualquer variação
+   - Se encontrar QUALQUER texto começando com P: adicione " PNG" após a data
+   - Se NÃO encontrar texto com P: deixe apenas a data
+   
+   FORMATO FINAL:
+   - COM anotação P: "04/03 PNG", "25/02 PNG", "18/03 PNG"
+   - SEM anotação: "04/03", "25/02", "18/03"
+   
+   NUNCA deixe o campo data vazio - SEMPRE extraia ao menos a data numérica
 
 4. DADOS DOS PEDIDOS: Para cada linha de pedido, extraia Cliente, Pedido/OP, Qualidade, Espessura, Camadas, Ch/Cx (chapas por caixa), N.Cx (número de caixas), T.Chapa (total de chapas), Cx/Container, N.Container, Dimensão, Observações.
 
