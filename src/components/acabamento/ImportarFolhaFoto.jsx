@@ -154,6 +154,11 @@ Extraia TODOS os pedidos visíveis na folha.`,
     };
 
     const confirmar = async () => {
+        console.log('🔵 Botão clicado - iniciando salvamento');
+        console.log('Modo atualização:', modoAtualizacaoDatas);
+        console.log('Pedidos extraídos:', pedidosExtraidos);
+        console.log('Semana ID:', semanaId);
+        
         setSalvando(true);
         try {
             if (modoAtualizacaoDatas) {
