@@ -14,6 +14,8 @@ export default function ImportarFolhaFoto({ semanaId, semanaAtual, onSemanaAtual
     const inputRef = useRef();
     const [dataInicio, setDataInicio] = useState('');
     const [dataFim, setDataFim] = useState('');
+    const [numeroSemanaDetectado, setNumeroSemanaDetectado] = useState(null);
+    const [modoAtualizacaoDatas, setModoAtualizacaoDatas] = useState(false);
 
     const handleArquivo = async (file) => {
         if (!file) return;
@@ -27,17 +29,20 @@ export default function ImportarFolhaFoto({ semanaId, semanaAtual, onSemanaAtual
             const resultado = await base44.integrations.Core.InvokeLLM({
                 prompt: `Analise esta imagem de uma folha de produção de madeira compensada/plywood e extraia:
 
-1. PERÍODO DA SEMANA: Procure no topo da folha o texto da semana (ex: "Semana 08 (16/02 – 20/02)"). Extraia a data de início e fim no formato DD/MM.
+1. NÚMERO DA SEMANA: Procure no topo da folha o número da semana (ex: "Semana 8", "Semana 09"). Extraia apenas o número.
 
-2. DATAS INDIVIDUAIS: Na coluna "Data", pegue a data de cada pedido (formato pode variar: 04/01, 10.12, etc).
+2. PERÍODO DA SEMANA: Procure no topo da folha o texto da semana (ex: "Semana 08 (16/02 – 20/02)"). Extraia a data de início e fim no formato DD/MM.
 
-3. DADOS DOS PEDIDOS: Para cada linha de pedido, extraia Cliente, Pedido/OP, Qualidade, Espessura, Camadas, Ch/Cx (chapas por caixa), N.Cx (número de caixas), T.Chapa (total de chapas), Cx/Container, N.Container, Dimensão, Observações.
+3. DATAS INDIVIDUAIS: Na coluna "Data", pegue a data de cada pedido (formato pode variar: 04/01, 10.12, etc).
+
+4. DADOS DOS PEDIDOS: Para cada linha de pedido, extraia Cliente, Pedido/OP, Qualidade, Espessura, Camadas, Ch/Cx (chapas por caixa), N.Cx (número de caixas), T.Chapa (total de chapas), Cx/Container, N.Container, Dimensão, Observações.
 
 Extraia TODOS os pedidos visíveis na folha.`,
                 file_urls: [file_url],
                 response_json_schema: {
                     type: "object",
                     properties: {
+                        numero_semana: { type: "number", description: "Número da semana extraído do topo" },
                         data_inicio: { type: "string", description: "Data de início da semana no formato DD/MM" },
                         data_fim: { type: "string", description: "Data de fim da semana no formato DD/MM" },
                         pedidos: {
@@ -81,6 +86,11 @@ Extraia TODOS os pedidos visíveis na folha.`,
 
             setDataInicio(inicio);
             setDataFim(fim);
+            setNumeroSemanaDetectado(resultado.numero_semana);
+
+            // Verifica se é uma atualização de datas (mesma semana)
+            const semanaExistente = semanaAtual?.numero_semana === resultado.numero_semana;
+            setModoAtualizacaoDatas(semanaExistente);
 
             const pedidos = (resultado.pedidos || []).map(p => ({
                 ...p,
@@ -90,7 +100,7 @@ Extraia TODOS os pedidos visíveis na folha.`,
                 _selecionado: true
             }));
 
-            if (pedidos.length === 0) {
+            if (pedidos.length === 0 && !semanaExistente) {
                 toast.error('Não foi possível identificar pedidos na imagem. Tente uma foto mais nítida.');
                 setEtapa('upload');
                 return;
@@ -113,20 +123,46 @@ Extraia TODOS os pedidos visíveis na folha.`,
     };
 
     const confirmar = async () => {
-        const selecionados = pedidosExtraidos.filter(p => p._selecionado).map(({ _selecionado, ...p }) => p);
-        if (selecionados.length === 0) { toast.error('Selecione ao menos um pedido'); return; }
         setSalvando(true);
         try {
-            const pedidosAtuais = semanaAtual.pedidos || [];
-            const pedidosAtualizados = [...pedidosAtuais, ...selecionados];
-            
-            const atualizacao = { pedidos: pedidosAtualizados };
-            if (dataInicio) atualizacao.data_inicio = dataInicio;
-            if (dataFim) atualizacao.data_fim = dataFim;
-            
-            const atualizada = await base44.entities['SemanaProdução'].update(semanaId, atualizacao);
-            onSemanaAtualizada(atualizada);
-            toast.success(`${selecionados.length} pedido(s) importado(s) com sucesso!`);
+            if (modoAtualizacaoDatas) {
+                // Modo atualização: só atualiza as datas dos pedidos existentes
+                const pedidosAtuais = semanaAtual.pedidos || [];
+                const pedidosComDatasAtualizadas = pedidosAtuais.map((pedidoAtual) => {
+                    // Busca pedido correspondente por pedido/OP
+                    const pedidoNovo = pedidosExtraidos.find(p => 
+                        p.pedido?.toLowerCase().trim() === pedidoAtual.pedido?.toLowerCase().trim()
+                    );
+                    
+                    if (pedidoNovo?.data) {
+                        return { ...pedidoAtual, data: pedidoNovo.data };
+                    }
+                    return pedidoAtual;
+                });
+
+                const atualizacao = { pedidos: pedidosComDatasAtualizadas };
+                if (dataInicio) atualizacao.data_inicio = dataInicio;
+                if (dataFim) atualizacao.data_fim = dataFim;
+                
+                const atualizada = await base44.entities['SemanaProdução'].update(semanaId, atualizacao);
+                onSemanaAtualizada(atualizada);
+                toast.success('Datas atualizadas com sucesso!');
+            } else {
+                // Modo padrão: adiciona novos pedidos
+                const selecionados = pedidosExtraidos.filter(p => p._selecionado).map(({ _selecionado, ...p }) => p);
+                if (selecionados.length === 0) { toast.error('Selecione ao menos um pedido'); setSalvando(false); return; }
+                
+                const pedidosAtuais = semanaAtual.pedidos || [];
+                const pedidosAtualizados = [...pedidosAtuais, ...selecionados];
+                
+                const atualizacao = { pedidos: pedidosAtualizados };
+                if (dataInicio) atualizacao.data_inicio = dataInicio;
+                if (dataFim) atualizacao.data_fim = dataFim;
+                
+                const atualizada = await base44.entities['SemanaProdução'].update(semanaId, atualizacao);
+                onSemanaAtualizada(atualizada);
+                toast.success(`${selecionados.length} pedido(s) importado(s) com sucesso!`);
+            }
             onClose();
         } catch (e) {
             toast.error('Erro ao salvar: ' + e.message);
@@ -179,10 +215,17 @@ Extraia TODOS os pedidos visíveis na folha.`,
 
                 {etapa === 'confirmar' && (
                     <div className="flex flex-col flex-1 overflow-hidden gap-3">
-                        <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 rounded px-3 py-2">
-                            <CheckCircle className="w-4 h-4" />
-                            <span>{pedidosExtraidos.length} pedido(s) identificado(s). Confirme os dados antes de salvar.</span>
-                        </div>
+                        {modoAtualizacaoDatas ? (
+                            <div className="flex items-center gap-2 text-sm text-blue-700 bg-blue-50 rounded px-3 py-2">
+                                <CheckCircle className="w-4 h-4" />
+                                <span>📅 Modo atualização de datas: Semana {numeroSemanaDetectado} já existe. Apenas as datas serão atualizadas.</span>
+                            </div>
+                        ) : (
+                            <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 rounded px-3 py-2">
+                                <CheckCircle className="w-4 h-4" />
+                                <span>{pedidosExtraidos.length} pedido(s) identificado(s). Confirme os dados antes de salvar.</span>
+                            </div>
+                        )}
 
                         {(dataInicio || dataFim) && (
                             <div className="bg-blue-50 border border-blue-200 rounded px-3 py-2">
@@ -268,7 +311,9 @@ Extraia TODOS os pedidos visíveis na folha.`,
                             <Button variant="outline" onClick={() => setEtapa('upload')}>← Nova foto</Button>
                             <Button onClick={confirmar} disabled={salvando} className="bg-green-600 hover:bg-green-700">
                                 {salvando && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
-                                ✅ Salvar {pedidosExtraidos.filter(p => p._selecionado).length} pedido(s)
+                                {modoAtualizacaoDatas 
+                                    ? '📅 Atualizar Datas' 
+                                    : `✅ Salvar ${pedidosExtraidos.filter(p => p._selecionado).length} pedido(s)`}
                             </Button>
                         </DialogFooter>
                     </div>
