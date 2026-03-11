@@ -94,7 +94,6 @@ INSTRUÇÕES CRÍTICAS:
 
 Extraia TODOS os pedidos visíveis. Não pule nenhuma linha da tabela.`,
                 file_urls: [file_url],
-                model: 'claude_sonnet_4_6',
                 response_json_schema: {
                     type: "object",
                     properties: {
@@ -167,6 +166,7 @@ Extraia TODOS os pedidos visíveis. Não pule nenhuma linha da tabela.`,
             setPedidosExtraidos(pedidos);
             setEtapa('confirmar');
         } catch (e) {
+            console.error('Erro detalhado:', e);
             toast.error('Erro ao analisar imagem: ' + e.message);
             setEtapa('upload');
         }
