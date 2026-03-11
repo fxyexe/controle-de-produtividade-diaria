@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Loader2, Plus, Package, Trash2, Edit2, Check, Camera, FileText, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import ImportarFolhaFoto from './ImportarFolhaFoto';
 import FolhaSemanaPrint from './FolhaSemanaPrint';
 
@@ -34,10 +34,20 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
     const [salvando, setSalvando] = useState(false);
     const [showImportarFoto, setShowImportarFoto] = useState(false);
     const [showFolhaSemana, setShowFolhaSemana] = useState(false);
+    const [showConfirmDelete, setShowConfirmDelete] = useState(false);
+    const [user, setUser] = useState(null);
 
     useEffect(() => {
         carregarSemanas();
+        carregarUsuario();
     }, []);
+
+    const carregarUsuario = async () => {
+        const usuarioLogado = localStorage.getItem('usuarioLogado');
+        if (usuarioLogado) {
+            setUser(JSON.parse(usuarioLogado));
+        }
+    };
 
     const carregarSemanas = async () => {
         setLoading(true);
@@ -147,6 +157,21 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
 
     const setF = (field, value) => setFormPedido(prev => ({ ...prev, [field]: value }));
 
+    const excluirSemana = async () => {
+        if (!semanaSelecionada) return;
+        setSalvando(true);
+        try {
+            await base44.entities['SemanaProdução'].delete(semanaSelecionada.id);
+            setSemanas(prev => prev.filter(s => s.id !== semanaSelecionada.id));
+            setSemanaSelecionada(semanas.length > 1 ? semanas[0] : null);
+            setShowConfirmDelete(false);
+            toast.success('Semana excluída com sucesso!');
+        } catch (e) {
+            toast.error('Erro ao excluir semana: ' + e.message);
+        }
+        setSalvando(false);
+    };
+
     if (loading) return (
         <div className="flex items-center justify-center h-32">
             <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
@@ -180,20 +205,30 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
 
             {/* Seletor de semana */}
             <div className="p-2 bg-white border-b border-gray-200">
-                <select
-                    className="w-full text-xs border rounded px-2 py-1.5 bg-white"
-                    value={semanaSelecionada?.id || ''}
-                    onChange={e => {
-                        const s = semanas.find(s => s.id === e.target.value);
-                        setSemanaSelecionada(s || null);
-                    }}
-                >
-                    {semanas.map(s => (
-                        <option key={s.id} value={s.id}>
-                            Semana {s.numero_semana}{s.descricao ? ` - ${s.descricao}` : ''}
-                        </option>
-                    ))}
-                </select>
+                <div className="flex gap-2">
+                    <select
+                        className="flex-1 text-xs border rounded px-2 py-1.5 bg-white"
+                        value={semanaSelecionada?.id || ''}
+                        onChange={e => {
+                            const s = semanas.find(s => s.id === e.target.value);
+                            setSemanaSelecionada(s || null);
+                        }}
+                    >
+                        {semanas.map(s => (
+                            <option key={s.id} value={s.id}>
+                                Semana {s.numero_semana}{s.descricao ? ` - ${s.descricao}` : ''}
+                            </option>
+                        ))}
+                    </select>
+                    {user?.tipo === 'admin' && semanaSelecionada && (
+                        <button
+                            onClick={() => setShowConfirmDelete(true)}
+                            className="px-2 py-1 bg-red-600 text-white rounded hover:bg-red-700 flex items-center gap-1"
+                        >
+                            <Trash2 className="w-3 h-3" />
+                        </button>
+                    )}
+                </div>
             </div>
 
             {/* Lista de pedidos */}
@@ -421,6 +456,27 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
                         <Button variant="outline" onClick={() => setShowNovaSemana(false)}>Cancelar</Button>
                         <Button onClick={criarSemana} disabled={salvando} className="bg-blue-600 hover:bg-blue-700">
                             {salvando && <Loader2 className="w-3 h-3 mr-1 animate-spin" />} Criar
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog Confirmar Exclusão */}
+            <Dialog open={showConfirmDelete} onOpenChange={setShowConfirmDelete}>
+                <DialogContent className="max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle>Excluir Semana</DialogTitle>
+                        <DialogDescription>
+                            Tem certeza que deseja excluir a Semana {semanaSelecionada?.numero_semana}? 
+                            Esta ação é permanente e não pode ser desfeita.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setShowConfirmDelete(false)} disabled={salvando}>
+                            Cancelar
+                        </Button>
+                        <Button onClick={excluirSemana} disabled={salvando} className="bg-red-600 hover:bg-red-700">
+                            {salvando && <Loader2 className="w-3 h-3 mr-1 animate-spin" />} Excluir
                         </Button>
                     </DialogFooter>
                 </DialogContent>
