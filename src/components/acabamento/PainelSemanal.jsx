@@ -334,7 +334,33 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
                 <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle className="flex items-center justify-between">
-                            <span>Folha de Produção Semanal</span>
+                            <div className="flex items-center gap-3">
+                                <button
+                                    onClick={() => {
+                                        const currentIndex = semanas.findIndex(s => s.id === semanaSelecionada?.id);
+                                        if (currentIndex < semanas.length - 1) {
+                                            setSemanaSelecionada(semanas[currentIndex + 1]);
+                                        }
+                                    }}
+                                    disabled={!semanaSelecionada || semanas.findIndex(s => s.id === semanaSelecionada?.id) === semanas.length - 1}
+                                    className="flex items-center gap-1 px-2 py-1.5 bg-gray-600 text-white rounded text-xs font-bold hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    ← Anterior
+                                </button>
+                                <span>Folha de Produção Semanal</span>
+                                <button
+                                    onClick={() => {
+                                        const currentIndex = semanas.findIndex(s => s.id === semanaSelecionada?.id);
+                                        if (currentIndex > 0) {
+                                            setSemanaSelecionada(semanas[currentIndex - 1]);
+                                        }
+                                    }}
+                                    disabled={!semanaSelecionada || semanas.findIndex(s => s.id === semanaSelecionada?.id) === 0}
+                                    className="flex items-center gap-1 px-2 py-1.5 bg-gray-600 text-white rounded text-xs font-bold hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    Próxima →
+                                </button>
+                            </div>
                             <button
                                 onClick={() => window.print()}
                                 className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded text-xs font-bold hover:bg-blue-700 mr-8"
@@ -361,6 +387,7 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
                     onSemanaAtualizada={(atualizada) => {
                         setSemanaSelecionada(atualizada);
                         setSemanas(prev => prev.map(s => s.id === atualizada.id ? atualizada : s));
+                        carregarSemanas();
                     }}
                     onClose={() => setShowImportarFoto(false)}
                 />
