@@ -64,14 +64,12 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                         const concluido = pedido.concluido || (feitos >= totalCx && totalCx > 0);
                         const emProducao = !concluido && feitos > 0;
 
-                        // N° Cont: calcular baseado em cx_por_container se não tiver valor
-                        const nContNumero = pedido.cx_por_container > 0
-                            ? Math.ceil(totalCx / pedido.cx_por_container)
-                            : 0;
+                        // N° Cont: usar o valor de cx_por_container (ex: 6 -> "6 HC")
+                        const nContNumero = pedido.cx_por_container || 0;
                         const tipoContainer = pedido.n_container && pedido.n_container.match(/[A-Z]+/)?.[0] 
                             ? pedido.n_container.match(/[A-Z]+/)[0]
                             : 'HC';
-                        const nContDisplay = `${nContNumero} ${tipoContainer}`;
+                        const nContDisplay = nContNumero > 0 ? `${nContNumero} ${tipoContainer}` : '';
 
                         // HC Prontos: a cada cx_por_container caixas feitas = 1 HC pronto
                         const hcProntos = pedido.cx_por_container > 0
