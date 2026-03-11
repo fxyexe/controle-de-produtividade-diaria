@@ -12,6 +12,8 @@ export default function ImportarFolhaFoto({ semanaId, semanaAtual, onSemanaAtual
     const [pedidosExtraidos, setPedidosExtraidos] = useState([]);
     const [salvando, setSalvando] = useState(false);
     const inputRef = useRef();
+    const [dataInicio, setDataInicio] = useState('');
+    const [dataFim, setDataFim] = useState('');
 
     const handleArquivo = async (file) => {
         if (!file) return;
@@ -23,20 +25,27 @@ export default function ImportarFolhaFoto({ semanaId, semanaAtual, onSemanaAtual
 
             // IA extrai os dados da folha
             const resultado = await base44.integrations.Core.InvokeLLM({
-                prompt: `Analise esta imagem de uma folha de produção de madeira compensada/plywood e extraia os dados de cada pedido/OP presente na folha.
-                
-Para cada linha de pedido encontrada, retorne os campos disponíveis. A folha pode ter colunas como: Cliente, Pedido/OP, Qualidade, Espessura, Camadas, Ch/Cx (chapas por caixa), N.Cx (número de caixas), T.Chapa (total de chapas), Cx/Container (caixas por container), N.Container, Dimensão, Observações.
+                prompt: `Analise esta imagem de uma folha de produção de madeira compensada/plywood e extraia:
 
-Extraia TODOS os pedidos visíveis na folha, mesmo que alguns campos estejam vazios.`,
+1. PERÍODO DA SEMANA: Procure no topo da folha o texto da semana (ex: "Semana 08 (16/02 – 20/02)"). Extraia a data de início e fim no formato DD/MM.
+
+2. DATAS INDIVIDUAIS: Na coluna "Data", pegue a data de cada pedido (formato pode variar: 04/01, 10.12, etc).
+
+3. DADOS DOS PEDIDOS: Para cada linha de pedido, extraia Cliente, Pedido/OP, Qualidade, Espessura, Camadas, Ch/Cx (chapas por caixa), N.Cx (número de caixas), T.Chapa (total de chapas), Cx/Container, N.Container, Dimensão, Observações.
+
+Extraia TODOS os pedidos visíveis na folha.`,
                 file_urls: [file_url],
                 response_json_schema: {
                     type: "object",
                     properties: {
+                        data_inicio: { type: "string", description: "Data de início da semana no formato DD/MM" },
+                        data_fim: { type: "string", description: "Data de fim da semana no formato DD/MM" },
                         pedidos: {
                             type: "array",
                             items: {
                                 type: "object",
                                 properties: {
+                                    data: { type: "string", description: "Data do pedido no formato DD/MM" },
                                     cliente: { type: "string" },
                                     pedido: { type: "string" },
                                     qualidade: { type: "string" },
@@ -55,6 +64,23 @@ Extraia TODOS os pedidos visíveis na folha, mesmo que alguns campos estejam vaz
                     }
                 }
             });
+
+            // Processa as datas extraídas
+            const anoAtual = new Date().getFullYear();
+            let inicio = '';
+            let fim = '';
+
+            if (resultado.data_inicio) {
+                const [dia, mes] = resultado.data_inicio.split('/');
+                inicio = `${anoAtual}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+            }
+            if (resultado.data_fim) {
+                const [dia, mes] = resultado.data_fim.split('/');
+                fim = `${anoAtual}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+            }
+
+            setDataInicio(inicio);
+            setDataFim(fim);
 
             const pedidos = (resultado.pedidos || []).map(p => ({
                 ...p,
@@ -93,7 +119,12 @@ Extraia TODOS os pedidos visíveis na folha, mesmo que alguns campos estejam vaz
         try {
             const pedidosAtuais = semanaAtual.pedidos || [];
             const pedidosAtualizados = [...pedidosAtuais, ...selecionados];
-            const atualizada = await base44.entities['SemanaProdução'].update(semanaId, { pedidos: pedidosAtualizados });
+            
+            const atualizacao = { pedidos: pedidosAtualizados };
+            if (dataInicio) atualizacao.data_inicio = dataInicio;
+            if (dataFim) atualizacao.data_fim = dataFim;
+            
+            const atualizada = await base44.entities['SemanaProdução'].update(semanaId, atualizacao);
             onSemanaAtualizada(atualizada);
             toast.success(`${selecionados.length} pedido(s) importado(s) com sucesso!`);
             onClose();
@@ -153,6 +184,32 @@ Extraia TODOS os pedidos visíveis na folha, mesmo que alguns campos estejam vaz
                             <span>{pedidosExtraidos.length} pedido(s) identificado(s). Confirme os dados antes de salvar.</span>
                         </div>
 
+                        {(dataInicio || dataFim) && (
+                            <div className="bg-blue-50 border border-blue-200 rounded px-3 py-2">
+                                <div className="text-xs font-semibold text-blue-800 mb-1">Período da Semana Detectado:</div>
+                                <div className="flex gap-3 text-xs">
+                                    <div>
+                                        <span className="text-gray-600">Início:</span>
+                                        <Input 
+                                            type="date" 
+                                            value={dataInicio} 
+                                            onChange={e => setDataInicio(e.target.value)}
+                                            className="h-6 text-xs px-1 mt-1 w-32"
+                                        />
+                                    </div>
+                                    <div>
+                                        <span className="text-gray-600">Fim:</span>
+                                        <Input 
+                                            type="date" 
+                                            value={dataFim} 
+                                            onChange={e => setDataFim(e.target.value)}
+                                            className="h-6 text-xs px-1 mt-1 w-32"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                         <div className="flex-1 overflow-y-auto space-y-2">
                             {pedidosExtraidos.map(p => (
                                 <div
@@ -172,6 +229,7 @@ Extraia TODOS os pedidos visíveis na folha, mesmo que alguns campos estejam vaz
                                     </div>
                                     <div className="grid grid-cols-4 gap-2 text-xs">
                                         {[
+                                            ['Data', 'data', 'text'],
                                             ['Cliente', 'cliente', 'text'],
                                             ['Pedido/OP', 'pedido', 'text'],
                                             ['Qualidade', 'qualidade', 'text'],
