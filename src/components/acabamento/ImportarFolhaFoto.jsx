@@ -27,33 +27,74 @@ export default function ImportarFolhaFoto({ semanaId, semanaAtual, onSemanaAtual
 
             // IA extrai os dados da folha
             const resultado = await base44.integrations.Core.InvokeLLM({
-                prompt: `Analise esta imagem de uma folha de produção de madeira compensada/plywood e extraia:
+                prompt: `Você é um especialista em OCR de documentos industriais. Analise esta FOLHA DE PRODUÇÃO DE COMPENSADO com MÁXIMA ATENÇÃO AOS DETALHES.
 
-1. NÚMERO DA SEMANA: Procure no topo da folha o número da semana (ex: "Semana 8", "Semana 09"). Extraia apenas o número.
+INSTRUÇÕES CRÍTICAS:
+- Leia TODAS as linhas da tabela, incluindo texto manuscrito e impresso
+- Extraia TODOS os números, mesmo que estejam borrados ou parcialmente visíveis
+- Se um campo estiver vazio ou ilegível, deixe-o vazio no JSON (não invente dados)
+- Seja extremamente cuidadoso com números pequenos e texto manuscrito
 
-2. PERÍODO DA SEMANA: Procure no topo da folha o texto da semana (ex: "Semana 08 (16/02 – 20/02)"). Extraia a data de início e fim no formato DD/MM.
+═══════════════════════════════════════════════════════════════
 
-3. DATAS INDIVIDUAIS na coluna "Data" (ÚLTIMA COLUNA À DIREITA):
-   CRÍTICO: Para cada linha de pedido, SEMPRE extraia a data da última coluna à direita.
+1️⃣ NÚMERO DA SEMANA:
+   Localização: Topo da folha, geralmente em destaque
+   Formato: "Semana 8", "Semana 09", "Sem. 10", etc.
+   Extraia: Apenas o número inteiro
+
+2️⃣ PERÍODO DA SEMANA:
+   Localização: Ao lado do número da semana
+   Formato: "16/02 – 20/02", "(16/02/2026 - 20/02/2026)", etc.
+   Extraia: data_inicio (DD/MM) e data_fim (DD/MM)
+
+3️⃣ COLUNA "DATA" (ÚLTIMA COLUNA À DIREITA):
+   ⚠️ ESTA É A COLUNA MAIS IMPORTANTE
    
-   REGRA DE RECONHECIMENTO DE TEXTO:
-   - Primeiro, identifique a data no formato DD/MM, DD.MM, ou DD-MM
-   - Depois, OLHE ATENTAMENTE ao lado direito ou embaixo da data
-   - Procure por QUALQUER palavra manuscrita que comece com "P" (maiúsculo ou minúsculo)
-   - Exemplos: "Paranaguá", "Paranagua", "PNG", "Parana", "P", "p", ou qualquer variação
-   - Se encontrar QUALQUER texto começando com P: adicione " PNG" após a data
-   - Se NÃO encontrar texto com P: deixe apenas a data
+   Para CADA linha de pedido:
+   a) Localize a ÚLTIMA COLUNA (mais à direita da tabela)
+   b) Identifique a data numérica: DD/MM, DD.MM, DD-MM, ou D/M
+   c) Olhe cuidadosamente se há texto manuscrito AO LADO ou EMBAIXO da data
+   d) Se o texto manuscrito começar com "P" (Paranaguá, PNG, Parana, P, etc.):
+      → Adicione " PNG" após a data
+   e) Se NÃO houver texto ou o texto não começar com P:
+      → Deixe apenas a data
    
-   FORMATO FINAL:
-   - COM anotação P: "04/03 PNG", "25/02 PNG", "18/03 PNG"
-   - SEM anotação: "04/03", "25/02", "18/03"
+   Exemplos corretos:
+   ✅ "04/03 PNG" (data + texto com P)
+   ✅ "25/02" (apenas data, sem texto)
+   ✅ "18/03 PNG" (data + texto com P)
+   ✅ "10/3 PNG" (aceitar formato sem zero à esquerda)
+
+4️⃣ DADOS DA TABELA (linha por linha):
    
-   NUNCA deixe o campo data vazio - SEMPRE extraia ao menos a data numérica
+   Estrutura das colunas (da esquerda para direita):
+   
+   📌 Cliente: Nome da empresa (ex: PLAUT, IP, NATRON)
+   📌 Pedido/OP: Número do pedido (ex: 7489, 7577, 12111)
+   📌 Qual.: Qualidade (ex: C+C, C+/C)
+   📌 Esp.: Espessura em mm (ex: 9, 12, 15, 18)
+   📌 Cam.: Número de camadas (ex: 5, 7, 3)
+   📌 Ch/Cx: Chapas por caixa (ex: 100, 42, 60, 150)
+   📌 Nº Cx: Número total de caixas (ex: 180, 252, 19, 65)
+   📌 T. Chapa: Total de chapas (ex: 18000, 10584, 1140, 9750)
+   📌 Nº Cont.: Número de containers (ex: 10 HC, 6 HC, 1 HC, 5 HC)
+   📌 Cx Faltas: Caixas faltantes (pode estar vazio)
+   📌 HC Prontos: HCs prontos (pode estar vazio)
+   📌 Observações: Texto livre (ex: "FSC PINUS ATENÇÃO JANELA")
+   📌 Dimensão: Tamanho em mm (ex: 2440 x 1220MM, 2500 x 900MM)
+   📌 Data: [ÚLTIMA COLUNA] - extrair conforme regra do item 3
 
-4. DADOS DOS PEDIDOS: Para cada linha de pedido, extraia Cliente, Pedido/OP, Qualidade, Espessura, Camadas, Ch/Cx (chapas por caixa), N.Cx (número de caixas), T.Chapa (total de chapas), Cx/Container, N.Container, Dimensão, Observações.
+   ⚠️ ATENÇÃO ESPECIAL:
+   - Números manuscritos podem estar borrados - leia com cuidado
+   - Zeros (0) podem parecer com a letra O - verifique o contexto
+   - Dimensões geralmente seguem padrão: largura x comprimento em MM
+   - Observações podem ter várias palavras - capture tudo
 
-Extraia TODOS os pedidos visíveis na folha.`,
+═══════════════════════════════════════════════════════════════
+
+Extraia TODOS os pedidos visíveis. Não pule nenhuma linha da tabela.`,
                 file_urls: [file_url],
+                model: 'claude_sonnet_4_6',
                 response_json_schema: {
                     type: "object",
                     properties: {
