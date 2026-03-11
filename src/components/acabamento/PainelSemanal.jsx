@@ -423,7 +423,6 @@ export default function PainelSemanal({ onSelecionarPedido, pedidoSelecionadoId 
                     onSemanaAtualizada={(atualizada) => {
                         setSemanaSelecionada(atualizada);
                         setSemanas(prev => prev.map(s => s.id === atualizada.id ? atualizada : s));
-                        carregarSemanas();
                     }}
                     onClose={() => setShowImportarFoto(false)}
                 />
