@@ -126,6 +126,12 @@ Extraia TODOS os pedidos visíveis na folha.`,
             const pedidos = (resultado.pedidos || []).map(p => ({
                 ...p,
                 id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+                espessura: p.espessura ? Number(p.espessura) : null,
+                camadas: p.camadas ? Number(p.camadas) : null,
+                ch_cx: p.ch_cx ? Number(p.ch_cx) : null,
+                n_cx: p.n_cx ? Number(p.n_cx) : null,
+                t_chapa: p.t_chapa ? Number(p.t_chapa) : null,
+                cx_por_container: p.cx_por_container ? Number(p.cx_por_container) : null,
                 pacotes_feitos: 0,
                 concluido: false,
                 _selecionado: true
@@ -185,7 +191,15 @@ Extraia TODOS os pedidos visíveis na folha.`,
                 toast.success('Datas atualizadas com sucesso!');
             } else {
                 // Modo padrão: adiciona novos pedidos
-                const selecionados = pedidosExtraidos.filter(p => p._selecionado).map(({ _selecionado, ...p }) => p);
+                const selecionados = pedidosExtraidos.filter(p => p._selecionado).map(({ _selecionado, ...p }) => ({
+                    ...p,
+                    espessura: p.espessura ? Number(p.espessura) : null,
+                    camadas: p.camadas ? Number(p.camadas) : null,
+                    ch_cx: p.ch_cx ? Number(p.ch_cx) : null,
+                    n_cx: p.n_cx ? Number(p.n_cx) : null,
+                    t_chapa: p.t_chapa ? Number(p.t_chapa) : null,
+                    cx_por_container: p.cx_por_container ? Number(p.cx_por_container) : null
+                }));
                 if (selecionados.length === 0) { toast.error('Selecione ao menos um pedido'); setSalvando(false); return; }
                 
                 const pedidosAtuais = semanaAtual.pedidos || [];
