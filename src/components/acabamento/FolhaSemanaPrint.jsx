@@ -42,7 +42,7 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
             <table className="w-full border-collapse" style={{ border: '2px solid black', borderTop: 'none' }}>
                 <thead>
                     <tr style={{ backgroundColor: '#15803d', color: 'white' }}>
-                        <th colSpan={12} style={{ textAlign: 'center', fontWeight: 'bold', padding: '6px', border: '2px solid black', fontSize: '13px' }}>
+                        <th colSpan={14} style={{ textAlign: 'center', fontWeight: 'bold', padding: '6px', border: '2px solid black', fontSize: '13px' }}>
                             Semana {semana?.numero_semana}
                             {semana?.descricao ? ` (${semana.descricao})` : ''}
                             {semana?.data_inicio && semana?.data_fim
@@ -51,7 +51,7 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                         </th>
                     </tr>
                     <tr style={{ backgroundColor: '#e5e7eb', fontWeight: 'bold', textAlign: 'center' }}>
-                        {['Cliente', 'Pedido', 'Qual.', 'Esp.', 'Cam.', 'Ch/Cx', 'Nº Cx', 'T. Chapa', 'Nº Cont.', 'Cx Feitas', 'HC Prontos', 'Observações', 'Dimensão', ''].map((col, i) => (
+                        {['Cliente', 'Pedido', 'Qual.', 'Esp.', 'Cam.', 'Ch/Cx', 'Nº Cx', 'T. Chapa', 'Nº Cont.', 'Cx Feitas', 'HC Prontos', 'Observações', 'Dimensão', 'Data'].map((col, i) => (
                             <th key={i} style={{ border: '1px solid black', padding: '4px 6px', whiteSpace: 'nowrap' }}>{col}</th>
                         ))}
                     </tr>
@@ -114,15 +114,8 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                                 </td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px' }}>{pedido.observacoes}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', whiteSpace: 'nowrap' }}>{pedido.dimensao}</td>
-                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', width: '32px' }}>
-                                    {selecionado && !concluido && (
-                                        <span style={{ background: '#ca8a04', color: 'white', borderRadius: '9999px', padding: '2px 6px', fontSize: '10px', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
-                                            EM PROD.
-                                        </span>
-                                    )}
-                                    {concluido && (
-                                        <Check style={{ width: '14px', height: '14px', color: 'white', margin: '0 auto' }} />
-                                    )}
+                                <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>
+                                    {pedido.data || ''}
                                 </td>
                             </tr>
                         );
