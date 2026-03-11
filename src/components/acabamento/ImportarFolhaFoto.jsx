@@ -35,9 +35,10 @@ export default function ImportarFolhaFoto({ semanaId, semanaAtual, onSemanaAtual
 
 3. DATAS INDIVIDUAIS: Na coluna "Data", extraia:
    - A data do pedido (formato DD/MM ou DD.MM)
-   - Qualquer anotação escrita à mão AO LADO da data (ex: "Paranaguá", "PNG", "P", etc.)
-   - Se houver uma anotação começando com "P", considere como "PNG"
-   - Formate como: "DD/MM PNG" ou apenas "DD/MM" se não houver anotação
+   - Qualquer anotação escrita à mão AO LADO da data na mesma linha
+   - Se houver texto começando com "P" ao lado (ex: "Paranaguá", "PNG", "P"), adicione " PNG" depois da data
+   - Formato final: "DD/MM PNG" (se houver anotação com P) ou "DD/MM" (se não houver)
+   - Exemplos: "04/03 PNG", "18/03 PNG", "25/02"
 
 4. DADOS DOS PEDIDOS: Para cada linha de pedido, extraia Cliente, Pedido/OP, Qualidade, Espessura, Camadas, Ch/Cx (chapas por caixa), N.Cx (número de caixas), T.Chapa (total de chapas), Cx/Container, N.Container, Dimensão, Observações.
 
@@ -54,7 +55,7 @@ Extraia TODOS os pedidos visíveis na folha.`,
                             items: {
                                 type: "object",
                                 properties: {
-                                    data: { type: "string", description: "Data do pedido no formato DD/MM ou DD/MM PNG" },
+                                    data: { type: "string", description: "Data no formato DD/MM PNG (se houver anotação com P) ou DD/MM (sem anotação)" },
                                     cliente: { type: "string" },
                                     pedido: { type: "string" },
                                     qualidade: { type: "string" },
