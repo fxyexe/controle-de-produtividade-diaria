@@ -70,6 +70,11 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                             : null;
                         const tipoContainer = pedido.n_container || 'HC';
 
+                        // HC Prontos: a cada cx_por_container caixas feitas = 1 HC pronto
+                        const hcProntos = pedido.cx_por_container > 0
+                            ? Math.floor(feitos / pedido.cx_por_container)
+                            : 0;
+
                         let bgColor;
                         if (concluido) bgColor = '#1d4ed8'; // azul forte
                         else if (selecionado) bgColor = '#fef08a'; // amarelo selecionado
