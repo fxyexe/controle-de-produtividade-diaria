@@ -64,16 +64,19 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                         const concluido = pedido.concluido || (feitos >= totalCx && totalCx > 0);
                         const emProducao = !concluido && feitos > 0;
 
-                        // N° Cont: quantidade total de containers = n_cx / cx_por_container
-                        const nCont = pedido.cx_por_container > 0
-                            ? Math.ceil(totalCx / pedido.cx_por_container)
-                            : null;
-                        const tipoContainer = pedido.n_container || 'HC';
+                        // N° Cont: usar o valor direto do campo n_container (ex: "10 HC")
+                        const nContDisplay = pedido.n_container || '';
+                        
+                        // Extrair número para cálculo de HC Prontos (ex: "10 HC" -> 10)
+                        const nContNumero = pedido.n_container 
+                            ? parseInt(pedido.n_container.match(/\d+/)?.[0] || '0')
+                            : (pedido.cx_por_container > 0 ? Math.ceil(totalCx / pedido.cx_por_container) : 0);
 
                         // HC Prontos: a cada cx_por_container caixas feitas = 1 HC pronto
                         const hcProntos = pedido.cx_por_container > 0
                             ? Math.floor(feitos / pedido.cx_por_container)
                             : 0;
+                        const totalContainers = nContNumero;
 
                         let bgColor;
                         if (concluido) bgColor = '#1d4ed8'; // azul forte
@@ -104,13 +107,13 @@ export default function FolhaSemanaPrint({ semana, onSelecionarPedido, pedidoSel
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{totalCx}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>{pedido.t_chapa}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center' }}>
-                                    {nCont !== null ? `${nCont} ${tipoContainer}` : tipoContainer}
+                                    {nContDisplay}
                                 </td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', fontWeight: 'bold' }}>
                                     {feitos > 0 ? `${feitos}/${totalCx}` : ''}
                                 </td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', fontWeight: 'bold' }}>
-                                    {hcProntos > 0 && nCont !== null ? `${hcProntos}/${nCont}` : ''}
+                                    {hcProntos > 0 && totalContainers > 0 ? `${hcProntos}/${totalContainers}` : ''}
                                 </td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px' }}>{pedido.observacoes}</td>
                                 <td style={{ border: '1px solid black', padding: '4px 6px', textAlign: 'center', whiteSpace: 'nowrap' }}>{pedido.dimensao}</td>
