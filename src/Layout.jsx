@@ -57,6 +57,13 @@ export default function Layout({ children, currentPageName }) {
     const [permissao, setPermissao] = React.useState(null);
     const [gifUrl, setGifUrl] = React.useState('');
     const [mostrarChat, setMostrarChat] = React.useState(false);
+    const [modoTablet, setModoTablet] = React.useState(() => localStorage.getItem('modoTablet') === 'true');
+
+    const toggleModoTablet = () => {
+        const novo = !modoTablet;
+        setModoTablet(novo);
+        localStorage.setItem('modoTablet', String(novo));
+    };
     
     React.useEffect(() => {
         document.title = "PCP - Brasnile Industrial LTDA";
