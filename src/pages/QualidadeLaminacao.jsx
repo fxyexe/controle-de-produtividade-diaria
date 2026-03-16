@@ -171,17 +171,17 @@ export default function QualidadeLaminacao() {
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
                         {!folhaAtual && isAdmin && (
-                            <button onClick={abrirNovaFolha} className="flex items-center gap-1.5 px-3 py-2 bg-green-600 hover:bg-green-700 rounded-lg text-sm font-semibold">
+                            <button onClick={abrirNovaFolha} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-green-600 hover:bg-green-700 rounded-lg text-sm font-semibold">
                                 <Plus className="w-4 h-4" /> Nova Folha Hoje
                             </button>
                         )}
                         {folhaAtual && isAdmin && folhaAtual.status === 'em_andamento' && (
-                            <button onClick={() => updateFolha({ status: 'finalizada' })} className="flex items-center gap-1.5 px-3 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm font-semibold">
+                            <button onClick={() => updateFolha({ status: 'finalizada' })} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm font-semibold">
                                 Finalizar
                             </button>
                         )}
                         {folhaAtual && isAdmin && folhaAtual.status === 'finalizada' && (
-                            <button onClick={() => updateFolha({ status: 'em_andamento' })} className="flex items-center gap-1.5 px-3 py-2 bg-yellow-600 hover:bg-yellow-700 rounded-lg text-sm font-semibold">
+                            <button onClick={() => updateFolha({ status: 'em_andamento' })} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-yellow-600 hover:bg-yellow-700 rounded-lg text-sm font-semibold">
                                 Reabrir
                             </button>
                         )}
