@@ -210,7 +210,7 @@ export default function QualidadeLaminacao() {
                     <AlertCircle className="w-16 h-16 text-yellow-400" />
                     <p className="text-slate-300 text-lg font-medium">Nenhuma folha aberta para hoje</p>
                     {isAdmin ? (
-                        <button onClick={abrirNovaFolha} className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 rounded-xl text-base font-bold">
+                        <button onClick={abrirNovaFolha} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 rounded-xl text-base font-bold">
                             <Plus className="w-5 h-5" /> Abrir Folha de Hoje
                         </button>
                     ) : (
