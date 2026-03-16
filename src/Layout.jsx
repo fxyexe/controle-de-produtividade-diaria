@@ -377,7 +377,7 @@ export default function Layout({ children, currentPageName }) {
             </aside>
 
             {/* Content Area */}
-            <div className="flex-1 md:ml-64">
+            <div className={`flex-1 ${modoTablet ? 'ml-64' : 'md:ml-64'}`}>
                 {/* Mobile Header */}
                 <header className="md:hidden bg-card/80 backdrop-blur-md border-b border-border sticky top-0 z-30 shadow-sm">
                     <div className="px-4 py-3">
