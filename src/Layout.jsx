@@ -389,49 +389,51 @@ export default function Layout({ children, currentPageName }) {
                             </div>
                         </div>
                     ) : null}
-                    {!sidebarColapsada && <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <button className="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-accent transition-colors">
-                                <div className="w-10 h-10 bg-gradient-to-br from-primary/20 to-primary/40 rounded-full flex items-center justify-center">
-                                    <User className="w-5 h-5 text-primary" />
+                    {!sidebarColapsada && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <button className="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-accent transition-colors">
+                                    <div className="w-10 h-10 bg-gradient-to-br from-primary/20 to-primary/40 rounded-full flex items-center justify-center">
+                                        <User className="w-5 h-5 text-primary" />
+                                    </div>
+                                    <div className="flex-1 text-left">
+                                        <p className="text-sm font-medium text-foreground leading-none">
+                                            {user?.nome_completo || 'Carregando...'}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground mt-1">
+                                            @{user?.usuario}
+                                        </p>
+                                    </div>
+                                    <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                                </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-56">
+                                <div className="px-2 py-2">
+                                    <p className="text-sm font-medium text-slate-800">{user?.nome_completo}</p>
+                                    <p className="text-xs text-zinc-500">@{user?.usuario}</p>
                                 </div>
-                                <div className="flex-1 text-left">
-                                    <p className="text-sm font-medium text-foreground leading-none">
-                                        {user?.nome_completo || 'Carregando...'}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                        @{user?.usuario}
-                                    </p>
-                                </div>
-                                <ChevronDown className="w-4 h-4 text-muted-foreground" />
-                            </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56">
-                            <div className="px-2 py-2">
-                                <p className="text-sm font-medium text-slate-800">{user?.nome_completo}</p>
-                                <p className="text-xs text-zinc-500">@{user?.usuario}</p>
-                            </div>
-                            <DropdownMenuSeparator />
-                            {user?.tipo === 'admin' && (
-                                <>
-                                    <DropdownMenuItem onClick={() => navigate(createPageUrl('GerenciarUsuarios'))} className="cursor-pointer">
-                                        <User className="w-4 h-4 mr-2" />
-                                        Gerenciar Usuários
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                </>
-                            )}
-                            <DropdownMenuItem onClick={() => setShowDeleteDialog(true)} className="text-red-600 focus:text-red-600 cursor-pointer">
-                                <Trash2 className="w-4 h-4 mr-2" />
-                                Excluir Conta
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600 cursor-pointer">
-                                <LogOut className="w-4 h-4 mr-2" />
-                                Sair
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                                <DropdownMenuSeparator />
+                                {user?.tipo === 'admin' && (
+                                    <>
+                                        <DropdownMenuItem onClick={() => navigate(createPageUrl('GerenciarUsuarios'))} className="cursor-pointer">
+                                            <User className="w-4 h-4 mr-2" />
+                                            Gerenciar Usuários
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                    </>
+                                )}
+                                <DropdownMenuItem onClick={() => setShowDeleteDialog(true)} className="text-red-600 focus:text-red-600 cursor-pointer">
+                                    <Trash2 className="w-4 h-4 mr-2" />
+                                    Excluir Conta
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600 cursor-pointer">
+                                    <LogOut className="w-4 h-4 mr-2" />
+                                    Sair
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
                 </div>
             </aside>
 
