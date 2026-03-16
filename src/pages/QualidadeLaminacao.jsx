@@ -81,7 +81,8 @@ export default function QualidadeLaminacao() {
     const abrirNovaFolha = async () => {
         const hoje = format(new Date(), 'yyyy-MM-dd');
         const registros = HORAS.map(h => criarRegistroVazio(h));
-        const conferencia = Array.from({ length: 16 }, criarLinhaLamina);
+        const dataFormatada = format(new Date(), 'dd/MMM', { locale: ptBR });
+        const conferencia = HORAS.map(h => criarLinhaLamina(h, dataFormatada));
         const nova = await base44.entities.FolhaQualidadeLaminacao.create({
             data: hoje,
             nome_inspector: '',
