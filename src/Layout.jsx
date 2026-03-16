@@ -379,7 +379,7 @@ export default function Layout({ children, currentPageName }) {
             {/* Content Area */}
             <div className={`flex-1 ${modoTablet ? 'ml-64' : 'md:ml-64'}`}>
                 {/* Mobile Header */}
-                <header className="md:hidden bg-card/80 backdrop-blur-md border-b border-border sticky top-0 z-30 shadow-sm">
+                <header className={`${modoTablet ? 'hidden' : 'md:hidden'} bg-card/80 backdrop-blur-md border-b border-border sticky top-0 z-30 shadow-sm`}>
                     <div className="px-4 py-3">
                         <div className="flex items-center justify-between">
                             <img 
