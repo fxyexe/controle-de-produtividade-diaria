@@ -63,9 +63,10 @@ export default function QualidadeLaminacao() {
                     const existente = (folhaHoje.registros || []).find(r => r.hora === hora);
                     return existente || criarRegistroVazio(hora);
                 });
+                const dataFormatada = format(new Date(), 'dd/MMM', { locale: ptBR });
                 const conferencia = (folhaHoje.conferencia_laminas?.length > 0)
                     ? folhaHoje.conferencia_laminas
-                    : Array.from({ length: 16 }, criarLinhaLamina);
+                    : HORAS.map(h => criarLinhaLamina(h, dataFormatada));
                 setFolhaAtual({ ...folhaHoje, registros, conferencia_laminas: conferencia });
             } else {
                 setFolhaAtual(null);
