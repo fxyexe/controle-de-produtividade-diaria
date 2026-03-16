@@ -224,13 +224,23 @@ export default function Layout({ children, currentPageName }) {
 
             {/* Sidebar Esquerda - Desktop */}
             <aside className={`${modoTablet ? 'flex' : 'hidden md:flex'} ${sidebarColapsada ? 'w-14' : 'w-64'} bg-card border-r border-border flex-col fixed h-full z-40 transition-all duration-200`}>
-                {/* Logo/Brand */}
-                <div className="p-6 border-b border-border flex items-center justify-center">
-                    <img 
-                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png" 
-                        alt="Brasnile Industrial LTDA" 
-                        className="h-16 w-auto object-contain"
-                    />
+                {/* Logo/Brand + Toggle */}
+                <div className="border-b border-border flex items-center justify-between px-3 py-3">
+                    {!sidebarColapsada && (
+                        <img 
+                            src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png" 
+                            alt="Brasnile Industrial LTDA" 
+                            className="h-12 w-auto object-contain flex-1"
+                        />
+                    )}
+                    <button
+                        onClick={toggleSidebar}
+                        style={{ minHeight: 'unset', minWidth: 'unset' }}
+                        className={`p-2 rounded-lg hover:bg-accent text-muted-foreground transition-colors ${sidebarColapsada ? 'w-full flex justify-center' : ''}`}
+                        title={sidebarColapsada ? 'Expandir menu' : 'Recolher menu'}
+                    >
+                        {sidebarColapsada ? <ChevronRight className="w-4 h-4" /> : <X className="w-4 h-4" />}
+                    </button>
                 </div>
 
                 {/* Navigation */}
