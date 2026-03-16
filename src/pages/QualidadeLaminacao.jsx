@@ -196,6 +196,7 @@ export default function QualidadeLaminacao() {
                         { key: 'arquivo', label: '📁 Arquivo Morto' },
                     ].map(a => (
                         <button key={a.key} onClick={() => setAba(a.key)}
+                            style={{ minHeight: 'unset', minWidth: 'unset' }}
                             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${aba === a.key ? 'bg-green-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
                             {a.label}
                         </button>
