@@ -59,6 +59,13 @@ export default function Layout({ children, currentPageName }) {
     const [gifUrl, setGifUrl] = React.useState('');
     const [mostrarChat, setMostrarChat] = React.useState(false);
     const [modoTablet, setModoTablet] = React.useState(() => localStorage.getItem('modoTablet') === 'true');
+    const [sidebarColapsada, setSidebarColapsada] = React.useState(() => localStorage.getItem('sidebarColapsada') === 'true');
+
+    const toggleSidebar = () => {
+        const nova = !sidebarColapsada;
+        setSidebarColapsada(nova);
+        localStorage.setItem('sidebarColapsada', String(nova));
+    };
 
     const toggleModoTablet = () => {
         const novo = !modoTablet;
