@@ -22,7 +22,8 @@ export default function TelaInicial() {
     }, [navigate]);
 
     const handleLogin = async (e) => {
-        e.preventDefault();
+        if (e?.preventDefault) e.preventDefault();
+        if (loading) return;
         setLoading(true);
 
         try {
