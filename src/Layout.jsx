@@ -54,6 +54,7 @@ export default function Layout({ children, currentPageName }) {
     const [isDeleting, setIsDeleting] = React.useState(false);
     const [colagemExpanded, setColagemExpanded] = React.useState(false);
     const [acabamentoExpanded, setAcabamentoExpanded] = React.useState(false);
+    const [laminadoraExpanded, setLaminadoraExpanded] = React.useState(false);
     const [permissao, setPermissao] = React.useState(null);
     const [gifUrl, setGifUrl] = React.useState('');
     const [mostrarChat, setMostrarChat] = React.useState(false);
