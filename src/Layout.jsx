@@ -381,8 +381,15 @@ export default function Layout({ children, currentPageName }) {
                 </div>
 
                 {/* User menu na sidebar */}
-                <div className="p-4 border-t border-border">
-                    <DropdownMenu>
+                <div className={`${sidebarColapsada ? 'p-2' : 'p-4'} border-t border-border`}>
+                    {sidebarColapsada ? (
+                        <div className="flex justify-center">
+                            <div className="w-8 h-8 bg-gradient-to-br from-primary/20 to-primary/40 rounded-full flex items-center justify-center">
+                                <User className="w-4 h-4 text-primary" />
+                            </div>
+                        </div>
+                    ) : null}
+                    {!sidebarColapsada && <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <button className="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-accent transition-colors">
                                 <div className="w-10 h-10 bg-gradient-to-br from-primary/20 to-primary/40 rounded-full flex items-center justify-center">
