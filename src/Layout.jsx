@@ -223,7 +223,7 @@ export default function Layout({ children, currentPageName }) {
         <div className="min-h-screen bg-background select-none flex" style={{ overscrollBehavior: 'none' }}>
 
             {/* Sidebar Esquerda - Desktop */}
-            <aside className={`${modoTablet ? 'flex' : 'hidden md:flex'} w-64 bg-card border-r border-border flex-col fixed h-full z-40`}>
+            <aside className={`${modoTablet ? 'flex' : 'hidden md:flex'} ${sidebarColapsada ? 'w-14' : 'w-64'} bg-card border-r border-border flex-col fixed h-full z-40 transition-all duration-200`}>
                 {/* Logo/Brand */}
                 <div className="p-6 border-b border-border flex items-center justify-center">
                     <img 
