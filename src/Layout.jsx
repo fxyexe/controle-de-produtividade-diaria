@@ -255,8 +255,9 @@ export default function Layout({ children, currentPageName }) {
                             if (section.submenu) {
                                 const hasActiveSubmenu = section.submenu.some(sub => sub.active);
                                 const isColagem = section.name === 'Colagem';
-                                const expandedState = isColagem ? colagemExpanded : acabamentoExpanded;
-                                const setExpanded = isColagem ? setColagemExpanded : setAcabamentoExpanded;
+                                const isLaminadora = section.name === 'Laminadora';
+                                const expandedState = isColagem ? colagemExpanded : isLaminadora ? laminadoraExpanded : acabamentoExpanded;
+                                const setExpanded = isColagem ? setColagemExpanded : isLaminadora ? setLaminadoraExpanded : setAcabamentoExpanded;
                                 const isExpanded = expandedState || hasActiveSubmenu;
 
                                 return (
