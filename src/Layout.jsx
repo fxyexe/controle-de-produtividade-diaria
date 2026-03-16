@@ -270,6 +270,15 @@ export default function Layout({ children, currentPageName }) {
                             const Icon = section.icon;
                             const temAcesso = podeAcessarSetor(section.setor);
 
+                            if (sidebarColapsada) {
+                                return (
+                                    <div key={section.name} title={section.name}
+                                        className="flex items-center justify-center px-2 py-3 rounded-lg text-muted-foreground opacity-60">
+                                        <Icon className="w-5 h-5" />
+                                    </div>
+                                );
+                            }
+
                             if (section.submenu) {
                                 const hasActiveSubmenu = section.submenu.some(sub => sub.active);
                                 const isColagem = section.name === 'Colagem';
