@@ -388,8 +388,7 @@ export default function Layout({ children, currentPageName }) {
                                 <User className="w-4 h-4 text-primary" />
                             </div>
                         </div>
-                    ) : null}
-                    {!sidebarColapsada && (
+                    ) : (
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <button className="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-accent transition-colors">
