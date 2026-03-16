@@ -354,25 +354,30 @@ export default function Layout({ children, currentPageName }) {
                 </nav>
 
                 {/* Botão Atendimentos + Modo Tablet */}
-                <div className="p-4 space-y-2">
+                <div className={`${sidebarColapsada ? 'p-2' : 'p-4'} space-y-2`}>
                     <button
                         onClick={() => setMostrarChat(true)}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors"
+                        style={{ minHeight: 'unset', minWidth: 'unset' }}
+                        title="Atendimentos"
+                        className={`w-full flex items-center rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors ${sidebarColapsada ? 'justify-center p-3' : 'gap-3 px-4 py-3'}`}
                     >
-                        <MessageCircle className="w-5 h-5" />
-                        Atendimentos
+                        <MessageCircle className="w-5 h-5 shrink-0" />
+                        {!sidebarColapsada && 'Atendimentos'}
                     </button>
-                    <button
-                        onClick={toggleModoTablet}
-                        className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg font-medium text-sm transition-colors border-2 ${
-                            modoTablet
-                                ? 'bg-orange-500 hover:bg-orange-600 text-white border-orange-500'
-                                : 'bg-transparent hover:bg-orange-50 text-orange-600 border-orange-400'
-                        }`}
-                    >
-                        <Tablet className="w-4 h-4" />
-                        {modoTablet ? '📱 Modo Tablet ATIVO' : 'Modo Tablet'}
-                    </button>
+                    {!sidebarColapsada && (
+                        <button
+                            onClick={toggleModoTablet}
+                            style={{ minHeight: 'unset', minWidth: 'unset' }}
+                            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg font-medium text-sm transition-colors border-2 ${
+                                modoTablet
+                                    ? 'bg-orange-500 hover:bg-orange-600 text-white border-orange-500'
+                                    : 'bg-transparent hover:bg-orange-50 text-orange-600 border-orange-400'
+                            }`}
+                        >
+                            <Tablet className="w-4 h-4" />
+                            {modoTablet ? '📱 Modo Tablet ATIVO' : 'Modo Tablet'}
+                        </button>
+                    )}
                 </div>
 
                 {/* User menu na sidebar */}
