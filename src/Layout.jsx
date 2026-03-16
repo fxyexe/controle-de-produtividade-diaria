@@ -393,11 +393,20 @@ export default function Layout({ children, currentPageName }) {
                 <header className={`${modoTablet ? 'hidden' : 'md:hidden'} bg-card/80 backdrop-blur-md border-b border-border sticky top-0 z-30 shadow-sm`}>
                     <div className="px-4 py-3">
                         <div className="flex items-center justify-between">
-                            <img 
-                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png" 
-                                alt="Brasnile" 
-                                className="h-10 w-auto object-contain"
-                            />
+                            <div className="flex items-center gap-2">
+                                <img 
+                                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png" 
+                                    alt="Brasnile" 
+                                    className="h-10 w-auto object-contain"
+                                />
+                                <button
+                                    onClick={toggleModoTablet}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-100 text-orange-700 border border-orange-300 hover:bg-orange-200 transition-colors"
+                                >
+                                    <Tablet className="w-3.5 h-3.5" />
+                                    Modo Tablet
+                                </button>
+                            </div>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="ghost" size="sm">
