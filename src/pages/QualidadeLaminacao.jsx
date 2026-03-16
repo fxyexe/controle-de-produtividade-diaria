@@ -28,8 +28,8 @@ function criarRegistroVazio(hora) {
     };
 }
 
-function criarLinhaLamina() {
-    const obj = { contrato: 'N/D' };
+function criarLinhaLamina(hora, data_registro) {
+    const obj = { contrato: 'N/D', hora: hora || '', data_registro: data_registro || '' };
     for (let i = 1; i <= 20; i++) obj[`lamina_${String(i).padStart(2, '0')}`] = 0;
     return obj;
 }
