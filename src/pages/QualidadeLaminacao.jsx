@@ -1,0 +1,463 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Plus, FileText, Archive, ChevronDown, ChevronUp, Save, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas';
+
+const HORAS = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+const LAMINAS_COUNT = 20;
+
+function criarRegistroVazio(hora) {
+    return {
+        hora,
+        data_registro: format(new Date(), 'dd/MMM', { locale: ptBR }),
+        esp_freq: 0, esp_minima: 0, esp_maxima: 0,
+        comp: 0,
+        larg_freq: 0, larg_minima: 0, larg_maxima: 0,
+        esquadro: 0, temp_minima: 0, temp_maxima: 0,
+        cab1_p1: 0, cab1_p2: 0, cab1_p3: 0, cab1_p4: 0, cab1_p5: 0,
+        cab1_p6: 0, cab1_p7: 0, cab1_p8: 0, cab1_p9: 0, cab1_p10: 0,
+        cab2_p1: 0, cab2_p2: 0, cab2_p3: 0, cab2_p4: 0, cab2_p5: 0,
+        cab2_p6: 0, cab2_p7: 0, cab2_p8: 0, cab2_p9: 0, cab2_p10: 0,
+        larg1_p1: 0, larg1_p2: 0, larg1_p3: 0, larg1_p4: 0,
+        larg1_p5: 0, larg1_p6: 0, larg1_p7: 0, larg1_p8: 0,
+        larg2_p1: 0, larg2_p2: 0, larg2_p3: 0, larg2_p4: 0,
+        larg2_p5: 0, larg2_p6: 0, larg2_p7: 0, larg2_p8: 0,
+        obs: '', responsavel: '', material: ''
+    };
+}
+
+function criarLinhaLamina() {
+    const obj = { contrato: 'N/D' };
+    for (let i = 1; i <= 20; i++) obj[`lamina_${String(i).padStart(2, '0')}`] = 0;
+    return obj;
+}
+
+export default function QualidadeLaminacao() {
+    const [folhaAtual, setFolhaAtual] = useState(null);
+    const [folhas, setFolhas] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [salvando, setSalvando] = useState(false);
+    const [salvoOk, setSalvoOk] = useState(false);
+    const [aba, setAba] = useState('principal'); // 'principal' | 'laminas' | 'arquivo'
+    const [user, setUser] = useState(null);
+    const saveTimeout = useRef(null);
+
+    useEffect(() => {
+        const u = localStorage.getItem('usuarioLogado');
+        if (u) setUser(JSON.parse(u));
+    }, []);
+
+    const carregarFolhas = useCallback(async () => {
+        setLoading(true);
+        try {
+            const todas = await base44.entities.FolhaQualidadeLaminacao.list('-created_date', 100);
+            setFolhas(todas);
+            // Folha do dia atual
+            const hoje = format(new Date(), 'yyyy-MM-dd');
+            const folhaHoje = todas.find(f => f.data === hoje);
+            if (folhaHoje) {
+                // Garantir 24 registros
+                const registros = HORAS.map(hora => {
+                    const existente = (folhaHoje.registros || []).find(r => r.hora === hora);
+                    return existente || criarRegistroVazio(hora);
+                });
+                const conferencia = (folhaHoje.conferencia_laminas?.length > 0)
+                    ? folhaHoje.conferencia_laminas
+                    : Array.from({ length: 16 }, criarLinhaLamina);
+                setFolhaAtual({ ...folhaHoje, registros, conferencia_laminas: conferencia });
+            } else {
+                setFolhaAtual(null);
+            }
+        } catch (e) {
+            console.error(e);
+        }
+        setLoading(false);
+    }, []);
+
+    useEffect(() => { carregarFolhas(); }, [carregarFolhas]);
+
+    const abrirNovaFolha = async () => {
+        const hoje = format(new Date(), 'yyyy-MM-dd');
+        const registros = HORAS.map(h => criarRegistroVazio(h));
+        const conferencia = Array.from({ length: 16 }, criarLinhaLamina);
+        const nova = await base44.entities.FolhaQualidadeLaminacao.create({
+            data: hoje,
+            nome_inspector: '',
+            cliente: '',
+            status: 'em_andamento',
+            registros,
+            conferencia_laminas: conferencia
+        });
+        const novaCom = { ...nova, registros, conferencia_laminas: conferencia };
+        setFolhaAtual(novaCom);
+        setFolhas(prev => [novaCom, ...prev]);
+    };
+
+    const salvarAuto = useCallback(async (folhaAtualizada) => {
+        if (!folhaAtualizada?.id) return;
+        if (saveTimeout.current) clearTimeout(saveTimeout.current);
+        saveTimeout.current = setTimeout(async () => {
+            setSalvando(true);
+            try {
+                await base44.entities.FolhaQualidadeLaminacao.update(folhaAtualizada.id, {
+                    nome_inspector: folhaAtualizada.nome_inspector,
+                    cliente: folhaAtualizada.cliente,
+                    registros: folhaAtualizada.registros,
+                    conferencia_laminas: folhaAtualizada.conferencia_laminas,
+                    status: folhaAtualizada.status
+                });
+                setSalvoOk(true);
+                setTimeout(() => setSalvoOk(false), 2000);
+            } catch (e) { console.error(e); }
+            setSalvando(false);
+        }, 800);
+    }, []);
+
+    const updateFolha = (changes) => {
+        if (!folhaAtual) return;
+        const isAdmin = user?.tipo === 'admin';
+        if (!isAdmin && folhaAtual.status === 'finalizada') return;
+        const nova = { ...folhaAtual, ...changes };
+        setFolhaAtual(nova);
+        salvarAuto(nova);
+    };
+
+    const updateRegistro = (horaIdx, campo, valor) => {
+        if (!folhaAtual) return;
+        const isAdmin = user?.tipo === 'admin';
+        if (!isAdmin && folhaAtual.status === 'finalizada') return;
+        const novosRegistros = [...folhaAtual.registros];
+        novosRegistros[horaIdx] = { ...novosRegistros[horaIdx], [campo]: valor };
+        updateFolha({ registros: novosRegistros });
+    };
+
+    const updateConferencia = (idx, campo, valor) => {
+        if (!folhaAtual) return;
+        const isAdmin = user?.tipo === 'admin';
+        if (!isAdmin && folhaAtual.status === 'finalizada') return;
+        const nova = [...folhaAtual.conferencia_laminas];
+        nova[idx] = { ...nova[idx], [campo]: valor };
+        updateFolha({ conferencia_laminas: nova });
+    };
+
+    const adicionarLinhaConferencia = () => {
+        if (!folhaAtual) return;
+        updateFolha({ conferencia_laminas: [...folhaAtual.conferencia_laminas, criarLinhaLamina()] });
+    };
+
+    const isAdmin = user?.tipo === 'admin';
+    const bloqueado = folhaAtual?.status === 'finalizada' && !isAdmin;
+
+    if (loading) return (
+        <div className="flex items-center justify-center min-h-screen bg-slate-900">
+            <Loader2 className="w-10 h-10 text-green-400 animate-spin" />
+        </div>
+    );
+
+    return (
+        <div className="min-h-screen bg-slate-900 text-white">
+            {/* Header */}
+            <div className="bg-slate-800 border-b border-slate-700 px-4 py-3 sticky top-0 z-20">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <div className="flex items-center gap-3">
+                        <div>
+                            <h1 className="text-lg font-bold text-green-400">Qualidade — Laminação</h1>
+                            <p className="text-xs text-slate-400">{folhaAtual ? `Folha: ${format(new Date(folhaAtual.data + 'T12:00:00'), 'dd/MM/yyyy')}` : 'Nenhuma folha aberta hoje'}</p>
+                        </div>
+                        {salvando && <Loader2 className="w-4 h-4 text-yellow-400 animate-spin" />}
+                        {salvoOk && <CheckCircle2 className="w-4 h-4 text-green-400" />}
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        {!folhaAtual && isAdmin && (
+                            <button onClick={abrirNovaFolha} className="flex items-center gap-1.5 px-3 py-2 bg-green-600 hover:bg-green-700 rounded-lg text-sm font-semibold">
+                                <Plus className="w-4 h-4" /> Nova Folha Hoje
+                            </button>
+                        )}
+                        {folhaAtual && isAdmin && folhaAtual.status === 'em_andamento' && (
+                            <button onClick={() => updateFolha({ status: 'finalizada' })} className="flex items-center gap-1.5 px-3 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm font-semibold">
+                                Finalizar
+                            </button>
+                        )}
+                        {folhaAtual && isAdmin && folhaAtual.status === 'finalizada' && (
+                            <button onClick={() => updateFolha({ status: 'em_andamento' })} className="flex items-center gap-1.5 px-3 py-2 bg-yellow-600 hover:bg-yellow-700 rounded-lg text-sm font-semibold">
+                                Reabrir
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                {/* Abas */}
+                <div className="flex gap-1 mt-3">
+                    {[
+                        { key: 'principal', label: 'Controle Principal' },
+                        { key: 'laminas', label: 'Conf. Lâminas (RQ-04)' },
+                        { key: 'arquivo', label: '📁 Arquivo Morto' },
+                    ].map(a => (
+                        <button key={a.key} onClick={() => setAba(a.key)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${aba === a.key ? 'bg-green-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                            {a.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {/* Conteúdo */}
+            {!folhaAtual && aba !== 'arquivo' ? (
+                <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+                    <AlertCircle className="w-16 h-16 text-yellow-400" />
+                    <p className="text-slate-300 text-lg font-medium">Nenhuma folha aberta para hoje</p>
+                    {isAdmin ? (
+                        <button onClick={abrirNovaFolha} className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 rounded-xl text-base font-bold">
+                            <Plus className="w-5 h-5" /> Abrir Folha de Hoje
+                        </button>
+                    ) : (
+                        <p className="text-slate-500 text-sm">Aguarde o administrador abrir a folha do dia.</p>
+                    )}
+                </div>
+            ) : aba === 'principal' && folhaAtual ? (
+                <TabelaPrincipal folha={folhaAtual} onUpdateRegistro={updateRegistro} onUpdateFolha={updateFolha} bloqueado={bloqueado} />
+            ) : aba === 'laminas' && folhaAtual ? (
+                <TabConferenciaLaminas
+                    linhas={folhaAtual.conferencia_laminas || []}
+                    onUpdate={updateConferencia}
+                    onAddLinha={adicionarLinhaConferencia}
+                    bloqueado={bloqueado}
+                />
+            ) : aba === 'arquivo' ? (
+                <ArquivoMortoLaminacao folhas={folhas} folhaAtualId={folhaAtual?.id} isAdmin={isAdmin} onRecarregar={carregarFolhas} />
+            ) : null}
+        </div>
+    );
+}
+
+/* ====== TABELA PRINCIPAL ====== */
+function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) {
+    return (
+        <div className="p-3">
+            {/* Cabeçalho da folha */}
+            <div className="bg-slate-800 rounded-xl p-3 mb-4 grid grid-cols-2 gap-3">
+                <div>
+                    <label className="text-xs text-slate-400 block mb-1">Nome do Inspetor</label>
+                    <input
+                        className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-green-500"
+                        value={folha.nome_inspector || ''}
+                        onChange={e => onUpdateFolha({ nome_inspector: e.target.value })}
+                        disabled={bloqueado}
+                        placeholder="Nome..."
+                    />
+                </div>
+                <div>
+                    <label className="text-xs text-slate-400 block mb-1">Cliente</label>
+                    <input
+                        className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-green-500"
+                        value={folha.cliente || ''}
+                        onChange={e => onUpdateFolha({ cliente: e.target.value })}
+                        disabled={bloqueado}
+                        placeholder="Cliente..."
+                    />
+                </div>
+            </div>
+
+            {/* Tabela de registros por hora */}
+            <div className="overflow-x-auto rounded-xl">
+                <table className="w-full text-xs border-collapse" style={{ minWidth: '1400px' }}>
+                    <thead>
+                        <tr className="bg-slate-700">
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">HORA</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">DATA</th>
+                            {/* Espessura */}
+                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/40 border border-slate-600 text-blue-300">ESPESSURA</th>
+                            {/* Comp */}
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">COMP</th>
+                            {/* Largura */}
+                            <th colSpan={3} className="px-2 py-1 text-center bg-purple-900/40 border border-slate-600 text-purple-300">LARGURA</th>
+                            {/* Esquadro / Temp */}
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">ESQUADRO</th>
+                            <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border border-slate-600 text-orange-300">TEMPERATURA</th>
+                            {/* Cabeceira 1 */}
+                            <th colSpan={10} className="px-2 py-1 text-center bg-green-900/40 border border-slate-600 text-green-300">10 PONTOS CABECEIRA (1)</th>
+                            {/* Cabeceira 2 */}
+                            <th colSpan={10} className="px-2 py-1 text-center bg-teal-900/40 border border-slate-600 text-teal-300">10 PONTOS CABECEIRA (2)</th>
+                            {/* Largura 1 */}
+                            <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300">8 PONTOS LARGURA (1)</th>
+                            {/* Largura 2 */}
+                            <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300">8 PONTOS LARGURA (2)</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">RESPONSÁVEL</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">MATERIAL</th>
+                        </tr>
+                        <tr className="bg-slate-700/60 text-[10px]">
+                            <th className="border border-slate-600"></th>
+                            <th className="border border-slate-600"></th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200">FREQ</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200">MÍN</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200">MÁX</th>
+                            <th className="border border-slate-600"></th>
+                            <th className="px-1 py-1 border border-slate-600 text-purple-200">FREQ</th>
+                            <th className="px-1 py-1 border border-slate-600 text-purple-200">MÍN</th>
+                            <th className="px-1 py-1 border border-slate-600 text-purple-200">MÁX</th>
+                            <th className="border border-slate-600"></th>
+                            <th className="px-1 py-1 border border-slate-600 text-orange-200">MÍN</th>
+                            <th className="px-1 py-1 border border-slate-600 text-orange-200">MÁX</th>
+                            {[...Array(10)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-green-200">P{i+1}</th>)}
+                            {[...Array(10)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-teal-200">P{i+1}</th>)}
+                            {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-yellow-200">P{i+1}</th>)}
+                            {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-pink-200">P{i+1}</th>)}
+                            <th className="border border-slate-600"></th>
+                            <th className="border border-slate-600"></th>
+                            <th className="border border-slate-600"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {folha.registros.map((reg, idx) => (
+                            <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} />
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}
+
+function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
+    const campos = [
+        'esp_freq', 'esp_minima', 'esp_maxima',
+        'comp',
+        'larg_freq', 'larg_minima', 'larg_maxima',
+        'esquadro', 'temp_minima', 'temp_maxima',
+        'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6','cab1_p7','cab1_p8','cab1_p9','cab1_p10',
+        'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6','cab2_p7','cab2_p8','cab2_p9','cab2_p10',
+        'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
+        'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8',
+    ];
+
+    const bgRow = idx % 2 === 0 ? 'bg-slate-800' : 'bg-slate-800/50';
+
+    return (
+        <tr className={`${bgRow} hover:bg-slate-700/40 transition-colors`}>
+            <td className="px-2 py-1 text-center font-mono text-green-300 border border-slate-700 whitespace-nowrap font-semibold">{reg.hora}</td>
+            <td className="px-2 py-1 text-center text-slate-400 border border-slate-700 whitespace-nowrap text-[10px]">{reg.data_registro}</td>
+            {campos.map(campo => (
+                <td key={campo} className="border border-slate-700 p-0">
+                    <NumInput
+                        value={reg[campo]}
+                        onChange={v => onUpdate(idx, campo, v)}
+                        disabled={bloqueado}
+                    />
+                </td>
+            ))}
+            <td className="border border-slate-700 p-0">
+                <input
+                    type="text"
+                    value={reg.obs || ''}
+                    onChange={e => onUpdate(idx, 'obs', e.target.value)}
+                    disabled={bloqueado}
+                    className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700 min-w-[80px]"
+                />
+            </td>
+            <td className="border border-slate-700 p-0">
+                <input
+                    type="text"
+                    value={reg.responsavel || ''}
+                    onChange={e => onUpdate(idx, 'responsavel', e.target.value)}
+                    disabled={bloqueado}
+                    className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700 min-w-[80px]"
+                />
+            </td>
+            <td className="border border-slate-700 p-0">
+                <input
+                    type="text"
+                    value={reg.material || ''}
+                    onChange={e => onUpdate(idx, 'material', e.target.value)}
+                    disabled={bloqueado}
+                    className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700 min-w-[80px]"
+                />
+            </td>
+        </tr>
+    );
+}
+
+function NumInput({ value, onChange, disabled }) {
+    const [local, setLocal] = useState(value ?? 0);
+    useEffect(() => { setLocal(value ?? 0); }, [value]);
+    return (
+        <input
+            type="number"
+            step="0.01"
+            value={local}
+            onChange={e => setLocal(e.target.value)}
+            onBlur={e => { const v = parseFloat(e.target.value) || 0; onChange(v); }}
+            disabled={disabled}
+            className="w-full bg-transparent text-white text-center text-xs px-1 py-1 focus:outline-none focus:bg-slate-700 min-w-[44px]"
+            style={{ minHeight: 'unset', minWidth: 'unset' }}
+        />
+    );
+}
+
+/* ====== ARQUIVO MORTO ====== */
+function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onRecarregar }) {
+    const [folhaSelecionada, setFolhaSelecionada] = useState(null);
+    const [abaDetalhe, setAbaDetalhe] = useState('principal');
+
+    if (folhaSelecionada) {
+        return (
+            <div className="p-3">
+                <button onClick={() => setFolhaSelecionada(null)} className="mb-3 flex items-center gap-1 text-green-400 hover:text-green-300 text-sm">
+                    ← Voltar ao arquivo
+                </button>
+                <div className="flex gap-2 mb-4">
+                    {['principal', 'laminas'].map(a => (
+                        <button key={a} onClick={() => setAbaDetalhe(a)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${abaDetalhe === a ? 'bg-green-600' : 'bg-slate-700 hover:bg-slate-600'}`}>
+                            {a === 'principal' ? 'Controle Principal' : 'Conf. Lâminas'}
+                        </button>
+                    ))}
+                </div>
+                <div className="text-slate-400 text-xs mb-2">
+                    Folha de {format(new Date(folhaSelecionada.data + 'T12:00:00'), 'dd/MM/yyyy')} — 
+                    <span className={`ml-1 font-semibold ${folhaSelecionada.status === 'finalizada' ? 'text-red-400' : 'text-green-400'}`}>
+                        {folhaSelecionada.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}
+                    </span>
+                </div>
+                {abaDetalhe === 'principal' ? (
+                    <TabelaPrincipal folha={folhaSelecionada} onUpdateRegistro={() => {}} onUpdateFolha={() => {}} bloqueado={true} />
+                ) : (
+                    <TabConferenciaLaminas linhas={folhaSelecionada.conferencia_laminas || []} onUpdate={() => {}} onAddLinha={() => {}} bloqueado={true} />
+                )}
+            </div>
+        );
+    }
+
+    return (
+        <div className="p-4">
+            <h2 className="text-lg font-bold text-green-400 mb-4">📁 Arquivo Morto — Laminação</h2>
+            {folhas.length === 0 ? (
+                <p className="text-slate-500 text-center py-12">Nenhuma folha registrada.</p>
+            ) : (
+                <div className="grid gap-3">
+                    {folhas.map(f => (
+                        <div key={f.id} onClick={() => setFolhaSelecionada(f)}
+                            className={`bg-slate-800 hover:bg-slate-700 rounded-xl p-4 cursor-pointer border transition-colors ${f.id === folhaAtualId ? 'border-green-500' : 'border-slate-700'}`}>
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="font-semibold text-white">{format(new Date(f.data + 'T12:00:00'), 'dd/MM/yyyy')}</p>
+                                    {f.nome_inspector && <p className="text-xs text-slate-400">Inspetor: {f.nome_inspector}</p>}
+                                    {f.cliente && <p className="text-xs text-slate-400">Cliente: {f.cliente}</p>}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    {f.id === folhaAtualId && <span className="text-xs bg-green-600 px-2 py-0.5 rounded-full">Hoje</span>}
+                                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${f.status === 'finalizada' ? 'bg-red-900/60 text-red-300' : 'bg-green-900/60 text-green-300'}`}>
+                                        {f.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}
+                                    </span>
+                                    <FileText className="w-4 h-4 text-slate-400" />
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
