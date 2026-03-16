@@ -139,9 +139,37 @@ export default function QualidadeLaminacao() {
         if (!folhaAtual) return;
         const isAdmin = user?.tipo === 'admin';
         if (!isAdmin && folhaAtual.status === 'finalizada') return;
-        const nova = [...folhaAtual.conferencia_laminas];
-        nova[idx] = { ...nova[idx], [campo]: valor };
-        updateFolha({ conferencia_laminas: nova });
+        const novaConferencia = [...folhaAtual.conferencia_laminas];
+        const linhaAtualizada = { ...novaConferencia[idx], [campo]: valor };
+        novaConferencia[idx] = linhaAtualizada;
+
+        // Recalcular esp_freq/esp_minima/esp_maxima no registro da hora correspondente
+        const hora = linhaAtualizada.hora;
+        let novosRegistros = folhaAtual.registros;
+        if (hora) {
+            const horaIdx = novosRegistros.findIndex(r => r.hora === hora);
+            if (horaIdx !== -1) {
+                const LAMINAS_KEYS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
+                const vals = LAMINAS_KEYS.map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
+                if (vals.length > 0) {
+                    // FREQ: valor mais frequente (moda); se todos únicos, usa o primeiro
+                    const freq = {};
+                    vals.forEach(v => { freq[v] = (freq[v] || 0) + 1; });
+                    const freqVal = parseFloat(Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0]);
+                    const minVal = Math.min(...vals);
+                    const maxVal = Math.max(...vals);
+                    novosRegistros = [...novosRegistros];
+                    novosRegistros[horaIdx] = {
+                        ...novosRegistros[horaIdx],
+                        esp_freq: freqVal,
+                        esp_minima: minVal,
+                        esp_maxima: maxVal
+                    };
+                }
+            }
+        }
+
+        updateFolha({ conferencia_laminas: novaConferencia, registros: novosRegistros });
     };
 
     const adicionarLinhaConferencia = () => {
