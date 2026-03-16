@@ -168,7 +168,14 @@ export default function Layout({ children, currentPageName }) {
             ]
         },
         { name: 'Secador', icon: Wind, setor: 'secador', href: '#' },
-        { name: 'Laminadora', icon: Package, setor: 'laminadora', href: '#' },
+        {
+            name: 'Laminadora',
+            icon: Package,
+            setor: 'laminadora',
+            submenu: [
+                { name: 'Qualidade', href: createPageUrl('QualidadeLaminacao'), icon: Award, active: currentPageName === 'QualidadeLaminacao' },
+            ]
+        },
         { name: 'Estoque', icon: Warehouse, setor: 'estoque', href: '#' },
     ];
     
