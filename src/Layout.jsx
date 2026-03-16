@@ -244,7 +244,7 @@ export default function Layout({ children, currentPageName }) {
                 </div>
 
                 {/* Navigation */}
-                <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+                <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
                     {navigation.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -252,14 +252,15 @@ export default function Layout({ children, currentPageName }) {
                                 key={item.name}
                                 to={item.href}
                                 onClick={handleNavClick}
-                                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                                title={sidebarColapsada ? item.name : ''}
+                                className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${sidebarColapsada ? 'justify-center' : ''} ${
                                     item.active
                                         ? 'bg-slate-900 text-white shadow-md'
                                         : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                                 }`}
                             >
-                                <Icon className="w-5 h-5" />
-                                {item.name}
+                                <Icon className="w-5 h-5 shrink-0" />
+                                {!sidebarColapsada && item.name}
                             </Link>
                         );
                     })}
