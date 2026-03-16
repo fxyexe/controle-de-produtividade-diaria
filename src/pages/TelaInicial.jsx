@@ -72,7 +72,7 @@ export default function TelaInicial() {
                         </p>
                     </div>
 
-                    <form onSubmit={handleLogin} className="space-y-6">
+                    <div className="space-y-6">
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-2">
                                 Usuário
@@ -81,8 +81,8 @@ export default function TelaInicial() {
                                 type="text"
                                 value={usuario}
                                 onChange={(e) => setUsuario(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleLogin(e)}
                                 placeholder="Digite seu usuário"
-                                required
                                 className="h-12"
                             />
                         </div>
@@ -95,27 +95,28 @@ export default function TelaInicial() {
                                 type="password"
                                 value={senha}
                                 onChange={(e) => setSenha(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleLogin(e)}
                                 placeholder="Digite sua senha"
-                                required
                                 className="h-12"
                             />
                         </div>
 
-                        <Button 
-                            type="submit" 
-                            className="w-full h-12 text-base bg-blue-600 hover:bg-blue-700"
+                        <button
+                            onClick={handleLogin}
                             disabled={loading}
+                            style={{ minHeight: 'unset', minWidth: 'unset' }}
+                            className="w-full h-12 text-base bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? (
                                 <>
-                                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                                    <Loader2 className="w-5 h-5 animate-spin" />
                                     Entrando...
                                 </>
                             ) : (
                                 'Entrar'
                             )}
-                        </Button>
-                    </form>
+                        </button>
+                    </div>
 
                     <div className="mt-6 text-center space-y-2">
                         <Link 
