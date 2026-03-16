@@ -22,7 +22,8 @@ import {
           Beaker,
           Award,
           Lock,
-          MessageCircle
+          MessageCircle,
+          Tablet
       } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import {
