@@ -529,7 +529,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onRecarregar }) 
                     </span>
                 </div>
                 {abaDetalhe === 'principal' ? (
-                    <TabelaPrincipal folha={folhaSelecionada} onUpdateRegistro={() => {}} onUpdateFolha={() => {}} bloqueado={true} />
+                    <TabelaPrincipal folha={folhaSelecionada} onUpdateRegistro={() => {}} onUpdateFolha={() => {}} bloqueado={true} conferenciaLaminas={folhaSelecionada.conferencia_laminas || []} />
                 ) : (
                     <TabConferenciaLaminas linhas={folhaSelecionada.conferencia_laminas || []} registros={folhaSelecionada.registros || []} onUpdate={() => {}} onAddLinha={() => {}} bloqueado={true} />
                 )}
