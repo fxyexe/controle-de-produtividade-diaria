@@ -207,22 +207,7 @@ export default function DashboardQualidade({ folha, onClose }) {
                                 <div className="flex-1 flex items-center justify-center text-slate-500 text-sm">Sem dados</div>
                             ) : (
                                 <div className="flex-1 min-h-0">
-                                    <ResponsiveContainer width="100%" height="100%">
-                                        <BarChart data={barData} margin={{ top: 30, right: 16, left: -16, bottom: 8 }} barCategoryGap="10%">
-                                            <CartesianGrid strokeDasharray="3 3" stroke="#2a1a44" />
-                                            <XAxis dataKey="val" tick={{ fill: '#a78bfa', fontSize: 12 }} />
-                                            <YAxis tick={{ fill: '#64748b', fontSize: 11 }} unit="%" />
-                                            <Tooltip
-                                                contentStyle={{ background: '#1e1035', border: '1px solid #7c3aed', borderRadius: 8 }}
-                                                labelStyle={{ color: '#c4b5fd' }}
-                                                formatter={(v) => [`${v}%`, 'Frequência']}
-                                            />
-                                            <Bar dataKey="pct" radius={[4, 4, 0, 0]} maxBarSize={18}>
-                                                {barData.map((d, i) => <Cell key={i} fill={d.cor} />)}
-                                                <LabelList dataKey="pct" position="top" formatter={v => `${v}%`} style={{ fill: '#e2e8f0', fontSize: 11, fontWeight: 'bold' }} />
-                                            </Bar>
-                                        </BarChart>
-                                    </ResponsiveContainer>
+                                    <GraficoColunaSVG data={barData} />
                                 </div>
                             )}
                             <div className="flex justify-center gap-3 mt-1 shrink-0">
