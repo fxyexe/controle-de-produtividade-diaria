@@ -61,18 +61,23 @@ export default function DashboardQualidade({ folha, onClose }) {
     const reg = horaAtual ? (folha.registros?.find(r => r.hora === horaAtual) || {}) : {};
     const confLamina = horaAtual ? (folha.conferencia_laminas?.find(l => l.hora === horaAtual) || {}) : {};
 
-    // Calcular pontos de cabeceira e largura a partir da conf_lamina
-    const cab1Vals = [1,2,3,4,5,6].map(i => parseFloat(confLamina[`cab1_p${i}`]) || 0);
-    const larg1Vals = [1,2,3,4,5,6,7,8].map(i => parseFloat(confLamina[`larg1_p${i}`]) || 0);
+    // ESPESSURA: vem das 20 lâminas da aba Conf. Lâminas (lamina_01 a lamina_20)
+    const laminaVals = Array.from({ length: 20 }, (_, i) =>
+        parseFloat(confLamina[`lamina_${String(i + 1).padStart(2, '0')}`]) || 0
+    );
+    const espStats = calcFreqMinMax(laminaVals);
 
-    const espStats = calcFreqMinMax(cab1Vals);
-    const larg1Stats = calcFreqMinMax(larg1Vals);
+    // LARGURA: vem dos 16 pontos larg1+larg2 do registro do Controle Principal
+    const larg1Vals = [1,2,3,4,5,6,7,8].map(i => parseFloat(reg[`larg1_p${i}`]) || 0);
+    const larg2Vals = [1,2,3,4,5,6,7,8].map(i => parseFloat(reg[`larg2_p${i}`]) || 0);
+    const largAllVals = [...larg1Vals, ...larg2Vals];
+    const larg1Stats = calcFreqMinMax(largAllVals);
 
-    // Distribuição de frequência de espessura (para barras e pizza)
-    const cab1Positivos = cab1Vals.filter(v => v > 0);
+    // Distribuição de frequência de espessura (para barras e pizza) — das 20 lâminas
+    const espPositivos = laminaVals.filter(v => v > 0);
     const freqMap = {};
-    cab1Positivos.forEach(v => { const k = v.toFixed(1); freqMap[k] = (freqMap[k] || 0) + 1; });
-    const total = cab1Positivos.length || 1;
+    espPositivos.forEach(v => { const k = v.toFixed(1); freqMap[k] = (freqMap[k] || 0) + 1; });
+    const total = espPositivos.length || 1;
     const barData = Object.entries(freqMap)
         .sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]))
         .map(([val, cnt]) => ({
@@ -84,7 +89,7 @@ export default function DashboardQualidade({ folha, onClose }) {
     const pieData = barData.map(d => ({ name: d.val, value: d.pct }));
 
     // Pontos para o diagrama de placa
-    const pontosCab = cab1Vals;
+    const pontosCab = laminaVals.slice(0, 6); // primeiras 6 lâminas representam cabeceira
     const pontosLarg = larg1Vals;
 
     return (
