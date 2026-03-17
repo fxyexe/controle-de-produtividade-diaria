@@ -370,8 +370,8 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
         'comp',
         'larg_freq', 'larg_minima', 'larg_maxima',
         'esquadro', 'temp_minima', 'temp_maxima',
-        'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6','cab1_p7','cab1_p8','cab1_p9','cab1_p10',
-        'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6','cab2_p7','cab2_p8','cab2_p9','cab2_p10',
+        'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
+        'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
         'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
         'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8',
     ];
