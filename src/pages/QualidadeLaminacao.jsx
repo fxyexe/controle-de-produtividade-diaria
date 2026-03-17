@@ -390,6 +390,9 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             {[...Array(6)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-teal-200">P{i+1}</th>)}
                             {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-yellow-200">P{i+1}</th>)}
                             {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-pink-200">P{i+1}</th>)}
+                            <th className="px-1 py-1 border border-slate-600 text-purple-200 bg-purple-900/20">FREQ</th>
+                            <th className="px-1 py-1 border border-slate-600 text-purple-200 bg-purple-900/20">MÍN</th>
+                            <th className="px-1 py-1 border border-slate-600 text-purple-200 bg-purple-900/20">MÁX</th>
                             <th className="border border-slate-600"></th>
                             <th className="border border-slate-600"></th>
                             <th className="border border-slate-600"></th>
