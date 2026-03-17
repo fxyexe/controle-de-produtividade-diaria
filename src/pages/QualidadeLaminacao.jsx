@@ -304,7 +304,7 @@ export default function QualidadeLaminacao() {
                     )}
                 </div>
             ) : aba === 'principal' && folhaAtual ? (
-                <TabelaPrincipal folha={folhaAtual} onUpdateRegistro={updateRegistro} onUpdateFolha={updateFolha} bloqueado={bloqueado} />
+                <TabelaPrincipal folha={folhaAtual} onUpdateRegistro={updateRegistro} onUpdateFolha={updateFolha} bloqueado={bloqueado} conferenciaLaminas={folhaAtual.conferencia_laminas || []} />
             ) : aba === 'laminas' && folhaAtual ? (
                 <TabConferenciaLaminas
                     linhas={folhaAtual.conferencia_laminas || []}
