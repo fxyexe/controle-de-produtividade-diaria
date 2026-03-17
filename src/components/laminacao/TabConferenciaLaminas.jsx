@@ -62,9 +62,10 @@ export default function TabConferenciaLaminas({ linhas, onUpdate, onAddLinha, bl
                                     {String(i + 1).padStart(2, '0')}
                                 </th>
                             ))}
-                            <th className="px-2 py-2 text-center bg-purple-900/40 border border-slate-600 text-purple-200 min-w-[52px]">FREQ</th>
+                                   <th className="px-2 py-2 text-center bg-purple-900/40 border border-slate-600 text-purple-200 min-w-[52px]">FREQ</th>
                             <th className="px-2 py-2 text-center bg-cyan-900/40 border border-slate-600 text-cyan-200 min-w-[52px]">MÍN</th>
                             <th className="px-2 py-2 text-center bg-orange-900/40 border border-slate-600 text-orange-200 min-w-[52px]">MÁX</th>
+                            <th colSpan={3} className="px-2 py-2 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200">LARGURA</th>
                         </tr>
                     </thead>
                     <tbody>
