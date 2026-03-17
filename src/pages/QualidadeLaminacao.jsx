@@ -356,7 +356,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">HORA</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">DATA</th>
                             {/* Espessura */}
-                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/40 border border-slate-600 text-blue-300">ESPESSURA</th>
+                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/40 border border-slate-600 text-blue-300">LARGURA</th>
                             {/* Comp */}
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">COMP</th>
                             {/* Esquadro / Temp */}
