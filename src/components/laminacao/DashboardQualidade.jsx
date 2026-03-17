@@ -254,6 +254,49 @@ export default function DashboardQualidade({ folha, onClose }) {
     );
 }
 
+/* ── Gráfico de Coluna SVG customizado ── */
+function GraficoColunaSVG({ data }) {
+    const W = 400, H = 320;
+    const paddingTop = 40, paddingBottom = 36, paddingLeft = 20, paddingRight = 20;
+    const chartH = H - paddingTop - paddingBottom;
+    const chartW = W - paddingLeft - paddingRight;
+
+    const maxPct = Math.max(...data.map(d => d.pct), 10);
+    const barW = 16;
+    const gap = chartW / data.length;
+
+    return (
+        <div className="w-full h-full flex items-center justify-center">
+            <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+                {/* Linha de base */}
+                <line x1={paddingLeft} y1={paddingTop + chartH} x2={W - paddingRight} y2={paddingTop + chartH} stroke="#334155" strokeWidth="1.5" />
+
+                {data.map((d, i) => {
+                    const barH = (d.pct / maxPct) * chartH;
+                    const cx = paddingLeft + gap * i + gap / 2;
+                    const x = cx - barW / 2;
+                    const y = paddingTop + chartH - barH;
+
+                    return (
+                        <g key={i}>
+                            {/* Barra */}
+                            <rect x={x} y={y} width={barW} height={barH} fill={d.cor} rx="3" ry="3" />
+                            {/* Label % acima */}
+                            <text x={cx} y={y - 6} textAnchor="middle" fill="white" fontSize="13" fontWeight="bold">
+                                {d.pct}%
+                            </text>
+                            {/* Label valor abaixo */}
+                            <text x={cx} y={paddingTop + chartH + 18} textAnchor="middle" fill={d.cor} fontSize="12" fontWeight="bold">
+                                {d.val}
+                            </text>
+                        </g>
+                    );
+                })}
+            </svg>
+        </div>
+    );
+}
+
 /* ── Diagrama de placa isométrica ── */
 function PlacaDiagram({ pontosCab, pontosLarg, espMin, espMed, espMax, largMin, largMed, largMax, tempMin, tempMax, espDesejada }) {
     const fmt = v => (v != null && v > 0 ? Number(v).toFixed(1) : '—');
