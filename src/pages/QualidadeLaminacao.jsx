@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Plus, FileText, Archive, ChevronDown, ChevronUp, Save, AlertCircle, CheckCircle2, Loader2, BarChart2 } from 'lucide-react';
-import DashboardQualidade from '@/components/laminacao/DashboardQualidade';
+import DashboardQualidade from '@/components/laminacao/DashboardQualidade.jsx';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas';
