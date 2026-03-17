@@ -40,6 +40,7 @@ export default function QualidadeLaminacao() {
     const [salvando, setSalvando] = useState(false);
     const [salvoOk, setSalvoOk] = useState(false);
     const [aba, setAba] = useState('principal'); // 'principal' | 'laminas' | 'arquivo'
+    const [showDashboard, setShowDashboard] = useState(false);
     const [user, setUser] = useState(null);
     const saveTimeout = useRef(null);
 
