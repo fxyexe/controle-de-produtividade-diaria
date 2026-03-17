@@ -178,8 +178,8 @@ export default function DashboardQualidade({ folha, onClose }) {
                                 <p className="text-[clamp(10px,1vw,14px)] text-purple-400 uppercase font-bold tracking-widest text-center mb-2">Pontos de Medição</p>
                                 <div className="flex-1 flex items-center justify-center min-h-0">
                                     <PlacaDiagram pontosCab={pontosCab} pontosLarg={pontosLarg}
-                                        espMin={espStats.min || reg.esp_minima} espMed={espStats.freq || reg.esp_freq} espMax={espStats.max || reg.esp_maxima}
-                                        larg={reg.larg_freq || larg1Stats.freq}
+                                        espMin={espStats.min} espMed={espStats.freq} espMax={espStats.max}
+                                        larg={larg1Stats.freq}
                                         tempMin={reg.temp_minima} tempMax={reg.temp_maxima}
                                     />
                                 </div>
