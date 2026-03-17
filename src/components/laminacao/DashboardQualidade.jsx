@@ -146,32 +146,32 @@ export default function DashboardQualidade({ folha, onClose }) {
                 </div>
 
                 {horaIdx === -1 ? (
-                    <div className="p-12 text-center text-purple-400">Nenhum registro com dados para exibir.</div>
+                    <div className="flex-1 flex items-center justify-center text-purple-400 text-lg">Nenhum registro com dados para exibir.</div>
                 ) : (
-                    <div className="p-4 space-y-4">
+                    <div className="flex-1 overflow-auto p-5 flex flex-col gap-5">
 
                         {/* Linha de Gauges */}
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid grid-cols-3 gap-4">
                             {/* Temperatura */}
-                            <div className="bg-[#120a24] rounded-xl p-3 border border-purple-800/30">
-                                <p className="text-[10px] text-purple-400 uppercase font-bold mb-2 tracking-widest text-center">Temperatura</p>
-                                <div className="flex justify-around">
+                            <div className="bg-[#120a24] rounded-2xl p-4 border border-purple-800/30 flex flex-col">
+                                <p className="text-xs text-purple-400 uppercase font-bold mb-3 tracking-widest text-center">Temperatura</p>
+                                <div className="flex justify-around flex-1 items-center">
                                     <Gauge label="Mínima" value={reg.temp_minima || 0} min={0} max={Math.max((reg.temp_maxima || 0) * 2, 100)} color="#3b82f6" />
                                     <Gauge label="Máxima" value={reg.temp_maxima || 0} min={0} max={Math.max((reg.temp_maxima || 0) * 2, 100)} color="#60a5fa" />
                                 </div>
                             </div>
                             {/* Espessura */}
-                            <div className="bg-[#120a24] rounded-xl p-3 border border-purple-800/30">
-                                <p className="text-[10px] text-purple-400 uppercase font-bold mb-2 tracking-widest text-center">Espessura (Cab. 1)</p>
-                                <div className="flex justify-around">
+                            <div className="bg-[#120a24] rounded-2xl p-4 border border-purple-800/30 flex flex-col">
+                                <p className="text-xs text-purple-400 uppercase font-bold mb-3 tracking-widest text-center">Espessura (Cab. 1)</p>
+                                <div className="flex justify-around flex-1 items-center">
                                     <Gauge label="Desejada / Freq" value={espStats.freq || reg.esp_freq || 0} min={0} max={Math.max((espStats.max || reg.esp_maxima || 0) * 2, 4)} color="#a855f7" />
                                     <Gauge label="Maior Frequência" value={reg.esp_freq || espStats.freq || 0} min={0} max={Math.max((espStats.max || reg.esp_maxima || 0) * 2, 4)} color="#c084fc" />
                                 </div>
                             </div>
                             {/* Espessura Min/Max */}
-                            <div className="bg-[#120a24] rounded-xl p-3 border border-purple-800/30">
-                                <p className="text-[10px] text-purple-400 uppercase font-bold mb-2 tracking-widest text-center">Espessura Mín / Máx</p>
-                                <div className="flex justify-around">
+                            <div className="bg-[#120a24] rounded-2xl p-4 border border-purple-800/30 flex flex-col">
+                                <p className="text-xs text-purple-400 uppercase font-bold mb-3 tracking-widest text-center">Espessura Mín / Máx</p>
+                                <div className="flex justify-around flex-1 items-center">
                                     <Gauge label="Mínima" value={espStats.min || reg.esp_minima || 0} min={0} max={Math.max((espStats.max || reg.esp_maxima || 0) * 2, 4)} color="#06b6d4" />
                                     <Gauge label="Máxima" value={espStats.max || reg.esp_maxima || 0} min={0} max={Math.max((espStats.max || reg.esp_maxima || 0) * 2, 4)} color="#22d3ee" />
                                 </div>
@@ -179,63 +179,69 @@ export default function DashboardQualidade({ folha, onClose }) {
                         </div>
 
                         {/* Linha inferior: Diagrama + Barras + Pizza */}
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid grid-cols-3 gap-4 flex-1 min-h-0">
 
                             {/* Pontos de Medição */}
-                            <div className="bg-[#120a24] rounded-xl p-3 border border-purple-800/30">
-                                <p className="text-[10px] text-purple-400 uppercase font-bold mb-3 tracking-widest text-center">Pontos de Medição</p>
-                                <PlacaDiagram pontosCab={pontosCab} pontosLarg={pontosLarg}
-                                    espMin={espStats.min || reg.esp_minima} espMed={espStats.freq || reg.esp_freq} espMax={espStats.max || reg.esp_maxima}
-                                    larg={reg.larg_freq || larg1Stats.freq}
-                                    tempMin={reg.temp_minima} tempMax={reg.temp_maxima}
-                                />
+                            <div className="bg-[#120a24] rounded-2xl p-4 border border-purple-800/30 flex flex-col">
+                                <p className="text-xs text-purple-400 uppercase font-bold mb-3 tracking-widest text-center">Pontos de Medição</p>
+                                <div className="flex-1 flex items-center justify-center">
+                                    <PlacaDiagram pontosCab={pontosCab} pontosLarg={pontosLarg}
+                                        espMin={espStats.min || reg.esp_minima} espMed={espStats.freq || reg.esp_freq} espMax={espStats.max || reg.esp_maxima}
+                                        larg={reg.larg_freq || larg1Stats.freq}
+                                        tempMin={reg.temp_minima} tempMax={reg.temp_maxima}
+                                    />
+                                </div>
                             </div>
 
                             {/* Gráfico de Barras */}
-                            <div className="bg-[#120a24] rounded-xl p-3 border border-purple-800/30">
-                                <p className="text-[10px] text-purple-400 uppercase font-bold mb-2 tracking-widest text-center">Distribuição Espessura</p>
+                            <div className="bg-[#120a24] rounded-2xl p-4 border border-purple-800/30 flex flex-col">
+                                <p className="text-xs text-purple-400 uppercase font-bold mb-3 tracking-widest text-center">Distribuição Espessura</p>
                                 {barData.length === 0 ? (
-                                    <div className="flex items-center justify-center h-40 text-slate-500 text-xs">Sem dados</div>
+                                    <div className="flex-1 flex items-center justify-center text-slate-500 text-sm">Sem dados</div>
                                 ) : (
-                                    <ResponsiveContainer width="100%" height={180}>
-                                        <BarChart data={barData} margin={{ top: 20, right: 10, left: -20, bottom: 5 }}>
-                                            <CartesianGrid strokeDasharray="3 3" stroke="#2a1a44" />
-                                            <XAxis dataKey="val" tick={{ fill: '#a78bfa', fontSize: 11 }} />
-                                            <YAxis tick={{ fill: '#64748b', fontSize: 10 }} />
-                                            <Tooltip
-                                                contentStyle={{ background: '#1e1035', border: '1px solid #7c3aed', borderRadius: 8 }}
-                                                labelStyle={{ color: '#c4b5fd' }}
-                                                formatter={(v) => [`${v}%`, 'Frequência']}
-                                            />
-                                            <Bar dataKey="pct" radius={[4, 4, 0, 0]}>
-                                                {barData.map((_, i) => <Cell key={i} fill={CORES_PIE[i % CORES_PIE.length]} />)}
-                                                <LabelList dataKey="pct" position="top" formatter={v => `${v}%`} style={{ fill: '#e2e8f0', fontSize: 10 }} />
-                                            </Bar>
-                                        </BarChart>
-                                    </ResponsiveContainer>
+                                    <div className="flex-1 min-h-0">
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <BarChart data={barData} margin={{ top: 24, right: 16, left: -10, bottom: 8 }}>
+                                                <CartesianGrid strokeDasharray="3 3" stroke="#2a1a44" />
+                                                <XAxis dataKey="val" tick={{ fill: '#a78bfa', fontSize: 13 }} />
+                                                <YAxis tick={{ fill: '#64748b', fontSize: 12 }} />
+                                                <Tooltip
+                                                    contentStyle={{ background: '#1e1035', border: '1px solid #7c3aed', borderRadius: 8 }}
+                                                    labelStyle={{ color: '#c4b5fd' }}
+                                                    formatter={(v) => [`${v}%`, 'Frequência']}
+                                                />
+                                                <Bar dataKey="pct" radius={[6, 6, 0, 0]}>
+                                                    {barData.map((_, i) => <Cell key={i} fill={CORES_PIE[i % CORES_PIE.length]} />)}
+                                                    <LabelList dataKey="pct" position="top" formatter={v => `${v}%`} style={{ fill: '#e2e8f0', fontSize: 12 }} />
+                                                </Bar>
+                                            </BarChart>
+                                        </ResponsiveContainer>
+                                    </div>
                                 )}
                             </div>
 
                             {/* Gráfico de Pizza */}
-                            <div className="bg-[#120a24] rounded-xl p-3 border border-purple-800/30">
-                                <p className="text-[10px] text-purple-400 uppercase font-bold mb-2 tracking-widest text-center">Gráfico de Pizza</p>
+                            <div className="bg-[#120a24] rounded-2xl p-4 border border-purple-800/30 flex flex-col">
+                                <p className="text-xs text-purple-400 uppercase font-bold mb-3 tracking-widest text-center">Gráfico de Pizza</p>
                                 {pieData.length === 0 ? (
-                                    <div className="flex items-center justify-center h-40 text-slate-500 text-xs">Sem dados</div>
+                                    <div className="flex-1 flex items-center justify-center text-slate-500 text-sm">Sem dados</div>
                                 ) : (
-                                    <ResponsiveContainer width="100%" height={180}>
-                                        <PieChart>
-                                            <Pie data={pieData} cx="50%" cy="50%" outerRadius={75} dataKey="value"
-                                                label={({ name, value }) => `${name} ${value}%`}
-                                                labelLine={{ stroke: '#6b21a8' }}
-                                            >
-                                                {pieData.map((_, i) => <Cell key={i} fill={CORES_PIE[i % CORES_PIE.length]} />)}
-                                            </Pie>
-                                            <Tooltip
-                                                contentStyle={{ background: '#1e1035', border: '1px solid #7c3aed', borderRadius: 8 }}
-                                                formatter={(v) => [`${v}%`]}
-                                            />
-                                        </PieChart>
-                                    </ResponsiveContainer>
+                                    <div className="flex-1 min-h-0">
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <PieChart>
+                                                <Pie data={pieData} cx="50%" cy="50%" outerRadius="65%" dataKey="value"
+                                                    label={({ name, value }) => `${name} ${value}%`}
+                                                    labelLine={{ stroke: '#6b21a8' }}
+                                                >
+                                                    {pieData.map((_, i) => <Cell key={i} fill={CORES_PIE[i % CORES_PIE.length]} />)}
+                                                </Pie>
+                                                <Tooltip
+                                                    contentStyle={{ background: '#1e1035', border: '1px solid #7c3aed', borderRadius: 8 }}
+                                                    formatter={(v) => [`${v}%`]}
+                                                />
+                                            </PieChart>
+                                        </ResponsiveContainer>
+                                    </div>
                                 )}
                             </div>
                         </div>
