@@ -416,7 +416,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, co
                     </thead>
                     <tbody>
                         {folha.registros.map((reg, idx) => (
-                            <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} />
+                            <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} espStats={calcEspStats(conferenciaLaminas, reg.hora)} />
                         ))}
                     </tbody>
                 </table>
