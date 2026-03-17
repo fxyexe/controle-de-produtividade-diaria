@@ -158,15 +158,15 @@ export default function DashboardQualidade({ folha, onClose }) {
                             <div className="bg-[#120a24] rounded-2xl px-[2vw] py-[1.5vh] border border-purple-800/30 flex flex-col">
                                 <p className="text-[clamp(10px,1vw,14px)] text-purple-400 uppercase font-bold tracking-widest text-center mb-1">Espessura (Cab. 1)</p>
                                 <div className="flex justify-around flex-1 items-center gap-2">
-                                    <Gauge label="Desejada / Freq" value={espStats.freq || reg.esp_freq || 0} min={0} max={Math.max((espStats.max || reg.esp_maxima || 0) * 2, 4)} color="#a855f7" />
-                                    <Gauge label="Maior Frequência" value={reg.esp_freq || espStats.freq || 0} min={0} max={Math.max((espStats.max || reg.esp_maxima || 0) * 2, 4)} color="#c084fc" />
+                                    <Gauge label="Desejada / Freq" value={espStats.freq || 0} min={0} max={Math.max(espStats.max * 2, 4)} color="#a855f7" />
+                                    <Gauge label="Maior Frequência" value={espStats.freq || 0} min={0} max={Math.max(espStats.max * 2, 4)} color="#c084fc" />
                                 </div>
                             </div>
                             <div className="bg-[#120a24] rounded-2xl px-[2vw] py-[1.5vh] border border-purple-800/30 flex flex-col">
                                 <p className="text-[clamp(10px,1vw,14px)] text-purple-400 uppercase font-bold tracking-widest text-center mb-1">Espessura Mín / Máx</p>
                                 <div className="flex justify-around flex-1 items-center gap-2">
-                                    <Gauge label="Mínima" value={espStats.min || reg.esp_minima || 0} min={0} max={Math.max((espStats.max || reg.esp_maxima || 0) * 2, 4)} color="#06b6d4" />
-                                    <Gauge label="Máxima" value={espStats.max || reg.esp_maxima || 0} min={0} max={Math.max((espStats.max || reg.esp_maxima || 0) * 2, 4)} color="#22d3ee" />
+                                    <Gauge label="Mínima" value={espStats.min || 0} min={0} max={Math.max(espStats.max * 2, 4)} color="#06b6d4" />
+                                    <Gauge label="Máxima" value={espStats.max || 0} min={0} max={Math.max(espStats.max * 2, 4)} color="#22d3ee" />
                                 </div>
                             </div>
                         </div>
