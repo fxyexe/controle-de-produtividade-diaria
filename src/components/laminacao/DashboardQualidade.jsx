@@ -97,8 +97,8 @@ export default function DashboardQualidade({ folha, onClose }) {
     const pontosLarg = larg1Vals;
 
     return (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-2 overflow-auto">
-            <div className="w-full max-w-6xl bg-[#1a1030] rounded-2xl border border-purple-800/40 shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-[#0d0820] flex flex-col overflow-hidden">
+            <div className="w-full h-full bg-[#0d0820] flex flex-col">
 
                 {/* Header */}
                 <div className="bg-[#120a24] px-6 py-3 flex items-center justify-between border-b border-purple-800/40">
