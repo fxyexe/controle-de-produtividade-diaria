@@ -155,12 +155,12 @@ export default function QualidadeLaminacao() {
                 };
 
                 // Cabeceira 1 (6 pontos) → esp_freq/min/max
-                const CAB1_KEYS = ['cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6'];
-                const cab1Vals = CAB1_KEYS.map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
+                const cab1Vals = ['cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6']
+                    .map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
 
                 // Largura 1 (8 pontos) → larg_freq/min/max
-                const LARG1_KEYS = ['larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8'];
-                const larg1Vals = LARG1_KEYS.map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
+                const larg1Vals = ['larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8']
+                    .map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
 
                 novosRegistros = [...novosRegistros];
                 const regAtual = { ...novosRegistros[horaIdx] };
