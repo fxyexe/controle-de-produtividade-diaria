@@ -37,7 +37,7 @@ function NumCell({ value, onChange, disabled }) {
     );
 }
 
-export default function TabConferenciaLaminas({ linhas, onUpdate, onAddLinha, bloqueado }) {
+export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate, onAddLinha, bloqueado }) {
     return (
         <div className="p-3">
             <div className="flex items-center justify-between mb-3">
