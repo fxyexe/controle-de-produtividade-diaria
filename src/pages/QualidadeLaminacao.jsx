@@ -131,7 +131,39 @@ export default function QualidadeLaminacao() {
         const isAdmin = user?.tipo === 'admin';
         if (!isAdmin && folhaAtual.status === 'finalizada') return;
         const novosRegistros = [...folhaAtual.registros];
-        novosRegistros[horaIdx] = { ...novosRegistros[horaIdx], [campo]: valor };
+        const regAtualizado = { ...novosRegistros[horaIdx], [campo]: valor };
+
+        // Recalcular larg_freq/min/max ao editar qualquer ponto de largura
+        const largCampos = ['larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
+                            'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8'];
+        if (largCampos.includes(campo)) {
+            const vals = largCampos.map(k => parseFloat(regAtualizado[k]) || 0).filter(v => v > 0);
+            if (vals.length > 0) {
+                const contagem = {};
+                vals.forEach(v => { contagem[v] = (contagem[v] || 0) + 1; });
+                const freqVal = parseFloat(Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0]);
+                regAtualizado.larg_freq = freqVal;
+                regAtualizado.larg_minima = Math.min(...vals);
+                regAtualizado.larg_maxima = Math.max(...vals);
+            }
+        }
+
+        // Recalcular esp_freq/min/max ao editar qualquer ponto de cabeceira
+        const cabCampos = ['cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
+                           'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6'];
+        if (cabCampos.includes(campo)) {
+            const vals = cabCampos.map(k => parseFloat(regAtualizado[k]) || 0).filter(v => v > 0);
+            if (vals.length > 0) {
+                const contagem = {};
+                vals.forEach(v => { contagem[v] = (contagem[v] || 0) + 1; });
+                const freqVal = parseFloat(Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0]);
+                regAtualizado.esp_freq = freqVal;
+                regAtualizado.esp_minima = Math.min(...vals);
+                regAtualizado.esp_maxima = Math.max(...vals);
+            }
+        }
+
+        novosRegistros[horaIdx] = regAtualizado;
         updateFolha({ registros: novosRegistros });
     };
 
