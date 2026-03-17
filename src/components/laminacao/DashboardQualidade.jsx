@@ -241,153 +241,105 @@ export default function DashboardQualidade({ folha, onClose }) {
 function PlacaDiagram({ pontosCab, pontosLarg, espMin, espMed, espMax, larg, tempMin, tempMax }) {
     const fmt = v => (v != null && v > 0 ? Number(v).toFixed(1) : '—');
 
-    // Coordenadas isométricas da placa
-    // Topo-esquerda, Topo-direita, Base-direita, Base-esquerda (face superior)
-    // Perspectiva como na imagem: placa inclinada
-    const W = 320, H = 300;
+    const W = 560, H = 480;
 
-    // 4 cantos da face SUPERIOR da placa (perspectiva isométrica)
-    // TL = topo-esquerda, TR = topo-direita, BR = base-direita, BL = base-esquerda
-    const TL = { x: 60,  y: 60  };
-    const TR = { x: 220, y: 30  };
-    const BR = { x: 260, y: 140 };
-    const BL = { x: 100, y: 170 };
+    const TL = { x: 90,  y: 90  };
+    const TR = { x: 360, y: 45  };
+    const BR = { x: 420, y: 230 };
+    const BL = { x: 150, y: 275 };
 
-    // Espessura visual da placa
-    const thick = 14;
-    // Face frontal (baixo)
-    const BL2 = { x: BL.x,     y: BL.y + thick };
-    const BR2 = { x: BR.x,     y: BR.y + thick };
-    // Face lateral direita
-    const TR2 = { x: TR.x,     y: TR.y + thick };
+    const thick = 22;
+    const BL2 = { x: BL.x, y: BL.y + thick };
+    const BR2 = { x: BR.x, y: BR.y + thick };
+    const TR2 = { x: TR.x, y: TR.y + thick };
 
-    // Interpolação linear entre dois pontos
     const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 
-    // Pontos na face superior
-    // Cabeceira: 6 pontos ao longo da borda SUPERIOR (TL→TR)
-    const cabPts = [0,1,2,3,4,5].map(i => lerp(TL, TR, (i + 0.5) / 6));
-
-    // Largura: 8 pontos ao longo da borda DIREITA (TR→BR)  
+    const cabPts  = [0,1,2,3,4,5].map(i => lerp(TL, TR, (i + 0.5) / 6));
     const largPts = [0,1,2,3,4,5,6,7].map(i => lerp(TR, BR, (i + 0.5) / 8));
 
-    // Textura de madeira (linhas horizontais na face superior)
     const grainLines = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9].map(t => ({
         p1: lerp(TL, BL, t),
         p2: lerp(TR, BR, t),
     }));
 
-    // Cores da madeira
     const woodFace  = '#c8a96e';
     const woodDark  = '#a07840';
     const woodFront = '#8b6535';
     const woodSide  = '#9a7345';
 
     return (
-        <div className="flex flex-col items-center w-full">
-            <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxHeight: 280 }}>
+        <div className="w-full h-full flex items-center justify-center">
+            <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
 
-                {/* ── Sombra ── */}
-                <ellipse cx="165" cy="200" rx="110" ry="14" fill="rgba(0,0,0,0.35)" />
+                {/* Sombra */}
+                <ellipse cx="255" cy="320" rx="175" ry="20" fill="rgba(0,0,0,0.35)" />
 
-                {/* ── Face frontal (baixo) ── */}
-                <polygon
-                    points={`${BL.x},${BL.y} ${BR.x},${BR.y} ${BR2.x},${BR2.y} ${BL2.x},${BL2.y}`}
-                    fill={woodFront}
-                />
-
-                {/* ── Face lateral direita ── */}
-                <polygon
-                    points={`${BR.x},${BR.y} ${TR.x},${TR.y} ${TR2.x},${TR2.y} ${BR2.x},${BR2.y}`}
-                    fill={woodSide}
-                />
-
-                {/* ── Face superior (topo da placa) ── */}
-                <polygon
-                    points={`${TL.x},${TL.y} ${TR.x},${TR.y} ${BR.x},${BR.y} ${BL.x},${BL.y}`}
-                    fill={woodFace}
-                />
-                {/* Textura grão */}
+                {/* Face frontal */}
+                <polygon points={`${BL.x},${BL.y} ${BR.x},${BR.y} ${BR2.x},${BR2.y} ${BL2.x},${BL2.y}`} fill={woodFront} />
+                {/* Face lateral direita */}
+                <polygon points={`${BR.x},${BR.y} ${TR.x},${TR.y} ${TR2.x},${TR2.y} ${BR2.x},${BR2.y}`} fill={woodSide} />
+                {/* Face superior */}
+                <polygon points={`${TL.x},${TL.y} ${TR.x},${TR.y} ${BR.x},${BR.y} ${BL.x},${BL.y}`} fill={woodFace} />
                 {grainLines.map((g, i) => (
-                    <line key={i}
-                        x1={g.p1.x} y1={g.p1.y} x2={g.p2.x} y2={g.p2.y}
-                        stroke={woodDark} strokeWidth="0.7" opacity="0.45"
-                    />
+                    <line key={i} x1={g.p1.x} y1={g.p1.y} x2={g.p2.x} y2={g.p2.y}
+                        stroke={woodDark} strokeWidth="1" opacity="0.45" />
                 ))}
-                {/* Borda superior */}
-                <polygon
-                    points={`${TL.x},${TL.y} ${TR.x},${TR.y} ${BR.x},${BR.y} ${BL.x},${BL.y}`}
-                    fill="none" stroke="#7a5520" strokeWidth="1.2"
-                />
+                <polygon points={`${TL.x},${TL.y} ${TR.x},${TR.y} ${BR.x},${BR.y} ${BL.x},${BL.y}`}
+                    fill="none" stroke="#7a5520" strokeWidth="1.5" />
 
-                {/* ── Label LARG (lado esquerdo da placa) ── */}
-                <text x={TL.x - 6} y={TL.y + (BL.y - TL.y) * 0.45} textAnchor="end"
-                    fill="white" fontSize="10" fontWeight="bold">LARG</text>
+                {/* Label LARG */}
+                <text x={TL.x - 10} y={TL.y + (BL.y - TL.y) * 0.45} textAnchor="end"
+                    fill="white" fontSize="16" fontWeight="bold">LARG</text>
 
-                {/* ── Pontos CABECEIRA (borda superior TL→TR) ── */}
+                {/* Pontos CABECEIRA */}
                 {cabPts.map((pt, i) => {
                     const val = pontosCab[i];
-                    // linha diagonal saindo da borda de cima, apontando para cima-esquerda
-                    const lx = pt.x - 8;
-                    const ly = pt.y - 18;
+                    const lx = pt.x - 12;
+                    const ly = pt.y - 28;
                     return (
                         <g key={i}>
-                            <line x1={pt.x} y1={pt.y} x2={lx} y2={ly}
-                                stroke="white" strokeWidth="1" />
-                            <text x={lx} y={ly - 3} textAnchor="middle"
-                                fill="white" fontSize="10" fontWeight="bold">{fmt(val)}</text>
+                            <line x1={pt.x} y1={pt.y} x2={lx} y2={ly} stroke="white" strokeWidth="1.5" />
+                            <text x={lx} y={ly - 5} textAnchor="middle"
+                                fill="white" fontSize="16" fontWeight="bold">{fmt(val)}</text>
                         </g>
                     );
                 })}
 
-                {/* ── Pontos LARGURA (borda direita TR→BR) ── */}
+                {/* Pontos LARGURA */}
                 {largPts.map((pt, i) => {
                     const val = pontosLarg[i];
-                    // linha diagonal saindo para a direita
-                    const lx = pt.x + 20;
-                    const ly = pt.y - 6;
+                    const lx = pt.x + 30;
+                    const ly = pt.y - 8;
                     return (
                         <g key={i}>
-                            <line x1={pt.x} y1={pt.y} x2={lx} y2={ly}
-                                stroke="white" strokeWidth="1" />
-                            <text x={lx + 2} y={ly + 3} textAnchor="start"
-                                fill="white" fontSize="10" fontWeight="bold">{fmt(val)}</text>
+                            <line x1={pt.x} y1={pt.y} x2={lx} y2={ly} stroke="white" strokeWidth="1.5" />
+                            <text x={lx + 4} y={ly + 5} textAnchor="start"
+                                fill="white" fontSize="16" fontWeight="bold">{fmt(val)}</text>
                         </g>
                     );
                 })}
 
-                {/* ── ESP MÍN / MED / MÁX  (canto inferior direito, como na imagem) ── */}
-                {/* Linha horizontal de referência */}
-                <line x1={BR.x - 10} y1={BR.y + thick + 22} x2={BR.x + 50} y2={BR.y + thick + 22}
-                    stroke="#94a3b8" strokeWidth="0.8" />
-                {/* Tracinhos verticais */}
-                {[0, 25, 50].map(dx => (
-                    <line key={dx} x1={BR.x - 10 + dx} y1={BR.y + thick + 19}
-                        x2={BR.x - 10 + dx} y2={BR.y + thick + 25}
-                        stroke="#94a3b8" strokeWidth="0.8" />
+                {/* ESP MÍN / MED / MÁX */}
+                <line x1={BR.x} y1={BR.y + thick + 32} x2={BR.x + 80} y2={BR.y + thick + 32}
+                    stroke="#94a3b8" strokeWidth="1" />
+                {[0, 40, 80].map(dx => (
+                    <line key={dx} x1={BR.x + dx} y1={BR.y + thick + 28}
+                        x2={BR.x + dx} y2={BR.y + thick + 36}
+                        stroke="#94a3b8" strokeWidth="1" />
                 ))}
-                <text x={BR.x + 20} y={BR.y + thick + 14} textAnchor="middle"
-                    fill="white" fontSize="9" fontWeight="bold">ESP</text>
-                <text x={BR.x - 10} y={BR.y + thick + 34} textAnchor="middle"
-                    fill="#94a3b8" fontSize="8">MÍN</text>
-                <text x={BR.x + 15} y={BR.y + thick + 34} textAnchor="middle"
-                    fill="#94a3b8" fontSize="8">MED</text>
-                <text x={BR.x + 40} y={BR.y + thick + 34} textAnchor="middle"
-                    fill="#94a3b8" fontSize="8">MÁX</text>
-                <text x={BR.x - 10} y={BR.y + thick + 46} textAnchor="middle"
-                    fill="white" fontSize="11" fontWeight="bold">{fmt(espMin)}</text>
-                <text x={BR.x + 15} y={BR.y + thick + 46} textAnchor="middle"
-                    fill="white" fontSize="11" fontWeight="bold">{fmt(espMed)}</text>
-                <text x={BR.x + 40} y={BR.y + thick + 46} textAnchor="middle"
-                    fill="white" fontSize="11" fontWeight="bold">{fmt(espMax)}</text>
+                <text x={BR.x + 40} y={BR.y + thick + 20} textAnchor="middle"
+                    fill="white" fontSize="15" fontWeight="bold">ESP</text>
+                <text x={BR.x}      y={BR.y + thick + 52} textAnchor="middle" fill="#94a3b8" fontSize="13">MÍN</text>
+                <text x={BR.x + 40} y={BR.y + thick + 52} textAnchor="middle" fill="#94a3b8" fontSize="13">MED</text>
+                <text x={BR.x + 80} y={BR.y + thick + 52} textAnchor="middle" fill="#94a3b8" fontSize="13">MÁX</text>
+                <text x={BR.x}      y={BR.y + thick + 70} textAnchor="middle" fill="white" fontSize="17" fontWeight="bold">{fmt(espMin)}</text>
+                <text x={BR.x + 40} y={BR.y + thick + 70} textAnchor="middle" fill="white" fontSize="17" fontWeight="bold">{fmt(espMed)}</text>
+                <text x={BR.x + 80} y={BR.y + thick + 70} textAnchor="middle" fill="white" fontSize="17" fontWeight="bold">{fmt(espMax)}</text>
 
-                {/* ── MÁX TEMP / MÍN TEMP (canto inferior esquerdo) ── */}
-                <text x={TL.x - 20} y={BL2.y + 26} fill="white" fontSize="10" fontWeight="bold">
-                    MÁX TEMP —  {fmt(tempMax)}
-                </text>
-                <text x={TL.x - 20} y={BL2.y + 40} fill="white" fontSize="10" fontWeight="bold">
-                    MÍN TEMP —  {fmt(tempMin)}
-                </text>
+                {/* TEMP */}
+                <text x={TL.x - 30} y={BL2.y + 36} fill="white" fontSize="15" fontWeight="bold">MÁX TEMP — {fmt(tempMax)}</text>
+                <text x={TL.x - 30} y={BL2.y + 58} fill="white" fontSize="15" fontWeight="bold">MÍN TEMP — {fmt(tempMin)}</text>
 
             </svg>
         </div>
