@@ -3,19 +3,6 @@ import { Plus } from 'lucide-react';
 
 const LAMINAS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
 
-function calcStatsEsp(linha) {
-    const vals = LAMINAS.map(k => parseFloat(linha[k]) || 0).filter(v => v > 0);
-    if (vals.length === 0) return { freq: '—', min: '—', max: '—' };
-    const contagem = {};
-    vals.forEach(v => { const k = v.toFixed(2); contagem[k] = (contagem[k] || 0) + 1; });
-    const freq = Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0];
-    return {
-        freq: parseFloat(freq).toFixed(2),
-        min: Math.min(...vals).toFixed(2),
-        max: Math.max(...vals).toFixed(2),
-    };
-}
-
 function fmtVal(v) {
     return (v != null && v > 0) ? Number(v).toFixed(2) : '—';
 }
