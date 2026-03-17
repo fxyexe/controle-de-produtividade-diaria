@@ -308,6 +308,7 @@ export default function QualidadeLaminacao() {
             ) : aba === 'laminas' && folhaAtual ? (
                 <TabConferenciaLaminas
                     linhas={folhaAtual.conferencia_laminas || []}
+                    registros={folhaAtual.registros || []}
                     onUpdate={updateConferencia}
                     onAddLinha={adicionarLinhaConferencia}
                     bloqueado={bloqueado}
