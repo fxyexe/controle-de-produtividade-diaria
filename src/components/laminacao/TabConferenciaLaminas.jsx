@@ -84,16 +84,14 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                     </thead>
                     <tbody>
                         {linhas.map((linha, idx) => {
-                            // Busca o registro da hora correspondente no Controle Principal
+                            // ESPESSURA: calculado das 20 lâminas da própria linha (Conf. Lâminas)
+                            const espVals = LAMINAS.map(k => parseFloat(linha[k]) || 0);
+                            const statsEsp = calcStats(espVals);
+
+                            // LARGURA: calculado dos 16 pontos de largura do Controle Principal
                             const regHora = registros.find(r => r.hora === linha.hora) || {};
-                            // ESPESSURA: esp_freq/min/max do Controle Principal
-                            const espFreq = fmtVal(regHora.esp_freq);
-                            const espMin  = fmtVal(regHora.esp_minima);
-                            const espMax  = fmtVal(regHora.esp_maxima);
-                            // LARGURA: larg_freq/min/max do Controle Principal
-                            const largFreq = fmtVal(regHora.larg_freq);
-                            const largMin  = fmtVal(regHora.larg_minima);
-                            const largMax  = fmtVal(regHora.larg_maxima);
+                            const largVals = LARG_CAMPOS.map(k => parseFloat(regHora[k]) || 0);
+                            const statsLarg = calcStats(largVals);
                             return (
                                 <tr key={idx} className={`${idx % 2 === 0 ? 'bg-slate-800' : 'bg-slate-800/50'} hover:bg-slate-700/40`}>
                                     <td className="border border-slate-700 px-2 py-1 text-center font-mono text-green-300 font-semibold sticky left-0 bg-inherit z-10 whitespace-nowrap">
