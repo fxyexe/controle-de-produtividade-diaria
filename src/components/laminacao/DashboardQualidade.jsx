@@ -20,24 +20,20 @@ function Gauge({ value, min, max, label, color = '#3b82f6' }) {
     const largeArc = pct > 0.5 ? 1 : 0;
 
     return (
-        <div className="flex flex-col items-center">
-            <p className="text-xs text-slate-400 uppercase tracking-wide mb-1 text-center">{label}</p>
-            <svg width="180" height="110" viewBox="0 0 180 110">
-                {/* BG arc */}
+        <div className="flex flex-col items-center flex-1">
+            <p className="text-[clamp(10px,1vw,13px)] text-slate-400 uppercase tracking-wide mb-1 text-center">{label}</p>
+            <svg width="100%" viewBox="0 0 180 110" style={{ maxWidth: 200 }}>
                 <path
                     d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
                     fill="none" stroke="#334155" strokeWidth="14" strokeLinecap="round"
                 />
-                {/* Fill arc */}
                 {pct > 0 && (
                     <path
                         d={`M ${cx - r} ${cy} A ${r} ${r} 0 ${largeArc} 1 ${fillEnd.x} ${fillEnd.y}`}
                         fill="none" stroke={color} strokeWidth="14" strokeLinecap="round"
                     />
                 )}
-                {/* Value */}
                 <text x={cx} y={cy + 4} textAnchor="middle" fill="white" fontSize="26" fontWeight="bold">{value != null ? value : '—'}</text>
-                {/* Min/Max labels */}
                 <text x={cx - r + 6} y={cy + 20} textAnchor="middle" fill="#94a3b8" fontSize="11">{min}</text>
                 <text x={cx + r - 6} y={cy + 20} textAnchor="middle" fill="#94a3b8" fontSize="11">{max}</text>
             </svg>
