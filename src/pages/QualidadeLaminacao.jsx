@@ -320,9 +320,9 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">ESQUADRO</th>
                             <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border border-slate-600 text-orange-300">TEMPERATURA</th>
                             {/* Cabeceira 1 */}
-                            <th colSpan={10} className="px-2 py-1 text-center bg-green-900/40 border border-slate-600 text-green-300">10 PONTOS CABECEIRA (1)</th>
+                            <th colSpan={6} className="px-2 py-1 text-center bg-green-900/40 border border-slate-600 text-green-300">6 PONTOS CABECEIRA (1)</th>
                             {/* Cabeceira 2 */}
-                            <th colSpan={10} className="px-2 py-1 text-center bg-teal-900/40 border border-slate-600 text-teal-300">10 PONTOS CABECEIRA (2)</th>
+                            <th colSpan={6} className="px-2 py-1 text-center bg-teal-900/40 border border-slate-600 text-teal-300">6 PONTOS CABECEIRA (2)</th>
                             {/* Largura 1 */}
                             <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300">8 PONTOS LARGURA (1)</th>
                             {/* Largura 2 */}
