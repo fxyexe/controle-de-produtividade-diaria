@@ -3,6 +3,24 @@ import { Plus } from 'lucide-react';
 
 const LAMINAS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
 
+const LARG_CAMPOS = [
+    'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
+    'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8',
+];
+
+function calcStats(vals) {
+    const pos = vals.filter(v => v > 0);
+    if (pos.length === 0) return { freq: '—', min: '—', max: '—' };
+    const contagem = {};
+    pos.forEach(v => { const k = v.toFixed(2); contagem[k] = (contagem[k] || 0) + 1; });
+    const freq = Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0];
+    return {
+        freq: parseFloat(freq).toFixed(2),
+        min: Math.min(...pos).toFixed(2),
+        max: Math.max(...pos).toFixed(2),
+    };
+}
+
 function fmtVal(v) {
     return (v != null && v > 0) ? Number(v).toFixed(2) : '—';
 }
