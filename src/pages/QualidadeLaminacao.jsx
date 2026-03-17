@@ -408,7 +408,6 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
     const campos = [
         'esp_freq', 'esp_minima', 'esp_maxima',
         'comp',
-        'larg_freq', 'larg_minima', 'larg_maxima',
         'esquadro', 'temp_minima', 'temp_maxima',
         'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
         'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
