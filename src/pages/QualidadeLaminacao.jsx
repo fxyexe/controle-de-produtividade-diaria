@@ -229,6 +229,11 @@ export default function QualidadeLaminacao() {
                                 Reabrir
                             </button>
                         )}
+                        {folhaAtual && (
+                            <button onClick={() => setShowDashboard(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-purple-700 hover:bg-purple-600 rounded-lg text-sm font-semibold">
+                                <BarChart2 className="w-4 h-4" /> Dashboard
+                            </button>
+                        )}
                     </div>
                 </div>
 
