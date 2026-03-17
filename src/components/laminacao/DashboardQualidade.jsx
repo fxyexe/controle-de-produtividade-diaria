@@ -208,7 +208,7 @@ export default function DashboardQualidade({ folha, onClose }) {
                             ) : (
                                 <div className="flex-1 min-h-0">
                                     <ResponsiveContainer width="100%" height="100%">
-                                        <BarChart data={barData} margin={{ top: 28, right: 16, left: -16, bottom: 8 }}>
+                                        <BarChart data={barData} margin={{ top: 30, right: 16, left: -16, bottom: 8 }} barCategoryGap="10%">
                                             <CartesianGrid strokeDasharray="3 3" stroke="#2a1a44" />
                                             <XAxis dataKey="val" tick={{ fill: '#a78bfa', fontSize: 12 }} />
                                             <YAxis tick={{ fill: '#64748b', fontSize: 11 }} unit="%" />
@@ -217,15 +217,14 @@ export default function DashboardQualidade({ folha, onClose }) {
                                                 labelStyle={{ color: '#c4b5fd' }}
                                                 formatter={(v) => [`${v}%`, 'Frequência']}
                                             />
-                                            <Bar dataKey="pct" radius={[6, 6, 0, 0]}>
+                                            <Bar dataKey="pct" radius={[4, 4, 0, 0]} maxBarSize={18}>
                                                 {barData.map((d, i) => <Cell key={i} fill={d.cor} />)}
-                                                <LabelList dataKey="pct" position="top" formatter={v => `${v}%`} style={{ fill: '#e2e8f0', fontSize: 12 }} />
+                                                <LabelList dataKey="pct" position="top" formatter={v => `${v}%`} style={{ fill: '#e2e8f0', fontSize: 11, fontWeight: 'bold' }} />
                                             </Bar>
                                         </BarChart>
                                     </ResponsiveContainer>
                                 </div>
                             )}
-                            {/* Legenda tolerância */}
                             <div className="flex justify-center gap-3 mt-1 shrink-0">
                                 <span className="flex items-center gap-1 text-[10px] text-slate-400"><span className="w-3 h-3 rounded-sm inline-block bg-green-500"></span>≤ 0,1</span>
                                 <span className="flex items-center gap-1 text-[10px] text-slate-400"><span className="w-3 h-3 rounded-sm inline-block bg-yellow-500"></span>≤ 0,2</span>
