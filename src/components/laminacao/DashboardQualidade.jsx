@@ -11,13 +11,8 @@ function Gauge({ value, min, max, label, color = '#3b82f6' }) {
     const pct = Math.min(1, Math.max(0, (value - min) / (safeMax - min)));
     const angle = -180 + pct * 180; // -180 (left) → 0 (right)
     const toRad = (deg) => (deg * Math.PI) / 180;
-    const cx = 60, cy = 60, r = 46;
+    const cx = 90, cy = 90, r = 72;
 
-    // Arc background
-    const arcStart = { x: cx + r * Math.cos(toRad(-180)), y: cy + r * Math.sin(toRad(-180)) };
-    const arcEnd = { x: cx + r * Math.cos(toRad(0)), y: cy + r * Math.sin(toRad(0)) };
-
-    // Arc filled
     const fillEnd = {
         x: cx + r * Math.cos(toRad(angle)),
         y: cy + r * Math.sin(toRad(angle))
@@ -26,25 +21,25 @@ function Gauge({ value, min, max, label, color = '#3b82f6' }) {
 
     return (
         <div className="flex flex-col items-center">
-            <p className="text-[10px] text-slate-400 uppercase tracking-wide mb-1 text-center">{label}</p>
-            <svg width="120" height="70" viewBox="0 0 120 70">
+            <p className="text-xs text-slate-400 uppercase tracking-wide mb-1 text-center">{label}</p>
+            <svg width="180" height="110" viewBox="0 0 180 110">
                 {/* BG arc */}
                 <path
                     d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-                    fill="none" stroke="#334155" strokeWidth="10" strokeLinecap="round"
+                    fill="none" stroke="#334155" strokeWidth="14" strokeLinecap="round"
                 />
                 {/* Fill arc */}
                 {pct > 0 && (
                     <path
                         d={`M ${cx - r} ${cy} A ${r} ${r} 0 ${largeArc} 1 ${fillEnd.x} ${fillEnd.y}`}
-                        fill="none" stroke={color} strokeWidth="10" strokeLinecap="round"
+                        fill="none" stroke={color} strokeWidth="14" strokeLinecap="round"
                     />
                 )}
                 {/* Value */}
-                <text x={cx} y={cy + 2} textAnchor="middle" fill="white" fontSize="16" fontWeight="bold">{value != null ? value : '—'}</text>
+                <text x={cx} y={cy + 4} textAnchor="middle" fill="white" fontSize="26" fontWeight="bold">{value != null ? value : '—'}</text>
                 {/* Min/Max labels */}
-                <text x={cx - r + 2} y={cy + 16} textAnchor="middle" fill="#94a3b8" fontSize="8">{min}</text>
-                <text x={cx + r - 2} y={cy + 16} textAnchor="middle" fill="#94a3b8" fontSize="8">{max}</text>
+                <text x={cx - r + 6} y={cy + 20} textAnchor="middle" fill="#94a3b8" fontSize="11">{min}</text>
+                <text x={cx + r - 6} y={cy + 20} textAnchor="middle" fill="#94a3b8" fontSize="11">{max}</text>
             </svg>
         </div>
     );
