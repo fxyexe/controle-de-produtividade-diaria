@@ -54,18 +54,25 @@ export default function TabConferenciaLaminas({ linhas, onUpdate, onAddLinha, bl
                 <table className="text-xs border-collapse w-full" style={{ minWidth: '1200px' }}>
                     <thead>
                         <tr className="bg-slate-700">
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 sticky left-0 bg-slate-700 z-10 min-w-[70px]">HORA</th>
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[60px]">DATA</th>
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[90px]">CONTRATO</th>
+                            <th rowSpan={2} className="px-2 py-2 text-center text-slate-300 border border-slate-600 sticky left-0 bg-slate-700 z-10 min-w-[70px]">HORA</th>
+                            <th rowSpan={2} className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[60px]">DATA</th>
+                            <th rowSpan={2} className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[90px]">CONTRATO</th>
+                            <th colSpan={20} className="px-2 py-1 text-center bg-blue-900/40 border border-slate-600 text-blue-200">ESPESSURA — 20 LÂMINAS</th>
+                            <th colSpan={3} className="px-2 py-1 text-center bg-purple-900/40 border border-slate-600 text-purple-200">ESPESSURA</th>
+                            <th colSpan={3} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200">LARGURA</th>
+                        </tr>
+                        <tr className="bg-slate-700/60 text-[10px]">
                             {LAMINAS.map((_, i) => (
-                                <th key={i} className="px-1 py-2 text-center border border-slate-600 text-blue-200 min-w-[46px]">
+                                <th key={i} className="px-1 py-1 text-center border border-slate-600 text-blue-200 min-w-[46px]">
                                     {String(i + 1).padStart(2, '0')}
                                 </th>
                             ))}
-                                   <th className="px-2 py-2 text-center bg-purple-900/40 border border-slate-600 text-purple-200 min-w-[52px]">FREQ</th>
-                            <th className="px-2 py-2 text-center bg-cyan-900/40 border border-slate-600 text-cyan-200 min-w-[52px]">MÍN</th>
-                            <th className="px-2 py-2 text-center bg-orange-900/40 border border-slate-600 text-orange-200 min-w-[52px]">MÁX</th>
-                            <th colSpan={3} className="px-2 py-2 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200">LARGURA</th>
+                            <th className="px-2 py-1 text-center bg-purple-900/20 border border-slate-600 text-purple-200 min-w-[52px]">FREQ</th>
+                            <th className="px-2 py-1 text-center bg-purple-900/20 border border-slate-600 text-purple-200 min-w-[52px]">MÍN</th>
+                            <th className="px-2 py-1 text-center bg-purple-900/20 border border-slate-600 text-purple-200 min-w-[52px]">MÁX</th>
+                            <th className="px-2 py-1 text-center bg-yellow-900/20 border border-slate-600 text-yellow-200 min-w-[52px]">FREQ</th>
+                            <th className="px-2 py-1 text-center bg-yellow-900/20 border border-slate-600 text-yellow-200 min-w-[52px]">MÍN</th>
+                            <th className="px-2 py-1 text-center bg-yellow-900/20 border border-slate-600 text-yellow-200 min-w-[52px]">MÁX</th>
                         </tr>
                     </thead>
                     <tbody>
