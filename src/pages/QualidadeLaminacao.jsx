@@ -425,7 +425,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, co
     );
 }
 
-function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
+function LinhaRegistro({ reg, idx, onUpdate, bloqueado, espStats = { freq: '—', min: '—', max: '—' } }) {
     const campos = [
         'esp_freq', 'esp_minima', 'esp_maxima',
         'comp',
@@ -451,6 +451,10 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                     />
                 </td>
             ))}
+            {/* Espessura calculada das 20 lâminas da Conf. Lâminas */}
+            <td className="border border-slate-700 text-center font-bold text-purple-300 px-2 bg-purple-900/10">{espStats.freq}</td>
+            <td className="border border-slate-700 text-center font-bold text-cyan-300 px-2 bg-purple-900/10">{espStats.min}</td>
+            <td className="border border-slate-700 text-center font-bold text-orange-300 px-2 bg-purple-900/10">{espStats.max}</td>
             <td className="border border-slate-700 p-0">
                 <input
                     type="text"
