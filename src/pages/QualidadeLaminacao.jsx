@@ -147,23 +147,37 @@ export default function QualidadeLaminacao() {
         if (hora) {
             const horaIdx = novosRegistros.findIndex(r => r.hora === hora);
             if (horaIdx !== -1) {
-                const LAMINAS_KEYS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
-                const vals = LAMINAS_KEYS.map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
-                if (vals.length > 0) {
-                    // FREQ: valor mais frequente (moda); se todos únicos, usa o primeiro
+                const calcFreqMinMax = (vals) => {
                     const freq = {};
                     vals.forEach(v => { freq[v] = (freq[v] || 0) + 1; });
                     const freqVal = parseFloat(Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0]);
-                    const minVal = Math.min(...vals);
-                    const maxVal = Math.max(...vals);
-                    novosRegistros = [...novosRegistros];
-                    novosRegistros[horaIdx] = {
-                        ...novosRegistros[horaIdx],
-                        esp_freq: freqVal,
-                        esp_minima: minVal,
-                        esp_maxima: maxVal
-                    };
+                    return { freqVal, minVal: Math.min(...vals), maxVal: Math.max(...vals) };
+                };
+
+                // Cabeceira 1 (6 pontos) → esp_freq/min/max
+                const CAB1_KEYS = ['cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6'];
+                const cab1Vals = CAB1_KEYS.map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
+
+                // Largura 1 (8 pontos) → larg_freq/min/max
+                const LARG1_KEYS = ['larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8'];
+                const larg1Vals = LARG1_KEYS.map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
+
+                novosRegistros = [...novosRegistros];
+                const regAtual = { ...novosRegistros[horaIdx] };
+
+                if (cab1Vals.length > 0) {
+                    const { freqVal, minVal, maxVal } = calcFreqMinMax(cab1Vals);
+                    regAtual.esp_freq = freqVal;
+                    regAtual.esp_minima = minVal;
+                    regAtual.esp_maxima = maxVal;
                 }
+                if (larg1Vals.length > 0) {
+                    const { freqVal, minVal, maxVal } = calcFreqMinMax(larg1Vals);
+                    regAtual.larg_freq = freqVal;
+                    regAtual.larg_minima = minVal;
+                    regAtual.larg_maxima = maxVal;
+                }
+                novosRegistros[horaIdx] = regAtual;
             }
         }
 
