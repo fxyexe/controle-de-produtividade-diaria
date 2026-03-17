@@ -115,14 +115,14 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                                             <NumCell value={linha[campo]} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} />
                                         </td>
                                     ))}
-                                    {/* ESPESSURA FREQ/MÍN/MÁX — do Controle Principal */}
-                                    <td className="border border-slate-700 text-center font-bold text-purple-300 px-2">{espFreq}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-cyan-300 px-2">{espMin}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-orange-300 px-2">{espMax}</td>
-                                    {/* LARGURA FREQ/MÍN/MÁX — do Controle Principal */}
-                                    <td className="border border-slate-700 text-center font-bold text-yellow-300 px-2 bg-yellow-900/10">{largFreq}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-yellow-200 px-2 bg-yellow-900/10">{largMin}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-yellow-200 px-2 bg-yellow-900/10">{largMax}</td>
+                                    {/* ESPESSURA FREQ/MÍN/MÁX — das 20 lâminas da Conf. Lâminas */}
+                                    <td className="border border-slate-700 text-center font-bold text-purple-300 px-2">{statsEsp.freq}</td>
+                                    <td className="border border-slate-700 text-center font-bold text-cyan-300 px-2">{statsEsp.min}</td>
+                                    <td className="border border-slate-700 text-center font-bold text-orange-300 px-2">{statsEsp.max}</td>
+                                    {/* LARGURA FREQ/MÍN/MÁX — dos 16 pontos larg1+larg2 do Controle Principal */}
+                                    <td className="border border-slate-700 text-center font-bold text-yellow-300 px-2 bg-yellow-900/10">{statsLarg.freq}</td>
+                                    <td className="border border-slate-700 text-center font-bold text-yellow-200 px-2 bg-yellow-900/10">{statsLarg.min}</td>
+                                    <td className="border border-slate-700 text-center font-bold text-yellow-200 px-2 bg-yellow-900/10">{statsLarg.max}</td>
                                 </tr>
                             );
                         })}
