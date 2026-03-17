@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 
 const LAMINAS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
+const LARG1 = Array.from({ length: 8 }, (_, i) => `larg1_p${i + 1}`);
+const LARG2 = Array.from({ length: 8 }, (_, i) => `larg2_p${i + 1}`);
 
-function calcFreqMinMax(linha) {
-    const vals = LAMINAS.map(k => parseFloat(linha[k]) || 0).filter(v => v > 0);
+function calcStats(linha, keys) {
+    const vals = keys.map(k => parseFloat(linha[k]) || 0).filter(v => v > 0);
     if (vals.length === 0) return { freq: '—', min: '—', max: '—' };
     const contagem = {};
     vals.forEach(v => { const k = v.toFixed(2); contagem[k] = (contagem[k] || 0) + 1; });
