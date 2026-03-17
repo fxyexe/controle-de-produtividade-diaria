@@ -370,6 +370,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300">8 PONTOS LARGURA (1)</th>
                             {/* Largura 2 */}
                             <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300">8 PONTOS LARGURA (2)</th>
+                            {/* Espessura calculada das lâminas */}
+                            <th colSpan={3} className="px-2 py-1 text-center bg-purple-900/40 border border-slate-600 text-purple-300">ESPESSURA</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">RESPONSÁVEL</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">MATERIAL</th>
