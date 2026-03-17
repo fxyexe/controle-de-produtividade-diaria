@@ -381,9 +381,6 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th className="px-1 py-1 border border-slate-600 text-blue-200">MÍN</th>
                             <th className="px-1 py-1 border border-slate-600 text-blue-200">MÁX</th>
                             <th className="border border-slate-600"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-purple-200">FREQ</th>
-                            <th className="px-1 py-1 border border-slate-600 text-purple-200">MÍN</th>
-                            <th className="px-1 py-1 border border-slate-600 text-purple-200">MÁX</th>
                             <th className="border border-slate-600"></th>
                             <th className="px-1 py-1 border border-slate-600 text-orange-200">MÍN</th>
                             <th className="px-1 py-1 border border-slate-600 text-orange-200">MÁX</th>
