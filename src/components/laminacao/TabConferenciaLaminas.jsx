@@ -66,9 +66,16 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                     </thead>
                     <tbody>
                         {linhas.map((linha, idx) => {
-                            const statsEsp = calcStatsEsp(linha);
                             // Busca o registro da hora correspondente no Controle Principal
                             const regHora = registros.find(r => r.hora === linha.hora) || {};
+                            // ESPESSURA: esp_freq/min/max do Controle Principal
+                            const espFreq = fmtVal(regHora.esp_freq);
+                            const espMin  = fmtVal(regHora.esp_minima);
+                            const espMax  = fmtVal(regHora.esp_maxima);
+                            // LARGURA: larg_freq/min/max do Controle Principal
+                            const largFreq = fmtVal(regHora.larg_freq);
+                            const largMin  = fmtVal(regHora.larg_minima);
+                            const largMax  = fmtVal(regHora.larg_maxima);
                             return (
                                 <tr key={idx} className={`${idx % 2 === 0 ? 'bg-slate-800' : 'bg-slate-800/50'} hover:bg-slate-700/40`}>
                                     <td className="border border-slate-700 px-2 py-1 text-center font-mono text-green-300 font-semibold sticky left-0 bg-inherit z-10 whitespace-nowrap">
@@ -92,14 +99,14 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                                             <NumCell value={linha[campo]} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} />
                                         </td>
                                     ))}
-                                    {/* Espessura stats (das 20 lâminas) */}
-                                    <td className="border border-slate-700 text-center font-bold text-purple-300 px-2">{statsEsp.freq}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-cyan-300 px-2">{statsEsp.min}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-orange-300 px-2">{statsEsp.max}</td>
-                                    {/* Largura stats — vindo do Controle Principal (8 pontos larg 1+2) */}
-                                    <td className="border border-slate-700 text-center font-bold text-yellow-300 px-2 bg-yellow-900/10">{fmtVal(regHora.larg_freq)}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-yellow-200 px-2 bg-yellow-900/10">{fmtVal(regHora.larg_minima)}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-yellow-200 px-2 bg-yellow-900/10">{fmtVal(regHora.larg_maxima)}</td>
+                                    {/* ESPESSURA FREQ/MÍN/MÁX — do Controle Principal */}
+                                    <td className="border border-slate-700 text-center font-bold text-purple-300 px-2">{espFreq}</td>
+                                    <td className="border border-slate-700 text-center font-bold text-cyan-300 px-2">{espMin}</td>
+                                    <td className="border border-slate-700 text-center font-bold text-orange-300 px-2">{espMax}</td>
+                                    {/* LARGURA FREQ/MÍN/MÁX — do Controle Principal */}
+                                    <td className="border border-slate-700 text-center font-bold text-yellow-300 px-2 bg-yellow-900/10">{largFreq}</td>
+                                    <td className="border border-slate-700 text-center font-bold text-yellow-200 px-2 bg-yellow-900/10">{largMin}</td>
+                                    <td className="border border-slate-700 text-center font-bold text-yellow-200 px-2 bg-yellow-900/10">{largMax}</td>
                                 </tr>
                             );
                         })}
