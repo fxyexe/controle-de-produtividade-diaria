@@ -304,7 +304,7 @@ export default function QualidadeLaminacao() {
                     )}
                 </div>
             ) : aba === 'principal' && folhaAtual ? (
-                <TabelaPrincipal folha={folhaAtual} onUpdateRegistro={updateRegistro} onUpdateFolha={updateFolha} bloqueado={bloqueado} conferenciaLaminas={folhaAtual.conferencia_laminas || []} />
+                <TabelaPrincipal folha={folhaAtual} onUpdateRegistro={updateRegistro} onUpdateFolha={updateFolha} bloqueado={bloqueado} />
             ) : aba === 'laminas' && folhaAtual ? (
                 <TabConferenciaLaminas
                     linhas={folhaAtual.conferencia_laminas || []}
@@ -320,24 +320,8 @@ export default function QualidadeLaminacao() {
     );
 }
 
-const LAMINAS_KEYS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
-
-function calcEspStats(conferenciaLaminas, hora) {
-    const linha = conferenciaLaminas.find(l => l.hora === hora) || {};
-    const vals = LAMINAS_KEYS.map(k => parseFloat(linha[k]) || 0).filter(v => v > 0);
-    if (vals.length === 0) return { freq: '—', min: '—', max: '—' };
-    const contagem = {};
-    vals.forEach(v => { const k = v.toFixed(2); contagem[k] = (contagem[k] || 0) + 1; });
-    const freq = Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0];
-    return {
-        freq: parseFloat(freq).toFixed(2),
-        min: Math.min(...vals).toFixed(2),
-        max: Math.max(...vals).toFixed(2),
-    };
-}
-
 /* ====== TABELA PRINCIPAL ====== */
-function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, conferenciaLaminas = [] }) {
+function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) {
     return (
         <div className="p-3">
             {/* Cabeçalho da folha */}
@@ -386,8 +370,6 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, co
                             <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300">8 PONTOS LARGURA (1)</th>
                             {/* Largura 2 */}
                             <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300">8 PONTOS LARGURA (2)</th>
-                            {/* Espessura calculada das lâminas */}
-                            <th colSpan={3} className="px-2 py-1 text-center bg-purple-900/40 border border-slate-600 text-purple-300">ESPESSURA</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">RESPONSÁVEL</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">MATERIAL</th>
@@ -406,9 +388,6 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, co
                             {[...Array(6)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-teal-200">P{i+1}</th>)}
                             {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-yellow-200">P{i+1}</th>)}
                             {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-pink-200">P{i+1}</th>)}
-                            <th className="px-1 py-1 border border-slate-600 text-purple-200 bg-purple-900/20">FREQ</th>
-                            <th className="px-1 py-1 border border-slate-600 text-purple-200 bg-purple-900/20">MÍN</th>
-                            <th className="px-1 py-1 border border-slate-600 text-purple-200 bg-purple-900/20">MÁX</th>
                             <th className="border border-slate-600"></th>
                             <th className="border border-slate-600"></th>
                             <th className="border border-slate-600"></th>
@@ -416,7 +395,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, co
                     </thead>
                     <tbody>
                         {folha.registros.map((reg, idx) => (
-                            <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} espStats={calcEspStats(conferenciaLaminas, reg.hora)} />
+                            <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} />
                         ))}
                     </tbody>
                 </table>
@@ -425,7 +404,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, co
     );
 }
 
-function LinhaRegistro({ reg, idx, onUpdate, bloqueado, espStats = { freq: '—', min: '—', max: '—' } }) {
+function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
     const campos = [
         'esp_freq', 'esp_minima', 'esp_maxima',
         'comp',
@@ -451,10 +430,6 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, espStats = { freq: '—'
                     />
                 </td>
             ))}
-            {/* Espessura calculada das 20 lâminas da Conf. Lâminas */}
-            <td className="border border-slate-700 text-center font-bold text-purple-300 px-2 bg-purple-900/10">{espStats.freq}</td>
-            <td className="border border-slate-700 text-center font-bold text-cyan-300 px-2 bg-purple-900/10">{espStats.min}</td>
-            <td className="border border-slate-700 text-center font-bold text-orange-300 px-2 bg-purple-900/10">{espStats.max}</td>
             <td className="border border-slate-700 p-0">
                 <input
                     type="text"
@@ -529,7 +504,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onRecarregar }) 
                     </span>
                 </div>
                 {abaDetalhe === 'principal' ? (
-                    <TabelaPrincipal folha={folhaSelecionada} onUpdateRegistro={() => {}} onUpdateFolha={() => {}} bloqueado={true} conferenciaLaminas={folhaSelecionada.conferencia_laminas || []} />
+                    <TabelaPrincipal folha={folhaSelecionada} onUpdateRegistro={() => {}} onUpdateFolha={() => {}} bloqueado={true} />
                 ) : (
                     <TabConferenciaLaminas linhas={folhaSelecionada.conferencia_laminas || []} registros={folhaSelecionada.registros || []} onUpdate={() => {}} onAddLinha={() => {}} bloqueado={true} />
                 )}
