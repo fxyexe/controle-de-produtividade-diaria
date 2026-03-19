@@ -77,8 +77,11 @@ export default function ArquivoMorto() {
         enabled: !!folhaSelecionada
     });
 
-    // Recalcular itens de colagem a partir dos dados de produção (corrige valores salvos incorretamente)
+    // Usar itens salvos na FolhaColagem (calculados corretamente no momento do fechamento)
+    // Só recalcula se a folha não tiver FolhaColagem salva
     const folhaColagem = useMemo(() => {
+        // Se tem itens salvos no banco, usar eles — são os mais confiáveis
+        if (folhaColagemBase?.itens?.length > 0) return folhaColagemBase;
         if (!folhaColagemBase || !folhaSelecionada?.producao || !folhaSelecionada?.equipes) return folhaColagemBase;
         
         const turnoAtual = folhaSelecionada.turno || 'dia';
