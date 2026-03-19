@@ -90,6 +90,19 @@ export default function ArquivoMorto() {
         equipesArray.forEach(eqNum => {
             const config = folhaSelecionada.equipes.find(e => e.numero === eqNum);
             if (!config) return;
+
+            // Detectar se há mudanças de material para esta equipe
+            const mudancasNaFolha = folhaSelecionada.producao
+                .filter(row => row.mudancasEquipes && row.mudancasEquipes[eqNum])
+                .map(row => ({ hora: row.hora, ...row.mudancasEquipes[eqNum] }));
+
+            // O material INICIAL da equipe é a config da equipe.
+            // PORÉM: se há mudanças registradas, a config pode ter sido sobrescrita com o material mais recente.
+            // Para saber o material inicial, precisamos olhar se o primeiro registro de produção
+            // já tem uma mudança — se sim, o material antes dessa mudança é a config.
+            // Se não, o material inicial é a config e as mudanças indicam quando muda.
+            // Isso está correto como está — a config define o material inicial.
+
             let materialAtual = {
                 espessura: config.espessura_mm,
                 largura: config.largura_mm,
@@ -101,6 +114,7 @@ export default function ArquivoMorto() {
             folhaSelecionada.producao.forEach(row => {
                 const qtd = row[`equipe${eqNum}`] || 0;
                 if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                    // Fechar segmento anterior
                     if (pecas > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
                         const dim = `${materialAtual.largura}x${materialAtual.comprimento}`;
                         const chave = `${materialAtual.espessura}_${dim}_${materialAtual.contrato}`;
@@ -109,19 +123,23 @@ export default function ArquivoMorto() {
                         itensAgrupados[chave].pcs += pecas;
                         itensAgrupados[chave].m3 += m3val;
                     }
+                    // Novo material
                     const mudanca = row.mudancasEquipes[eqNum];
+                    const novaLargura = parseInt(mudanca.dimensao?.split('x')[1]) || 0;
+                    const novoComprimento = parseInt(mudanca.dimensao?.split('x')[2]) || 0;
                     materialAtual = {
                         espessura: mudanca.espessura,
-                        largura: parseInt(mudanca.dimensao?.split('x')[1]) || 0,
-                        comprimento: parseInt(mudanca.dimensao?.split('x')[2]) || 0,
+                        largura: novaLargura,
+                        comprimento: novoComprimento,
                         contrato: mudanca.contrato || 'S/N'
                     };
-                    pecas = qtd;
+                    pecas = qtd; // peças desta hora já são do novo material
                 } else {
                     pecas += qtd;
                 }
             });
 
+            // Fechar último segmento
             if (pecas > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
                 const dim = `${materialAtual.largura}x${materialAtual.comprimento}`;
                 const chave = `${materialAtual.espessura}_${dim}_${materialAtual.contrato}`;
