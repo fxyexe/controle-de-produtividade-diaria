@@ -399,7 +399,6 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300">8 PONTOS LARGURA (2)</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">RESPONSÁVEL</th>
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">MATERIAL</th>
                         </tr>
                         <tr className="bg-slate-700/60 text-[10px]">
                             <th className="border border-slate-600"></th>
