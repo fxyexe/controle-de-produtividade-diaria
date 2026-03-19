@@ -65,6 +65,7 @@ import Produtividade from './pages/Produtividade';
 import SaidaEstoque from './pages/SaidaEstoque';
 import TelaInicial from './pages/TelaInicial';
 import QualidadeLaminacao from './pages/QualidadeLaminacao';
+import QualidadeAcabamento from './pages/QualidadeAcabamento';
 import __Layout from './Layout.jsx';
 
 
