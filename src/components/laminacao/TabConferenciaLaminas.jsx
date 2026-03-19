@@ -115,10 +115,7 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                                     <td className="border border-slate-700 text-center font-bold text-purple-300 px-2">{statsEsp.freq}</td>
                                     <td className="border border-slate-700 text-center font-bold text-cyan-300 px-2">{statsEsp.min}</td>
                                     <td className="border border-slate-700 text-center font-bold text-orange-300 px-2">{statsEsp.max}</td>
-                                    {/* LARGURA FREQ/MÍN/MÁX — dos 16 pontos larg1+larg2 do Controle Principal */}
-                                    <td className="border border-slate-700 text-center font-bold text-yellow-300 px-2 bg-yellow-900/10">{statsLarg.freq}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-yellow-200 px-2 bg-yellow-900/10">{statsLarg.min}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-yellow-200 px-2 bg-yellow-900/10">{statsLarg.max}</td>
+
                                 </tr>
                             );
                         })}
