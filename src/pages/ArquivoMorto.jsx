@@ -184,11 +184,8 @@ export default function ArquivoMorto() {
     };
 
     const calcularTotalM3Folha = (folha) => {
-        if (folha.totalM3Mesclado?.total) return folha.totalM3Mesclado.total;
-        
         if (!folha.producao || !folha.equipes) return 0;
         
-        // Usar equipes corretas de acordo com o turno da folha
         const EQUIPES_DIA_CALC = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')).filter(eq => eq !== '13');
         const EQUIPES_NOITE_CALC = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '0')).filter(eq => !['23', '24'].includes(eq));
         const equipesCalc = folha.turno === 'noite' ? EQUIPES_NOITE_CALC : EQUIPES_DIA_CALC;
@@ -196,15 +193,27 @@ export default function ArquivoMorto() {
         let totalM3 = 0;
         equipesCalc.forEach(eqNum => {
             const config = folha.equipes?.find(e => e.numero === eqNum) || {};
-            const totalPecas = folha.producao.reduce((acc, row) => {
-                const val = row[`equipe${eqNum}`];
-                return acc + (val && !isNaN(val) ? val : 0);
-            }, 0);
-            
-            if (config.espessura_mm && config.largura_mm && config.comprimento_mm && totalPecas) {
-                const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
-                totalM3 += m3;
+            // Calcular por segmentos respeitando mudanças de material
+            let matAtual = config;
+            let pecasSeg = 0;
+            let m3Equipe = 0;
+            folha.producao.forEach(row => {
+                const qtd = row[`equipe${eqNum}`] || 0;
+                if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                    if (pecasSeg > 0 && matAtual?.espessura_mm && matAtual?.largura_mm && matAtual?.comprimento_mm) {
+                        m3Equipe += pecasSeg * (matAtual.espessura_mm / 1000) * (matAtual.largura_mm / 1000) * (matAtual.comprimento_mm / 1000);
+                    }
+                    const mudanca = row.mudancasEquipes[eqNum];
+                    matAtual = { espessura_mm: mudanca.espessura, largura_mm: parseInt(mudanca.dimensao?.split('x')[1]) || 0, comprimento_mm: parseInt(mudanca.dimensao?.split('x')[2]) || 0 };
+                    pecasSeg = qtd;
+                } else {
+                    pecasSeg += qtd;
+                }
+            });
+            if (pecasSeg > 0 && matAtual?.espessura_mm && matAtual?.largura_mm && matAtual?.comprimento_mm) {
+                m3Equipe += pecasSeg * (matAtual.espessura_mm / 1000) * (matAtual.largura_mm / 1000) * (matAtual.comprimento_mm / 1000);
             }
+            totalM3 += m3Equipe;
         });
         
         return totalM3;
