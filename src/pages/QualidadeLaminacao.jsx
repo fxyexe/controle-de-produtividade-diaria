@@ -325,8 +325,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
     return (
         <div className="p-3">
             {/* Cabeçalho da folha */}
-            <div className="bg-slate-800 rounded-xl p-3 mb-4 grid grid-cols-2 gap-3">
-                <div>
+            <div className="bg-slate-800 rounded-xl p-3 mb-4 flex flex-wrap gap-3 items-end">
+                <div className="min-w-[160px]">
                     <label className="text-xs text-slate-400 block mb-1">Nome do Inspetor</label>
                     <input
                         className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-green-500"
@@ -336,16 +336,43 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         placeholder="Nome..."
                     />
                 </div>
-                <div>
-                    <label className="text-xs text-slate-400 block mb-1">Cliente</label>
-                    <input
-                        className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-green-500"
-                        value={folha.cliente || ''}
-                        onChange={e => onUpdateFolha({ cliente: e.target.value })}
-                        disabled={bloqueado}
-                        placeholder="Cliente..."
-                    />
-                </div>
+                {[0, 1, 2].map(i => {
+                    const mc = (folha.materiais_clientes || [])[i] || { material: '', cliente: '' };
+                    return (
+                        <div key={i} className="flex items-end gap-2 bg-slate-700/50 rounded-lg px-3 py-2 border border-slate-600">
+                            <div>
+                                <label className="text-xs text-slate-400 block mb-1">Material {i + 1}</label>
+                                <input
+                                    className="w-28 bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-white focus:outline-none focus:border-green-500"
+                                    value={mc.material}
+                                    onChange={e => {
+                                        const arr = [...(folha.materiais_clientes || [{},{},{}])];
+                                        while (arr.length <= i) arr.push({});
+                                        arr[i] = { ...arr[i], material: e.target.value };
+                                        onUpdateFolha({ materiais_clientes: arr });
+                                    }}
+                                    disabled={bloqueado}
+                                    placeholder="Material..."
+                                />
+                            </div>
+                            <div>
+                                <label className="text-xs text-slate-400 block mb-1">Cliente {i + 1}</label>
+                                <input
+                                    className="w-28 bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-white focus:outline-none focus:border-green-500"
+                                    value={mc.cliente}
+                                    onChange={e => {
+                                        const arr = [...(folha.materiais_clientes || [{},{},{}])];
+                                        while (arr.length <= i) arr.push({});
+                                        arr[i] = { ...arr[i], cliente: e.target.value };
+                                        onUpdateFolha({ materiais_clientes: arr });
+                                    }}
+                                    disabled={bloqueado}
+                                    placeholder="Cliente..."
+                                />
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
             {/* Tabela de registros por hora */}
