@@ -432,7 +432,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
 
 function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
     const campos = [
-        'esp_freq', 'esp_minima', 'esp_maxima',
+        'larg_freq', 'larg_minima', 'larg_maxima',
         'comp',
         'esquadro', 'temp_minima', 'temp_maxima',
         'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
