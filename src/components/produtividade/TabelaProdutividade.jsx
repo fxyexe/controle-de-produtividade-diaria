@@ -382,11 +382,22 @@ export default function TabelaProdutividade({
         equipesComMudanca.forEach(eq => {
             const config = getEquipeConfig(eq);
             if (config.dimensao) {
+                // Descobrir material ANTERIOR (o que estava sendo usado antes dessa hora)
+                let materialAnterior = null;
+                for (let i = horaIdx - 1; i >= 0; i--) {
+                    if (newProducao[i].mudancasEquipes && newProducao[i].mudancasEquipes[eq]) {
+                        const m = newProducao[i].mudancasEquipes[eq];
+                        materialAnterior = { espessura: m.espessura, dimensao: m.dimensao, qualidade: m.qualidade, contrato: m.contrato };
+                        break;
+                    }
+                }
                 mudancas[eq] = {
                     espessura: config.espessura_mm,
                     dimensao: config.dimensao,
                     qualidade: config.qualidade || '',
-                    contrato: config.contrato || ''
+                    contrato: config.contrato || '',
+                    // Salvar o material anterior para cálculo correto depois
+                    materialAnterior: materialAnterior
                 };
             }
         });
