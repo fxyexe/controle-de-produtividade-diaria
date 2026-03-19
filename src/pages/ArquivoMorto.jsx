@@ -151,7 +151,9 @@ export default function ArquivoMorto() {
         });
 
         const itens = Object.values(itensAgrupados);
-        const total_m3 = itens.reduce((acc, i) => acc + i.m3, 0);
+        // Usar totalM3Mesclado.total como fonte de verdade se disponível (calculado pela tabela)
+        const total_m3_calculado = itens.reduce((acc, i) => acc + i.m3, 0);
+        const total_m3 = folhaSelecionada.totalM3Mesclado?.total || total_m3_calculado;
         return { ...folhaColagemBase, itens, total_m3 };
     }, [folhaColagemBase, folhaSelecionada]);
 
