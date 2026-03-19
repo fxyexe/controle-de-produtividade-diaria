@@ -369,13 +369,29 @@ export default function AAAHome() {
             const folhaEquipes = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
             folhaEquipes.forEach(eqNum => {
                 const config = folha.equipes?.find(e => e.numero === eqNum) || {};
-                const totalPecas = folha.producao.reduce((acc, row) => {
-                    const val = row[`equipe${eqNum}`];
-                    return acc + (val && !isNaN(val) ? val : 0);
-                }, 0);
-                
-                if (config.espessura_mm && config.largura_mm && config.comprimento_mm && totalPecas) {
-                    const m3 = totalPecas * (config.espessura_mm / 1000) * (config.largura_mm / 1000) * (config.comprimento_mm / 1000);
+
+                // Calcular M³ considerando mudanças de material (segmentos)
+                let m3 = 0;
+                let matAtual = config;
+                let pecasSeg = 0;
+                (folha.producao || []).forEach(row => {
+                    const qtd = row[`equipe${eqNum}`] || 0;
+                    if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                        if (pecasSeg > 0 && matAtual?.espessura_mm && matAtual?.largura_mm && matAtual?.comprimento_mm) {
+                            m3 += pecasSeg * (matAtual.espessura_mm / 1000) * (matAtual.largura_mm / 1000) * (matAtual.comprimento_mm / 1000);
+                        }
+                        const mudanca = row.mudancasEquipes[eqNum];
+                        matAtual = { espessura_mm: mudanca.espessura, largura_mm: parseInt(mudanca.dimensao?.split('x')[1]) || 0, comprimento_mm: parseInt(mudanca.dimensao?.split('x')[2]) || 0 };
+                        pecasSeg = qtd;
+                    } else {
+                        pecasSeg += qtd;
+                    }
+                });
+                if (pecasSeg > 0 && matAtual?.espessura_mm && matAtual?.largura_mm && matAtual?.comprimento_mm) {
+                    m3 += pecasSeg * (matAtual.espessura_mm / 1000) * (matAtual.largura_mm / 1000) * (matAtual.comprimento_mm / 1000);
+                }
+
+                if (m3 > 0) {
                     m3PorEquipe[eqNum] += m3;
                     
                     // Calcular Capa e RT para esta folha
