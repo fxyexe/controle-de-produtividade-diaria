@@ -474,15 +474,6 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                     className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700 min-w-[80px]"
                 />
             </td>
-            <td className="border border-slate-700 p-0">
-                <input
-                    type="text"
-                    value={reg.material || ''}
-                    onChange={e => onUpdate(idx, 'material', e.target.value)}
-                    disabled={bloqueado}
-                    className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700 min-w-[80px]"
-                />
-            </td>
         </tr>
     );
 }
