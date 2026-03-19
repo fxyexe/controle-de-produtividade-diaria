@@ -78,7 +78,7 @@ export default function ArquivoMorto() {
     });
 
     // Recalcular itens de colagem a partir dos dados de produção (corrige valores salvos incorretamente)
-    const folhaColagem = React.useMemo(() => {
+    const folhaColagem = useMemo(() => {
         if (!folhaColagemBase || !folhaSelecionada?.producao || !folhaSelecionada?.equipes) return folhaColagemBase;
         
         const turnoAtual = folhaSelecionada.turno || 'dia';
