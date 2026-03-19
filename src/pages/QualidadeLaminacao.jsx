@@ -279,11 +279,6 @@ export default function QualidadeLaminacao() {
                 </div>
             </div>
 
-            {/* Dashboard Modal */}
-            {showDashboard && folhaAtual && (
-                <DashboardQualidade folha={folhaAtual} onClose={() => setShowDashboard(false)} />
-            )}
-
             {/* Conteúdo */}
             {!folhaAtual && aba !== 'arquivo' ? (
                 <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
