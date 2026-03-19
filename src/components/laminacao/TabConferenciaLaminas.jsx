@@ -66,7 +66,6 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                             <th rowSpan={2} className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[90px]">CONTRATO</th>
                             <th colSpan={20} className="px-2 py-1 text-center bg-blue-900/40 border border-slate-600 text-blue-200">ESPESSURA — 20 LÂMINAS</th>
                             <th colSpan={3} className="px-2 py-1 text-center bg-purple-900/40 border border-slate-600 text-purple-200">ESPESSURA</th>
-                            <th colSpan={3} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200">LARGURA</th>
                         </tr>
                         <tr className="bg-slate-700/60 text-[10px]">
                             {LAMINAS.map((_, i) => (
