@@ -137,9 +137,6 @@ export default function ArquivoMorto() {
         return { ...folhaColagemBase, itens, total_m3 };
     }, [folhaColagemBase, folhaSelecionada]);
 
-    // eslint-disable-next-line no-unused-vars
-    void useMemo;
-
     const reabrirMutation = useMutation({
         mutationFn: async (id) => {
             await base44.entities.FolhaProdutividade.update(id, { status: 'em_andamento' });
