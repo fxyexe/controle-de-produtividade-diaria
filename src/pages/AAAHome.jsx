@@ -84,12 +84,7 @@ export default function AAAHome() {
     const { data: folhasHoje = [], isLoading } = useQuery({
         queryKey: ['folhas-hoje', hoje],
         queryFn: async () => {
-            // Buscar folhas do dia atual em andamento
-            const folhasHojeResult = await base44.entities.FolhaProdutividade.filter({ data: hoje, status: 'em_andamento' }, 'numero_folha');
-            // Buscar também folhas de outros dias que foram reabertas (em_andamento mas não são de hoje)
-            const todasEmAndamento = await base44.entities.FolhaProdutividade.filter({ status: 'em_andamento' }, '-data', 20);
-            const folhasOutrosDias = todasEmAndamento.filter(f => f.data !== hoje);
-            return [...folhasHojeResult, ...folhasOutrosDias];
+            return await base44.entities.FolhaProdutividade.filter({ data: hoje, status: 'em_andamento' }, 'numero_folha');
         }
     });
 
