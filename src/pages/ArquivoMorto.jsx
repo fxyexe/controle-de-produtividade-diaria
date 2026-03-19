@@ -151,9 +151,21 @@ export default function ArquivoMorto() {
         });
 
         const itens = Object.values(itensAgrupados);
-        // Usar totalM3Mesclado.total como fonte de verdade se disponível (calculado pela tabela)
         const total_m3_calculado = itens.reduce((acc, i) => acc + i.m3, 0);
-        const total_m3 = folhaSelecionada.totalM3Mesclado?.total || total_m3_calculado;
+        const total_m3_referencia = folhaSelecionada.totalM3Mesclado?.total;
+
+        // Se há um total de referência (calculado pela tabela), escalar os itens proporcionalmente
+        // para que a soma dos itens feche exatamente com o total correto
+        if (total_m3_referencia && total_m3_calculado > 0 && Math.abs(total_m3_calculado - total_m3_referencia) > 0.001) {
+            const fator = total_m3_referencia / total_m3_calculado;
+            const itensEscalados = itens.map(item => ({
+                ...item,
+                m3: item.m3 * fator
+            }));
+            return { ...folhaColagemBase, itens: itensEscalados, total_m3: total_m3_referencia };
+        }
+
+        const total_m3 = total_m3_referencia || total_m3_calculado;
         return { ...folhaColagemBase, itens, total_m3 };
     }, [folhaColagemBase, folhaSelecionada]);
 
