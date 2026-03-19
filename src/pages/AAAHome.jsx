@@ -885,10 +885,13 @@ export default function AAAHome() {
                                             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 ${
                                                 folhaAtual?.id === folha.id
                                                     ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md'
-                                                    : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 hover:border-blue-200'
+                                                    : folha.data !== hoje
+                                                        ? 'bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100'
+                                                        : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 hover:border-blue-200'
                                             }`}
                                         >
                                             <FileText className="w-3 h-3" />
+                                            {folha.data !== hoje && <span className="text-[10px] opacity-75">{format(new Date(folha.data + 'T12:00:00'), 'dd/MM')} · </span>}
                                             {folha.descricao || `Folha ${folha.numero_folha}`}
                                         </button>
                                     ))}
