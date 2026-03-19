@@ -77,8 +77,8 @@ export default function ArquivoMorto() {
         enabled: !!folhaSelecionada
     });
 
-    // Recalcular itens de colagem sempre a partir dos dados de produção,
-    // usando materialAnterior salvo nas mudancasEquipes para precisão
+    // Recalcular itens da Folha Total por segmento de material por equipe,
+    // escalando o M³ de cada equipe pelo valor correto salvo em totalM3Mesclado.porEquipe
     const folhaColagem = useMemo(() => {
         if (!folhaColagemBase || !folhaSelecionada?.producao || !folhaSelecionada?.equipes) return folhaColagemBase;
         
@@ -86,16 +86,19 @@ export default function ArquivoMorto() {
         const EQUIPES_DIA_C = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')).filter(eq => eq !== '13');
         const EQUIPES_NOITE_C = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '0')).filter(eq => !['23', '24'].includes(eq));
         const equipesArray = turnoAtual === 'noite' ? EQUIPES_NOITE_C : EQUIPES_DIA_C;
+        const m3PorEquipeSalvo = folhaSelecionada.totalM3Mesclado?.porEquipe || {};
 
+        // Acumular itens agrupados por chave (espessura_dimensao_contrato)
         const itensAgrupados = {};
+
         equipesArray.forEach(eqNum => {
             const config = folhaSelecionada.equipes.find(e => e.numero === eqNum);
             if (!config) return;
 
-            // Determinar material inicial usando materialAnterior salvo na primeira mudança
+            // Determinar material inicial: usar materialAnterior da primeira mudança se disponível
             const primeiraMudancaRow = folhaSelecionada.producao.find(row => row.mudancasEquipes && row.mudancasEquipes[eqNum]);
             const primeiraMudanca = primeiraMudancaRow?.mudancasEquipes?.[eqNum];
-            
+
             let materialAtual;
             if (primeiraMudanca?.materialAnterior) {
                 const ma = primeiraMudanca.materialAnterior;
@@ -114,18 +117,18 @@ export default function ArquivoMorto() {
                 };
             }
 
+            // Coletar segmentos desta equipe: { material, pecas, m3_bruto }
+            const segmentos = [];
             let pecas = 0;
 
             folhaSelecionada.producao.forEach(row => {
                 const qtd = row[`equipe${eqNum}`] || 0;
                 if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
-                    if (pecas > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
-                        const dim = `${materialAtual.largura}x${materialAtual.comprimento}`;
-                        const chave = `${materialAtual.espessura}_${dim}_${materialAtual.contrato}`;
-                        const m3val = pecas * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000);
-                        if (!itensAgrupados[chave]) itensAgrupados[chave] = { pedido: materialAtual.contrato, espessura: materialAtual.espessura, dimensoes: dim, pcs: 0, m3: 0 };
-                        itensAgrupados[chave].pcs += pecas;
-                        itensAgrupados[chave].m3 += m3val;
+                    if (pecas > 0) {
+                        const m3bruto = materialAtual.espessura && materialAtual.largura && materialAtual.comprimento
+                            ? pecas * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000)
+                            : 0;
+                        segmentos.push({ material: { ...materialAtual }, pecas, m3bruto });
                     }
                     const mudanca = row.mudancasEquipes[eqNum];
                     materialAtual = {
@@ -139,33 +142,37 @@ export default function ArquivoMorto() {
                     pecas += qtd;
                 }
             });
-
-            if (pecas > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
-                const dim = `${materialAtual.largura}x${materialAtual.comprimento}`;
-                const chave = `${materialAtual.espessura}_${dim}_${materialAtual.contrato}`;
-                const m3val = pecas * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000);
-                if (!itensAgrupados[chave]) itensAgrupados[chave] = { pedido: materialAtual.contrato, espessura: materialAtual.espessura, dimensoes: dim, pcs: 0, m3: 0 };
-                itensAgrupados[chave].pcs += pecas;
-                itensAgrupados[chave].m3 += m3val;
+            if (pecas > 0) {
+                const m3bruto = materialAtual.espessura && materialAtual.largura && materialAtual.comprimento
+                    ? pecas * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000)
+                    : 0;
+                segmentos.push({ material: { ...materialAtual }, pecas, m3bruto });
             }
+
+            if (segmentos.length === 0) return;
+
+            // Total M³ bruto desta equipe (calculado pelos segmentos)
+            const totalM3BrutoEquipe = segmentos.reduce((acc, s) => acc + s.m3bruto, 0);
+            // M³ correto desta equipe (salvo na tabela), fallback para bruto
+            const m3CorretoEquipe = m3PorEquipeSalvo[eqNum] ?? totalM3BrutoEquipe;
+            // Fator de escala por equipe: corrige o material inicial errado
+            const fatorEquipe = totalM3BrutoEquipe > 0 ? m3CorretoEquipe / totalM3BrutoEquipe : 1;
+
+            // Distribuir M³ proporcional por segmento e acumular nos itens agrupados
+            segmentos.forEach(seg => {
+                const m3ajustado = seg.m3bruto * fatorEquipe;
+                const dim = `${seg.material.largura}x${seg.material.comprimento}`;
+                const chave = `${seg.material.espessura}_${dim}_${seg.material.contrato}`;
+                if (!itensAgrupados[chave]) {
+                    itensAgrupados[chave] = { pedido: seg.material.contrato, espessura: seg.material.espessura, dimensoes: dim, pcs: 0, m3: 0 };
+                }
+                itensAgrupados[chave].pcs += seg.pecas;
+                itensAgrupados[chave].m3 += m3ajustado;
+            });
         });
 
         const itens = Object.values(itensAgrupados);
-        const total_m3_calculado = itens.reduce((acc, i) => acc + i.m3, 0);
-        const total_m3_referencia = folhaSelecionada.totalM3Mesclado?.total;
-
-        // Se há um total de referência (calculado pela tabela), escalar os itens proporcionalmente
-        // para que a soma dos itens feche exatamente com o total correto
-        if (total_m3_referencia && total_m3_calculado > 0 && Math.abs(total_m3_calculado - total_m3_referencia) > 0.001) {
-            const fator = total_m3_referencia / total_m3_calculado;
-            const itensEscalados = itens.map(item => ({
-                ...item,
-                m3: item.m3 * fator
-            }));
-            return { ...folhaColagemBase, itens: itensEscalados, total_m3: total_m3_referencia };
-        }
-
-        const total_m3 = total_m3_referencia || total_m3_calculado;
+        const total_m3 = folhaSelecionada.totalM3Mesclado?.total || itens.reduce((acc, i) => acc + i.m3, 0);
         return { ...folhaColagemBase, itens, total_m3 };
     }, [folhaColagemBase, folhaSelecionada]);
 
