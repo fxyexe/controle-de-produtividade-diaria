@@ -88,6 +88,7 @@ export const PAGES = {
     "SaidaEstoque": SaidaEstoque,
     "TelaInicial": TelaInicial,
     "QualidadeLaminacao": QualidadeLaminacao,
+    "QualidadeAcabamento": QualidadeAcabamento,
 }
 
 export const pagesConfig = {

@@ -531,6 +531,10 @@ export default function Acabamento() {
                     className="px-4 py-1.5 bg-blue-700 text-white text-xs font-bold rounded hover:bg-blue-600">
                     📋 Rel. p/ Cliente
                 </button>
+                <button type="button" onClick={() => navigate(createPageUrl('QualidadeAcabamento'))}
+                    className="px-4 py-1.5 bg-purple-600 text-white text-xs font-bold rounded hover:bg-purple-700">
+                    🔍 Qualidade
+                </button>
             </div>
 
             {/* Tabela */}
