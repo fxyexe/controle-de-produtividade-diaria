@@ -76,9 +76,6 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                             <th className="px-2 py-1 text-center bg-purple-900/20 border border-slate-600 text-purple-200 min-w-[52px]">FREQ</th>
                             <th className="px-2 py-1 text-center bg-purple-900/20 border border-slate-600 text-purple-200 min-w-[52px]">MÍN</th>
                             <th className="px-2 py-1 text-center bg-purple-900/20 border border-slate-600 text-purple-200 min-w-[52px]">MÁX</th>
-                            <th className="px-2 py-1 text-center bg-yellow-900/20 border border-slate-600 text-yellow-200 min-w-[52px]">FREQ</th>
-                            <th className="px-2 py-1 text-center bg-yellow-900/20 border border-slate-600 text-yellow-200 min-w-[52px]">MÍN</th>
-                            <th className="px-2 py-1 text-center bg-yellow-900/20 border border-slate-600 text-yellow-200 min-w-[52px]">MÁX</th>
                         </tr>
                     </thead>
                     <tbody>
