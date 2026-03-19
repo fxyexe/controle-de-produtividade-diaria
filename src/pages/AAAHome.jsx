@@ -664,8 +664,20 @@ export default function AAAHome() {
 
                 equipesArray.forEach(eqNum => {
                     const config = equipes.find(e => e.numero === eqNum);
+                    if (!config) return;
                     let totalM3Eq = 0;
-                    let matAtual = config;
+
+                    // Usar mesmo materialInicial da geração de colagem
+                    const primeiraMudancaRowM3 = producao.find(row => row.mudancasEquipes && row.mudancasEquipes[eqNum]);
+                    const primeiraMudancaM3 = primeiraMudancaRowM3?.mudancasEquipes?.[eqNum];
+                    let matAtual;
+                    if (primeiraMudancaM3?.materialAnterior) {
+                        const ma = primeiraMudancaM3.materialAnterior;
+                        matAtual = { espessura_mm: ma.espessura, largura_mm: parseInt(ma.dimensao?.split('x')[1]) || 0, comprimento_mm: parseInt(ma.dimensao?.split('x')[2]) || 0 };
+                    } else {
+                        matAtual = { espessura_mm: config.espessura_mm, largura_mm: config.largura_mm, comprimento_mm: config.comprimento_mm };
+                    }
+
                     let pecasSeg = 0;
 
                     producao.forEach(row => {
