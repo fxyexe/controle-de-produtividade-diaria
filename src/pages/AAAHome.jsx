@@ -547,18 +547,40 @@ export default function AAAHome() {
             const itensAgrupados = {};
             equipesArray.forEach(eqNum => {
                 const config = equipes.find(e => e.numero === eqNum);
-                let materialAtual = {
-                    espessura: config?.espessura_mm,
-                    largura: config?.largura_mm,
-                    comprimento: config?.comprimento_mm,
-                    contrato: config?.contrato || contrato || 'S/N'
-                };
+                if (!config) return;
+
+                // Determinar material inicial: se há mudanças para esta equipe,
+                // a primeira mudança contém o materialAnterior (salvo quando operador marcou a mudança)
+                const primeiraMudancaRow = producao.find(row => row.mudancasEquipes && row.mudancasEquipes[eqNum]);
+                const primeiraMudanca = primeiraMudancaRow?.mudancasEquipes?.[eqNum];
+                
+                let materialInicial;
+                if (primeiraMudanca?.materialAnterior) {
+                    // Usar o material anterior salvo na mudança — este é o material REAL antes da troca
+                    const ma = primeiraMudanca.materialAnterior;
+                    materialInicial = {
+                        espessura: ma.espessura,
+                        largura: parseInt(ma.dimensao?.split('x')[1]) || 0,
+                        comprimento: parseInt(ma.dimensao?.split('x')[2]) || 0,
+                        contrato: ma.contrato || 'S/N'
+                    };
+                } else {
+                    // Sem materialAnterior salvo: usar config (material atual da equipe)
+                    materialInicial = {
+                        espessura: config.espessura_mm,
+                        largura: config.largura_mm,
+                        comprimento: config.comprimento_mm,
+                        contrato: config.contrato || contrato || 'S/N'
+                    };
+                }
+
+                let materialAtual = materialInicial;
                 let pecas = 0;
 
                 producao.forEach(row => {
                     const qtd = row[`equipe${eqNum}`] || 0;
                     if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
-                        // Salvar segmento anterior
+                        // Fechar segmento anterior
                         if (pecas > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
                             const dim = `${materialAtual.largura}x${materialAtual.comprimento}`;
                             const chave = `${materialAtual.espessura}_${dim}_${materialAtual.contrato}`;
@@ -580,7 +602,7 @@ export default function AAAHome() {
                     }
                 });
 
-                // Salvar último segmento
+                // Fechar último segmento
                 if (pecas > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
                     const dim = `${materialAtual.largura}x${materialAtual.comprimento}`;
                     const chave = `${materialAtual.espessura}_${dim}_${materialAtual.contrato}`;
