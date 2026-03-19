@@ -64,20 +64,78 @@ export default function ArquivoMorto() {
         await refetch();
     };
 
-    const { data: folhaColagem = null } = useQuery({
+    const { data: folhaColagemBase = null } = useQuery({
         queryKey: ['folha-colagem', folhaSelecionada?.id],
         queryFn: async () => {
             if (!folhaSelecionada?.id) return null;
-            // Buscar pelo id da folha de produtividade para garantir que é a correta (dia ou noite)
             const resultado = await base44.entities.FolhaColagem.filter({ folha_produtividade_id: folhaSelecionada.id });
             if (resultado.length > 0) return resultado[0];
-            // Fallback: se não tem vínculo direto, buscar pela data+turno
             const porDataTurno = await base44.entities.FolhaColagem.filter({ data: folhaSelecionada.data });
             const correta = porDataTurno.find(f => f.turno === folhaSelecionada.turno);
             return correta || null;
         },
         enabled: !!folhaSelecionada
     });
+
+    // Recalcular itens de colagem a partir dos dados de produção (corrige valores salvos incorretamente)
+    const folhaColagem = React.useMemo(() => {
+        if (!folhaColagemBase || !folhaSelecionada?.producao || !folhaSelecionada?.equipes) return folhaColagemBase;
+        
+        const turnoAtual = folhaSelecionada.turno || 'dia';
+        const EQUIPES_DIA_C = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')).filter(eq => eq !== '13');
+        const EQUIPES_NOITE_C = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '0')).filter(eq => !['23', '24'].includes(eq));
+        const equipesArray = turnoAtual === 'noite' ? EQUIPES_NOITE_C : EQUIPES_DIA_C;
+
+        const itensAgrupados = {};
+        equipesArray.forEach(eqNum => {
+            const config = folhaSelecionada.equipes.find(e => e.numero === eqNum);
+            if (!config) return;
+            let materialAtual = {
+                espessura: config.espessura_mm,
+                largura: config.largura_mm,
+                comprimento: config.comprimento_mm,
+                contrato: config.contrato || 'S/N'
+            };
+            let pecas = 0;
+
+            folhaSelecionada.producao.forEach(row => {
+                const qtd = row[`equipe${eqNum}`] || 0;
+                if (row.mudancasEquipes && row.mudancasEquipes[eqNum]) {
+                    if (pecas > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
+                        const dim = `${materialAtual.largura}x${materialAtual.comprimento}`;
+                        const chave = `${materialAtual.espessura}_${dim}_${materialAtual.contrato}`;
+                        const m3val = pecas * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000);
+                        if (!itensAgrupados[chave]) itensAgrupados[chave] = { pedido: materialAtual.contrato, espessura: materialAtual.espessura, dimensoes: dim, pcs: 0, m3: 0 };
+                        itensAgrupados[chave].pcs += pecas;
+                        itensAgrupados[chave].m3 += m3val;
+                    }
+                    const mudanca = row.mudancasEquipes[eqNum];
+                    materialAtual = {
+                        espessura: mudanca.espessura,
+                        largura: parseInt(mudanca.dimensao?.split('x')[1]) || 0,
+                        comprimento: parseInt(mudanca.dimensao?.split('x')[2]) || 0,
+                        contrato: mudanca.contrato || 'S/N'
+                    };
+                    pecas = qtd;
+                } else {
+                    pecas += qtd;
+                }
+            });
+
+            if (pecas > 0 && materialAtual.espessura && materialAtual.largura && materialAtual.comprimento) {
+                const dim = `${materialAtual.largura}x${materialAtual.comprimento}`;
+                const chave = `${materialAtual.espessura}_${dim}_${materialAtual.contrato}`;
+                const m3val = pecas * (materialAtual.espessura / 1000) * (materialAtual.largura / 1000) * (materialAtual.comprimento / 1000);
+                if (!itensAgrupados[chave]) itensAgrupados[chave] = { pedido: materialAtual.contrato, espessura: materialAtual.espessura, dimensoes: dim, pcs: 0, m3: 0 };
+                itensAgrupados[chave].pcs += pecas;
+                itensAgrupados[chave].m3 += m3val;
+            }
+        });
+
+        const itens = Object.values(itensAgrupados);
+        const total_m3 = itens.reduce((acc, i) => acc + i.m3, 0);
+        return { ...folhaColagemBase, itens, total_m3 };
+    }, [folhaColagemBase, folhaSelecionada]);
 
     const reabrirMutation = useMutation({
         mutationFn: async (id) => {
