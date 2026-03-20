@@ -957,6 +957,8 @@ export default function AAAHome() {
                                     onUpdateProducao={handleUpdateProducao}
                                     onUpdateEquipe={handleUpdateEquipe}
                                     totalM3Fixo={totalM3Mesclado}
+                                    dataFolha={folhaAtual.data}
+                                    folhaAtualId={folhaAtual.id}
                                 />
                             </div>
 
