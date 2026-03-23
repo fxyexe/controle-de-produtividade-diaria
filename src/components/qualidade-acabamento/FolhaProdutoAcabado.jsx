@@ -6,7 +6,6 @@ const SLOTS = [
   '13:30','13:40','14:30','14:40','15:30','15:40','16:30','16:40'
 ];
 const MAQUINAS = ['Lix.1', 'Lix.2', 'CAL'];
-const CERTS = ['CE4-1','CE4-2','CE4-3','CE4-4','CE4-5','CE2+-1','CE2+-2','CE2+-3','UKCA-1','UKCA-2','PS1-22-1','PS1-22-2','FSC-1','FSC-2'];
 
 function initRegistros() {
   const rows = [];
@@ -19,12 +18,37 @@ function initRegistros() {
   return rows;
 }
 
+// Tolerâncias CE2+ em cm (altura dos fardos por espessura)
+const CE2_TOLERANCIAS = [
+  ['9mm',  '83,6', '94,7'],
+  ['12mm', '84,3', '93,9'],
+  ['15mm', '84,9', '93,9'],
+  ['18mm', '85,3', '93,7'],
+  ['20mm', '85,5', '93,6'],
+  ['21mm', '85,5', '93,9'],
+  ['22mm', '85,8', '91,4'],
+  ['24mm', '86,9', '94,7'],
+  ['27mm', '90,9', '91,8'],
+  ['30mm', '84,3', '92,7'],
+];
+
+const PS122 = [
+  ['12mm', '15/32', '11,2', '12,7'],
+  ['15mm', '19/32', '14,3', '15,9'],
+  ['18mm', '23/32', '17,5', '19,0'],
+];
+
+const ALTURA_FARDOS = [
+  ['12mm', '86,0', '87,5'],
+  ['15mm', '86,0', '95,0'],
+  ['18mm', '87,5', '95,0'],
+];
+
 export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false }) {
   const rows = registros.length ? registros : initRegistros();
 
   const update = (idx, field, val) => {
-    const updated = rows.map((r, i) => i === idx ? { ...r, [field]: val } : r);
-    onChange(updated);
+    onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
   };
 
   const inp = (idx, field) => (
@@ -47,54 +71,125 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
   return (
     <div className="overflow-x-auto">
-      {/* Reference tables */}
-      <div className="flex gap-4 mb-4 flex-wrap text-xs">
+      {/* Reference tables — layout conforme documento físico */}
+      <div className="flex gap-6 mb-4 flex-wrap items-start text-xs">
+
+        {/* Esquerda: Tolerâncias CE2+ em cm */}
         <table className="border-collapse">
           <thead>
-            <tr><th colSpan={4} className="border border-slate-400 px-2 py-0.5 bg-slate-100 text-center">ESPESSURAS PS1-22</th></tr>
+            <tr>
+              <th colSpan={3} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px] tracking-wide">
+                ESPESSURAS
+              </th>
+            </tr>
+            <tr className="bg-slate-100">
+              <th className="border border-slate-500 px-2 py-0.5 text-center">ESPESSURAS</th>
+              <th colSpan={2} className="border border-slate-500 px-2 py-0.5 text-center">Tolerâncias (cm) CE2+</th>
+            </tr>
             <tr className="bg-slate-50">
-              <th className="border border-slate-400 px-1 py-0.5">mm</th>
-              <th className="border border-slate-400 px-1 py-0.5">Pol</th>
-              <th className="border border-slate-400 px-1 py-0.5">Mín.</th>
-              <th className="border border-slate-400 px-1 py-0.5">Máx.</th>
+              <th className="border border-slate-500 px-2 py-0.5"></th>
+              <th className="border border-slate-500 px-4 py-0.5 text-center">Mín.</th>
+              <th className="border border-slate-500 px-4 py-0.5 text-center">Máx.</th>
             </tr>
           </thead>
           <tbody>
-            {[['9','','8,3','9,47'],['12','15/32','11,2','12,7'],['15','19/32','14,3','15,9'],['18','23/32','17,5','19'],['20','','',''],['21','','',''],['22','','',''],['24','','',''],['27','','',''],['30','','','']].map((r,i)=>(
-              <tr key={i}>{r.map((v,j)=><td key={j} className="border border-slate-400 px-1 py-0.5 text-center">{v}</td>)}</tr>
+            {CE2_TOLERANCIAS.map(([esp, min, max]) => (
+              <tr key={esp}>
+                <td className="border border-slate-500 px-2 py-0.5 text-center font-medium">{esp}</td>
+                <td className="border border-slate-500 px-4 py-0.5 text-center">{min}</td>
+                <td className="border border-slate-500 px-4 py-0.5 text-center">{max}</td>
+              </tr>
             ))}
           </tbody>
         </table>
-        <table className="border-collapse">
-          <thead>
-            <tr><th colSpan={3} className="border border-slate-400 px-2 py-0.5 bg-slate-100 text-center">Tolerâncias CE2+</th></tr>
-            <tr className="bg-slate-50">
-              <th className="border border-slate-400 px-1 py-0.5">mm</th>
-              <th className="border border-slate-400 px-1 py-0.5">Mín.</th>
-              <th className="border border-slate-400 px-1 py-0.5">Máx.</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[['9','8,33','9,47'],['12','11,24','12,56'],['15','14,15','15,65'],['18','17,06','18,74'],['20','19','20,8'],['21','19,91','21,83'],['22','20,94','22,60'],['24','22,88','24,92'],['27','25,25','27,61'],['30','29,1','30,9']].map((r,i)=>(
-              <tr key={i}>{r.map((v,j)=><td key={j} className="border border-slate-400 px-1 py-0.5 text-center">{v}</td>)}</tr>
-            ))}
-          </tbody>
-        </table>
-        <table className="border-collapse">
-          <thead>
-            <tr><th colSpan={3} className="border border-slate-400 px-2 py-0.5 bg-slate-100 text-center">Altura dos Fardos</th></tr>
-            <tr className="bg-slate-50">
-              <th className="border border-slate-400 px-1 py-0.5">mm</th>
-              <th className="border border-slate-400 px-1 py-0.5">Mín.</th>
-              <th className="border border-slate-400 px-1 py-0.5">Máx.</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[['12mm','86,0','87,5'],['15mm','86,0','95,0'],['18mm','17,5','19']].map((r,i)=>(
-              <tr key={i}>{r.map((v,j)=><td key={j} className="border border-slate-400 px-1 py-0.5 text-center">{v}</td>)}</tr>
-            ))}
-          </tbody>
-        </table>
+
+        {/* Direita: PS1-22 + Altura dos Fardos */}
+        <div className="flex flex-col gap-4">
+          <table className="border-collapse">
+            <thead>
+              <tr>
+                <th colSpan={4} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px] tracking-wide">
+                  ESPESSURAS Ps1-22
+                </th>
+              </tr>
+              <tr className="bg-slate-50">
+                <th className="border border-slate-500 px-2 py-0.5 text-center">mm</th>
+                <th className="border border-slate-500 px-2 py-0.5 text-center">Pol.</th>
+                <th className="border border-slate-500 px-2 py-0.5 text-center">Mín.</th>
+                <th className="border border-slate-500 px-2 py-0.5 text-center">Máx.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PS122.map(([mm, pol, min, max]) => (
+                <tr key={mm}>
+                  <td className="border border-slate-500 px-2 py-0.5 text-center font-medium">{mm}</td>
+                  <td className="border border-slate-500 px-2 py-0.5 text-center">{pol}</td>
+                  <td className="border border-slate-500 px-2 py-0.5 text-center">{min}</td>
+                  <td className="border border-slate-500 px-2 py-0.5 text-center">{max}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <table className="border-collapse">
+            <thead>
+              <tr>
+                <th colSpan={3} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px] tracking-wide">
+                  ALTURA DOS FARDOS
+                </th>
+              </tr>
+              <tr className="bg-slate-50">
+                <th className="border border-slate-500 px-2 py-0.5 text-center"></th>
+                <th className="border border-slate-500 px-4 py-0.5 text-center">Mín.</th>
+                <th className="border border-slate-500 px-4 py-0.5 text-center">Máx.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ALTURA_FARDOS.map(([mm, min, max]) => (
+                <tr key={mm}>
+                  <td className="border border-slate-500 px-2 py-0.5 text-center font-medium">{mm}</td>
+                  <td className="border border-slate-500 px-4 py-0.5 text-center">{min}</td>
+                  <td className="border border-slate-500 px-4 py-0.5 text-center">{max}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {/* Exemplos carimbos */}
+          <div className="border border-slate-400 rounded p-2 bg-slate-50 text-[10px] text-slate-600">
+            <div className="font-semibold text-slate-700 mb-1">Exemplos carimbos CE2+ / FSC / UKCA / PS1-22</div>
+            <div className="flex gap-3 flex-wrap">
+              <div className="border border-slate-300 rounded px-2 py-1 bg-white text-center leading-tight">
+                <div className="font-bold text-slate-800">CE</div>
+                <div className="text-[9px]">BRASNILE INDUSTRIAL LTDA.</div>
+                <div className="text-[9px]">ROD. SC-303 - KM-05</div>
+                <div className="text-[9px]">BARRA GRANDE - SC - BRAZIL</div>
+                <div className="text-[9px]">EN 13986:2004 +A1:2015</div>
+                <div className="text-[9px]">DOP-BR-2019-01-CE2+</div>
+                <div className="font-bold">19</div>
+                <div className="text-[9px]">EN 636-2 S</div>
+                <div className="text-[9px]">Bond Class 3 · Structural · 18mm</div>
+              </div>
+              <div className="border border-slate-300 rounded px-2 py-1 bg-white text-center leading-tight">
+                <div className="font-bold text-slate-800">IBCI</div>
+                <div className="text-[9px]">AUDITED BY</div>
+                <div className="text-[9px]">RATED SHEATHING · C-D</div>
+                <div className="text-[9px]">32/16 · PS1-22</div>
+                <div className="text-[9px]">SIZED FOR SPACING</div>
+                <div className="text-[9px]">EXPOSURE 1 · THICKNESS 0.453 IN.</div>
+                <div className="text-[9px]">19/32 CATEGORY · BRASNILE</div>
+                <div className="text-[9px]">MILL IBCI-008</div>
+              </div>
+              <div className="border border-slate-300 rounded px-2 py-1 bg-white text-center leading-tight">
+                <div className="font-bold text-slate-800">FSC</div>
+                <div className="text-[9px]">Wood from well-</div>
+                <div className="text-[9px]">managed forests</div>
+                <div className="text-[9px]">100%</div>
+                <div className="text-[9px] font-semibold">FSC® C148654</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Main table */}
