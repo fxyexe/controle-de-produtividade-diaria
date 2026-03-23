@@ -1,0 +1,309 @@
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft } from 'lucide-react';
+import { toast } from 'sonner';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import VerificarAcesso from '@/components/VerificarAcesso';
+
+import FolhaEsquadrejadeira from '@/components/qualidade-acabamento/FolhaEsquadrejadeira';
+import FolhaLixadeira from '@/components/qualidade-acabamento/FolhaLixadeira';
+import FolhaProdutoAcabado from '@/components/qualidade-acabamento/FolhaProdutoAcabado';
+import FolhaFormao from '@/components/qualidade-acabamento/FolhaFormao';
+import FolhaPrensas from '@/components/qualidade-acabamento/FolhaPrensas';
+
+const TIPOS = [
+  { key: 'esquadrejadeira', label: 'Esquadrejadeira', codigo: 'RQ-10', rev: 'Revisão: 05' },
+  { key: 'lixadeira', label: 'Lixadeira', codigo: 'RQ-11', rev: 'Revisão: 08' },
+  { key: 'produto_acabado', label: 'Produto Acabado', codigo: 'RQ-12', rev: 'Revisão: 12' },
+  { key: 'formao', label: 'Formão', codigo: 'RQ-09', rev: 'Revisão: 03' },
+  { key: 'prensa', label: 'Prensa', codigo: 'RQ-08', rev: 'Revisão: 06' },
+];
+
+const CAMPO_REGISTROS = {
+  esquadrejadeira: 'registros_esquadrejadeira',
+  lixadeira: 'registros_lixadeira',
+  produto_acabado: 'registros_produto_acabado',
+  formao: 'registros_formao',
+  prensa: 'registros_prensa',
+};
+
+const hoje = format(new Date(), 'yyyy-MM-dd');
+
+export default function QualidadeAcabamento() {
+  const [tipoAtivo, setTipoAtivo] = useState('esquadrejadeira');
+  const [folhaAtual, setFolhaAtual] = useState(null);
+  const [responsavel, setResponsavel] = useState('');
+  const [obs, setObs] = useState('');
+  const [registros, setRegistros] = useState([]);
+  const [hasChanges, setHasChanges] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: folhas = [], isLoading } = useQuery({
+    queryKey: ['qualidade-acabamento', hoje, tipoAtivo],
+    queryFn: () => base44.entities.FolhaQualidadeAcabamento.filter({ data: hoje, tipo: tipoAtivo }, '-created_date', 20)
+  });
+
+  const carregarFolha = (folha) => {
+    setFolhaAtual(folha);
+    setResponsavel(folha.responsavel || '');
+    setObs(folha.obs || '');
+    setRegistros(folha[CAMPO_REGISTROS[folha.tipo]] || []);
+    setHasChanges(false);
+  };
+
+  const novaFolhaMutation = useMutation({
+    mutationFn: () => base44.entities.FolhaQualidadeAcabamento.create({
+      data: hoje, tipo: tipoAtivo, responsavel: '', obs: '', status: 'em_andamento'
+    }),
+    onSuccess: (nova) => {
+      queryClient.invalidateQueries(['qualidade-acabamento']);
+      carregarFolha(nova);
+      toast.success('Nova folha criada!');
+    }
+  });
+
+  const salvarMutation = useMutation({
+    mutationFn: () => base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
+      responsavel,
+      obs,
+      [CAMPO_REGISTROS[tipoAtivo]]: registros,
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['qualidade-acabamento']);
+      setHasChanges(false);
+      toast.success('Salvo!');
+    }
+  });
+
+  const fecharMutation = useMutation({
+    mutationFn: () => base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
+      responsavel, obs, status: 'finalizada',
+      [CAMPO_REGISTROS[tipoAtivo]]: registros,
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['qualidade-acabamento']);
+      setFolhaAtual(null);
+      toast.success('Folha finalizada!');
+    }
+  });
+
+  const handleChange = (newRegistros) => {
+    setRegistros(newRegistros);
+    setHasChanges(true);
+  };
+
+  const tipoInfo = TIPOS.find(t => t.key === tipoAtivo);
+  const isFinalizada = folhaAtual?.status === 'finalizada';
+
+  // Reset folha when switching tipo
+  const handleTipoChange = (tipo) => {
+    setTipoAtivo(tipo);
+    setFolhaAtual(null);
+    setRegistros([]);
+    setHasChanges(false);
+  };
+
+  const renderForm = () => {
+    const props = { registros, onChange: handleChange, readOnly: isFinalizada };
+    switch (tipoAtivo) {
+      case 'esquadrejadeira': return <FolhaEsquadrejadeira {...props} />;
+      case 'lixadeira': return <FolhaLixadeira {...props} />;
+      case 'produto_acabado': return <FolhaProdutoAcabado {...props} />;
+      case 'formao': return <FolhaFormao {...props} />;
+      case 'prensa': return <FolhaPrensas {...props} />;
+      default: return null;
+    }
+  };
+
+  return (
+    <VerificarAcesso setor="acabamento">
+      <div className="min-h-screen bg-background">
+        {/* Header */}
+        <div className="bg-card/90 backdrop-blur-sm border-b sticky top-0 z-10 print:hidden shadow-sm">
+          <div className="px-4 py-3">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <Link to={createPageUrl('Acabamento')}>
+                  <Button variant="ghost" size="icon" className="h-8 w-8"><ArrowLeft className="w-4 h-4" /></Button>
+                </Link>
+                <div>
+                  <h1 className="text-base font-bold text-foreground">Qualidade do Acabamento</h1>
+                  <p className="text-xs text-muted-foreground">{format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => novaFolhaMutation.mutate()} disabled={novaFolhaMutation.isPending} className="h-8 text-xs bg-blue-600 hover:bg-blue-700">
+                  {novaFolhaMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Plus className="w-3 h-3 mr-1" />}
+                  Nova Folha
+                </Button>
+                {folhaAtual && !isFinalizada && (
+                  <>
+                    <Button onClick={() => salvarMutation.mutate()} disabled={salvarMutation.isPending || !hasChanges}
+                      variant={hasChanges ? 'default' : 'outline'}
+                      className={hasChanges ? 'h-8 text-xs bg-green-600 hover:bg-green-700' : 'h-8 text-xs'}>
+                      {salvarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
+                      {hasChanges ? 'Salvar' : 'Salvo'}
+                    </Button>
+                    <Button onClick={() => { if(confirm('Finalizar esta folha?')) fecharMutation.mutate(); }}
+                      disabled={fecharMutation.isPending} variant="outline"
+                      className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50">
+                      {fecharMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
+                      Finalizar
+                    </Button>
+                  </>
+                )}
+                {folhaAtual && (
+                  <Button onClick={() => window.print()} variant="outline" className="h-8 text-xs">
+                    <Printer className="w-3 h-3 mr-1" /> Imprimir
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* Tabs tipos */}
+            <div className="flex gap-1 mt-3 overflow-x-auto pb-1">
+              {TIPOS.map(t => (
+                <button key={t.key} onClick={() => handleTipoChange(t.key)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+                    tipoAtivo === t.key
+                      ? 'bg-slate-900 text-white shadow-md'
+                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                  }`}>
+                  <span className="font-bold text-[10px] opacity-70">{t.codigo}</span>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Tabs folhas do dia */}
+            {folhas.length > 0 && (
+              <div className="flex gap-1.5 mt-2 overflow-x-auto pb-1">
+                {folhas.map((f, i) => (
+                  <button key={f.id} onClick={() => carregarFolha(f)}
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition-all border ${
+                      folhaAtual?.id === f.id
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : f.status === 'finalizada'
+                          ? 'bg-green-50 text-green-700 border-green-300'
+                          : 'bg-white text-slate-600 border-slate-200 hover:border-blue-200'
+                    }`}>
+                    {f.status === 'finalizada' ? <CheckCircle className="w-3 h-3" /> : <FileText className="w-3 h-3" />}
+                    Folha {i + 1}
+                    {f.responsavel && <span className="opacity-70">· {f.responsavel}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="px-4 py-4">
+          {folhaAtual ? (
+            <div id="qualidade-print">
+              {/* Cabeçalho documento */}
+              <div className="flex items-start justify-between mb-4 border border-slate-300 rounded-lg p-3 bg-white">
+                <div className="flex items-center gap-3">
+                  <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
+                    alt="Brasnile" className="h-12 w-auto object-contain" />
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
+                      Relatório {tipoInfo?.label?.toUpperCase()}
+                    </h2>
+                  </div>
+                </div>
+                <div className="text-right text-xs text-slate-600 border border-slate-300 rounded p-2 bg-slate-50">
+                  <div className="font-bold text-sm">{tipoInfo?.codigo}</div>
+                  <div>{tipoInfo?.rev}</div>
+                  <div>Data: {format(new Date(), 'dd/MM/yyyy')}</div>
+                  <div>Aprovado: Tayrine</div>
+                </div>
+              </div>
+
+              {/* Data e Responsável */}
+              <div className="flex items-center gap-6 mb-4 p-2 border border-slate-200 rounded-lg bg-slate-50/50">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-slate-700">Data:</span>
+                  <span className="text-sm text-slate-800 font-semibold">{format(new Date(folhaAtual.data + 'T12:00'), 'dd/MM/yyyy')}</span>
+                </div>
+                <div className="flex items-center gap-2 flex-1">
+                  <span className="text-sm font-medium text-slate-700">Responsável:</span>
+                  {isFinalizada ? (
+                    <span className="text-sm text-slate-800">{responsavel}</span>
+                  ) : (
+                    <Input value={responsavel} onChange={e => { setResponsavel(e.target.value); setHasChanges(true); }}
+                      className="h-7 text-sm max-w-xs" placeholder="Nome do responsável" />
+                  )}
+                </div>
+                {isFinalizada && (
+                  <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full border border-green-300">
+                    ✓ Finalizada
+                  </span>
+                )}
+              </div>
+
+              {/* Formulário */}
+              <div className="bg-white border border-slate-300 rounded-lg p-3 overflow-hidden">
+                {renderForm()}
+              </div>
+
+              {/* OBS */}
+              <div className="mt-4 border border-slate-300 rounded-lg p-3 bg-white">
+                <div className="text-sm font-semibold text-slate-700 mb-1">OBS:</div>
+                {isFinalizada ? (
+                  <p className="text-sm text-slate-700 whitespace-pre-wrap min-h-[40px]">{obs}</p>
+                ) : (
+                  <textarea value={obs} onChange={e => { setObs(e.target.value); setHasChanges(true); }}
+                    rows={3} className="w-full text-sm border border-slate-200 rounded p-2 resize-none focus:outline-none focus:ring-1 focus:ring-blue-400"
+                    placeholder="Observações..." />
+                )}
+              </div>
+
+              {/* Assinatura */}
+              <div className="mt-6 text-center print:block">
+                <div className="inline-block border-t-2 border-slate-400 pt-1 px-16">
+                  <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="bg-card border border-border rounded-lg p-10 text-center">
+              <div className="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                <FileText className="w-7 h-7 text-blue-600" />
+              </div>
+              <h2 className="text-lg font-bold text-foreground mb-1">
+                {tipoInfo?.codigo} — Relatório {tipoInfo?.label}
+              </h2>
+              <p className="text-sm text-muted-foreground mb-5">
+                {folhas.length === 0
+                  ? 'Nenhuma folha para hoje. Crie uma nova.'
+                  : `${folhas.length} folha(s) hoje. Selecione uma acima ou crie nova.`}
+              </p>
+              <Button onClick={() => novaFolhaMutation.mutate()} disabled={novaFolhaMutation.isPending}
+                className="bg-blue-600 hover:bg-blue-700">
+                {novaFolhaMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}
+                Nova Folha
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <style>{`
+        @media print {
+          @page { size: A4 portrait; margin: 10mm; }
+          .print\\:hidden, header, nav, aside, .sticky { display: none !important; }
+          body { background: white !important; }
+          table { font-size: 8px !important; }
+          th, td { padding: 1px 2px !important; font-size: 8px !important; }
+          input { border: none !important; background: transparent !important; font-size: 8px !important; height: 14px !important; }
+        }
+      `}</style>
+    </VerificarAcesso>
+  );
+}
