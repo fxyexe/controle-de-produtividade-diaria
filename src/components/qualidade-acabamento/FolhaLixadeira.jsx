@@ -110,7 +110,7 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
         <table className="border-collapse text-xs">
           <thead>
             <tr>
-              <th className="border border-slate-400 px-2 py-0.5 bg-slate-100 text-center">Espessura painel (EN 315)</th>
+              <th className="border border-slate-400 px-2 py-0.5 bg-slate-100 text-center">Espessura do painel (EN 315)</th>
               <th colSpan={2} className="border border-slate-400 px-2 py-0.5 bg-slate-100 text-center">Tolerância (mm)</th>
             </tr>
             <tr className="bg-slate-50">
@@ -120,7 +120,7 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
             </tr>
           </thead>
           <tbody>
-            {[['9','8,33','9,47'],['12','11,24','12,56'],['15','14,15','15,65'],['18','17,06','18,74'],['20','19','20,8'],['21','19,91','21,83'],['22','20,94','22,60'],['24','22,88','24,92'],['27','25,25','27,61'],['30','29,1','30,9']].map(r => (
+            {[['9','8,33','9,47'],['12','11,24','12,56'],['15','14,15','15,65'],['18','17,06','18,74'],['20','19','20,8'],['21','19,97','21,83'],['22','20,94','22,86'],['24','22,88','24,92'],['27','25,25','27,81'],['30','28,1','30,9']].map(r => (
               <tr key={r[0]}>
                 <td className="border border-slate-400 px-2 py-0.5 text-center">{r[0]}</td>
                 <td className="border border-slate-400 px-2 py-0.5 text-center">{r[1]}</td>
