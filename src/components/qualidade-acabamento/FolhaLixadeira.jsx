@@ -1,7 +1,6 @@
 import React from 'react';
 import { Input } from "@/components/ui/input";
 
-// Each time slot: Lix.1 row (3 cals) then Lix.2 row (3 cals) + CAL row (3 cals)
 const SLOTS = [
   { hora: '07:30', maquinas: ['Lix.1'] },
   { hora: '07:40', maquinas: ['Lix.2', 'CAL'] },
@@ -25,7 +24,16 @@ function initRegistros() {
   SLOTS.forEach(slot => {
     slot.maquinas.forEach(maq => {
       CALIBRES.forEach(cal => {
-        rows.push({ hora: slot.hora, maquina: maq, calibre: cal, produto: '', pedido: '', esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', umidade: '' });
+        rows.push({
+          hora: slot.hora,
+          maquina: maq,
+          calibre: cal,
+          selecionado: false,
+          produto: '',
+          pedido: '',
+          esp1: '', esp2: '', esp3: '', esp4: '', esp5: '',
+          umidade: ''
+        });
       });
     });
   });
@@ -40,35 +48,47 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
     onChange(updated);
   };
 
+  const toggleSelecionado = (firstIdx) => {
+    if (readOnly) return;
+    // Toggle all 3 calibres of this maquina block together
+    const current = rows[firstIdx]?.selecionado;
+    const updated = rows.map((r, i) => {
+      if (i === firstIdx || i === firstIdx + 1 || i === firstIdx + 2) {
+        return { ...r, selecionado: !current };
+      }
+      return r;
+    });
+    onChange(updated);
+  };
+
   const inp = (idx, field) => (
-    <Input value={rows[idx]?.[field] ?? ''} onChange={e => update(idx, field, e.target.value)}
-      readOnly={readOnly} className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400" />
+    <Input
+      value={rows[idx]?.[field] ?? ''}
+      onChange={e => update(idx, field, e.target.value)}
+      readOnly={readOnly}
+      className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
+    />
   );
 
-  // Group rows for rowspan rendering
+  // Group rows: byHora → maquinas → calibres
   const grouped = [];
   let i = 0;
   while (i < rows.length) {
     const hora = rows[i].hora;
-    const maq = rows[i].maquina;
-    const block = [];
-    while (i < rows.length && rows[i].hora === hora && rows[i].maquina === maq) {
-      block.push({ idx: i, row: rows[i] });
-      i++;
+    const horaGroup = { hora, maquinas: [] };
+    while (i < rows.length && rows[i].hora === hora) {
+      const maq = rows[i].maquina;
+      const maqGroup = { maq, firstIdx: i, rows: [] };
+      while (i < rows.length && rows[i].hora === hora && rows[i].maquina === maq) {
+        maqGroup.rows.push({ idx: i, row: rows[i] });
+        i++;
+      }
+      horaGroup.maquinas.push(maqGroup);
     }
-    grouped.push({ hora, maq, block });
+    grouped.push(horaGroup);
   }
 
-  // Further group by hora
-  const byHora = [];
-  grouped.forEach(g => {
-    const last = byHora[byHora.length - 1];
-    if (last && last.hora === g.hora) {
-      last.maquinas.push(g);
-    } else {
-      byHora.push({ hora: g.hora, maquinas: [g] });
-    }
-  });
+  const totalRows = (horaBlock) => horaBlock.maquinas.reduce((acc, m) => acc + m.rows.length, 0);
 
   return (
     <div className="overflow-x-auto">
@@ -76,13 +96,14 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
       <div className="flex gap-6 mb-4 flex-wrap">
         <table className="border-collapse text-xs">
           <thead>
-            <tr><th colSpan={3} className="border border-slate-400 px-3 py-1 bg-slate-100 text-center">Especificações espessura PS1-22</th></tr>
+            <tr><th colSpan={4} className="border border-slate-400 px-3 py-1 bg-slate-100 text-center font-semibold">Especificações espessura PS1-22</th></tr>
             <tr className="bg-slate-50">
-              <th className="border border-slate-400 px-2 py-0.5">Espessura Nominal</th>
-              <th colSpan={2} className="border border-slate-400 px-2 py-0.5">Tolerância</th>
+              <th className="border border-slate-400 px-2 py-0.5 text-center" colSpan={2}>Espessura Nominal</th>
+              <th className="border border-slate-400 px-2 py-0.5 text-center" colSpan={2}>Tolerância</th>
             </tr>
             <tr className="bg-slate-50">
-              <th className="border border-slate-400 px-2 py-0.5">mm / Pol</th>
+              <th className="border border-slate-400 px-2 py-0.5">mm</th>
+              <th className="border border-slate-400 px-2 py-0.5">Pol</th>
               <th className="border border-slate-400 px-2 py-0.5">Mín.</th>
               <th className="border border-slate-400 px-2 py-0.5">Máx.</th>
             </tr>
@@ -90,9 +111,7 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
           <tbody>
             {[['12','15/32','11,2','12,7'],['15','19/32','14,3','15,9'],['18','23/32','17,5','19']].map(r => (
               <tr key={r[0]}>
-                <td className="border border-slate-400 px-2 py-0.5 text-center">{r[0]} / {r[1]}</td>
-                <td className="border border-slate-400 px-2 py-0.5 text-center">{r[2]}</td>
-                <td className="border border-slate-400 px-2 py-0.5 text-center">{r[3]}</td>
+                {r.map((v, j) => <td key={j} className="border border-slate-400 px-2 py-0.5 text-center">{v}</td>)}
               </tr>
             ))}
           </tbody>
@@ -100,31 +119,29 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
 
         <table className="border-collapse text-xs">
           <thead>
-            <tr><th colSpan={2} className="border border-slate-400 px-3 py-1 bg-slate-100 text-center">Especificações espessura CE4</th></tr>
+            <tr><th className="border border-slate-400 px-6 py-1 bg-slate-100 text-center font-semibold">Especificações espessura CE4</th></tr>
           </thead>
           <tbody>
-            <tr><td colSpan={2} className="border border-slate-400 px-3 py-1 text-center font-semibold">± 0,7mm</td></tr>
+            <tr><td className="border border-slate-400 px-6 py-3 text-center font-semibold text-base">± 0,7mm</td></tr>
           </tbody>
         </table>
 
         <table className="border-collapse text-xs">
           <thead>
             <tr>
-              <th className="border border-slate-400 px-2 py-0.5 bg-slate-100 text-center">Espessura do painel (EN 315)</th>
-              <th colSpan={2} className="border border-slate-400 px-2 py-0.5 bg-slate-100 text-center">Tolerância (mm)</th>
+              <th className="border border-slate-400 px-3 py-0.5 bg-slate-100 text-center">Espessura do painel (EN 315)</th>
+              <th colSpan={2} className="border border-slate-400 px-3 py-0.5 bg-slate-100 text-center">Tolerância (mm)</th>
             </tr>
             <tr className="bg-slate-50">
-              <th className="border border-slate-400 px-2 py-0.5">CE2+</th>
-              <th className="border border-slate-400 px-2 py-0.5">Mín.</th>
-              <th className="border border-slate-400 px-2 py-0.5">Máx.</th>
+              <th className="border border-slate-400 px-2 py-0.5 text-center">CE2+</th>
+              <th className="border border-slate-400 px-2 py-0.5 text-center">Mín.</th>
+              <th className="border border-slate-400 px-2 py-0.5 text-center">Máx.</th>
             </tr>
           </thead>
           <tbody>
             {[['9','8,33','9,47'],['12','11,24','12,56'],['15','14,15','15,65'],['18','17,06','18,74'],['20','19','20,8'],['21','19,97','21,83'],['22','20,94','22,86'],['24','22,88','24,92'],['27','25,25','27,81'],['30','28,1','30,9']].map(r => (
               <tr key={r[0]}>
-                <td className="border border-slate-400 px-2 py-0.5 text-center">{r[0]}</td>
-                <td className="border border-slate-400 px-2 py-0.5 text-center">{r[1]}</td>
-                <td className="border border-slate-400 px-2 py-0.5 text-center">{r[2]}</td>
+                {r.map((v, j) => <td key={j} className="border border-slate-400 px-2 py-0.5 text-center">{v}</td>)}
               </tr>
             ))}
           </tbody>
@@ -135,62 +152,96 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
       <table className="w-full border-collapse text-xs">
         <thead>
           <tr className="bg-slate-100">
-            <th className="border border-slate-400 px-2 py-1 w-14">Horas</th>
-            <th className="border border-slate-400 px-1 py-1 w-16">Máq.</th>
-            <th className="border border-slate-400 px-1 py-1 w-10">CH</th>
-            <th className="border border-slate-400 px-2 py-1">Produto</th>
-            <th className="border border-slate-400 px-2 py-1 w-20">Pedido</th>
-            <th className="border border-slate-400 px-1 py-1 w-12">Esp.1</th>
-            <th className="border border-slate-400 px-1 py-1 w-12">Esp.2</th>
-            <th className="border border-slate-400 px-1 py-1 w-12">Esp.3</th>
-            <th className="border border-slate-400 px-1 py-1 w-12">Esp.4</th>
-            <th className="border border-slate-400 px-1 py-1 w-12">Esp.5</th>
-            <th className="border border-slate-400 px-1 py-1 w-16">Umidade</th>
+            <th className="border border-slate-400 px-2 py-1.5 w-14">Horas</th>
+            <th className="border border-slate-400 px-1 py-1.5 w-20"></th>
+            <th className="border border-slate-400 px-1 py-1.5 w-10">CH</th>
+            <th className="border border-slate-400 px-2 py-1.5">Produto</th>
+            <th className="border border-slate-400 px-2 py-1.5 w-20">Pedido</th>
+            <th className="border border-slate-400 px-1 py-1.5 w-12">Esp.1</th>
+            <th className="border border-slate-400 px-1 py-1.5 w-12">Esp.2</th>
+            <th className="border border-slate-400 px-1 py-1.5 w-12">Esp.3</th>
+            <th className="border border-slate-400 px-1 py-1.5 w-12">Esp.4</th>
+            <th className="border border-slate-400 px-1 py-1.5 w-12">Esp.5</th>
+            <th className="border border-slate-400 px-1 py-1.5 w-16">Umidade</th>
           </tr>
         </thead>
         <tbody>
-          {byHora.map((horaBlock) =>
-            horaBlock.maquinas.map((maqBlock, maqIdx) =>
-              maqBlock.block.map(({ idx, row }, calIdx) => (
-                <tr key={idx} className="hover:bg-blue-50/30">
-                  {maqIdx === 0 && calIdx === 0 && (
-                    <td rowSpan={horaBlock.maquinas.reduce((acc, m) => acc + m.block.length, 0)}
-                      className="border border-slate-400 text-center font-semibold bg-slate-50 align-middle">
-                      {row.hora}
+          {grouped.map((horaBlock) => {
+            const rowSpanHora = totalRows(horaBlock);
+            let horaRendered = false;
+
+            return horaBlock.maquinas.map((maqBlock) => {
+              const firstRowIdx = maqBlock.firstIdx;
+              const isSelecionado = rows[firstRowIdx]?.selecionado;
+              const hasCheckbox = maqBlock.maq !== 'Lix.1';
+
+              return maqBlock.rows.map(({ idx, row }, calIdx) => {
+                const renderHora = !horaRendered && calIdx === 0;
+                if (renderHora) horaRendered = true;
+
+                return (
+                  <tr key={idx} className="hover:bg-blue-50/20">
+                    {/* Hora cell — rowspan for full hora block */}
+                    {renderHora && (
+                      <td rowSpan={rowSpanHora}
+                        className="border border-slate-400 text-center font-semibold bg-slate-50 align-middle text-xs">
+                        {horaBlock.hora}
+                      </td>
+                    )}
+
+                    {/* Máquina cell — rowspan 3 (per calibre block) */}
+                    {calIdx === 0 && (
+                      <td rowSpan={3}
+                        className={`border border-slate-400 text-center align-middle text-[11px] font-medium select-none
+                          ${hasCheckbox
+                            ? isSelecionado
+                              ? 'bg-blue-100 cursor-pointer hover:bg-blue-200'
+                              : 'bg-white cursor-pointer hover:bg-slate-100'
+                            : 'bg-slate-50/50'}`}
+                        onClick={() => hasCheckbox && toggleSelecionado(firstRowIdx)}
+                        title={hasCheckbox ? (isSelecionado ? 'Clique para desmarcar' : 'Clique para marcar') : ''}>
+                        {hasCheckbox ? (
+                          <div className="flex flex-col items-center gap-0.5 py-1">
+                            <span>{maqBlock.maq.replace('Lix.2', 'Lix.2').replace('CAL', 'CAL')}</span>
+                            <span className={`font-bold text-sm leading-none ${isSelecionado ? 'text-blue-700' : 'text-slate-400'}`}>
+                              {isSelecionado ? '(X)' : '( )'}
+                            </span>
+                          </div>
+                        ) : (
+                          <span>{maqBlock.maq}</span>
+                        )}
+                      </td>
+                    )}
+
+                    {/* CH column — individual per calibre */}
+                    <td className="border border-slate-400 text-center text-[10px] py-0.5 bg-slate-50/30 font-medium">
+                      {row.calibre}
                     </td>
-                  )}
-                  {calIdx === 0 && (
-                    <td rowSpan={3} className="border border-slate-400 text-center text-[10px] font-medium align-middle bg-slate-50/50">
-                      {row.maquina}
-                    </td>
-                  )}
-                  {calIdx === 0 && (
-                    <td rowSpan={3} className="border border-slate-400 p-0" style={{width:'10px'}}>
-                      <div className="flex flex-col">
-                        {CALIBRES.map(c => (
-                          <div key={c} className="border-b border-slate-200 last:border-0 text-[10px] text-center py-1">{c}</div>
-                        ))}
-                      </div>
-                    </td>
-                  )}
-                  {calIdx === 0 && (
-                    <td rowSpan={3} className="border border-slate-400 p-0">{inp(idx, 'produto')}</td>
-                  )}
-                  {calIdx === 0 && (
-                    <td rowSpan={3} className="border border-slate-400 p-0">{inp(idx, 'pedido')}</td>
-                  )}
-                  <td className="border border-slate-400 p-0">{inp(idx, 'esp1')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'esp2')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'esp3')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'esp4')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'esp5')}</td>
-                  {calIdx === 0 && (
-                    <td rowSpan={3} className="border border-slate-400 p-0">{inp(idx, 'umidade')}</td>
-                  )}
-                </tr>
-              ))
-            )
-          )}
+
+                    {/* Produto — rowspan 3 */}
+                    {calIdx === 0 && (
+                      <td rowSpan={3} className="border border-slate-400 p-0">{inp(idx, 'produto')}</td>
+                    )}
+                    {/* Pedido — rowspan 3 */}
+                    {calIdx === 0 && (
+                      <td rowSpan={3} className="border border-slate-400 p-0">{inp(idx, 'pedido')}</td>
+                    )}
+
+                    <td className="border border-slate-400 p-0">{inp(idx, 'esp1')}</td>
+                    <td className="border border-slate-400 p-0">{inp(idx, 'esp2')}</td>
+                    <td className="border border-slate-400 p-0">{inp(idx, 'esp3')}</td>
+                    <td className="border border-slate-400 p-0">{inp(idx, 'esp4')}</td>
+                    <td className="border border-slate-400 p-0">{inp(idx, 'esp5')}</td>
+
+                    {/* Umidade — rowspan 3 */}
+                    {calIdx === 0 && (
+                      <td rowSpan={3} className="border border-slate-400 p-0">{inp(idx, 'umidade')}</td>
+                    )}
+                  </tr>
+                );
+              });
+            });
+          })}
         </tbody>
       </table>
     </div>
