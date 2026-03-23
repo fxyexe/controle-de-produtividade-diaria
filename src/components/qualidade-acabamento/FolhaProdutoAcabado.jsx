@@ -9,12 +9,19 @@ const HORAS = [
 // Each hora group: Lix.1 (no checkbox), Lix.2 (checkbox), CAL (checkbox)
 const HORA_GROUPS = [
   { hora: '07:30' },
+  { hora: '07:40' },
   { hora: '09:30' },
+  { hora: '09:40' },
   { hora: '11:30' },
+  { hora: '11:40' },
   { hora: '13:30' },
+  { hora: '13:40' },
   { hora: '14:30' },
+  { hora: '14:40' },
   { hora: '15:30' },
+  { hora: '15:40' },
   { hora: '16:30' },
+  { hora: '16:40' },
 ];
 
 const MAQUINAS = [
