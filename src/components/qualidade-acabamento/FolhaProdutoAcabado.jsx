@@ -103,34 +103,75 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
           </tbody>
         </table>
 
-        {/* Direita: PS1-22 + Altura dos Fardos */}
+        {/* Direita: PS1-22 + Altura dos Fardos + Exemplos carimbos */}
         <div className="flex flex-col gap-4">
-          <table className="border-collapse">
-            <thead>
-              <tr>
-                <th colSpan={4} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px] tracking-wide">
-                  ESPESSURAS Ps1-22
-                </th>
-              </tr>
-              <tr className="bg-slate-50">
-                <th className="border border-slate-500 px-2 py-0.5 text-center">mm</th>
-                <th className="border border-slate-500 px-2 py-0.5 text-center">Pol.</th>
-                <th className="border border-slate-500 px-2 py-0.5 text-center">Mín.</th>
-                <th className="border border-slate-500 px-2 py-0.5 text-center">Máx.</th>
-              </tr>
-            </thead>
-            <tbody>
-              {PS122.map(([mm, pol, min, max]) => (
-                <tr key={mm}>
-                  <td className="border border-slate-500 px-2 py-0.5 text-center font-medium">{mm}</td>
-                  <td className="border border-slate-500 px-2 py-0.5 text-center">{pol}</td>
-                  <td className="border border-slate-500 px-2 py-0.5 text-center">{min}</td>
-                  <td className="border border-slate-500 px-2 py-0.5 text-center">{max}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
 
+          {/* PS1-22 e Exemplos Carimbos lado a lado */}
+          <div className="flex gap-4 items-start">
+            <table className="border-collapse">
+              <thead>
+                <tr>
+                  <th colSpan={4} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px] tracking-wide">
+                    ESPESSURAS Ps1-22
+                  </th>
+                </tr>
+                <tr className="bg-slate-50">
+                  <th className="border border-slate-500 px-2 py-0.5 text-center">mm</th>
+                  <th className="border border-slate-500 px-2 py-0.5 text-center">Pol.</th>
+                  <th className="border border-slate-500 px-2 py-0.5 text-center">Mín.</th>
+                  <th className="border border-slate-500 px-2 py-0.5 text-center">Máx.</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PS122.map(([mm, pol, min, max]) => (
+                  <tr key={mm}>
+                    <td className="border border-slate-500 px-2 py-0.5 text-center font-medium">{mm}</td>
+                    <td className="border border-slate-500 px-2 py-0.5 text-center">{pol}</td>
+                    <td className="border border-slate-500 px-2 py-0.5 text-center">{min}</td>
+                    <td className="border border-slate-500 px-2 py-0.5 text-center">{max}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {/* Exemplos carimbos — ao lado de PS1-22 */}
+            <div className="border border-slate-400 rounded p-3 bg-slate-50 text-[10px] text-slate-600 min-w-[260px]">
+              <div className="font-semibold text-slate-700 mb-2 text-xs">Exemplos carimbos CE2+ / FSC / UKCA / PS1-22</div>
+              <div className="flex gap-3 flex-wrap">
+                <div className="border border-slate-300 rounded px-3 py-2 bg-white text-center leading-tight flex-1 min-w-[80px]">
+                  <div className="font-bold text-slate-800 text-sm mb-0.5">CE</div>
+                  <div>BRASNILE INDUSTRIAL LTDA.</div>
+                  <div>ROD. SC-303 - KM-05</div>
+                  <div>BARRA GRANDE - SC - BRAZIL</div>
+                  <div>EN 13986:2004 +A1:2015</div>
+                  <div>DOP-BR-2019-01-CE2+</div>
+                  <div className="font-bold text-sm my-0.5">19</div>
+                  <div>EN 636-2 S</div>
+                  <div>Bond Class 3 · Structural · 18mm</div>
+                </div>
+                <div className="border border-slate-300 rounded px-3 py-2 bg-white text-center leading-tight flex-1 min-w-[80px]">
+                  <div className="font-bold text-slate-800 text-sm mb-0.5">IBCI</div>
+                  <div>AUDITED BY</div>
+                  <div>RATED SHEATHING · C-D</div>
+                  <div>32/16 · PS1-22</div>
+                  <div>SIZED FOR SPACING</div>
+                  <div>EXPOSURE 1</div>
+                  <div>THICKNESS 0.453 IN.</div>
+                  <div>19/32 CATEGORY</div>
+                  <div>BRASNILE · MILL IBCI-008</div>
+                </div>
+                <div className="border border-slate-300 rounded px-3 py-2 bg-white text-center leading-tight flex-1 min-w-[70px]">
+                  <div className="font-bold text-slate-800 text-sm mb-0.5">FSC</div>
+                  <div>Wood from well-</div>
+                  <div>managed forests</div>
+                  <div>100%</div>
+                  <div className="font-semibold mt-0.5">FSC® C148654</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Altura dos Fardos */}
           <table className="border-collapse">
             <thead>
               <tr>
@@ -155,44 +196,10 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             </tbody>
           </table>
 
-          {/* Exemplos carimbos */}
-          <div className="border border-slate-400 rounded p-2 bg-slate-50 text-[10px] text-slate-600">
-            <div className="font-semibold text-slate-700 mb-1">Exemplos carimbos CE2+ / FSC / UKCA / PS1-22</div>
-            <div className="flex gap-3 flex-wrap">
-              <div className="border border-slate-300 rounded px-2 py-1 bg-white text-center leading-tight">
-                <div className="font-bold text-slate-800">CE</div>
-                <div className="text-[9px]">BRASNILE INDUSTRIAL LTDA.</div>
-                <div className="text-[9px]">ROD. SC-303 - KM-05</div>
-                <div className="text-[9px]">BARRA GRANDE - SC - BRAZIL</div>
-                <div className="text-[9px]">EN 13986:2004 +A1:2015</div>
-                <div className="text-[9px]">DOP-BR-2019-01-CE2+</div>
-                <div className="font-bold">19</div>
-                <div className="text-[9px]">EN 636-2 S</div>
-                <div className="text-[9px]">Bond Class 3 · Structural · 18mm</div>
-              </div>
-              <div className="border border-slate-300 rounded px-2 py-1 bg-white text-center leading-tight">
-                <div className="font-bold text-slate-800">IBCI</div>
-                <div className="text-[9px]">AUDITED BY</div>
-                <div className="text-[9px]">RATED SHEATHING · C-D</div>
-                <div className="text-[9px]">32/16 · PS1-22</div>
-                <div className="text-[9px]">SIZED FOR SPACING</div>
-                <div className="text-[9px]">EXPOSURE 1 · THICKNESS 0.453 IN.</div>
-                <div className="text-[9px]">19/32 CATEGORY · BRASNILE</div>
-                <div className="text-[9px]">MILL IBCI-008</div>
-              </div>
-              <div className="border border-slate-300 rounded px-2 py-1 bg-white text-center leading-tight">
-                <div className="font-bold text-slate-800">FSC</div>
-                <div className="text-[9px]">Wood from well-</div>
-                <div className="text-[9px]">managed forests</div>
-                <div className="text-[9px]">100%</div>
-                <div className="text-[9px] font-semibold">FSC® C148654</div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
-      {/* Main table */}
+      {/* Main table */
       <table className="w-full border-collapse text-xs">
         <thead>
           <tr className="bg-slate-100">
