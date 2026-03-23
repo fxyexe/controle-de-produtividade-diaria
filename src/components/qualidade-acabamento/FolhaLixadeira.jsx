@@ -24,40 +24,57 @@ function initRows() {
   SLOTS.forEach(slot => {
     slot.maquinas.forEach(maq => {
       CALIBRES.forEach(cal => {
-        rows.push({
-          hora: slot.hora,
-          maquina: maq,
-          calibre: cal,
-          selecionado: false,
-          produto: '',
-          pedido: '',
-          esp1: '', esp2: '', esp3: '', esp4: '', esp5: '',
-          umidade: ''
-        });
+        rows.push({ hora: slot.hora, maquina: maq, calibre: cal, selecionado: false,
+          produto: '', pedido: '', esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', umidade: '' });
       });
     });
   });
   return rows;
 }
 
-// Build grouped structure: [ { hora, firstIdx, totalRows, maquinas: [ { maq, firstIdx, hasCheckbox, rows: [{idx,row}] } ] } ]
-function buildGroups(rows) {
+// Pair consecutive slots into hora-groups: [slot_lix1, slot_lix2_cal] → one hora-group
+// Each hora-group: { hora, slots: [...], firstRowIdx, totalRows }
+function buildHoraGroups(rows) {
+  // Group by unique hora in order
+  const horaMap = {};
+  const horaOrder = [];
+  rows.forEach((r, idx) => {
+    if (!horaMap[r.hora]) { horaMap[r.hora] = []; horaOrder.push(r.hora); }
+    horaMap[r.hora].push({ idx, row: r });
+  });
+
+  // Pair consecutive Lix.1 hora with its Lix.2/CAL hora
   const groups = [];
-  let i = 0;
-  while (i < rows.length) {
-    const hora = rows[i].hora;
-    const horaGroup = { hora, firstIdx: i, maquinas: [] };
-    while (i < rows.length && rows[i].hora === hora) {
-      const maq = rows[i].maquina;
-      const maqGroup = { maq, firstIdx: i, hasCheckbox: maq !== 'Lix.1', rows: [] };
-      while (i < rows.length && rows[i].hora === hora && rows[i].maquina === maq) {
-        maqGroup.rows.push({ idx: i, row: rows[i] });
-        i++;
-      }
-      horaGroup.maquinas.push(maqGroup);
+  for (let i = 0; i < horaOrder.length; i++) {
+    const hora1 = horaOrder[i];
+    const rows1 = horaMap[hora1];
+    const maq1 = rows1[0]?.row?.maquina;
+
+    // If this hora is Lix.1, pair with next (Lix.2+CAL)
+    if (maq1 === 'Lix.1' && i + 1 < horaOrder.length) {
+      const hora2 = horaOrder[i + 1];
+      const rows2 = horaMap[hora2];
+      const allRows = [...rows1, ...rows2];
+      groups.push({
+        label: hora1,    // show Lix.1 hora as the label
+        hora2: hora2,
+        allRows,
+        firstRowIdx: rows1[0].idx,
+        totalRows: allRows.length,
+        maqBlocks: [
+          { maq: 'Lix.1', hasCheckbox: false, firstIdx: rows1[0].idx, rows: rows1 },
+          ...(() => {
+            const m = {};
+            rows2.forEach(r => {
+              if (!m[r.row.maquina]) m[r.row.maquina] = { maq: r.row.maquina, hasCheckbox: true, firstIdx: r.idx, rows: [] };
+              m[r.row.maquina].rows.push(r);
+            });
+            return Object.values(m);
+          })()
+        ]
+      });
+      i++; // skip next hora
     }
-    horaGroup.totalRows = horaGroup.maquinas.reduce((acc, m) => acc + m.rows.length, 0);
-    groups.push(horaGroup);
   }
   return groups;
 }
@@ -65,16 +82,12 @@ function buildGroups(rows) {
 export default function FolhaLixadeira({ registros = [], onChange, readOnly = false }) {
   const rows = registros.length ? registros : initRows();
 
-  const update = (idx, field, val) => {
-    onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
-  };
+  const update = (idx, field, val) => onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
 
-  const toggleSelecionado = (firstIdx) => {
+  const toggleSel = (firstIdx) => {
     if (readOnly) return;
-    const current = rows[firstIdx]?.selecionado;
-    onChange(rows.map((r, i) =>
-      (i === firstIdx || i === firstIdx + 1 || i === firstIdx + 2) ? { ...r, selecionado: !current } : r
-    ));
+    const cur = rows[firstIdx]?.selecionado;
+    onChange(rows.map((r, i) => (i === firstIdx || i === firstIdx + 1 || i === firstIdx + 2) ? { ...r, selecionado: !cur } : r));
   };
 
   const inp = (idx, field) => (
@@ -83,22 +96,7 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
       className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400" />
   );
 
-  // Shared large input spanning full hora block — uses firstIdx of hora
-  const inpLarge = (firstIdx, field, rowSpan) => (
-    <td rowSpan={rowSpan} className="border border-slate-400 p-0 align-top">
-      {readOnly
-        ? <div className="text-xs text-center p-1 min-h-[20px]">{rows[firstIdx]?.[field] ?? ''}</div>
-        : <textarea
-            value={rows[firstIdx]?.[field] ?? ''}
-            onChange={e => update(firstIdx, field, e.target.value)}
-            className="w-full h-full text-xs border-0 rounded-none text-center p-0.5 resize-none focus:ring-1 focus:ring-blue-400 bg-transparent"
-            style={{ minHeight: `${rowSpan * 22}px` }}
-          />
-      }
-    </td>
-  );
-
-  const groups = buildGroups(rows);
+  const groups = buildHoraGroups(rows);
 
   return (
     <div className="overflow-x-auto">
@@ -172,61 +170,78 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
           </tr>
         </thead>
         <tbody>
-          {groups.map((horaGroup) => {
-            // Flatten all rows in this hora group for rendering
-            const allRows = horaGroup.maquinas.flatMap(m => m.rows);
-            const horaFirstIdx = horaGroup.firstIdx;
-            const horaTotal = horaGroup.totalRows;
+          {groups.map((group) => {
+            const totalRows = group.totalRows;
+            const firstIdx = group.firstRowIdx;
+            const rowHeight = `${totalRows * 22}px`;
 
-            return horaGroup.maquinas.map((maqGroup, maqIdx) => {
-              const isSelecionado = rows[maqGroup.firstIdx]?.selecionado;
-              const isFirst = maqIdx === 0;
+            // Flatten all rows in order, tracking position
+            let globalRowCount = 0;
 
-              return maqGroup.rows.map(({ idx, row }, calIdx) => {
-                const isVeryFirst = isFirst && calIdx === 0;
+            return group.maqBlocks.map((maqBlock, maqIdx) => {
+              const isSel = rows[maqBlock.firstIdx]?.selecionado;
+
+              return maqBlock.rows.map(({ idx, row }, calIdx) => {
+                const isAbsFirst = maqIdx === 0 && calIdx === 0;
                 const isMaqFirst = calIdx === 0;
+                globalRowCount++;
 
                 return (
-                  <tr key={idx} className="hover:bg-blue-50/20">
-                    {/* Hora — spans full hora block */}
-                    {isVeryFirst && (
-                      <td rowSpan={horaTotal}
-                        className="border border-slate-400 text-center font-semibold bg-slate-50 align-middle text-xs">
-                        {horaGroup.hora}
+                  <tr key={idx}>
+                    {/* Hora label — spans all rows in this pair-group */}
+                    {isAbsFirst && (
+                      <td rowSpan={totalRows}
+                        className="border border-slate-400 text-center font-semibold bg-slate-50 align-middle text-xs w-14">
+                        <div>{group.label}</div>
+                        {group.hora2 && <div className="text-slate-400 text-[10px] mt-1">{group.hora2}</div>}
                       </td>
                     )}
 
-                    {/* Máquina — spans 3 calibres */}
+                    {/* Máquina — rowspan 3 per calibre block */}
                     {isMaqFirst && (
                       <td rowSpan={3}
                         className={`border border-slate-400 text-center align-middle text-[11px] font-medium select-none
-                          ${maqGroup.hasCheckbox
-                            ? isSelecionado ? 'bg-blue-100 cursor-pointer hover:bg-blue-200' : 'bg-white cursor-pointer hover:bg-slate-100'
+                          ${maqBlock.hasCheckbox
+                            ? isSel ? 'bg-blue-100 cursor-pointer hover:bg-blue-200' : 'bg-white cursor-pointer hover:bg-slate-100'
                             : 'bg-slate-50/50'}`}
-                        onClick={() => maqGroup.hasCheckbox && toggleSelecionado(maqGroup.firstIdx)}>
-                        {maqGroup.hasCheckbox ? (
+                        onClick={() => maqBlock.hasCheckbox && toggleSel(maqBlock.firstIdx)}>
+                        {maqBlock.hasCheckbox ? (
                           <div className="flex flex-col items-center gap-0.5 py-1">
-                            <span>{maqGroup.maq}</span>
-                            <span className={`font-bold text-sm leading-none ${isSelecionado ? 'text-blue-700' : 'text-slate-400'}`}>
-                              {isSelecionado ? '(X)' : '( )'}
+                            <span>{maqBlock.maq}</span>
+                            <span className={`font-bold text-sm ${isSel ? 'text-blue-700' : 'text-slate-400'}`}>
+                              {isSel ? '(X)' : '( )'}
                             </span>
                           </div>
-                        ) : (
-                          <span>{maqGroup.maq}</span>
-                        )}
+                        ) : <span>{maqBlock.maq}</span>}
                       </td>
                     )}
 
-                    {/* CH — individual per row */}
+                    {/* CH */}
                     <td className="border border-slate-400 text-center text-[10px] py-0.5 bg-slate-50/30 font-medium">
                       {row.calibre}
                     </td>
 
-                    {/* Produto — spans full hora block, only on very first row */}
-                    {isVeryFirst && inpLarge(horaFirstIdx, 'produto', horaTotal)}
+                    {/* Produto — spans ALL rows of this hora group */}
+                    {isAbsFirst && (
+                      <td rowSpan={totalRows} className="border border-slate-400 p-0 align-top">
+                        <textarea value={rows[firstIdx]?.produto ?? ''}
+                          onChange={e => update(firstIdx, 'produto', e.target.value)}
+                          readOnly={readOnly}
+                          className="w-full text-xs border-0 rounded-none text-center p-1 resize-none focus:ring-1 focus:ring-blue-400 bg-transparent"
+                          style={{ height: rowHeight }} />
+                      </td>
+                    )}
 
-                    {/* Pedido — spans full hora block */}
-                    {isVeryFirst && inpLarge(horaFirstIdx, 'pedido', horaTotal)}
+                    {/* Pedido — spans ALL rows */}
+                    {isAbsFirst && (
+                      <td rowSpan={totalRows} className="border border-slate-400 p-0 align-top">
+                        <textarea value={rows[firstIdx]?.pedido ?? ''}
+                          onChange={e => update(firstIdx, 'pedido', e.target.value)}
+                          readOnly={readOnly}
+                          className="w-full text-xs border-0 rounded-none text-center p-1 resize-none focus:ring-1 focus:ring-blue-400 bg-transparent"
+                          style={{ height: rowHeight }} />
+                      </td>
+                    )}
 
                     {/* Espessuras — individual per CH row */}
                     <td className="border border-slate-400 p-0">{inp(idx, 'esp1')}</td>
@@ -235,8 +250,16 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
                     <td className="border border-slate-400 p-0">{inp(idx, 'esp4')}</td>
                     <td className="border border-slate-400 p-0">{inp(idx, 'esp5')}</td>
 
-                    {/* Umidade — spans full hora block */}
-                    {isVeryFirst && inpLarge(horaFirstIdx, 'umidade', horaTotal)}
+                    {/* Umidade — spans ALL rows */}
+                    {isAbsFirst && (
+                      <td rowSpan={totalRows} className="border border-slate-400 p-0 align-top">
+                        <textarea value={rows[firstIdx]?.umidade ?? ''}
+                          onChange={e => update(firstIdx, 'umidade', e.target.value)}
+                          readOnly={readOnly}
+                          className="w-full text-xs border-0 rounded-none text-center p-1 resize-none focus:ring-1 focus:ring-blue-400 bg-transparent"
+                          style={{ height: rowHeight }} />
+                      </td>
+                    )}
                   </tr>
                 );
               });
