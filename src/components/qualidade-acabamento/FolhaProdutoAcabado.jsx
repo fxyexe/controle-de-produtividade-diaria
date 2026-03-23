@@ -199,7 +199,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         </div>
       </div>
 
-      {/* Main table */
+      {/* Main table */}
       <table className="w-full border-collapse text-xs">
         <thead>
           <tr className="bg-slate-100">
