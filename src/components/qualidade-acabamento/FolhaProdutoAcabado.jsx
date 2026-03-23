@@ -18,10 +18,10 @@ function initRegistros() {
   return rows;
 }
 
-// Tolerâncias CE2+ em cm (altura dos fardos por espessura)
+// Tolerâncias CE2+ em cm
 const CE2_TOLERANCIAS = [
-  ['9mm',  '83,6', '94,7'],
-  ['12mm', '84,3', '93,9'],
+  ['9mm',  '83,3', '94,7'],
+  ['12mm', '84,3', '94,2'],
   ['15mm', '84,9', '93,9'],
   ['18mm', '85,3', '93,7'],
   ['20mm', '85,5', '93,6'],
@@ -39,7 +39,7 @@ const PS122 = [
 ];
 
 const ALTURA_FARDOS = [
-  ['12mm', '86,0', '87,5'],
+  ['12mm', '86,0', '95,0'],
   ['15mm', '86,0', '95,0'],
   ['18mm', '87,5', '95,0'],
 ];
@@ -138,16 +138,30 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <div className="border border-slate-400 rounded p-3 bg-slate-50 text-[10px] text-slate-600 min-w-[260px]">
               <div className="font-semibold text-slate-700 mb-2 text-xs">Exemplos carimbos CE2+ / FSC / UKCA / PS1-22</div>
               <div className="flex gap-3 flex-wrap">
-                <div className="border border-slate-300 rounded px-3 py-2 bg-white text-center leading-tight flex-1 min-w-[80px]">
+                <div className="border border-slate-300 rounded px-3 py-2 bg-white text-center leading-tight flex-1 min-w-[90px]">
                   <div className="font-bold text-slate-800 text-sm mb-0.5">CE</div>
+                  <div className="font-semibold">1034</div>
                   <div>BRASNILE INDUSTRIAL LTDA.</div>
                   <div>ROD. SC-303 - KM-05</div>
-                  <div>BARRA GRANDE - SC - BRAZIL</div>
+                  <div>TRÊS BARRAS - SANTA CATARINA - BRAZIL</div>
                   <div>EN 13986:2004 +A1:2015</div>
                   <div>DOP-BR-2019-01-CE2+</div>
                   <div className="font-bold text-sm my-0.5">19</div>
                   <div>EN 636-2 S</div>
-                  <div>Bond Class 3 · Structural · 18mm</div>
+                  <div>18mm · Bond Class 3 · Structural · E1</div>
+                </div>
+                <div className="border border-slate-300 rounded px-3 py-2 bg-white text-center leading-tight flex-1 min-w-[90px]">
+                  <div className="font-bold text-slate-800 text-sm mb-0.5">UK CE</div>
+                  <div className="font-semibold">1034</div>
+                  <div>BRASNILE INDUSTRIAL LTDA.</div>
+                  <div>ROD. SC-303 - KM-05</div>
+                  <div>TRÊS BARRAS - SANTA CATARINA - BRAZIL</div>
+                  <div>EN 13986:2004 +A1:2015</div>
+                  <div>DOP-BR-2019-01-CE2+</div>
+                  <div className="font-bold text-sm my-0.5">19</div>
+                  <div>EN 636-2 S</div>
+                  <div>12mm · Bond Class 3 · Structural · E1</div>
+                  <div className="text-[9px] mt-0.5">UK0836-CPR-22/F6485</div>
                 </div>
                 <div className="border border-slate-300 rounded px-3 py-2 bg-white text-center leading-tight flex-1 min-w-[80px]">
                   <div className="font-bold text-slate-800 text-sm mb-0.5">IBCI</div>
@@ -157,7 +171,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                   <div>SIZED FOR SPACING</div>
                   <div>EXPOSURE 1</div>
                   <div>THICKNESS 0.453 IN.</div>
-                  <div>19/32 CATEGORY</div>
+                  <div>15/32 CATEGORY</div>
                   <div>BRASNILE · MILL IBCI-008</div>
                 </div>
                 <div className="border border-slate-300 rounded px-3 py-2 bg-white text-center leading-tight flex-1 min-w-[70px]">
@@ -195,6 +209,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
               ))}
             </tbody>
           </table>
+          <div className="text-[10px] text-slate-600 mt-1 italic">Especificações Altura dos fardos Ce4: 87cm a 90cm</div>
 
         </div>
       </div>
