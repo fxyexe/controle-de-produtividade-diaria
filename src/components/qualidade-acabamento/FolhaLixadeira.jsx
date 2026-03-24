@@ -1,6 +1,7 @@
 import React from 'react';
 import { Input } from "@/components/ui/input";
 
+// Each slot has hora + which machines appear
 const SLOTS = [
   { hora: '07:30', maquinas: ['Lix.1'] },
   { hora: '07:40', maquinas: ['Lix.2', 'CAL'] },
@@ -24,59 +25,41 @@ function initRows() {
   SLOTS.forEach(slot => {
     slot.maquinas.forEach(maq => {
       CALIBRES.forEach(cal => {
-        rows.push({ hora: slot.hora, maquina: maq, calibre: cal, selecionado: false,
-          produto: '', pedido: '', esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', umidade: '' });
+        rows.push({
+          hora: slot.hora, maquina: maq, calibre: cal, selecionado: false,
+          produto: '', pedido: '', esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', umidade: ''
+        });
       });
     });
   });
   return rows;
 }
 
-// Pair consecutive slots into hora-groups: [slot_lix1, slot_lix2_cal] → one hora-group
-// Each hora-group: { hora, slots: [...], firstRowIdx, totalRows }
-function buildHoraGroups(rows) {
-  // Group by unique hora in order
-  const horaMap = {};
-  const horaOrder = [];
+// Build groups per slot (each hora = one group)
+function buildSlotGroups(rows) {
+  const slotMap = {};
+  const slotOrder = [];
   rows.forEach((r, idx) => {
-    if (!horaMap[r.hora]) { horaMap[r.hora] = []; horaOrder.push(r.hora); }
-    horaMap[r.hora].push({ idx, row: r });
+    if (!slotMap[r.hora]) { slotMap[r.hora] = []; slotOrder.push(r.hora); }
+    slotMap[r.hora].push({ idx, row: r });
   });
 
-  // Pair consecutive Lix.1 hora with its Lix.2/CAL hora
-  const groups = [];
-  for (let i = 0; i < horaOrder.length; i++) {
-    const hora1 = horaOrder[i];
-    const rows1 = horaMap[hora1];
-    const maq1 = rows1[0]?.row?.maquina;
-
-    // If this hora is Lix.1, pair with next (Lix.2+CAL)
-    if (maq1 === 'Lix.1' && i + 1 < horaOrder.length) {
-      const hora2 = horaOrder[i + 1];
-      const rows2 = horaMap[hora2];
-      const allRows = [...rows1, ...rows2];
-      groups.push({
-        label: hora1,    // show Lix.1 hora as the label
-        hora2: hora2,
-        allRows,
-        firstRowIdx: rows1[0].idx,
-        totalRows: allRows.length,
-        maqBlocks: [
-          { maq: 'Lix.1', hasCheckbox: false, firstIdx: rows1[0].idx, rows: rows1 },
-          ...(() => {
-            const m = {};
-            rows2.forEach(r => {
-              if (!m[r.row.maquina]) m[r.row.maquina] = { maq: r.row.maquina, hasCheckbox: true, firstIdx: r.idx, rows: [] };
-              m[r.row.maquina].rows.push(r);
-            });
-            return Object.values(m);
-          })()
-        ]
-      });
-      i++; // skip next hora
-    }
-  }
-  return groups;
+  return slotOrder.map(hora => {
+    const slotRows = slotMap[hora];
+    const maqMap = {};
+    const maqOrder = [];
+    slotRows.forEach(({ idx, row }) => {
+      if (!maqMap[row.maquina]) { maqMap[row.maquina] = []; maqOrder.push(row.maquina); }
+      maqMap[row.maquina].push({ idx, row });
+    });
+    const maqBlocks = maqOrder.map(maq => ({
+      maq,
+      hasCheckbox: maq !== 'Lix.1',
+      firstIdx: maqMap[maq][0].idx,
+      rows: maqMap[maq]
+    }));
+    return { hora, totalRows: slotRows.length, firstRowIdx: slotRows[0].idx, maqBlocks };
+  });
 }
 
 export default function FolhaLixadeira({ registros = [], onChange, readOnly = false }) {
@@ -96,7 +79,7 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
       className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400" />
   );
 
-  const groups = buildHoraGroups(rows);
+  const groups = buildSlotGroups(rows);
 
   return (
     <div className="overflow-x-auto">
@@ -175,25 +158,20 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
             const firstIdx = group.firstRowIdx;
             const rowHeight = `${totalRows * 22}px`;
 
-            // Flatten all rows in order, tracking position
-            let globalRowCount = 0;
-
             return group.maqBlocks.map((maqBlock, maqIdx) => {
               const isSel = rows[maqBlock.firstIdx]?.selecionado;
 
               return maqBlock.rows.map(({ idx, row }, calIdx) => {
                 const isAbsFirst = maqIdx === 0 && calIdx === 0;
                 const isMaqFirst = calIdx === 0;
-                globalRowCount++;
 
                 return (
                   <tr key={idx}>
-                    {/* Hora label — spans all rows in this pair-group */}
+                    {/* Hora label — spans all rows in this slot */}
                     {isAbsFirst && (
                       <td rowSpan={totalRows}
                         className="border border-slate-400 text-center font-semibold bg-slate-50 align-middle text-xs w-14">
-                        <div>{group.label}</div>
-                        {group.hora2 && <div className="text-slate-400 text-[10px] mt-1">{group.hora2}</div>}
+                        {group.hora}
                       </td>
                     )}
 
@@ -221,7 +199,7 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
                       {row.calibre}
                     </td>
 
-                    {/* Produto — spans ALL rows of this hora group */}
+                    {/* Produto — spans ALL rows of this slot */}
                     {isAbsFirst && (
                       <td rowSpan={totalRows} className="border border-slate-400 p-0 align-top">
                         <textarea value={rows[firstIdx]?.produto ?? ''}
