@@ -72,12 +72,8 @@ export default function FolhaPrensas({ registros = [], onChange, readOnly = fals
                     {hora}
                   </td>
                 )}
-                {rIdx === 0 ? (
-                  <td rowSpan={hRows.length} className="border border-slate-400 p-0">{inp(row.idx, 'produto', 'text')}</td>
-                ) : null}
-                {rIdx === 0 ? (
-                  <td rowSpan={hRows.length} className="border border-slate-400 p-0">{inp(row.idx, 'pedido', 'text')}</td>
-                ) : null}
+                <td className="border border-slate-400 p-0">{inp(row.idx, 'produto', 'text')}</td>
+                <td className="border border-slate-400 p-0">{inp(row.idx, 'pedido', 'text')}</td>
                 <td className="border border-slate-400 text-center font-medium text-slate-600">{row.n_prensa}</td>
                 <td className="border border-slate-400 p-0 bg-orange-50/30">{inp(row.idx, 'temp_prensa')}</td>
                 <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(row.idx, 'medida1')}</td>
