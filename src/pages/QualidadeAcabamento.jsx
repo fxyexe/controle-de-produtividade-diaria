@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Lock, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -37,6 +37,8 @@ const CAMPO_REGISTROS = {
 const hoje = format(new Date(), 'yyyy-MM-dd');
 
 export default function QualidadeAcabamento() {
+  const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
+  const isAdmin = usuarioLogado?.tipo === 'admin';
   const [tipoAtivo, setTipoAtivo] = useState('esquadrejadeira');
   const [folhaAtual, setFolhaAtual] = useState(null);
   const [responsavel, setResponsavel] = useState('');
@@ -44,11 +46,19 @@ export default function QualidadeAcabamento() {
   const [registros, setRegistros] = useState([]);
   const [hasChanges, setHasChanges] = useState(false);
   const [showAssinatura, setShowAssinatura] = useState(false);
+  const [abaAtiva, setAbaAtiva] = useState('folhas'); // 'folhas' | 'arquivo'
+
   const queryClient = useQueryClient();
 
   const { data: folhas = [], isLoading } = useQuery({
     queryKey: ['qualidade-acabamento', hoje, tipoAtivo],
     queryFn: () => base44.entities.FolhaQualidadeAcabamento.filter({ data: hoje, tipo: tipoAtivo }, '-created_date', 20)
+  });
+
+  const { data: arquivoMorto = [] } = useQuery({
+    queryKey: ['qualidade-acabamento-arquivo'],
+    queryFn: () => base44.entities.FolhaQualidadeAcabamento.filter({ status: 'finalizada' }, '-created_date', 200),
+    enabled: abaAtiva === 'arquivo' && isAdmin
   });
 
   const carregarFolha = (folha) => {
@@ -191,7 +201,26 @@ export default function QualidadeAcabamento() {
               </div>
             </div>
 
-            {/* Tabs tipos */}
+            {/* Abas: Folhas / Arquivo Morto */}
+            <div className="flex gap-2 mt-3">
+              <button onClick={() => setAbaAtiva('folhas')}
+                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  abaAtiva === 'folhas' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}>
+                Folhas do Dia
+              </button>
+              {isAdmin && (
+                <button onClick={() => setAbaAtiva('arquivo')}
+                  className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    abaAtiva === 'arquivo' ? 'bg-amber-700 text-white' : 'bg-amber-50 border border-amber-300 text-amber-700 hover:bg-amber-100'
+                  }`}>
+                  <Archive className="w-3 h-3" /> Arquivo Morto
+                </button>
+              )}
+            </div>
+
+            {/* Tabs tipos - só na aba folhas */}
+            {abaAtiva === 'folhas' && (
             <div className="flex gap-1 mt-3 overflow-x-auto pb-1">
               {TIPOS.map(t => (
                 <button key={t.key} onClick={() => handleTipoChange(t.key)}
@@ -205,9 +234,9 @@ export default function QualidadeAcabamento() {
                 </button>
               ))}
             </div>
+            )}
 
-            {/* Tabs folhas do dia */}
-            {folhas.length > 0 && (
+            {abaAtiva === 'folhas' && folhas.length > 0 && (
               <div className="flex gap-1.5 mt-2 overflow-x-auto pb-1">
                 {folhas.map((f, i) => (
                   <button key={f.id} onClick={() => carregarFolha(f)}
@@ -229,7 +258,44 @@ export default function QualidadeAcabamento() {
         </div>
 
         <div className="px-4 py-4">
-          {folhaAtual ? (
+          {/* ARQUIVO MORTO */}
+          {abaAtiva === 'arquivo' && isAdmin && (
+            <div>
+              <h2 className="text-base font-bold text-slate-700 mb-4 flex items-center gap-2">
+                <Lock className="w-4 h-4 text-amber-600" /> Arquivo Morto — Folhas Finalizadas
+              </h2>
+              {arquivoMorto.length === 0 ? (
+                <div className="text-center py-12 text-slate-500 text-sm">Nenhuma folha finalizada ainda.</div>
+              ) : (
+                <div className="space-y-2">
+                  {arquivoMorto.map((f) => {
+                    const tipoInfo = TIPOS.find(t => t.key === f.tipo);
+                    return (
+                      <div key={f.id}
+                        className="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-4 py-3 hover:border-amber-300 transition-colors">
+                        <div className="flex items-center gap-3">
+                          <CheckCircle className="w-4 h-4 text-green-500" />
+                          <div>
+                            <span className="font-semibold text-sm text-slate-800">{tipoInfo?.codigo} — {tipoInfo?.label}</span>
+                            <span className="ml-2 text-xs text-slate-500">{f.data ? format(new Date(f.data + 'T12:00'), 'dd/MM/yyyy') : ''}</span>
+                            {f.responsavel && <span className="ml-2 text-xs text-slate-400">· {f.responsavel}</span>}
+                          </div>
+                        </div>
+                        <button onClick={() => { setAbaAtiva('folhas'); handleTipoChange(f.tipo); setTimeout(() => carregarFolha(f), 100); }}
+                          className="flex items-center gap-1 px-3 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-700 text-xs font-medium hover:bg-amber-100 transition-colors">
+                          <Eye className="w-3 h-3" /> Visualizar
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* FOLHAS DO DIA */}
+          {abaAtiva === 'folhas' && (
+          folhaAtual ? (
             <div id="qualidade-print">
               {/* Cabeçalho documento */}
               <div className="flex items-start justify-between mb-4 border border-slate-300 rounded-lg p-3 bg-white">
@@ -315,6 +381,7 @@ export default function QualidadeAcabamento() {
                 Nova Folha
               </Button>
             </div>
+          )
           )}
         </div>
       </div>
