@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Lock, Eye, ChevronDown } from 'lucide-react';
+import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Lock, Eye, ChevronDown, Trash2, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -304,10 +304,24 @@ export default function QualidadeAcabamento() {
                                   {f.responsavel && <span className="ml-2 text-xs text-slate-400">· {f.responsavel}</span>}
                                 </div>
                               </div>
-                              <button onClick={() => { setAbaAtiva('folhas'); handleTipoChange(f.tipo); setTimeout(() => carregarFolha(f), 100); }}
-                                className="flex items-center gap-1 px-3 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-700 text-xs font-medium hover:bg-amber-100 transition-colors">
-                                <Eye className="w-3 h-3" /> Visualizar
-                              </button>
+                              <div className="flex items-center gap-2">
+                                {isAdmin && (
+                                  <>
+                                    <button onClick={async () => { if (window.confirm('Reabrir esta folha?')) { await base44.entities.FolhaQualidadeAcabamento.update(f.id, { status: 'em_andamento' }); queryClient.invalidateQueries(['qualidade-acabamento-arquivo']); queryClient.invalidateQueries(['qualidade-acabamento']); } }}
+                                      className="flex items-center gap-1 px-3 py-1 rounded-lg bg-blue-50 border border-blue-300 text-blue-700 text-xs font-medium hover:bg-blue-100 transition-colors">
+                                      <RotateCcw className="w-3 h-3" /> Reabrir
+                                    </button>
+                                    <button onClick={async () => { if (window.confirm('Excluir esta folha permanentemente?')) { await base44.entities.FolhaQualidadeAcabamento.delete(f.id); queryClient.invalidateQueries(['qualidade-acabamento-arquivo']); } }}
+                                      className="flex items-center gap-1 px-3 py-1 rounded-lg bg-red-50 border border-red-300 text-red-700 text-xs font-medium hover:bg-red-100 transition-colors">
+                                      <Trash2 className="w-3 h-3" /> Excluir
+                                    </button>
+                                  </>
+                                )}
+                                <button onClick={() => { setAbaAtiva('folhas'); handleTipoChange(f.tipo); setTimeout(() => carregarFolha(f), 100); }}
+                                  className="flex items-center gap-1 px-3 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-700 text-xs font-medium hover:bg-amber-100 transition-colors">
+                                  <Eye className="w-3 h-3" /> Visualizar
+                                </button>
+                              </div>
                             </div>
                           ))}
                         </div>
