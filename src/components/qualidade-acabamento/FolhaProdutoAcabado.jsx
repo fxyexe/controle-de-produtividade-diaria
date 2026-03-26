@@ -21,7 +21,7 @@ function initRows() {
           hora: slot.hora, maquina: maq, selecionado: false,
           produto: '', pedido: '',
           altura_fardos: '', altura_fardos_b: '', altura_fardos2: '', altura_fardos2_b: '', cliente: '',
-          carimbo_boa: '', carimbo_boa_b: '', carimbo_ruim: '', carimbo_ruim_b: ''
+          carimbo_boa: '', carimbo_boa_b: '', carimbo_ruim: '', carimbo_ruim_b: '',
           cert_ce4: false, cert_ce2: false, cert_fsc: false, cert_ukca: false, cert_ps122: false,
           pintura_boa: '', pintura_boa_b: '', pintura_ruim: '', pintura_ruim_b: '',
         });
