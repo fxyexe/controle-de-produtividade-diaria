@@ -20,7 +20,7 @@ function initRows() {
         rows.push({
           hora: slot.hora, maquina: maq, selecionado: false,
           produto: '', pedido: '',
-          altura_fardos: '', cliente: '',
+          altura_fardos: '', altura_fardos2: '', cliente: '',
           carimbo_boa: '', carimbo_ruim: '',
           cert_ce4: false, cert_ce2: false, cert_fsc: false, cert_ukca: false, cert_ps122: false,
           pintura_boa: '', pintura_ruim: '',
@@ -193,14 +193,16 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <th className="border border-slate-400 px-1 py-1 w-14" rowSpan={2}>Horas</th>
             <th className="border border-slate-400 px-1 py-1 w-20" rowSpan={2}>Máquina</th>
             <th className="border border-slate-400 px-1 py-1" rowSpan={2}>Produto</th>
-            <th className="border border-slate-400 px-1 py-1 w-20" rowSpan={2}>Pedido</th>
-            <th className="border border-slate-400 px-1 py-1 w-20" rowSpan={2}>Altura dos fardos</th>
+            <th className="border border-slate-400 px-1 py-1 w-28" rowSpan={2}>Pedido</th>
+            <th className="border border-slate-400 px-1 py-1 bg-yellow-50" colSpan={2}>Altura dos fardos</th>
             <th className="border border-slate-400 px-1 py-1 w-24" rowSpan={2}>Cliente</th>
             <th className="border border-slate-400 px-1 py-1 bg-amber-50" colSpan={2}>Legibilidade Carimbo</th>
             <th className="border border-slate-400 px-1 py-1 bg-green-50 text-[9px]" colSpan={5}>Tipo Certificação</th>
             <th className="border border-slate-400 px-1 py-1 bg-blue-50" colSpan={2}>Pintura das Caixas</th>
           </tr>
           <tr className="bg-slate-50 text-[10px]">
+            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50 w-20">Fardo 1</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50 w-20">Fardo 2</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-amber-50">Boa</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-amber-50">Ruim</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-green-50 w-10">CE4</th>
@@ -283,7 +285,8 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                       )}
 
                       {/* Individual per row */}
-                      <td className="border border-slate-400 p-0">{inp(idx, 'altura_fardos')}</td>
+                      <td className="border border-slate-400 p-0 bg-yellow-50/30">{inp(idx, 'altura_fardos')}</td>
+                      <td className="border border-slate-400 p-0 bg-yellow-50/30">{inp(idx, 'altura_fardos2')}</td>
                       <td className="border border-slate-400 p-0">{inp(idx, 'cliente')}</td>
                       <td className="border border-slate-400 p-0 bg-amber-50/30">{inp(idx, 'carimbo_boa')}</td>
                       <td className="border border-slate-400 p-0 bg-amber-50/30">{inp(idx, 'carimbo_ruim')}</td>
