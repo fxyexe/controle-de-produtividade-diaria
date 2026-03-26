@@ -20,7 +20,7 @@ function initRows() {
         rows.push({
           hora: slot.hora, maquina: maq, selecionado: false,
           produto: '', pedido: '',
-          altura_fardos: '', altura_fardos2: '', cliente: '',
+          altura_fardos: '', altura_fardos_b: '', altura_fardos2: '', altura_fardos2_b: '', cliente: '',
           carimbo_boa: '', carimbo_ruim: '',
           cert_ce4: false, cert_ce2: false, cert_fsc: false, cert_ukca: false, cert_ps122: false,
           pintura_boa: '', pintura_ruim: '',
@@ -285,8 +285,16 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                       )}
 
                       {/* Individual per row */}
-                      <td className="border border-slate-400 p-0 bg-yellow-50/30">{inp(idx, 'altura_fardos')}</td>
-                      <td className="border border-slate-400 p-0 bg-yellow-50/30">{inp(idx, 'altura_fardos2')}</td>
+                      <td className="border border-slate-400 p-0 bg-yellow-50/30">
+                        {inp(idx, 'altura_fardos')}
+                        <div className="border-t border-slate-300" />
+                        {inp(idx, 'altura_fardos_b')}
+                      </td>
+                      <td className="border border-slate-400 p-0 bg-yellow-50/30">
+                        {inp(idx, 'altura_fardos2')}
+                        <div className="border-t border-slate-300" />
+                        {inp(idx, 'altura_fardos2_b')}
+                      </td>
                       <td className="border border-slate-400 p-0">{inp(idx, 'cliente')}</td>
                       <td className="border border-slate-400 p-0 bg-amber-50/30">{inp(idx, 'carimbo_boa')}</td>
                       <td className="border border-slate-400 p-0 bg-amber-50/30">{inp(idx, 'carimbo_ruim')}</td>
