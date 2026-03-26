@@ -199,12 +199,7 @@ export default function QualidadeAcabamento() {
                 </Button>
                 {folhaAtual && !isFinalizada && (
                   <>
-                    <Button onClick={() => salvarMutation.mutate()} disabled={salvarMutation.isPending || !hasChanges}
-                      variant={hasChanges ? 'default' : 'outline'}
-                      className={hasChanges ? 'h-8 text-xs bg-green-600 hover:bg-green-700' : 'h-8 text-xs'}>
-                      {salvarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
-                      {hasChanges ? 'Salvar' : 'Salvo'}
-                    </Button>
+
                     <Button onClick={() => setShowAssinatura(true)}
                       disabled={fecharMutation.isPending} variant="outline"
                       className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50">
