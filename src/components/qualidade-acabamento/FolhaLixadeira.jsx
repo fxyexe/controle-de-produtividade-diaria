@@ -149,7 +149,8 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
             <th className="border border-slate-400 px-1 py-1.5 w-12">Esp.3</th>
             <th className="border border-slate-400 px-1 py-1.5 w-12">Esp.4</th>
             <th className="border border-slate-400 px-1 py-1.5 w-12">Esp.5</th>
-            <th className="border border-slate-400 px-1 py-1.5 w-16">Umidade</th>
+            <th className="border border-slate-400 px-1 py-1.5 w-12">Umidade 1</th>
+            <th className="border border-slate-400 px-1 py-1.5 w-12">Umidade 2</th>
           </tr>
         </thead>
         <tbody>
@@ -228,11 +229,21 @@ export default function FolhaLixadeira({ registros = [], onChange, readOnly = fa
                     <td className="border border-slate-400 p-0">{inp(idx, 'esp4')}</td>
                     <td className="border border-slate-400 p-0">{inp(idx, 'esp5')}</td>
 
-                    {/* Umidade — spans ALL rows */}
+                    {/* Umidade 1 — spans ALL rows */}
                     {isAbsFirst && (
                       <td rowSpan={totalRows} className="border border-slate-400 p-0 align-top">
                         <textarea value={rows[firstIdx]?.umidade ?? ''}
                           onChange={e => update(firstIdx, 'umidade', e.target.value)}
+                          readOnly={readOnly}
+                          className="w-full text-xs border-0 rounded-none text-center p-1 resize-none focus:ring-1 focus:ring-blue-400 bg-transparent"
+                          style={{ height: rowHeight }} />
+                      </td>
+                    )}
+                    {/* Umidade 2 — spans ALL rows */}
+                    {isAbsFirst && (
+                      <td rowSpan={totalRows} className="border border-slate-400 p-0 align-top">
+                        <textarea value={rows[firstIdx]?.umidade2 ?? ''}
+                          onChange={e => update(firstIdx, 'umidade2', e.target.value)}
                           readOnly={readOnly}
                           className="w-full text-xs border-0 rounded-none text-center p-1 resize-none focus:ring-1 focus:ring-blue-400 bg-transparent"
                           style={{ height: rowHeight }} />
