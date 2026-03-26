@@ -21,9 +21,9 @@ function initRows() {
           hora: slot.hora, maquina: maq, selecionado: false,
           produto: '', pedido: '',
           altura_fardos: '', altura_fardos_b: '', altura_fardos2: '', altura_fardos2_b: '', cliente: '',
-          carimbo_boa: '', carimbo_ruim: '',
+          carimbo_boa: '', carimbo_boa_b: '', carimbo_ruim: '', carimbo_ruim_b: ''
           cert_ce4: false, cert_ce2: false, cert_fsc: false, cert_ukca: false, cert_ps122: false,
-          pintura_boa: '', pintura_ruim: '',
+          pintura_boa: '', pintura_boa_b: '', pintura_ruim: '', pintura_ruim_b: '',
         });
       });
     });
@@ -296,8 +296,16 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                         {inp(idx, 'altura_fardos2_b')}
                       </td>
                       <td className="border border-slate-400 p-0">{inp(idx, 'cliente')}</td>
-                      <td className="border border-slate-400 p-0 bg-amber-50/30">{inp(idx, 'carimbo_boa')}</td>
-                      <td className="border border-slate-400 p-0 bg-amber-50/30">{inp(idx, 'carimbo_ruim')}</td>
+                      <td className="border border-slate-400 p-0 bg-amber-50/30">
+                        {inp(idx, 'carimbo_boa')}
+                        <div className="border-t border-slate-300" />
+                        {inp(idx, 'carimbo_boa_b')}
+                      </td>
+                      <td className="border border-slate-400 p-0 bg-amber-50/30">
+                        {inp(idx, 'carimbo_ruim')}
+                        <div className="border-t border-slate-300" />
+                        {inp(idx, 'carimbo_ruim_b')}
+                      </td>
 
                       {['cert_ce4','cert_ce2','cert_fsc','cert_ukca','cert_ps122'].map(field => (
                         <td key={field}
@@ -310,8 +318,16 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                         </td>
                       ))}
 
-                      <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(idx, 'pintura_boa')}</td>
-                      <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(idx, 'pintura_ruim')}</td>
+                      <td className="border border-slate-400 p-0 bg-blue-50/30">
+                        {inp(idx, 'pintura_boa')}
+                        <div className="border-t border-slate-300" />
+                        {inp(idx, 'pintura_boa_b')}
+                      </td>
+                      <td className="border border-slate-400 p-0 bg-blue-50/30">
+                        {inp(idx, 'pintura_ruim')}
+                        <div className="border-t border-slate-300" />
+                        {inp(idx, 'pintura_ruim_b')}
+                      </td>
                     </tr>
                   );
                 });
