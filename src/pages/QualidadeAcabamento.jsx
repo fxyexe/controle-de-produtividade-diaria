@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,8 @@ import FolhaProdutoAcabado from '@/components/qualidade-acabamento/FolhaProdutoA
 import FolhaFormao from '@/components/qualidade-acabamento/FolhaFormao';
 import FolhaPrensas from '@/components/qualidade-acabamento/FolhaPrensas';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
+import OfflineBanner from '@/components/OfflineBanner';
+import { useOfflineSync } from '@/hooks/useOfflineSync';
 
 const TIPOS = [
   { key: 'esquadrejadeira', label: 'Esquadrejadeira', codigo: 'RQ-08', rev: 'Revisão: 05' },
@@ -50,6 +52,14 @@ export default function QualidadeAcabamento() {
   const [abaAtiva, setAbaAtiva] = useState('folhas'); // 'folhas' | 'arquivo'
 
   const queryClient = useQueryClient();
+  const { isOnline, isSyncing, pendingCount, registerSaveFn, queueSave } = useOfflineSync();
+
+  // Register save function for sync
+  useEffect(() => {
+    registerSaveFn('FolhaQualidadeAcabamento', (id, data) =>
+      base44.entities.FolhaQualidadeAcabamento.update(id, data)
+    );
+  }, [registerSaveFn]);
 
   const { data: folhas = [], isLoading } = useQuery({
     queryKey: ['qualidade-acabamento', hoje, tipoAtivo],
@@ -137,21 +147,33 @@ export default function QualidadeAcabamento() {
     setHasChanges(true);
   };
 
-  // Auto-save com debounce de 1.5s
+  // Auto-save com debounce de 1.5s (offline-aware)
   useEffect(() => {
     if (!folhaAtual || isFinalizada || !hasChanges) return;
+    const payload = {
+      responsavel,
+      obs,
+      [CAMPO_REGISTROS[tipoAtivo]]: registros,
+    };
     const timer = setTimeout(() => {
-      base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
-        responsavel,
-        obs,
-        [CAMPO_REGISTROS[tipoAtivo]]: registros,
-      }).then(() => {
+      if (isOnline) {
+        base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, payload)
+          .then(() => {
+            setHasChanges(false);
+            queryClient.invalidateQueries(['qualidade-acabamento']);
+          })
+          .catch(() => {
+            // fallback to queue if request fails
+            queueSave('FolhaQualidadeAcabamento', folhaAtual.id, payload);
+            setHasChanges(false);
+          });
+      } else {
+        queueSave('FolhaQualidadeAcabamento', folhaAtual.id, payload);
         setHasChanges(false);
-        queryClient.invalidateQueries(['qualidade-acabamento']);
-      });
+      }
     }, 1500);
     return () => clearTimeout(timer);
-  }, [registros, responsavel, obs, hasChanges]);
+  }, [registros, responsavel, obs, hasChanges, isOnline]);
 
   const tipoInfo = TIPOS.find(t => t.key === tipoAtivo);
   const isFinalizada = folhaAtual?.status === 'finalizada';
@@ -446,6 +468,8 @@ export default function QualidadeAcabamento() {
           )}
         </div>
       </div>
+
+      <OfflineBanner isOnline={isOnline} isSyncing={isSyncing} pendingCount={pendingCount} />
 
       {showAssinatura && (
         <AssinaturaModal

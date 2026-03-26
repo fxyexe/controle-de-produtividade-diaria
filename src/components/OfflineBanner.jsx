@@ -1,0 +1,26 @@
+import React from 'react';
+import { WifiOff, Wifi, Loader2 } from 'lucide-react';
+
+export default function OfflineBanner({ isOnline, isSyncing, pendingCount }) {
+  if (isOnline && !isSyncing && pendingCount === 0) return null;
+
+  if (!isOnline) {
+    return (
+      <div className="fixed bottom-20 md:bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 bg-orange-600 text-white rounded-full shadow-lg text-sm font-medium animate-in slide-in-from-bottom-4">
+        <WifiOff className="w-4 h-4 shrink-0" />
+        Trabalhando offline — dados serão sincronizados ao reconectar
+      </div>
+    );
+  }
+
+  if (isSyncing || pendingCount > 0) {
+    return (
+      <div className="fixed bottom-20 md:bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-full shadow-lg text-sm font-medium animate-in slide-in-from-bottom-4">
+        <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+        Sincronizando dados offline...
+      </div>
+    );
+  }
+
+  return null;
+}
