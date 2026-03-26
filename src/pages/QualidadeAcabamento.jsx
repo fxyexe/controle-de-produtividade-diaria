@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Lock, Eye, ChevronDown, Trash2, RotateCcw } from 'lucide-react';
+import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Lock, Eye, ChevronDown, Trash2, RotateCcw, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -199,7 +199,16 @@ export default function QualidadeAcabamento() {
                 </Button>
                 {folhaAtual && !isFinalizada && (
                   <>
-
+                    <Button onClick={async () => {
+                      if (window.confirm('Excluir esta folha?')) {
+                        await base44.entities.FolhaQualidadeAcabamento.delete(folhaAtual.id);
+                        queryClient.invalidateQueries(['qualidade-acabamento']);
+                        setFolhaAtual(null);
+                        setRegistros([]);
+                      }
+                    }} variant="outline" className="h-8 text-xs border-red-300 text-red-700 hover:bg-red-50">
+                      <Trash2 className="w-3 h-3 mr-1" /> Excluir Folha
+                    </Button>
                     <Button onClick={() => setShowAssinatura(true)}
                       disabled={fecharMutation.isPending} variant="outline"
                       className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50">
