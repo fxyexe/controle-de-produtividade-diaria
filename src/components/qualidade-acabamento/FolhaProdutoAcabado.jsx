@@ -232,7 +232,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                   const isMaqFirst = rowIdx === 0;
 
                   return (
-                    <tr key={idx} className="hover:bg-slate-50/50">
+                    <tr key={idx} className="hover:bg-slate-50/50" style={{ minHeight: slotTotalRows === 1 ? '48px' : undefined }}>
                       {/* Hora — spans all rows in this slot */}
                       {isAbsSlotFirst && (
                         <td rowSpan={slotTotalRows}
@@ -267,7 +267,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                             onChange={e => update(slotFirstIdx, 'produto', e.target.value)}
                             readOnly={readOnly}
                             className="w-full text-xs border-0 rounded-none text-center p-1 resize-none focus:ring-1 focus:ring-blue-400 bg-transparent"
-                            style={{ height: `${slotTotalRows * 24}px` }} />
+                            style={{ minHeight: '48px', height: `${Math.max(slotTotalRows, 2) * 24}px` }} />
                         </td>
                       )}
 
@@ -278,7 +278,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                             onChange={e => update(slotFirstIdx, 'pedido', e.target.value)}
                             readOnly={readOnly}
                             className="w-full text-xs border-0 rounded-none text-center p-1 resize-none focus:ring-1 focus:ring-blue-400 bg-transparent"
-                            style={{ height: `${slotTotalRows * 24}px` }} />
+                            style={{ minHeight: '48px', height: `${Math.max(slotTotalRows, 2) * 24}px` }} />
                         </td>
                       )}
 
