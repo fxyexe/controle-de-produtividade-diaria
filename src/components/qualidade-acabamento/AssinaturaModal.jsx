@@ -71,7 +71,7 @@ export default function AssinaturaModal({ onConfirmar, onCancelar }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-white">
       {etapa === 'assinar' && (
-        <div className="w-full max-w-lg px-8 flex flex-col items-center gap-6">
+        <div className="w-full max-w-2xl px-8 flex flex-col items-center gap-6">
           <h1 className="text-2xl font-bold text-slate-800 tracking-wide uppercase text-center">
             Assinatura do Responsável
           </h1>
@@ -80,8 +80,8 @@ export default function AssinaturaModal({ onConfirmar, onCancelar }) {
           <div className="w-full border-2 border-slate-300 rounded-xl overflow-hidden bg-white shadow-inner">
             <canvas
               ref={canvasRef}
-              width={600}
-              height={200}
+              width={900}
+              height={320}
               className="w-full touch-none cursor-crosshair"
               onMouseDown={iniciar}
               onMouseMove={desenhar}
