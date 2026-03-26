@@ -137,6 +137,22 @@ export default function QualidadeAcabamento() {
     setHasChanges(true);
   };
 
+  // Auto-save com debounce de 1.5s
+  useEffect(() => {
+    if (!folhaAtual || isFinalizada || !hasChanges) return;
+    const timer = setTimeout(() => {
+      base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
+        responsavel,
+        obs,
+        [CAMPO_REGISTROS[tipoAtivo]]: registros,
+      }).then(() => {
+        setHasChanges(false);
+        queryClient.invalidateQueries(['qualidade-acabamento']);
+      });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [registros, responsavel, obs, hasChanges]);
+
   const tipoInfo = TIPOS.find(t => t.key === tipoAtivo);
   const isFinalizada = folhaAtual?.status === 'finalizada';
 
