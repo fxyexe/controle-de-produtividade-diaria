@@ -260,25 +260,25 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                         </td>
                       )}
 
-                      {/* Produto — spans all rows of pair */}
-                      {slotIdx === 0 && isAbsSlotFirst && (
-                        <td rowSpan={pairTotalRows} className="border border-slate-400 p-0 align-top">
-                          <textarea value={rows[pairFirstIdx]?.produto ?? ''}
-                            onChange={e => update(pairFirstIdx, 'produto', e.target.value)}
+                      {/* Produto — spans all rows of this slot */}
+                      {isAbsSlotFirst && (
+                        <td rowSpan={slotTotalRows} className="border border-slate-400 p-0 align-top">
+                          <textarea value={rows[slotFirstIdx]?.produto ?? ''}
+                            onChange={e => update(slotFirstIdx, 'produto', e.target.value)}
                             readOnly={readOnly}
                             className="w-full text-xs border-0 rounded-none text-center p-1 resize-none focus:ring-1 focus:ring-blue-400 bg-transparent"
-                            style={{ height: pairRowHeight }} />
+                            style={{ height: `${slotTotalRows * 24}px` }} />
                         </td>
                       )}
 
-                      {/* Pedido — spans all rows of pair */}
-                      {slotIdx === 0 && isAbsSlotFirst && (
-                        <td rowSpan={pairTotalRows} className="border border-slate-400 p-0 align-top">
-                          <textarea value={rows[pairFirstIdx]?.pedido ?? ''}
-                            onChange={e => update(pairFirstIdx, 'pedido', e.target.value)}
+                      {/* Pedido — spans all rows of this slot */}
+                      {isAbsSlotFirst && (
+                        <td rowSpan={slotTotalRows} className="border border-slate-400 p-0 align-top">
+                          <textarea value={rows[slotFirstIdx]?.pedido ?? ''}
+                            onChange={e => update(slotFirstIdx, 'pedido', e.target.value)}
                             readOnly={readOnly}
                             className="w-full text-xs border-0 rounded-none text-center p-1 resize-none focus:ring-1 focus:ring-blue-400 bg-transparent"
-                            style={{ height: pairRowHeight }} />
+                            style={{ height: `${slotTotalRows * 24}px` }} />
                         </td>
                       )}
 
