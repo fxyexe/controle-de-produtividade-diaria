@@ -351,6 +351,23 @@ export default function Layout({ children, currentPageName }) {
                         })}
                     </div>
 
+                {user?.tipo === 'admin' && (
+                  <div className="pt-2 mt-2 border-t border-border">
+                    <Link
+                      to={createPageUrl('GerenciarUsuarios')}
+                      onClick={handleNavClick}
+                      title={sidebarColapsada ? 'Gerenciar Usuários' : ''}
+                      className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${sidebarColapsada ? 'justify-center' : ''} ${
+                        currentPageName === 'GerenciarUsuarios'
+                          ? 'bg-slate-900 text-white shadow-md'
+                          : 'text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200'
+                      }`}
+                    >
+                      <User className="w-5 h-5 shrink-0" />
+                      {!sidebarColapsada && 'Gerenciar Usuários'}
+                    </Link>
+                  </div>
+                )}
 
                 </nav>
 
