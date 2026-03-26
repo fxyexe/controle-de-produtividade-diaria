@@ -16,13 +16,14 @@ import FolhaLixadeira from '@/components/qualidade-acabamento/FolhaLixadeira';
 import FolhaProdutoAcabado from '@/components/qualidade-acabamento/FolhaProdutoAcabado';
 import FolhaFormao from '@/components/qualidade-acabamento/FolhaFormao';
 import FolhaPrensas from '@/components/qualidade-acabamento/FolhaPrensas';
+import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 
 const TIPOS = [
-  { key: 'esquadrejadeira', label: 'Esquadrejadeira', codigo: 'RQ-10', rev: 'Revisão: 05' },
-  { key: 'lixadeira', label: 'Lixadeira', codigo: 'RQ-11', rev: 'Revisão: 08' },
-  { key: 'produto_acabado', label: 'Produto Acabado', codigo: 'RQ-12', rev: 'Revisão: 12' },
-  { key: 'formao', label: 'Formão', codigo: 'RQ-09', rev: 'Revisão: 03' },
-  { key: 'prensa', label: 'Prensa', codigo: 'RQ-08', rev: 'Revisão: 06' },
+  { key: 'esquadrejadeira', label: 'Esquadrejadeira', codigo: 'RQ-08', rev: 'Revisão: 05' },
+  { key: 'lixadeira', label: 'Lixadeira', codigo: 'RQ-09', rev: 'Revisão: 08' },
+  { key: 'produto_acabado', label: 'Produto Acabado', codigo: 'RQ-10', rev: 'Revisão: 12' },
+  { key: 'formao', label: 'Formão', codigo: 'RQ-11', rev: 'Revisão: 03' },
+  { key: 'prensa', label: 'Prensa', codigo: 'RQ-12', rev: 'Revisão: 06' },
 ];
 
 const CAMPO_REGISTROS = {
@@ -42,6 +43,7 @@ export default function QualidadeAcabamento() {
   const [obs, setObs] = useState('');
   const [registros, setRegistros] = useState([]);
   const [hasChanges, setHasChanges] = useState(false);
+  const [showAssinatura, setShowAssinatura] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: folhas = [], isLoading } = useQuery({
@@ -78,6 +80,29 @@ export default function QualidadeAcabamento() {
       queryClient.invalidateQueries(['qualidade-acabamento']);
       setHasChanges(false);
       toast.success('Salvo!');
+    }
+  });
+
+  const fecharTodasMutation = useMutation({
+    mutationFn: async () => {
+      const todasHoje = await base44.entities.FolhaQualidadeAcabamento.filter({ data: hoje }, '-created_date', 100);
+      const abertas = todasHoje.filter(f => f.status === 'em_andamento');
+      await Promise.all(abertas.map(f =>
+        base44.entities.FolhaQualidadeAcabamento.update(f.id, { status: 'finalizada' })
+      ));
+      // Save current folha with current data too
+      if (folhaAtual && folhaAtual.status === 'em_andamento') {
+        await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
+          responsavel, obs, status: 'finalizada',
+          [CAMPO_REGISTROS[tipoAtivo]]: registros,
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['qualidade-acabamento']);
+      setFolhaAtual(null);
+      setShowAssinatura(false);
+      toast.success('Todas as folhas finalizadas!');
     }
   });
 
@@ -150,7 +175,7 @@ export default function QualidadeAcabamento() {
                       {salvarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
                       {hasChanges ? 'Salvar' : 'Salvo'}
                     </Button>
-                    <Button onClick={() => { if(confirm('Finalizar esta folha?')) fecharMutation.mutate(); }}
+                    <Button onClick={() => setShowAssinatura(true)}
                       disabled={fecharMutation.isPending} variant="outline"
                       className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50">
                       {fecharMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
@@ -293,6 +318,13 @@ export default function QualidadeAcabamento() {
           )}
         </div>
       </div>
+
+      {showAssinatura && (
+        <AssinaturaModal
+          onConfirmar={() => fecharTodasMutation.mutate()}
+          onCancelar={() => setShowAssinatura(false)}
+        />
+      )}
 
       <style>{`
         @media print {
