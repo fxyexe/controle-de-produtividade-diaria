@@ -5,7 +5,7 @@ export default function AssinaturaModal({ onConfirmar, onCancelar }) {
   const canvasRef = useRef(null);
   const [desenhando, setDesenhando] = useState(false);
   const [temAssinatura, setTemAssinatura] = useState(false);
-  const [etapa, setEtapa] = useState('assinar'); // 'assinar' | 'carregando' | 'sucesso'
+  const [etapa, setEtapa] = useState('assinar');
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -13,7 +13,7 @@ export default function AssinaturaModal({ onConfirmar, onCancelar }) {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
   }, []);
@@ -69,20 +69,21 @@ export default function AssinaturaModal({ onConfirmar, onCancelar }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white p-6">
       {etapa === 'assinar' && (
-        <div className="w-full max-w-2xl px-8 flex flex-col items-center gap-6">
-          <h1 className="text-2xl font-bold text-slate-800 tracking-wide uppercase text-center">
+        <div className="w-full max-w-4xl flex flex-col items-center gap-6">
+          <h1 className="text-3xl font-bold text-slate-800 tracking-wide uppercase text-center">
             Assinatura do Responsável
           </h1>
-          <p className="text-slate-500 text-sm -mt-3">Marcelo — Responsável do Setor</p>
+          <p className="text-slate-500 text-base -mt-3">Marcelo — Responsável do Setor</p>
 
-          <div className="w-full border-2 border-slate-300 rounded-xl overflow-hidden bg-white shadow-inner">
+          <div className="w-full border-4 border-slate-400 rounded-2xl overflow-hidden bg-white shadow-xl">
             <canvas
               ref={canvasRef}
-              width={900}
-              height={320}
-              className="w-full touch-none cursor-crosshair"
+              width={1200}
+              height={500}
+              className="w-full touch-none cursor-crosshair block"
+              style={{ height: '500px' }}
               onMouseDown={iniciar}
               onMouseMove={desenhar}
               onMouseUp={parar}
@@ -95,15 +96,15 @@ export default function AssinaturaModal({ onConfirmar, onCancelar }) {
 
           <div className="flex gap-3 w-full">
             <button onClick={onCancelar}
-              className="flex-1 py-3 rounded-xl border-2 border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors">
+              className="flex-1 py-4 rounded-xl border-2 border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-lg">
               Cancelar
             </button>
             <button onClick={limpar}
-              className="flex-1 py-3 rounded-xl border-2 border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors">
+              className="flex-1 py-4 rounded-xl border-2 border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-lg">
               Limpar
             </button>
             <button onClick={confirmar} disabled={!temAssinatura}
-              className={`flex-2 flex-1 py-3 rounded-xl font-semibold text-white transition-colors ${
+              className={`flex-1 py-4 rounded-xl font-semibold text-white transition-colors text-lg ${
                 temAssinatura ? 'bg-slate-900 hover:bg-slate-700' : 'bg-slate-300 cursor-not-allowed'
               }`}>
               Confirmar
