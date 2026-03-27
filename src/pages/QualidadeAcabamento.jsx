@@ -251,6 +251,11 @@ export default function QualidadeAcabamento() {
                 </Button>
                 {folhaAtual && !isFinalizada && (
                   <>
+                    <Button onClick={() => salvarMutation.mutate()} disabled={salvarMutation.isPending || !hasChanges}
+                      className="h-8 text-xs bg-green-600 hover:bg-green-700">
+                      {salvarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
+                      Salvar
+                    </Button>
                     <Button onClick={async () => {
                       if (window.confirm('Excluir esta folha?')) {
                         await base44.entities.FolhaQualidadeAcabamento.delete(folhaAtual.id);
