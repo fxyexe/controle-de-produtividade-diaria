@@ -75,7 +75,29 @@ export default function QualidadeAcabamento() {
     enabled: abaAtiva === 'arquivo' && isAdmin
   });
 
-  const carregarFolha = (folha) => {
+  const salvarImediato = async (folha, regs, resp, observacao, tipo) => {
+    if (!folha || folha.status === 'finalizada') return;
+    try {
+      await base44.entities.FolhaQualidadeAcabamento.update(folha.id, {
+        responsavel: resp,
+        obs: observacao,
+        [CAMPO_REGISTROS[tipo]]: regs,
+      });
+      queryClient.invalidateQueries(['qualidade-acabamento']);
+    } catch (e) {
+      queueSave('FolhaQualidadeAcabamento', folha.id, {
+        responsavel: resp,
+        obs: observacao,
+        [CAMPO_REGISTROS[tipo]]: regs,
+      });
+    }
+  };
+
+  const carregarFolha = async (folha) => {
+    // Salva alterações pendentes antes de trocar de folha
+    if (folhaAtual && hasChanges && folhaAtual.status !== 'finalizada') {
+      await salvarImediato(folhaAtual, registros, responsavel, obs, tipoAtivo);
+    }
     setFolhaAtual(folha);
     setResponsavel(folha.responsavel || '');
     setObs(folha.obs || '');
@@ -179,7 +201,11 @@ export default function QualidadeAcabamento() {
   const isFinalizada = folhaAtual?.status === 'finalizada';
 
   // Reset folha when switching tipo
-  const handleTipoChange = (tipo) => {
+  const handleTipoChange = async (tipo) => {
+    // Salva alterações pendentes antes de trocar de tipo
+    if (folhaAtual && hasChanges && folhaAtual.status !== 'finalizada') {
+      await salvarImediato(folhaAtual, registros, responsavel, obs, tipoAtivo);
+    }
     setTipoAtivo(tipo);
     setFolhaAtual(null);
     setRegistros([]);
