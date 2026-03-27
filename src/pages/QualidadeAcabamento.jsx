@@ -52,7 +52,7 @@ export default function QualidadeAcabamento() {
   const [abaAtiva, setAbaAtiva] = useState('folhas'); // 'folhas' | 'arquivo'
 
   const queryClient = useQueryClient();
-  const { isOnline, isSyncing, pendingCount, registerSaveFn, queueSave } = useOfflineSync();
+  const { isOnline, isSyncing, pendingCount, registerSaveFn, queueSave, clearQueue } = useOfflineSync();
 
   // Register save function for sync
   useEffect(() => {
@@ -495,7 +495,7 @@ export default function QualidadeAcabamento() {
         </div>
       </div>
 
-      <OfflineBanner isOnline={isOnline} isSyncing={isSyncing} pendingCount={pendingCount} />
+      <OfflineBanner isOnline={isOnline} isSyncing={isSyncing} pendingCount={pendingCount} onClearQueue={clearQueue} />
 
       {showAssinatura && (
         <AssinaturaModal

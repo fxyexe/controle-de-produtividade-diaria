@@ -42,17 +42,22 @@ export function useOfflineSync() {
 
   const flushQueue = useCallback(async () => {
     const queue = loadQueue();
-    if (queue.length === 0) return;
+    if (queue.length === 0) {
+      setIsSyncing(false);
+      return;
+    }
 
     setIsSyncing(true);
     const failed = [];
 
     for (const item of queue) {
+      const fn = syncFnsRef.current[item.entityName];
+      if (!fn) {
+        // Sem handler registrado = item obsoleto, descarta
+        continue;
+      }
       try {
-        const fn = syncFnsRef.current[item.entityName];
-        if (fn) {
-          await fn(item.id, item.data);
-        }
+        await fn(item.id, item.data);
       } catch {
         failed.push(item);
       }
@@ -62,6 +67,13 @@ export function useOfflineSync() {
     updatePending();
     setIsSyncing(false);
   }, []);
+
+  // Limpar fila completamente (escape hatch)
+  const clearQueue = useCallback(() => {
+    saveQueue([]);
+    updatePending();
+    setIsSyncing(false);
+  }, [updatePending]);
 
   // Flush automático ao montar (com delay para aguardar registerSaveFn)
   useEffect(() => {
@@ -109,5 +121,5 @@ export function useOfflineSync() {
     updatePending();
   }, []);
 
-  return { isOnline, isSyncing, pendingCount, registerSaveFn, queueSave, flushQueue };
+  return { isOnline, isSyncing, pendingCount, registerSaveFn, queueSave, flushQueue, clearQueue };
 }
