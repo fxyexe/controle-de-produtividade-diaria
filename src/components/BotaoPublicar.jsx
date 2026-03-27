@@ -40,12 +40,10 @@ export default function BotaoPublicar({ collapsed }) {
 
     setVersaoAtual(novaVersao);
 
-    // After 4s, turn off the overlay for everyone
+    // After 4s, turn off the overlay for everyone — AtualizacaoOverlay handles reload for all
     setTimeout(async () => {
       await base44.entities.ConfigSistema.update(id, { atualizando: false });
       setPublicando(false);
-      // Reload the page after update
-      window.location.reload();
     }, 4000);
   };
 

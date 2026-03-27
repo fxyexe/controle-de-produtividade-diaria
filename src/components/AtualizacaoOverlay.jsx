@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 
 export default function AtualizacaoOverlay() {
   const [atualizando, setAtualizando] = useState(false);
   const [versao, setVersao] = useState('');
   const [progresso, setProgresso] = useState(0);
+  const wasAtualizando = useRef(false);
 
   useEffect(() => {
     // Subscribe to real-time changes on ConfigSistema
@@ -14,8 +15,15 @@ export default function AtualizacaoOverlay() {
         setVersao(data.versao || '1.0');
         setAtualizando(true);
         setProgresso(0);
+        wasAtualizando.current = true;
       } else {
+        // When update finishes, reload ALL devices automatically
+        if (wasAtualizando.current) {
+          setProgresso(100);
+          setTimeout(() => window.location.reload(), 800);
+        }
         setAtualizando(false);
+        wasAtualizando.current = false;
       }
     });
 
@@ -24,6 +32,7 @@ export default function AtualizacaoOverlay() {
       if (configs.length > 0 && configs[0].atualizando) {
         setVersao(configs[0].versao || '1.0');
         setAtualizando(true);
+        wasAtualizando.current = true;
       }
     });
 
