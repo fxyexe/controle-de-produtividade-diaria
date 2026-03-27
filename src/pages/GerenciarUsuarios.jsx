@@ -193,7 +193,7 @@ export default function GerenciarUsuarios() {
                                                     ? 'bg-orange-100 text-orange-800'
                                                     : 'bg-blue-100 text-blue-800'
                                         }`}>
-                                            {usuario.tipo === 'admin' ? 'Developer' : usuario.tipo === 'encarregado' ? 'Encarregado' : 'Apontador'}
+                                            {usuario.tipo === 'admin' ? 'IT Developer' : usuario.tipo === 'encarregado' ? 'Encarregado' : 'Apontador'}
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 text-sm text-gray-700">
@@ -293,7 +293,7 @@ export default function GerenciarUsuarios() {
                                            <SelectContent>
                                                <SelectItem value="usuario">Apontador</SelectItem>
                                                <SelectItem value="encarregado">Encarregado</SelectItem>
-                                               <SelectItem value="admin">Developer</SelectItem>
+                                               <SelectItem value="admin">IT Developer</SelectItem>
                                            </SelectContent>
                                        </Select>
                             </div>

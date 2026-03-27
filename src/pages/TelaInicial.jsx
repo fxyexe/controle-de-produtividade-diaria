@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { createPageUrl } from '@/utils';
 
@@ -12,6 +12,8 @@ export default function TelaInicial() {
     const [usuario, setUsuario] = useState('');
     const [senha, setSenha] = useState('');
     const [loading, setLoading] = useState(false);
+    const [senhaVisivel, setSenhaVisivel] = useState(false);
+    const [erroLogin, setErroLogin] = useState(false);
 
     React.useEffect(() => {
         // Verifica se já está logado
@@ -36,6 +38,7 @@ export default function TelaInicial() {
             );
 
             if (usuarioEncontrado) {
+                setErroLogin(false);
                 localStorage.setItem('usuarioLogado', JSON.stringify({
                     id: usuarioEncontrado.id,
                     usuario: usuarioEncontrado.usuario,
@@ -46,7 +49,7 @@ export default function TelaInicial() {
                 toast.success('Login realizado com sucesso!');
                 navigate(createPageUrl('Produtividade'));
             } else {
-                toast.error('Usuário ou senha incorretos!');
+                setErroLogin(true);
             }
         } catch (error) {
             toast.error('Erro ao fazer login: ' + error.message);
@@ -92,15 +95,31 @@ export default function TelaInicial() {
                             <label className="block text-sm font-medium text-slate-700 mb-2">
                                 Senha
                             </label>
-                            <Input
-                                type="password"
-                                value={senha}
-                                onChange={(e) => setSenha(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleLogin(e)}
-                                placeholder="Digite sua senha"
-                                className="h-12"
-                            />
+                            <div className="relative">
+                                <Input
+                                    type={senhaVisivel ? 'text' : 'password'}
+                                    value={senha}
+                                    onChange={(e) => { setSenha(e.target.value); setErroLogin(false); }}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleLogin(e)}
+                                    placeholder="Digite sua senha"
+                                    className="h-12 pr-12"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setSenhaVisivel(!senhaVisivel)}
+                                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                                >
+                                    {senhaVisivel ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                </button>
+                            </div>
                         </div>
+
+                        {erroLogin && (
+                            <p className="text-sm text-red-600 font-medium -mt-2">
+                                ⚠ Usuário ou senha incorreta, verifique as informações.
+                            </p>
+                        )}
 
                         <button
                             onClick={handleLogin}
