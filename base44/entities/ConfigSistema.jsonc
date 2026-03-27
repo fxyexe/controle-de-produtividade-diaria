@@ -1,0 +1,21 @@
+{
+  "name": "ConfigSistema",
+  "type": "object",
+  "properties": {
+    "gifUrl": {
+      "type": "string",
+      "description": "URL do GIF de fundo da p\u00e1gina inicial"
+    },
+    "atualizando": {
+      "type": "boolean",
+      "default": false,
+      "description": "Se o sistema est\u00e1 em processo de atualiza\u00e7\u00e3o"
+    },
+    "versao": {
+      "type": "string",
+      "default": "1.0",
+      "description": "Vers\u00e3o atual do sistema"
+    }
+  },
+  "required": []
+}

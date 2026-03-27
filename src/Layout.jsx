@@ -43,6 +43,8 @@ import {
 } from "@/components/ui/dialog";
 import { AnimatePresence, motion } from 'framer-motion';
 import ChatAtendimento from '@/components/ChatAtendimento';
+import BotaoPublicar from '@/components/BotaoPublicar';
+import AtualizacaoOverlay from '@/components/AtualizacaoOverlay';
 import GifUploadInitial from '@/components/GifUploadInitial';
 
 export default function Layout({ children, currentPageName }) {
@@ -373,6 +375,9 @@ export default function Layout({ children, currentPageName }) {
 
                 {/* Botão Atendimentos + Modo Tablet */}
                 <div className={`${sidebarColapsada ? 'p-2' : 'p-4'} space-y-2`}>
+                    {user?.tipo === 'admin' && (
+                        <BotaoPublicar collapsed={sidebarColapsada} />
+                    )}
                     <button
                         onClick={() => setMostrarChat(true)}
                         style={{ minHeight: 'unset', minWidth: 'unset' }}
@@ -589,6 +594,9 @@ export default function Layout({ children, currentPageName }) {
 
             {/* Chat de Atendimento */}
             <ChatAtendimento aberto={mostrarChat} setAberto={setMostrarChat} />
+
+            {/* Overlay de atualização para todos os usuários */}
+            <AtualizacaoOverlay />
 
             </div>
             );
