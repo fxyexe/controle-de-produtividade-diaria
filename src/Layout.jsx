@@ -156,7 +156,8 @@ export default function Layout({ children, currentPageName }) {
 
     const podeAcessarSetor = (setor) => {
         if (!user) return false;
-        if (isAdmin || isEncarregado) return true;
+        if (isAdmin) return true;
+        // Todos os outros tipos (encarregados e apontadores) usam setores_permitidos
         return user.setores_permitidos?.includes(setor) || false;
     };
 
@@ -168,7 +169,7 @@ export default function Layout({ children, currentPageName }) {
             submenu: [
                 { name: 'Controle de Produção', href: createPageUrl('AAAHome'), icon: FileText, active: currentPageName === 'AAAHome' },
                 { name: 'Controle de Cola', href: createPageUrl('ProducaoColagem'), icon: Beaker, active: currentPageName === 'ProducaoColagem' },
-                ...(user?.tipo !== 'usuario' ? [{ name: 'Arquivo Morto', href: createPageUrl('ArquivoMorto'), icon: Archive, active: currentPageName === 'ArquivoMorto' }] : []),
+                { name: 'Arquivo Morto', href: createPageUrl('ArquivoMorto'), icon: Archive, active: currentPageName === 'ArquivoMorto' },
                 ...(isEncarregadoProducao || isAdmin ? [{ name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' }] : []),
             ]
         },
@@ -180,8 +181,8 @@ export default function Layout({ children, currentPageName }) {
                 { name: 'Finalização', href: createPageUrl('Acabamento'), icon: FileText, active: currentPageName === 'Acabamento' },
                 { name: 'Saída de Estoque', href: createPageUrl('SaidaEstoque'), icon: Package, active: currentPageName === 'SaidaEstoque' },
                 { name: 'Estoque Atual', href: createPageUrl('EstoqueCompensado'), icon: Warehouse, active: currentPageName === 'EstoqueCompensado' },
-                { name: 'Qualidade', href: createPageUrl('QualidadeAcabamento'), icon: Award, active: currentPageName === 'QualidadeAcabamento' },
-                ...(user?.tipo !== 'usuario' ? [{ name: 'Arquivo Morto', href: createPageUrl('QualidadeAcabamento') + '?aba=arquivo', icon: Archive, active: currentPageName === 'QualidadeAcabamento' && new URLSearchParams(window.location.search).get('aba') === 'arquivo' }] : []),
+                { name: 'Qualidade', href: createPageUrl('QualidadeAcabamento'), icon: Award, active: currentPageName === 'QualidadeAcabamento' && new URLSearchParams(window.location.search).get('aba') !== 'arquivo' },
+                { name: 'Arquivo Morto', href: createPageUrl('QualidadeAcabamento') + '?aba=arquivo', icon: Archive, active: currentPageName === 'QualidadeAcabamento' && new URLSearchParams(window.location.search).get('aba') === 'arquivo' },
                 ...(isEncarregadoProducao || isAdmin ? [{ name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' }] : []),
             ]
         },

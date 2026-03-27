@@ -14,13 +14,12 @@ export default function VerificarAcesso({ setor, children }) {
                 const usuarioLogado = localStorage.getItem('usuarioLogado');
                 if (usuarioLogado) {
                     const userData = JSON.parse(usuarioLogado);
-                    const isEncarregado = userData.tipo === 'encarregado_producao' || userData.tipo === 'encarregado_qualidade';
-                    setUser({ ...userData, role: (userData.tipo === 'admin' || isEncarregado) ? 'admin' : 'user' });
-                    if (userData.tipo === 'admin' || isEncarregado) {
+                    setUser({ ...userData, role: userData.tipo === 'admin' ? 'admin' : 'user' });
+                    if (userData.tipo === 'admin') {
                         setLoading(false);
                         return;
                     }
-                    // Verificar setores permitidos do localStorage
+                    // Todos os tipos (apontador, encarregados) usam setores_permitidos
                     const setoresPermitidos = userData.setores_permitidos || [];
                     if (!setor || setoresPermitidos.includes(setor)) {
                         setPermissao({ setores_liberados: setoresPermitidos });

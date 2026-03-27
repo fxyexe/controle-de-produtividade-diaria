@@ -284,7 +284,7 @@ export default function QualidadeAcabamento() {
                 }`}>
                 Folhas do Dia
               </button>
-              {isAdmin && (
+              {user?.tipo !== 'usuario' && (
                 <button onClick={() => setAbaAtiva('arquivo')}
                   className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     abaAtiva === 'arquivo' ? 'bg-amber-700 text-white' : 'bg-amber-50 border border-amber-300 text-amber-700 hover:bg-amber-100'
@@ -334,7 +334,7 @@ export default function QualidadeAcabamento() {
 
         <div className="px-4 py-4">
           {/* ARQUIVO MORTO */}
-          {abaAtiva === 'arquivo' && isAdmin && (
+          {abaAtiva === 'arquivo' && user?.tipo !== 'usuario' && (
             <div>
               <h2 className="text-base font-bold text-slate-700 mb-4 flex items-center gap-2">
                 <Lock className="w-4 h-4 text-amber-600" /> Arquivo Morto — Folhas Finalizadas
