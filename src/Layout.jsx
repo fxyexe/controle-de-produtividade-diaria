@@ -149,9 +149,14 @@ export default function Layout({ children, currentPageName }) {
                   },
               ];
 
+    const isAdmin = user?.tipo === 'admin';
+    const isEncarregadoProducao = user?.tipo === 'encarregado_producao';
+    const isEncarregadoQualidade = user?.tipo === 'encarregado_qualidade';
+    const isEncarregado = isEncarregadoProducao || isEncarregadoQualidade;
+
     const podeAcessarSetor = (setor) => {
         if (!user) return false;
-        if (user.tipo === 'admin') return true;
+        if (isAdmin || isEncarregado) return true;
         return user.setores_permitidos?.includes(setor) || false;
     };
 
@@ -163,8 +168,8 @@ export default function Layout({ children, currentPageName }) {
             submenu: [
                 { name: 'Controle de Produção', href: createPageUrl('AAAHome'), icon: FileText, active: currentPageName === 'AAAHome' },
                 { name: 'Controle de Cola', href: createPageUrl('ProducaoColagem'), icon: Beaker, active: currentPageName === 'ProducaoColagem' },
-                { name: 'Arquivo Morto', href: createPageUrl('ArquivoMorto'), icon: Archive, active: currentPageName === 'ArquivoMorto' },
-                { name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' },
+                ...(user?.tipo !== 'usuario' ? [{ name: 'Arquivo Morto', href: createPageUrl('ArquivoMorto'), icon: Archive, active: currentPageName === 'ArquivoMorto' }] : []),
+                ...(isEncarregadoProducao || isAdmin ? [{ name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' }] : []),
             ]
         },
         {
@@ -176,6 +181,8 @@ export default function Layout({ children, currentPageName }) {
                 { name: 'Saída de Estoque', href: createPageUrl('SaidaEstoque'), icon: Package, active: currentPageName === 'SaidaEstoque' },
                 { name: 'Estoque Atual', href: createPageUrl('EstoqueCompensado'), icon: Warehouse, active: currentPageName === 'EstoqueCompensado' },
                 { name: 'Qualidade', href: createPageUrl('QualidadeAcabamento'), icon: Award, active: currentPageName === 'QualidadeAcabamento' },
+                ...(user?.tipo !== 'usuario' ? [{ name: 'Arquivo Morto', href: createPageUrl('ArquivoMorto'), icon: Archive, active: currentPageName === 'ArquivoMorto' }] : []),
+                ...(isEncarregadoProducao || isAdmin ? [{ name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' }] : []),
             ]
         },
         { name: 'Secador', icon: Wind, setor: 'secador', href: '#' },
@@ -353,7 +360,7 @@ export default function Layout({ children, currentPageName }) {
                         })}
                     </div>
 
-                {user?.tipo === 'admin' && (
+                {isAdmin && (
                   <div className="pt-2 mt-2 border-t border-border">
                     <Link
                       to={createPageUrl('GerenciarUsuarios')}
@@ -422,8 +429,8 @@ export default function Layout({ children, currentPageName }) {
                                         <p className="text-sm font-medium text-foreground leading-none">
                                             {user?.nome_completo || 'Carregando...'}
                                         </p>
-                                        <p className="text-xs text-muted-foreground mt-1 capitalize">
-                                            {user?.tipo === 'admin' ? 'IT Developer' : user?.tipo === 'encarregado' ? 'Encarregado' : 'Apontador'}
+                                        <p className="text-xs text-muted-foreground mt-1">
+                                            {user?.tipo === 'admin' ? 'IT Developer' : user?.tipo === 'encarregado_producao' ? 'Enc. Produção' : user?.tipo === 'encarregado_qualidade' ? 'Enc. Qualidade' : 'Apontador'}
                                         </p>
                                     </div>
                                     <ChevronDown className="w-4 h-4 text-muted-foreground" />

@@ -39,6 +39,20 @@ export default function GerenciarUsuarios() {
     const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
     const isAdmin = usuarioLogado.tipo === 'admin';
 
+    const tipoLabel = (tipo) => {
+        if (tipo === 'admin') return 'IT Developer';
+        if (tipo === 'encarregado_producao') return 'Enc. Produção';
+        if (tipo === 'encarregado_qualidade') return 'Enc. Qualidade';
+        return 'Apontador';
+    };
+
+    const tipoBadgeClass = (tipo) => {
+        if (tipo === 'admin') return 'bg-purple-100 text-purple-800';
+        if (tipo === 'encarregado_producao') return 'bg-orange-100 text-orange-800';
+        if (tipo === 'encarregado_qualidade') return 'bg-yellow-100 text-yellow-800';
+        return 'bg-blue-100 text-blue-800';
+    };
+
     React.useEffect(() => {
         if (!isAdmin) {
             toast.error('Acesso negado! Apenas administradores podem acessar esta página.');
@@ -186,14 +200,8 @@ export default function GerenciarUsuarios() {
                                     <td className="px-6 py-4 text-sm font-medium text-gray-900">{usuario.usuario}</td>
                                     <td className="px-6 py-4 text-sm text-gray-700">{usuario.nome_completo}</td>
                                     <td className="px-6 py-4 text-sm">
-                                        <span className={`px-2 py-1 rounded-full text-xs ${
-                                            usuario.tipo === 'admin' 
-                                                ? 'bg-purple-100 text-purple-800' 
-                                                : usuario.tipo === 'encarregado'
-                                                    ? 'bg-orange-100 text-orange-800'
-                                                    : 'bg-blue-100 text-blue-800'
-                                        }`}>
-                                            {usuario.tipo === 'admin' ? 'IT Developer' : usuario.tipo === 'encarregado' ? 'Encarregado' : 'Apontador'}
+                                        <span className={`px-2 py-1 rounded-full text-xs ${tipoBadgeClass(usuario.tipo)}`}>
+                                            {tipoLabel(usuario.tipo)}
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 text-sm text-gray-700">
@@ -292,8 +300,9 @@ export default function GerenciarUsuarios() {
                                            </SelectTrigger>
                                            <SelectContent>
                                                <SelectItem value="usuario">Apontador</SelectItem>
-                                               <SelectItem value="encarregado">Encarregado</SelectItem>
-                                               <SelectItem value="admin">IT Developer</SelectItem>
+                                                   <SelectItem value="encarregado_qualidade">Encarregado Qualidade</SelectItem>
+                                                   <SelectItem value="encarregado_producao">Encarregado Produção</SelectItem>
+                                                   <SelectItem value="admin">IT Developer</SelectItem>
                                            </SelectContent>
                                        </Select>
                             </div>
@@ -314,7 +323,7 @@ export default function GerenciarUsuarios() {
                             </div>
                         </div>
 
-                        {(form.tipo === 'usuario' || form.tipo === 'encarregado') && (
+                        {(form.tipo === 'usuario' || form.tipo === 'encarregado_producao' || form.tipo === 'encarregado_qualidade') && (
                             <div>
                                 <label className="block text-sm font-medium mb-2">Setores Permitidos</label>
                                 <div className="grid grid-cols-2 gap-3">

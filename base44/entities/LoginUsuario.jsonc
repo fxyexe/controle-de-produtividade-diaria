@@ -33,11 +33,12 @@
       "type": "string",
       "enum": [
         "admin",
-        "encarregado",
+        "encarregado_producao",
+        "encarregado_qualidade",
         "usuario"
       ],
       "default": "usuario",
-      "description": "Tipo de acesso: admin=Developer, encarregado=Encarregado, usuario=Apontador"
+      "description": "Tipo de acesso: admin=IT Developer, encarregado_producao=Encarregado Produ\u00e7\u00e3o, encarregado_qualidade=Encarregado Qualidade, usuario=Apontador"
     },
     "ativo": {
       "type": "boolean",
