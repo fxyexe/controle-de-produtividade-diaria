@@ -181,8 +181,7 @@ export default function Layout({ children, currentPageName }) {
                 { name: 'Finalização', href: createPageUrl('Acabamento'), icon: FileText, active: currentPageName === 'Acabamento' },
                 { name: 'Saída de Estoque', href: createPageUrl('SaidaEstoque'), icon: Package, active: currentPageName === 'SaidaEstoque' },
                 { name: 'Estoque Atual', href: createPageUrl('EstoqueCompensado'), icon: Warehouse, active: currentPageName === 'EstoqueCompensado' },
-                { name: 'Qualidade', href: createPageUrl('QualidadeAcabamento'), icon: Award, active: currentPageName === 'QualidadeAcabamento' && new URLSearchParams(window.location.search).get('aba') !== 'arquivo' },
-                { name: 'Arquivo Morto', href: createPageUrl('QualidadeAcabamento') + '?aba=arquivo', icon: Archive, active: currentPageName === 'QualidadeAcabamento' && new URLSearchParams(window.location.search).get('aba') === 'arquivo' },
+                { name: 'Qualidade', href: createPageUrl('QualidadeAcabamento'), icon: Award, active: currentPageName === 'QualidadeAcabamento' },
                 ...(isEncarregadoProducao || isAdmin ? [{ name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' }] : []),
             ]
         },
