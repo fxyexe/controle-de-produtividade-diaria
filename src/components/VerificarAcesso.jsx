@@ -14,8 +14,9 @@ export default function VerificarAcesso({ setor, children }) {
                 const usuarioLogado = localStorage.getItem('usuarioLogado');
                 if (usuarioLogado) {
                     const userData = JSON.parse(usuarioLogado);
-                    setUser({ ...userData, role: userData.tipo === 'admin' ? 'admin' : 'user' });
-                    if (userData.tipo === 'admin') {
+                    const isEncarregado = userData.tipo === 'encarregado_producao' || userData.tipo === 'encarregado_qualidade';
+                    setUser({ ...userData, role: (userData.tipo === 'admin' || isEncarregado) ? 'admin' : 'user' });
+                    if (userData.tipo === 'admin' || isEncarregado) {
                         setLoading(false);
                         return;
                     }
