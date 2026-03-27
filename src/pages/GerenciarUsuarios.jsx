@@ -189,9 +189,11 @@ export default function GerenciarUsuarios() {
                                         <span className={`px-2 py-1 rounded-full text-xs ${
                                             usuario.tipo === 'admin' 
                                                 ? 'bg-purple-100 text-purple-800' 
-                                                : 'bg-blue-100 text-blue-800'
+                                                : usuario.tipo === 'encarregado'
+                                                    ? 'bg-orange-100 text-orange-800'
+                                                    : 'bg-blue-100 text-blue-800'
                                         }`}>
-                                            {usuario.tipo === 'admin' ? 'Administrador' : 'Usuário'}
+                                            {usuario.tipo === 'admin' ? 'Developer' : usuario.tipo === 'encarregado' ? 'Encarregado' : 'Apontador'}
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 text-sm text-gray-700">
@@ -283,16 +285,17 @@ export default function GerenciarUsuarios() {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium mb-2">Tipo de Acesso</label>
-                                <Select value={form.tipo} onValueChange={(val) => setForm({...form, tipo: val})}>
-                                    <SelectTrigger>
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="usuario">Usuário</SelectItem>
-                                        <SelectItem value="admin">Administrador</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                       <label className="block text-sm font-medium mb-2">Tipo de Acesso</label>
+                                       <Select value={form.tipo} onValueChange={(val) => setForm({...form, tipo: val})}>
+                                           <SelectTrigger>
+                                               <SelectValue />
+                                           </SelectTrigger>
+                                           <SelectContent>
+                                               <SelectItem value="usuario">Apontador</SelectItem>
+                                               <SelectItem value="encarregado">Encarregado</SelectItem>
+                                               <SelectItem value="admin">Developer</SelectItem>
+                                           </SelectContent>
+                                       </Select>
                             </div>
                             <div>
                                 <label className="block text-sm font-medium mb-2">Status</label>
@@ -311,7 +314,7 @@ export default function GerenciarUsuarios() {
                             </div>
                         </div>
 
-                        {form.tipo === 'usuario' && (
+                        {(form.tipo === 'usuario' || form.tipo === 'encarregado') && (
                             <div>
                                 <label className="block text-sm font-medium mb-2">Setores Permitidos</label>
                                 <div className="grid grid-cols-2 gap-3">

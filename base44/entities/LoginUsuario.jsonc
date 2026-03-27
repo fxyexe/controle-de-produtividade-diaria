@@ -1,0 +1,53 @@
+{
+  "name": "LoginUsuario",
+  "type": "object",
+  "properties": {
+    "usuario": {
+      "type": "string",
+      "description": "Nome de usu\u00e1rio para login"
+    },
+    "senha": {
+      "type": "string",
+      "description": "Senha do usu\u00e1rio"
+    },
+    "nome_completo": {
+      "type": "string",
+      "description": "Nome completo do funcion\u00e1rio"
+    },
+    "setores_permitidos": {
+      "type": "array",
+      "description": "Setores que o usu\u00e1rio pode acessar",
+      "items": {
+        "type": "string",
+        "enum": [
+          "colagem",
+          "acabamento",
+          "secador",
+          "laminadora",
+          "estoque"
+        ]
+      },
+      "default": []
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "encarregado",
+        "usuario"
+      ],
+      "default": "usuario",
+      "description": "Tipo de acesso: admin=Developer, encarregado=Encarregado, usuario=Apontador"
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true,
+      "description": "Se o usu\u00e1rio est\u00e1 ativo"
+    }
+  },
+  "required": [
+    "usuario",
+    "senha",
+    "nome_completo"
+  ]
+}
