@@ -422,8 +422,8 @@ export default function Layout({ children, currentPageName }) {
                                         <p className="text-sm font-medium text-foreground leading-none">
                                             {user?.nome_completo || 'Carregando...'}
                                         </p>
-                                        <p className="text-xs text-muted-foreground mt-1">
-                                            @{user?.usuario}
+                                        <p className="text-xs text-muted-foreground mt-1 capitalize">
+                                            {user?.tipo === 'admin' ? 'IT Developer' : user?.tipo === 'encarregado' ? 'Encarregado' : 'Apontador'}
                                         </p>
                                     </div>
                                     <ChevronDown className="w-4 h-4 text-muted-foreground" />
