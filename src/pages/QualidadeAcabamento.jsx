@@ -40,6 +40,7 @@ const hoje = format(new Date(), 'yyyy-MM-dd');
 
 export default function QualidadeAcabamento() {
   const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
+  const user = usuarioLogado;
   const isAdmin = usuarioLogado?.tipo === 'admin';
   const [tipoAtivo, setTipoAtivo] = useState('esquadrejadeira');
   const [folhaAtual, setFolhaAtual] = useState(null);
