@@ -17,12 +17,28 @@ function saveQueue(queue) {
 export function useOfflineSync() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isSyncing, setIsSyncing] = useState(false);
-  const [pendingCount, setPendingCount] = useState(() => loadQueue().length);
   const syncFnsRef = useRef({});
 
-  const updatePending = () => {
+  // Limpa itens com mais de 24h (presos/obsoletos)
+  const cleanStaleItems = useCallback(() => {
+    const queue = loadQueue();
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    const fresh = queue.filter(item => item.ts && item.ts > cutoff);
+    if (fresh.length !== queue.length) {
+      saveQueue(fresh);
+    }
+    return fresh;
+  }, []);
+
+  const [pendingCount, setPendingCount] = useState(() => {
+    const queue = loadQueue();
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    return queue.filter(item => item.ts && item.ts > cutoff).length;
+  });
+
+  const updatePending = useCallback(() => {
     setPendingCount(loadQueue().length);
-  };
+  }, []);
 
   const flushQueue = useCallback(async () => {
     const queue = loadQueue();
@@ -47,9 +63,20 @@ export function useOfflineSync() {
     setIsSyncing(false);
   }, []);
 
+  // Flush automático ao montar (com delay para aguardar registerSaveFn)
+  useEffect(() => {
+    cleanStaleItems();
+    updatePending();
+    if (navigator.onLine) {
+      const timer = setTimeout(() => flushQueue(), 800);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
+      cleanStaleItems();
       flushQueue();
     };
     const handleOffline = () => setIsOnline(false);
