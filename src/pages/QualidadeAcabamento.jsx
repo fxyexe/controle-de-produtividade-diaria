@@ -53,6 +53,17 @@ export default function QualidadeAcabamento() {
   const [tiposExpandidos, setTiposExpandidos] = useState({});
   const [showAlertNuvem, setShowAlertNuvem] = useState(false);
   const alertTimeoutRef = React.useRef(null);
+  // Refs to always have latest values in async functions
+  const registrosRef = React.useRef(registros);
+  const responsavelRef = React.useRef(responsavel);
+  const obsRef = React.useRef(obs);
+  const folhaAtualRef = React.useRef(folhaAtual);
+  const salvandoRef = React.useRef(false);
+
+  React.useEffect(() => { registrosRef.current = registros; }, [registros]);
+  React.useEffect(() => { responsavelRef.current = responsavel; }, [responsavel]);
+  React.useEffect(() => { obsRef.current = obs; }, [obs]);
+  React.useEffect(() => { folhaAtualRef.current = folhaAtual; }, [folhaAtual]);
 
   const [abaAtiva, setAbaAtiva] = useState(() => {
     const params = new URLSearchParams(window.location.search);
@@ -125,21 +136,29 @@ export default function QualidadeAcabamento() {
   });
 
   const salvarDireto = async () => {
-    if (!folhaAtual || salvando) return;
+    const folha = folhaAtualRef.current;
+    if (!folha || salvandoRef.current) return;
+    salvandoRef.current = true;
     setSalvando(true);
+    const payload = {
+      responsavel: responsavelRef.current,
+      obs: obsRef.current,
+      [CAMPO_REGISTROS[folha.tipo]]: registrosRef.current,
+    };
+    console.log('[SAVE] Saving folha', folha.id, 'tipo:', folha.tipo, 'campo:', CAMPO_REGISTROS[folha.tipo], 'registros count:', registrosRef.current?.length);
     try {
-      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
-        responsavel,
-        obs,
-        [CAMPO_REGISTROS[folhaAtual.tipo]]: registros,
-      });
+      await base44.entities.FolhaQualidadeAcabamento.update(folha.id, payload);
+      console.log('[SAVE] Success!');
       queryClient.invalidateQueries(['qualidade-acabamento']);
       setHasChanges(false);
       toast.success('Salvo!');
     } catch (e) {
+      console.error('[SAVE] Error:', e);
       toast.error('Erro ao salvar: ' + (e?.message || 'Tente novamente'));
+    } finally {
+      salvandoRef.current = false;
+      setSalvando(false);
     }
-    setSalvando(false);
   };
 
   const fecharTodasMutation = useMutation({
