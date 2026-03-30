@@ -48,6 +48,7 @@ export default function QualidadeAcabamento() {
   const [obs, setObs] = useState('');
   const [registros, setRegistros] = useState([]);
   const [hasChanges, setHasChanges] = useState(false);
+  const [salvando, setSalvando] = useState(false);
   const [showAssinatura, setShowAssinatura] = useState(false);
   const [tiposExpandidos, setTiposExpandidos] = useState({});
   const [showAlertNuvem, setShowAlertNuvem] = useState(false);
@@ -123,21 +124,23 @@ export default function QualidadeAcabamento() {
     }
   });
 
-  const salvarMutation = useMutation({
-    mutationFn: () => base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
-      responsavel,
-      obs,
-      [CAMPO_REGISTROS[folhaAtual.tipo]]: registros,
-    }),
-    onSuccess: () => {
+  const salvarDireto = async () => {
+    if (!folhaAtual || salvando) return;
+    setSalvando(true);
+    try {
+      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
+        responsavel,
+        obs,
+        [CAMPO_REGISTROS[folhaAtual.tipo]]: registros,
+      });
       queryClient.invalidateQueries(['qualidade-acabamento']);
       setHasChanges(false);
       toast.success('Salvo!');
-    },
-    onError: (e) => {
+    } catch (e) {
       toast.error('Erro ao salvar: ' + (e?.message || 'Tente novamente'));
     }
-  });
+    setSalvando(false);
+  };
 
   const fecharTodasMutation = useMutation({
     mutationFn: async () => {
@@ -240,9 +243,9 @@ export default function QualidadeAcabamento() {
               )}
               {folhaAtual && !isFinalizada && (
                 <>
-                  <Button onClick={() => salvarMutation.mutate()} disabled={salvarMutation.isPending || !hasChanges}
+                  <Button onClick={salvarDireto} disabled={salvando || !hasChanges}
                     className="h-8 text-xs bg-green-600 hover:bg-green-700">
-                    {salvarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
+                    {salvando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
                     Salvar
                   </Button>
                   <Button onClick={async () => {
