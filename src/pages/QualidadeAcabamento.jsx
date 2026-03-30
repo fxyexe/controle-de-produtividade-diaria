@@ -98,9 +98,9 @@ export default function QualidadeAcabamento() {
   };
 
   const carregarFolha = async (folha) => {
-    // Salva alterações pendentes antes de trocar de folha
     if (folhaAtual && hasChanges && folhaAtual.status !== 'finalizada') {
-      await salvarImediato(folhaAtual, registros, responsavel, obs, tipoAtivo);
+      toast.error('⚠️ Você tem alterações não salvas! Clique em "Salvar" antes de trocar de folha.', { duration: 4000 });
+      return;
     }
     setFolhaAtual(folha);
     setResponsavel(folha.responsavel || '');
@@ -180,9 +180,9 @@ export default function QualidadeAcabamento() {
 
   // Reset folha when switching tipo
   const handleTipoChange = async (tipo) => {
-    // Salva alterações pendentes antes de trocar de tipo
     if (folhaAtual && hasChanges && folhaAtual.status !== 'finalizada') {
-      await salvarImediato(folhaAtual, registros, responsavel, obs, tipoAtivo);
+      toast.error('⚠️ Você tem alterações não salvas! Clique em "Salvar" antes de trocar de tipo.', { duration: 4000 });
+      return;
     }
     setTipoAtivo(tipo);
     setFolhaAtual(null);
@@ -223,36 +223,41 @@ export default function QualidadeAcabamento() {
                   {novaFolhaMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Plus className="w-3 h-3 mr-1" />}
                   Nova Folha
                 </Button>
-                {folhaAtual && !isFinalizada && (
-                  <>
-                    <Button onClick={() => salvarMutation.mutate()} disabled={salvarMutation.isPending || !hasChanges}
-                      className="h-8 text-xs bg-green-600 hover:bg-green-700">
-                      {salvarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
-                      Salvar
-                    </Button>
-                    <Button onClick={async () => {
-                      if (window.confirm('Excluir esta folha?')) {
-                        await base44.entities.FolhaQualidadeAcabamento.delete(folhaAtual.id);
-                        queryClient.invalidateQueries(['qualidade-acabamento']);
-                        setFolhaAtual(null);
-                        setRegistros([]);
-                      }
-                    }} variant="outline" className="h-8 text-xs border-red-300 text-red-700 hover:bg-red-50">
-                      <Trash2 className="w-3 h-3 mr-1" /> Excluir Folha
-                    </Button>
-                    <Button onClick={() => setShowAssinatura(true)}
-                      disabled={fecharMutation.isPending} variant="outline"
-                      className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50">
-                      {fecharMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
-                      Finalizar
-                    </Button>
-                  </>
-                )}
-                {folhaAtual && (
-                  <Button onClick={() => window.print()} variant="outline" className="h-8 text-xs">
-                    <Printer className="w-3 h-3 mr-1" /> Imprimir
+                {folhaAtual && !isFinalizada && hasChanges && (
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-red-100 border border-red-400 rounded-lg animate-pulse">
+                  <span className="text-red-700 text-xs font-bold">⚠️ Alterações não salvas!</span>
+                </div>
+              )}
+              {folhaAtual && !isFinalizada && (
+                <>
+                  <Button onClick={() => salvarMutation.mutate()} disabled={salvarMutation.isPending || !hasChanges}
+                    className="h-8 text-xs bg-green-600 hover:bg-green-700">
+                    {salvarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
+                    Salvar
                   </Button>
-                )}
+                  <Button onClick={async () => {
+                    if (window.confirm('Excluir esta folha?')) {
+                      await base44.entities.FolhaQualidadeAcabamento.delete(folhaAtual.id);
+                      queryClient.invalidateQueries(['qualidade-acabamento']);
+                      setFolhaAtual(null);
+                      setRegistros([]);
+                    }
+                  }} variant="outline" className="h-8 text-xs border-red-300 text-red-700 hover:bg-red-50">
+                    <Trash2 className="w-3 h-3 mr-1" /> Excluir Folha
+                  </Button>
+                  <Button onClick={() => setShowAssinatura(true)}
+                    disabled={fecharMutation.isPending} variant="outline"
+                    className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50">
+                    {fecharMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
+                    Finalizar
+                  </Button>
+                </>
+              )}
+              {folhaAtual && (
+                <Button onClick={() => window.print()} variant="outline" className="h-8 text-xs">
+                  <Printer className="w-3 h-3 mr-1" /> Imprimir
+                </Button>
+              )}
               </div>
             </div>
 
