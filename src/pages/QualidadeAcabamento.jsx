@@ -102,8 +102,8 @@ export default function QualidadeAcabamento() {
 
   const carregarFolha = async (folha) => {
     if (folhaAtual && hasChanges && folhaAtual.status !== 'finalizada') {
-      toast.error('⚠️ Você tem alterações não salvas! Clique em "Salvar" antes de trocar de folha.', { duration: 4000 });
-      return;
+      const confirmar = window.confirm('Você tem alterações não salvas. Descartar e continuar?');
+      if (!confirmar) return;
     }
     setFolhaAtual(folha);
     setResponsavel(folha.responsavel || '');
@@ -127,12 +127,15 @@ export default function QualidadeAcabamento() {
     mutationFn: () => base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
       responsavel,
       obs,
-      [CAMPO_REGISTROS[tipoAtivo]]: registros,
+      [CAMPO_REGISTROS[folhaAtual.tipo]]: registros,
     }),
     onSuccess: () => {
       queryClient.invalidateQueries(['qualidade-acabamento']);
       setHasChanges(false);
       toast.success('Salvo!');
+    },
+    onError: (e) => {
+      toast.error('Erro ao salvar: ' + (e?.message || 'Tente novamente'));
     }
   });
 
@@ -188,8 +191,8 @@ export default function QualidadeAcabamento() {
   // Reset folha when switching tipo
   const handleTipoChange = async (tipo) => {
     if (folhaAtual && hasChanges && folhaAtual.status !== 'finalizada') {
-      toast.error('⚠️ Você tem alterações não salvas! Clique em "Salvar" antes de trocar de tipo.', { duration: 4000 });
-      return;
+      const confirmar = window.confirm('Você tem alterações não salvas. Descartar e continuar?');
+      if (!confirmar) return;
     }
     setTipoAtivo(tipo);
     setFolhaAtual(null);
