@@ -50,6 +50,9 @@ export default function QualidadeAcabamento() {
   const [hasChanges, setHasChanges] = useState(false);
   const [showAssinatura, setShowAssinatura] = useState(false);
   const [tiposExpandidos, setTiposExpandidos] = useState({});
+  const [showAlertNuvem, setShowAlertNuvem] = useState(false);
+  const alertTimeoutRef = React.useRef(null);
+
   const [abaAtiva, setAbaAtiva] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('aba') === 'arquivo' ? 'arquivo' : 'folhas';
