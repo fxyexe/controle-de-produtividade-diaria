@@ -171,6 +171,10 @@ export default function QualidadeAcabamento() {
   const handleChange = (newRegistros) => {
     setRegistros(newRegistros);
     setHasChanges(true);
+    // Mostra alerta flutuante por 2s
+    setShowAlertNuvem(true);
+    if (alertTimeoutRef.current) clearTimeout(alertTimeoutRef.current);
+    alertTimeoutRef.current = setTimeout(() => setShowAlertNuvem(false), 2000);
   };
 
 
@@ -483,6 +487,24 @@ export default function QualidadeAcabamento() {
         </div>
       </div>
 
+      {/* Alerta flutuante nuvem vermelha */}
+      {showAlertNuvem && (
+        <div
+          style={{
+            position: 'fixed',
+            top: '80px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 9999,
+            animation: 'fadeInOut 2s ease forwards',
+          }}
+          className="bg-red-600 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-bold"
+        >
+          <span className="text-lg">⚠️</span>
+          Alterações não salvas! Clique em Salvar.
+        </div>
+      )}
+
       <OfflineBanner isOnline={isOnline} isSyncing={isSyncing} pendingCount={pendingCount} onClearQueue={clearQueue} />
 
       {showAssinatura && (
@@ -493,6 +515,12 @@ export default function QualidadeAcabamento() {
       )}
 
       <style>{`
+        @keyframes fadeInOut {
+          0%   { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+          15%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+          75%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+          100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+        }
         @media print {
           @page { size: A4 portrait; margin: 10mm; }
           .print\\:hidden, header, nav, aside, .sticky { display: none !important; }
