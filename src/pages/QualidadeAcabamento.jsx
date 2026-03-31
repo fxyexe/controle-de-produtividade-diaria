@@ -12,10 +12,10 @@ import { createPageUrl } from '@/utils';
 import VerificarAcesso from '@/components/VerificarAcesso';
 
 import FolhaEsquadrejadeira from '@/components/qualidade-acabamento/FolhaEsquadrejadeira';
-import FolhaLixadeira from '@/components/qualidade-acabamento/FolhaLixadeira';
-import FolhaProdutoAcabado from '@/components/qualidade-acabamento/FolhaProdutoAcabado';
-import FolhaFormao from '@/components/qualidade-acabamento/FolhaFormao';
-import FolhaPrensas from '@/components/qualidade-acabamento/FolhaPrensas';
+import FolhaLixadeira from '@/components/qualidade-acabamento/FolhaLixadeira.jsx';
+import FolhaProdutoAcabado from '@/components/qualidade-acabamento/FolhaProdutoAcabado.jsx';
+import FolhaFormao from '@/components/qualidade-acabamento/FolhaFormao.jsx';
+import FolhaPrensas from '@/components/qualidade-acabamento/FolhaPrensas.jsx';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
