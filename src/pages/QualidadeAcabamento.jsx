@@ -137,8 +137,7 @@ export default function QualidadeAcabamento() {
 
   const salvarDireto = async () => {
     const folha = folhaAtualRef.current;
-    if (!folha || salvandoRef.current) return;
-    salvandoRef.current = true;
+    if (!folha || salvando) return;
     setSalvando(true);
     const payload = {
       responsavel: responsavelRef.current,
@@ -156,7 +155,6 @@ export default function QualidadeAcabamento() {
       console.error('[SAVE] Error:', e);
       toast.error('Erro ao salvar: ' + (e?.message || 'Tente novamente'));
     } finally {
-      salvandoRef.current = false;
       setSalvando(false);
     }
   };
