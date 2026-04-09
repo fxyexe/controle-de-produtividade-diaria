@@ -136,23 +136,25 @@ export default function QualidadeAcabamento() {
   });
 
   const salvarDireto = async () => {
-    if (!folhaAtual || salvando) return;
+    if (!folhaAtual) {
+      toast.error('Nenhuma folha selecionada');
+      return;
+    }
+    if (salvando) return;
     const campoRegistros = CAMPO_REGISTROS[folhaAtual.tipo];
-    console.log('[SAVE] iniciando', folhaAtual.id, 'tipo:', folhaAtual.tipo, 'campo:', campoRegistros, 'qtd registros:', registros?.length);
+    console.log('[SAVE] iniciando | id:', folhaAtual.id, '| tipo:', folhaAtual.tipo, '| campo:', campoRegistros, '| registros:', registros?.length);
     setSalvando(true);
     try {
-      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
-        responsavel,
-        obs,
-        [campoRegistros]: registros,
-      });
+      const payload = { responsavel, obs, [campoRegistros]: registros };
+      console.log('[SAVE] payload campo:', campoRegistros, 'valor:', JSON.stringify(payload[campoRegistros])?.slice(0,100));
+      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, payload);
       console.log('[SAVE] sucesso!');
       setHasChanges(false);
       queryClient.invalidateQueries(['qualidade-acabamento']);
-      toast.success('Salvo!');
+      toast.success('Salvo com sucesso!');
     } catch (e) {
       console.error('[SAVE] erro:', e);
-      toast.error('Erro ao salvar: ' + (e?.message || 'Tente novamente'));
+      toast.error('Erro ao salvar: ' + (e?.message || String(e)));
     } finally {
       setSalvando(false);
     }
@@ -259,7 +261,7 @@ export default function QualidadeAcabamento() {
               )}
               {folhaAtual && !isFinalizada && (
                 <>
-                  <Button onClick={salvarDireto} disabled={salvando || !hasChanges}
+                  <Button onClick={salvarDireto} disabled={salvando}
                     className="h-8 text-xs bg-green-600 hover:bg-green-700">
                     {salvando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
                     Salvar
