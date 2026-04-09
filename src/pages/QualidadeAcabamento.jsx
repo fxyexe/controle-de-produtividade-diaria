@@ -136,23 +136,22 @@ export default function QualidadeAcabamento() {
   });
 
   const salvarDireto = async () => {
-    const folha = folhaAtualRef.current;
-    if (!folha || salvando) return;
+    if (!folhaAtual || salvando) return;
+    const campoRegistros = CAMPO_REGISTROS[folhaAtual.tipo];
+    console.log('[SAVE] iniciando', folhaAtual.id, 'tipo:', folhaAtual.tipo, 'campo:', campoRegistros, 'qtd registros:', registros?.length);
     setSalvando(true);
-    const payload = {
-      responsavel: responsavelRef.current,
-      obs: obsRef.current,
-      [CAMPO_REGISTROS[folha.tipo]]: registrosRef.current,
-    };
-    console.log('[SAVE] Saving folha', folha.id, 'tipo:', folha.tipo, 'campo:', CAMPO_REGISTROS[folha.tipo], 'registros count:', registrosRef.current?.length);
     try {
-      await base44.entities.FolhaQualidadeAcabamento.update(folha.id, payload);
-      console.log('[SAVE] Success!');
-      queryClient.invalidateQueries(['qualidade-acabamento']);
+      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
+        responsavel,
+        obs,
+        [campoRegistros]: registros,
+      });
+      console.log('[SAVE] sucesso!');
       setHasChanges(false);
+      queryClient.invalidateQueries(['qualidade-acabamento']);
       toast.success('Salvo!');
     } catch (e) {
-      console.error('[SAVE] Error:', e);
+      console.error('[SAVE] erro:', e);
       toast.error('Erro ao salvar: ' + (e?.message || 'Tente novamente'));
     } finally {
       setSalvando(false);
