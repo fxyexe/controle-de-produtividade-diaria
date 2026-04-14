@@ -12,10 +12,10 @@ import { createPageUrl } from '@/utils';
 import VerificarAcesso from '@/components/VerificarAcesso';
 
 import FolhaEsquadrejadeira from '@/components/qualidade-acabamento/FolhaEsquadrejadeira';
-import FolhaLixadeira from '@/components/qualidade-acabamento/FolhaLixadeira.jsx';
 import FolhaProdutoAcabado from '@/components/qualidade-acabamento/FolhaProdutoAcabado.jsx';
-import FolhaFormao from '@/components/qualidade-acabamento/FolhaFormao.jsx';
-import FolhaPrensas from '@/components/qualidade-acabamento/FolhaPrensas.jsx';
+import FolhaLixadeiraV2 from '@/components/qualidade-acabamento/FolhaLixadeiraV2.jsx';
+import FolhaFormaoV2 from '@/components/qualidade-acabamento/FolhaFormaoV2.jsx';
+import FolhaPrensasV2 from '@/components/qualidade-acabamento/FolhaPrensasV2.jsx';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
@@ -30,10 +30,10 @@ const TIPOS = [
 
 const CAMPO_REGISTROS = {
   esquadrejadeira: 'registros_esquadrejadeira',
-  lixadeira: 'registros_lixadeira',
+  lixadeira: 'registros_lixadeira_v2',
   produto_acabado: 'registros_produto_acabado',
-  formao: 'registros_formao',
-  prensa: 'registros_prensa',
+  formao: 'registros_formao_v2',
+  prensa: 'registros_prensa_v2',
 };
 
 const hoje = format(new Date(), 'yyyy-MM-dd');
@@ -225,10 +225,10 @@ export default function QualidadeAcabamento() {
     const props = { registros, onChange: handleChange, readOnly: isFinalizada };
     switch (tipoAtivo) {
       case 'esquadrejadeira': return <FolhaEsquadrejadeira {...props} />;
-      case 'lixadeira': return <FolhaLixadeira {...props} />;
+      case 'lixadeira': return <FolhaLixadeiraV2 {...props} />;
       case 'produto_acabado': return <FolhaProdutoAcabado {...props} />;
-      case 'formao': return <FolhaFormao {...props} />;
-      case 'prensa': return <FolhaPrensas {...props} />;
+      case 'formao': return <FolhaFormaoV2 {...props} />;
+      case 'prensa': return <FolhaPrensasV2 {...props} />;
       default: return null;
     }
   };

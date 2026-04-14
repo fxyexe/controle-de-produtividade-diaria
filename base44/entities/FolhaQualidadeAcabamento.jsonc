@@ -1,0 +1,73 @@
+{
+  "name": "FolhaQualidadeAcabamento",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "string",
+      "format": "date"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "esquadrejadeira",
+        "lixadeira",
+        "produto_acabado",
+        "formao",
+        "prensa"
+      ]
+    },
+    "responsavel": {
+      "type": "string"
+    },
+    "obs": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "em_andamento",
+        "finalizada"
+      ],
+      "default": "em_andamento"
+    },
+    "registros_esquadrejadeira": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "registros_produto_acabado": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "registros_lixadeira_v2": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "registros_formao_v2": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "registros_prensa_v2": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "data",
+    "tipo"
+  ]
+}
