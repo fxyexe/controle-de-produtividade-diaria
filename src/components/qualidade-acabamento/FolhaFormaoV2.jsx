@@ -78,11 +78,14 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra1')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra2')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra3')}</td>
-              <td className="border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50">
+              <td className="border border-slate-400 text-center font-bold py-0.5 text-xs bg-yellow-50">
                 {(() => {
-                  const f1 = parseFloat(String(row.fibra1 ?? '').replace(',', '.'));
-                  const f2 = parseFloat(String(row.fibra2 ?? '').replace(',', '.'));
-                  const f3 = parseFloat(String(row.fibra3 ?? '').replace(',', '.'));
+                  const v1 = row.fibra1;
+                  const v2 = row.fibra2;
+                  const v3 = row.fibra3;
+                  const f1 = parseFloat(String(v1 ?? '').replace(',', '.'));
+                  const f2 = parseFloat(String(v2 ?? '').replace(',', '.'));
+                  const f3 = parseFloat(String(v3 ?? '').replace(',', '.'));
                   if (!isNaN(f1) && !isNaN(f2) && !isNaN(f3)) {
                     return ((f1 + f2 + f3) / 3).toFixed(2);
                   }
