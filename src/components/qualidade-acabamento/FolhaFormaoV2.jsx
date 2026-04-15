@@ -18,23 +18,24 @@ function horaAtual() {
 export default function FolhaFormaoV2({ registros, onChange, readOnly = false }) {
   const rows = (registros && registros.length > 0) ? registros : initRegistros();
 
-  const update = (idx, field, val) => {
-    const row = rows[idx];
-    const updated = rows.map((r, i) => {
-      if (i !== idx) return r;
-      // Se a linha ainda não tem hora e está sendo preenchida pela primeira vez, captura a hora atual
-      const novaHora = (!r.hora && val !== '') ? horaAtual() : r.hora;
-      return { ...r, hora: novaHora, [field]: val };
-    });
-    onChange(updated);
-  };
-
-  const calcMedia = (row) => {
-    const vals = [row.fibra1, row.fibra2, row.fibra3]
+  const calcMedia = (fibra1, fibra2, fibra3) => {
+    const vals = [fibra1, fibra2, fibra3]
       .map(v => parseFloat(v))
       .filter(v => !isNaN(v));
     if (vals.length === 0) return '';
     return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
+  };
+
+  const update = (idx, field, val) => {
+    const updated = rows.map((r, i) => {
+      if (i !== idx) return r;
+      const novaHora = (!r.hora && val !== '') ? horaAtual() : r.hora;
+      const newRow = { ...r, hora: novaHora, [field]: val };
+      // Recalcula média com os valores mais recentes
+      newRow.media = calcMedia(newRow.fibra1, newRow.fibra2, newRow.fibra3);
+      return newRow;
+    });
+    onChange(updated);
   };
 
   const inp = (idx, field) => (
@@ -78,7 +79,7 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra2')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra3')}</td>
               <td className="border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50">
-                {calcMedia(row) || <span className="text-slate-300">—</span>}
+                {row.media || <span className="text-slate-300">—</span>}
               </td>
             </tr>
           ))}
