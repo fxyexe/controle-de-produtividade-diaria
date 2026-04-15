@@ -182,7 +182,6 @@ export default function Layout({ children, currentPageName }) {
                 { name: 'Saída de Estoque', href: createPageUrl('SaidaEstoque'), icon: Package, active: currentPageName === 'SaidaEstoque' },
                 { name: 'Estoque Atual', href: createPageUrl('EstoqueCompensado'), icon: Warehouse, active: currentPageName === 'EstoqueCompensado' },
                 { name: 'Qualidade', href: createPageUrl('QualidadeAcabamento'), icon: Award, active: currentPageName === 'QualidadeAcabamento' },
-                ...(isEncarregadoProducao || isAdmin ? [{ name: 'Comissão', href: createPageUrl('Comissao'), icon: Award, active: currentPageName === 'Comissao' }] : []),
             ]
         },
         { name: 'Secador', icon: Wind, setor: 'secador', href: '#' },
