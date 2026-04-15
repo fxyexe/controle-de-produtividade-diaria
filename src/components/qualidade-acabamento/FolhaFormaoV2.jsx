@@ -79,7 +79,7 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra2')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra3')}</td>
               <td className="border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50">
-                {row.media || <span className="text-slate-300">—</span>}
+                {(row.media || calcMedia(row.fibra1, row.fibra2, row.fibra3)) || <span className="text-slate-300">—</span>}
               </td>
             </tr>
           ))}
