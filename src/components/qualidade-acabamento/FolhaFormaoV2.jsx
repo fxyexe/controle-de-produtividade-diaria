@@ -19,11 +19,11 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
   const rows = (registros && registros.length > 0) ? registros : initRegistros();
 
   const calcMedia = (fibra1, fibra2, fibra3) => {
-    const vals = [fibra1, fibra2, fibra3]
-      .map(v => parseFloat(String(v ?? '').replace(',', '.')))
-      .filter(v => !isNaN(v) && isFinite(v));
-    if (vals.length === 0) return null;
-    return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
+    const f1 = parseFloat(String(fibra1 ?? '').replace(',', '.'));
+    const f2 = parseFloat(String(fibra2 ?? '').replace(',', '.'));
+    const f3 = parseFloat(String(fibra3 ?? '').replace(',', '.'));
+    if (isNaN(f1) || isNaN(f2) || isNaN(f3)) return null;
+    return ((f1 + f2 + f3) / 3).toFixed(2);
   };
 
   const update = (idx, field, val) => {
