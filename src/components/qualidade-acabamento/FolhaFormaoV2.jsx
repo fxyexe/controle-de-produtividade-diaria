@@ -79,7 +79,15 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra2')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra3')}</td>
               <td className="border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50">
-                {calcMedia(row.fibra1, row.fibra2, row.fibra3) ?? row.media ?? <span className="text-slate-300">—</span>}
+                {(() => {
+                  const f1 = parseFloat(String(row.fibra1 ?? '').replace(',', '.'));
+                  const f2 = parseFloat(String(row.fibra2 ?? '').replace(',', '.'));
+                  const f3 = parseFloat(String(row.fibra3 ?? '').replace(',', '.'));
+                  if (!isNaN(f1) && !isNaN(f2) && !isNaN(f3)) {
+                    return ((f1 + f2 + f3) / 3).toFixed(2);
+                  }
+                  return <span className="text-slate-300">—</span>;
+                })()}
               </td>
             </tr>
           ))}
