@@ -1,7 +1,7 @@
 import React from 'react';
 import { Input } from "@/components/ui/input";
 
-const NUM_LINHAS = 7;
+const NUM_LINHAS = 60;
 
 function initRegistros() {
   return Array.from({ length: NUM_LINHAS }, () => ({
