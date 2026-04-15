@@ -20,9 +20,9 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
 
   const calcMedia = (fibra1, fibra2, fibra3) => {
     const vals = [fibra1, fibra2, fibra3]
-      .map(v => parseFloat(v))
-      .filter(v => !isNaN(v));
-    if (vals.length === 0) return '';
+      .map(v => parseFloat(String(v ?? '').replace(',', '.')))
+      .filter(v => !isNaN(v) && isFinite(v));
+    if (vals.length === 0) return null;
     return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
   };
 
@@ -79,7 +79,7 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra2')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra3')}</td>
               <td className="border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50">
-                {(row.media || calcMedia(row.fibra1, row.fibra2, row.fibra3)) || <span className="text-slate-300">—</span>}
+                {calcMedia(row.fibra1, row.fibra2, row.fibra3) ?? row.media ?? <span className="text-slate-300">—</span>}
               </td>
             </tr>
           ))}
