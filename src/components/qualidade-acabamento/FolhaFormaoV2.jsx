@@ -1,23 +1,31 @@
 import React from 'react';
 import { Input } from "@/components/ui/input";
 
-const LINHAS_PADRAO = [
-  { hora: '07:30' }, { hora: '09:30' }, { hora: '11:30' },
-  { hora: '13:30' }, { hora: '14:30' }, { hora: '15:30' }, { hora: '16:30' },
-];
+const NUM_LINHAS = 7;
 
 function initRegistros() {
-  return LINHAS_PADRAO.map(l => ({
-    ...l, produto: '', pedido: '', n_prensa: '',
+  return Array.from({ length: NUM_LINHAS }, () => ({
+    hora: '', produto: '', pedido: '', n_prensa: '',
     esp_min: '', esp_max: '', fibra1: '', fibra2: '', fibra3: '', media: '',
   }));
+}
+
+function horaAtual() {
+  const now = new Date();
+  return now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
 
 export default function FolhaFormaoV2({ registros, onChange, readOnly = false }) {
   const rows = (registros && registros.length > 0) ? registros : initRegistros();
 
   const update = (idx, field, val) => {
-    const updated = rows.map((r, i) => i === idx ? { ...r, [field]: val } : r);
+    const row = rows[idx];
+    const updated = rows.map((r, i) => {
+      if (i !== idx) return r;
+      // Se a linha ainda não tem hora e está sendo preenchida pela primeira vez, captura a hora atual
+      const novaHora = (!r.hora && val !== '') ? horaAtual() : r.hora;
+      return { ...r, hora: novaHora, [field]: val };
+    });
     onChange(updated);
   };
 
@@ -50,7 +58,9 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
         <tbody>
           {rows.map((row, idx) => (
             <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
-              <td className="border border-slate-400 text-center font-medium py-0.5">{row.hora}</td>
+              <td className="border border-slate-400 text-center font-medium py-0.5 text-xs">
+                {row.hora || <span className="text-slate-300 text-[10px]">auto</span>}
+              </td>
               <td className="border border-slate-400 p-0">{inp(idx, 'produto')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'pedido')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'n_prensa')}</td>
