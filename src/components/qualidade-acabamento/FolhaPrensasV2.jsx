@@ -66,30 +66,37 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false }
             return Array.from({ length: NUM_PRENSAS }, (_, p) => {
               const idx = base + p;
               const isFirst = p === 0;
+              const isLast = p === NUM_PRENSAS - 1;
+              const topBorder = isFirst ? 'border-t-2 border-t-slate-600' : '';
+              const bottomBorder = isLast ? 'border-b-2 border-b-slate-600' : '';
+              const groupBorder = `border-l-2 border-l-slate-600 border-r-2 border-r-slate-600 ${topBorder} ${bottomBorder}`;
               return (
                 <tr key={idx} className={p % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
                   {/* Hora com rowSpan apenas nesta coluna */}
                   {isFirst && (
-                    <td className="border border-slate-400 text-center font-bold text-xs bg-slate-100" rowSpan={NUM_PRENSAS}>
+                    <td
+                      className={`border border-slate-400 text-center font-bold text-xs bg-slate-100 border-2 border-slate-600`}
+                      rowSpan={NUM_PRENSAS}
+                    >
                       {hora}
                     </td>
                   )}
                   {/* Todas as outras colunas: 1 célula por prensa */}
-                  <td className="border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50">
+                  <td className={`border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50 ${topBorder} ${bottomBorder} border-l-2 border-l-slate-600`}>
                     {String(p + 1).padStart(2, '0')}
                   </td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'produto')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'pedido')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'temp_prensa')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'medida1')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'medida2')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'medida3')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'temp_pratos')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'medida4')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'medida5')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'medida6')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'aperto')}</td>
-                  <td className="border border-slate-400 p-0">{inp(idx, 'tempo_permanencia')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'produto')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'pedido')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'temp_prensa')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida1')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida2')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida3')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'temp_pratos')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida4')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida5')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida6')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'aperto')}</td>
+                  <td className={`border border-slate-400 p-0 border-r-2 border-r-slate-600 ${topBorder} ${bottomBorder}`}>{inp(idx, 'tempo_permanencia')}</td>
                 </tr>
               );
             });
