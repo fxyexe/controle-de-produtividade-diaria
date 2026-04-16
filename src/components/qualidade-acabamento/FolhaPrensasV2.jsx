@@ -44,20 +44,22 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false }
       <table className="w-full border-collapse text-xs">
         <thead>
           <tr className="bg-slate-100">
-            <th className="border border-slate-400 px-1 py-1 w-14 text-center">Horas</th>
-            <th className="border border-slate-400 px-1 py-1 w-12 text-center">Nº Prensa</th>
-            <th className="border border-slate-400 px-1 py-1 text-center">Produto</th>
-            <th className="border border-slate-400 px-1 py-1 w-20 text-center">Pedido</th>
-            <th className="border border-slate-400 px-1 py-1 w-16 text-center">Temp. (°C) Prensa</th>
-            <th className="border border-slate-400 px-1 py-1 w-14 text-center">Medida 1</th>
-            <th className="border border-slate-400 px-1 py-1 w-14 text-center">Medida 2</th>
-            <th className="border border-slate-400 px-1 py-1 w-14 text-center">Medida 3</th>
-            <th className="border border-slate-400 px-1 py-1 w-16 text-center">Temp. (°C) Pratos</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Horas</th>
+            <th className="border border-slate-400 px-1 py-1 w-12 text-center" rowSpan={2}>Nº Prensa</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Produto</th>
+            <th className="border border-slate-400 px-1 py-1 w-20 text-center" rowSpan={2}>Pedido</th>
+            <th className="border border-slate-400 px-1 py-1 w-16 text-center" rowSpan={2}>Temp. (°C) Prensa</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Medida 1</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Medida 2</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Medida 3</th>
+            <th className="border border-slate-400 px-1 py-1 w-42 text-center font-bold bg-slate-200" colSpan={3}>Temp. (°C) Pratos</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Aperto</th>
+            <th className="border border-slate-400 px-1 py-1 w-16 text-center" rowSpan={2}>Tempo de Permanência (Min)</th>
+          </tr>
+          <tr className="bg-slate-100">
             <th className="border border-slate-400 px-1 py-1 w-14 text-center">Medida 4</th>
             <th className="border border-slate-400 px-1 py-1 w-14 text-center">Medida 5</th>
             <th className="border border-slate-400 px-1 py-1 w-14 text-center">Medida 6</th>
-            <th className="border border-slate-400 px-1 py-1 w-14 text-center">Aperto</th>
-            <th className="border border-slate-400 px-1 py-1 w-16 text-center">Tempo de Permanência (Min)</th>
           </tr>
         </thead>
         <tbody>
@@ -91,7 +93,6 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false }
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida1')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida2')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida3')}</td>
-                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'temp_pratos')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida4')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida5')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida6')}</td>
