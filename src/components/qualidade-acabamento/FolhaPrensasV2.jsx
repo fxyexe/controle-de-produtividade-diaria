@@ -4,49 +4,41 @@ import { Input } from "@/components/ui/input";
 const HORAS = ['07:30', '10:00', '13:30', '15:30'];
 const NUM_PRENSAS = 9;
 
-function initRegistros() {
+function buildDefaultRows() {
   const rows = [];
   HORAS.forEach(hora => {
     for (let p = 1; p <= NUM_PRENSAS; p++) {
       rows.push({
         hora,
-        n_prensa: String(p),
+        n_prensa: String(p).padStart(2, '0'),
         produto: '', pedido: '',
         temp_prensa: '', medida1: '', medida2: '', medida3: '',
-        medida4: '', medida5: '', medida6: '',
-        temp_pratos: '', aperto: '', tempo_permanencia: '',
+        temp_pratos: '', medida4: '', medida5: '', medida6: '',
+        aperto: '', tempo_permanencia: '',
       });
     }
   });
-  return rows;
+  return rows; // 36 linhas
 }
 
 export default function FolhaPrensasV2({ registros, onChange, readOnly = false }) {
-  const rows = (registros && registros.length > 0) ? registros : initRegistros();
+  // Sempre trabalha com 36 linhas (4 horas × 9 prensas)
+  const rows = (!registros || registros.length === 0)
+    ? buildDefaultRows()
+    : buildDefaultRows().map((def, i) => registros[i] ? { ...def, ...registros[i] } : def);
 
   const update = (idx, field, val) => {
-    const updated = rows.map((r, i) => i === idx ? { ...r, [field]: val } : r);
-    onChange(updated);
+    onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
   };
 
-  const inp = (idx, field, w = 'w-full') => (
+  const inp = (idx, field) => (
     <Input
       value={rows[idx]?.[field] ?? ''}
       onChange={e => update(idx, field, e.target.value)}
       readOnly={readOnly}
-      className={`${w} h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400`}
+      className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
     />
   );
-
-  // Agrupa linhas por hora
-  const gruposPorHora = HORAS.map(hora => ({
-    hora,
-    indices: rows.reduce((acc, r, i) => { if (r.hora === hora) acc.push(i); return acc; }, [])
-  }));
-
-  // Se registros customizados não batem com o padrão, renderiza simples
-  const isCustom = registros && registros.length > 0 && 
-    !HORAS.every(h => rows.filter(r => r.hora === h).length > 0);
 
   return (
     <div className="overflow-x-auto">
@@ -70,51 +62,47 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false }
           </tr>
         </thead>
         <tbody>
-          {gruposPorHora.map(({ hora, indices }) => {
-            if (indices.length === 0) return null;
-            return indices.map((rowIdx, i) => {
-              const row = rows[rowIdx];
-              const isFirst = i === 0;
-              const rowBg = rowIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40';
+          {HORAS.map((hora, horaIdx) => {
+            const base = horaIdx * NUM_PRENSAS; // índice inicial desta hora no array
+            return Array.from({ length: NUM_PRENSAS }, (_, p) => {
+              const idx = base + p;
+              const isFirst = p === 0;
               return (
-                <tr key={rowIdx} className={rowBg}>
+                <tr key={idx} className={p % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
                   {isFirst && (
-                    <td
-                      className="border border-slate-400 text-center font-bold text-xs bg-slate-50"
-                      rowSpan={indices.length}
-                    >
+                    <td className="border border-slate-400 text-center font-bold text-xs bg-slate-100" rowSpan={NUM_PRENSAS}>
                       {hora}
                     </td>
                   )}
                   {isFirst && (
-                    <td className="border border-slate-400 p-0" rowSpan={indices.length}>
-                      {inp(rowIdx, 'produto')}
+                    <td className="border border-slate-400 p-0" rowSpan={NUM_PRENSAS}>
+                      {inp(base, 'produto')}
                     </td>
                   )}
                   {isFirst && (
-                    <td className="border border-slate-400 p-0" rowSpan={indices.length}>
-                      {inp(rowIdx, 'pedido')}
+                    <td className="border border-slate-400 p-0" rowSpan={NUM_PRENSAS}>
+                      {inp(base, 'pedido')}
                     </td>
                   )}
-                  <td className="border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50/60">
-                    {row.n_prensa}
+                  <td className="border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50">
+                    {String(p + 1).padStart(2, '0')}
                   </td>
-                  <td className="border border-slate-400 p-0">{inp(rowIdx, 'temp_prensa')}</td>
-                  <td className="border border-slate-400 p-0">{inp(rowIdx, 'medida1')}</td>
-                  <td className="border border-slate-400 p-0">{inp(rowIdx, 'medida2')}</td>
-                  <td className="border border-slate-400 p-0">{inp(rowIdx, 'medida3')}</td>
-                  <td className="border border-slate-400 p-0">{inp(rowIdx, 'temp_pratos')}</td>
-                  <td className="border border-slate-400 p-0">{inp(rowIdx, 'medida4')}</td>
-                  <td className="border border-slate-400 p-0">{inp(rowIdx, 'medida5')}</td>
-                  <td className="border border-slate-400 p-0">{inp(rowIdx, 'medida6')}</td>
+                  <td className="border border-slate-400 p-0">{inp(idx, 'temp_prensa')}</td>
+                  <td className="border border-slate-400 p-0">{inp(idx, 'medida1')}</td>
+                  <td className="border border-slate-400 p-0">{inp(idx, 'medida2')}</td>
+                  <td className="border border-slate-400 p-0">{inp(idx, 'medida3')}</td>
+                  <td className="border border-slate-400 p-0">{inp(idx, 'temp_pratos')}</td>
+                  <td className="border border-slate-400 p-0">{inp(idx, 'medida4')}</td>
+                  <td className="border border-slate-400 p-0">{inp(idx, 'medida5')}</td>
+                  <td className="border border-slate-400 p-0">{inp(idx, 'medida6')}</td>
                   {isFirst && (
-                    <td className="border border-slate-400 p-0" rowSpan={indices.length}>
-                      {inp(rowIdx, 'aperto')}
+                    <td className="border border-slate-400 p-0" rowSpan={NUM_PRENSAS}>
+                      {inp(base, 'aperto')}
                     </td>
                   )}
                   {isFirst && (
-                    <td className="border border-slate-400 p-0" rowSpan={indices.length}>
-                      {inp(rowIdx, 'tempo_permanencia')}
+                    <td className="border border-slate-400 p-0" rowSpan={NUM_PRENSAS}>
+                      {inp(base, 'tempo_permanencia')}
                     </td>
                   )}
                 </tr>
