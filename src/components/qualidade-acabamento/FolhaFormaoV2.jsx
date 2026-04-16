@@ -51,16 +51,19 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-xs">
         <thead>
+          <tr className="bg-slate-200">
+            <th className="border border-slate-400 px-2 py-1 w-14" rowSpan={2}>Horas</th>
+            <th className="border border-slate-400 px-2 py-1" rowSpan={2}>Produto</th>
+            <th className="border border-slate-400 px-2 py-1 w-24" rowSpan={2}>Pedido</th>
+            <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Nº Prensa</th>
+            <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Esp. Mín.</th>
+            <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Esp. Máx.</th>
+            <th className="border border-slate-400 px-2 py-1 text-center bg-blue-100" colSpan={4}>Medidas (mm)</th>
+          </tr>
           <tr className="bg-slate-100">
-            <th className="border border-slate-400 px-2 py-1 w-14">Horas</th>
-            <th className="border border-slate-400 px-2 py-1">Produto</th>
-            <th className="border border-slate-400 px-2 py-1 w-24">Pedido</th>
-            <th className="border border-slate-400 px-2 py-1 w-20">Nº Prensa</th>
-            <th className="border border-slate-400 px-2 py-1 w-20">Esp. Mín.</th>
-            <th className="border border-slate-400 px-2 py-1 w-20">Esp. Máx.</th>
-            <th className="border border-slate-400 px-2 py-1 w-20">Fibra 1</th>
-            <th className="border border-slate-400 px-2 py-1 w-20">Fibra 2</th>
-            <th className="border border-slate-400 px-2 py-1 w-20">Fibra 3</th>
+            <th className="border border-slate-400 px-2 py-1 w-20">Medida 1</th>
+            <th className="border border-slate-400 px-2 py-1 w-20">Medida 2</th>
+            <th className="border border-slate-400 px-2 py-1 w-20">Medida 3</th>
             <th className="border border-slate-400 px-2 py-1 w-20">Média</th>
           </tr>
         </thead>
