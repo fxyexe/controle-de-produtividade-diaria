@@ -19,11 +19,11 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
   const rows = (registros && registros.length > 0) ? registros : initRegistros();
 
   const calcMedia = (fibra1, fibra2, fibra3) => {
-    const f1 = parseFloat(String(fibra1 ?? '').replace(',', '.'));
-    const f2 = parseFloat(String(fibra2 ?? '').replace(',', '.'));
-    const f3 = parseFloat(String(fibra3 ?? '').replace(',', '.'));
-    if (isNaN(f1) || isNaN(f2) || isNaN(f3)) return null;
-    return ((f1 + f2 + f3) / 3).toFixed(2);
+    const vals = [fibra1, fibra2, fibra3]
+      .map(v => parseFloat(String(v ?? '').replace(',', '.')))
+      .filter(v => !isNaN(v));
+    if (vals.length === 0) return null;
+    return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
   };
 
   const update = (idx, field, val) => {
@@ -83,16 +83,11 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
               <td className="border border-slate-400 p-0">{inp(idx, 'fibra3')}</td>
               <td className="border border-slate-400 text-center font-bold py-0.5 text-xs bg-yellow-50">
                 {(() => {
-                  const v1 = row.fibra1;
-                  const v2 = row.fibra2;
-                  const v3 = row.fibra3;
-                  const f1 = parseFloat(String(v1 ?? '').replace(',', '.'));
-                  const f2 = parseFloat(String(v2 ?? '').replace(',', '.'));
-                  const f3 = parseFloat(String(v3 ?? '').replace(',', '.'));
-                  if (!isNaN(f1) && !isNaN(f2) && !isNaN(f3)) {
-                    return ((f1 + f2 + f3) / 3).toFixed(2);
-                  }
-                  return <span className="text-slate-300">—</span>;
+                  const vals = [row.fibra1, row.fibra2, row.fibra3]
+                    .map(v => parseFloat(String(v ?? '').replace(',', '.')))
+                    .filter(v => !isNaN(v));
+                  if (vals.length === 0) return <span className="text-slate-300">—</span>;
+                  return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
                 })()}
               </td>
             </tr>
