@@ -43,6 +43,7 @@ export default function QualidadeAcabamento() {
   const user = usuarioLogado;
   const isAdmin = usuarioLogado?.tipo === 'admin';
   const [tipoAtivo, setTipoAtivo] = useState('esquadrejadeira');
+  const [turnoAtivo, setTurnoAtivo] = useState('dia');
   const [folhaAtual, setFolhaAtual] = useState(null);
   const [responsavel, setResponsavel] = useState('');
   const [obs, setObs] = useState('');
@@ -126,7 +127,7 @@ export default function QualidadeAcabamento() {
 
   const novaFolhaMutation = useMutation({
     mutationFn: () => base44.entities.FolhaQualidadeAcabamento.create({
-      data: hoje, tipo: tipoAtivo, responsavel: '', obs: '', status: 'em_andamento'
+      data: hoje, tipo: tipoAtivo, turno: turnoAtivo, responsavel: '', obs: '', status: 'em_andamento'
     }),
     onSuccess: (nova) => {
       queryClient.invalidateQueries(['qualidade-acabamento']);
@@ -222,7 +223,8 @@ export default function QualidadeAcabamento() {
   };
 
   const renderForm = () => {
-    const props = { registros, onChange: handleChange, readOnly: isFinalizada };
+    const turno = folhaAtual?.turno || turnoAtivo;
+    const props = { registros, onChange: handleChange, readOnly: isFinalizada, turno };
     switch (tipoAtivo) {
       case 'esquadrejadeira': return <FolhaEsquadrejadeira {...props} />;
       case 'lixadeira': return <FolhaLixadeiraV2 {...props} />;
@@ -250,6 +252,21 @@ export default function QualidadeAcabamento() {
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
+                {/* Seletor de turno */}
+                <div className="flex rounded-lg overflow-hidden border border-slate-300 h-8">
+                  <button
+                    onClick={() => setTurnoAtivo('dia')}
+                    className={`px-3 text-xs font-semibold transition-all ${turnoAtivo === 'dia' ? 'bg-amber-400 text-amber-900' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
+                  >
+                    ☀️ Dia
+                  </button>
+                  <button
+                    onClick={() => setTurnoAtivo('noite')}
+                    className={`px-3 text-xs font-semibold transition-all ${turnoAtivo === 'noite' ? 'bg-slate-700 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
+                  >
+                    🌙 Noite
+                  </button>
+                </div>
                 <Button onClick={() => novaFolhaMutation.mutate()} disabled={novaFolhaMutation.isPending} className="h-8 text-xs bg-blue-600 hover:bg-blue-700">
                   {novaFolhaMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Plus className="w-3 h-3 mr-1" />}
                   Nova Folha
@@ -431,9 +448,14 @@ export default function QualidadeAcabamento() {
                   <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
                     alt="Brasnile" className="h-12 w-auto object-contain" />
                   <div>
-                    <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
-                      Relatório {tipoInfo?.label?.toUpperCase()}
-                    </h2>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
+                        Relatório {tipoInfo?.label?.toUpperCase()}
+                      </h2>
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${folhaAtual?.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
+                        {folhaAtual?.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
+                      </span>
+                    </div>
                   </div>
                 </div>
                 <div className="text-right text-xs text-slate-600 border border-slate-300 rounded p-2 bg-slate-50">

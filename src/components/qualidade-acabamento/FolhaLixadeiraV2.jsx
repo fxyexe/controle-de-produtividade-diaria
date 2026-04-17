@@ -1,7 +1,7 @@
 import React from 'react';
 import { Input } from "@/components/ui/input";
 
-const LINHAS_PADRAO = [
+const LINHAS_DIA = [
   { hora: '07:30', maquina: 'Lix.1' }, { hora: '07:40', maquina: 'Lix.2' },
   { hora: '09:30', maquina: 'Lix.1' }, { hora: '09:40', maquina: 'Lix.2' },
   { hora: '11:30', maquina: 'Lix.1' }, { hora: '11:40', maquina: 'Lix.2' },
@@ -11,15 +11,26 @@ const LINHAS_PADRAO = [
   { hora: '16:30', maquina: 'Lix.1' }, { hora: '16:40', maquina: 'Lix.2' },
 ];
 
-function initRegistros() {
-  return LINHAS_PADRAO.map(l => ({
+const LINHAS_NOITE = [
+  { hora: '17:30', maquina: 'Lix.1' }, { hora: '17:40', maquina: 'Lix.2' },
+  { hora: '19:30', maquina: 'Lix.1' }, { hora: '19:35', maquina: 'Lix.2' },
+  { hora: '20:30', maquina: 'Lix.1' }, { hora: '20:35', maquina: 'Lix.2' },
+  { hora: '21:30', maquina: 'Lix.1' }, { hora: '21:35', maquina: 'Lix.2' },
+  { hora: '23:30', maquina: 'Lix.1' }, { hora: '23:35', maquina: 'Lix.2' },
+  { hora: '00:30', maquina: 'Lix.1' }, { hora: '00:35', maquina: 'Lix.2' },
+  { hora: '01:30', maquina: 'Lix.1' }, { hora: '01:35', maquina: 'Lix.2' },
+];
+
+function initRegistros(turno) {
+  const linhas = turno === 'noite' ? LINHAS_NOITE : LINHAS_DIA;
+  return linhas.map(l => ({
     ...l, calibre: '', produto: '', pedido: '',
     esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', umidade: '',
   }));
 }
 
-export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false }) {
-  const rows = (registros && registros.length > 0) ? registros : initRegistros();
+export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false, turno = 'dia' }) {
+  const rows = (registros && registros.length > 0) ? registros : initRegistros(turno);
 
   const update = (idx, field, val) => {
     const updated = rows.map((r, i) => i === idx ? { ...r, [field]: val } : r);

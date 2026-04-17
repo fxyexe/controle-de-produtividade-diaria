@@ -1,12 +1,14 @@
 import React from 'react';
 import { Input } from "@/components/ui/input";
 
-const HORAS = ['07:30', '10:00', '13:30', '15:30'];
+const HORAS_DIA = ['07:30', '10:00', '13:30', '15:30'];
+const HORAS_NOITE = ['18:00', '20:30', '22:30', '00:30'];
 const NUM_PRENSAS = 9;
 
-function buildDefaultRows() {
+function buildDefaultRows(turno) {
+  const horas = turno === 'noite' ? HORAS_NOITE : HORAS_DIA;
   const rows = [];
-  HORAS.forEach(hora => {
+  horas.forEach(hora => {
     for (let p = 1; p <= NUM_PRENSAS; p++) {
       rows.push({
         hora,
@@ -18,13 +20,14 @@ function buildDefaultRows() {
       });
     }
   });
-  return rows; // 36 linhas
+  return rows;
 }
 
-export default function FolhaPrensasV2({ registros, onChange, readOnly = false }) {
+export default function FolhaPrensasV2({ registros, onChange, readOnly = false, turno = 'dia' }) {
+  const defaultRows = buildDefaultRows(turno);
   const rows = (!registros || registros.length === 0)
-    ? buildDefaultRows()
-    : buildDefaultRows().map((def, i) => registros[i] ? { ...def, ...registros[i] } : def);
+    ? defaultRows
+    : defaultRows.map((def, i) => registros[i] ? { ...def, ...registros[i] } : def);
 
   const update = (idx, field, val) => {
     onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
@@ -60,7 +63,7 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false }
           </tr>
         </thead>
         <tbody>
-          {HORAS.map((hora, horaIdx) => {
+          {(turno === 'noite' ? HORAS_NOITE : HORAS_DIA).map((hora, horaIdx) => {
             const base = horaIdx * NUM_PRENSAS;
             return Array.from({ length: NUM_PRENSAS }, (_, p) => {
               const idx = base + p;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Input } from "@/components/ui/input";
 
-const LINHAS_PADRAO = [
+const LINHAS_DIA = [
   { hora: '07:30', maquina: 'Lix.1' }, { hora: '07:40', maquina: 'Lix.2' }, { hora: '07:40', maquina: 'CAL' },
   { hora: '09:30', maquina: 'Lix.1' }, { hora: '09:40', maquina: 'Lix.2' }, { hora: '09:40', maquina: 'CAL' },
   { hora: '11:30', maquina: 'Lix.1' }, { hora: '11:40', maquina: 'Lix.2' }, { hora: '11:40', maquina: 'CAL' },
@@ -11,8 +11,19 @@ const LINHAS_PADRAO = [
   { hora: '16:30', maquina: 'Lix.1' }, { hora: '16:40', maquina: 'Lix.2' }, { hora: '16:40', maquina: 'CAL' },
 ];
 
-function initRegistros() {
-  return LINHAS_PADRAO.map(l => ({
+const LINHAS_NOITE = [
+  { hora: '17:30', maquina: 'Lix.1' }, { hora: '17:40', maquina: 'Lix.2' }, { hora: '17:40', maquina: 'CAL' },
+  { hora: '19:30', maquina: 'Lix.1' }, { hora: '19:35', maquina: 'Lix.2' }, { hora: '19:35', maquina: 'CAL' },
+  { hora: '20:30', maquina: 'Lix.1' }, { hora: '20:35', maquina: 'Lix.2' }, { hora: '20:35', maquina: 'CAL' },
+  { hora: '21:30', maquina: 'Lix.1' }, { hora: '21:35', maquina: 'Lix.2' }, { hora: '21:35', maquina: 'CAL' },
+  { hora: '23:30', maquina: 'Lix.1' }, { hora: '23:35', maquina: 'Lix.2' }, { hora: '23:35', maquina: 'CAL' },
+  { hora: '00:30', maquina: 'Lix.1' }, { hora: '00:35', maquina: 'Lix.2' }, { hora: '00:35', maquina: 'CAL' },
+  { hora: '01:30', maquina: 'Lix.1' }, { hora: '01:35', maquina: 'Lix.2' }, { hora: '01:35', maquina: 'CAL' },
+];
+
+function initRegistros(turno) {
+  const linhas = turno === 'noite' ? LINHAS_NOITE : LINHAS_DIA;
+  return linhas.map(l => ({
     ...l,
     produto: '', pedido: '',
     altura_fardos: '', altura_fardos2: '', cliente: '',
@@ -30,8 +41,8 @@ const CE2_TOLERANCIAS = [
 const PS122 = [['12mm','15/32','11,2','12,7'],['15mm','19/32','14,3','15,9'],['18mm','23/32','17,5','19,0']];
 const ALTURA_FARDOS = [['12mm','86,0','95,0'],['15mm','86,0','95,0'],['18mm','87,5','95,0']];
 
-export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false }) {
-  const rows = registros.length ? registros : initRegistros();
+export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false, turno = 'dia' }) {
+  const rows = registros.length ? registros : initRegistros(turno);
 
   const update = (idx, field, val) => onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
 

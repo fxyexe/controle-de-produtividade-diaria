@@ -1,7 +1,7 @@
 import React from 'react';
 import { Input } from "@/components/ui/input";
 
-const LINHAS_PADRAO = [
+const LINHAS_DIA = [
   { serra: 1, hora: '07:30' }, { serra: 2, hora: '07:40' },
   { serra: 1, hora: '09:30' }, { serra: 2, hora: '09:40' },
   { serra: 1, hora: '11:30' }, { serra: 2, hora: '11:40' },
@@ -11,12 +11,23 @@ const LINHAS_PADRAO = [
   { serra: 1, hora: '16:30' }, { serra: 2, hora: '16:40' },
 ];
 
-function initRegistros() {
-  return LINHAS_PADRAO.map(l => ({ ...l, produto: '', pedido: '', comp: '', larg: '', esquadro: '' }));
+const LINHAS_NOITE = [
+  { serra: 1, hora: '17:30' }, { serra: 2, hora: '17:40' },
+  { serra: 1, hora: '19:30' }, { serra: 2, hora: '19:40' },
+  { serra: 1, hora: '20:30' }, { serra: 2, hora: '20:40' },
+  { serra: 1, hora: '22:30' }, { serra: 2, hora: '22:40' },
+  { serra: 1, hora: '23:30' }, { serra: 2, hora: '23:40' },
+  { serra: 1, hora: '00:30' }, { serra: 2, hora: '00:40' },
+  { serra: 1, hora: '01:30' }, { serra: 2, hora: '01:40' },
+];
+
+function initRegistros(turno) {
+  const linhas = turno === 'noite' ? LINHAS_NOITE : LINHAS_DIA;
+  return linhas.map(l => ({ ...l, produto: '', pedido: '', comp: '', larg: '', esquadro: '' }));
 }
 
-export default function FolhaEsquadrejadeira({ registros = [], onChange, readOnly = false }) {
-  const rows = registros.length ? registros : initRegistros();
+export default function FolhaEsquadrejadeira({ registros = [], onChange, readOnly = false, turno = 'dia' }) {
+  const rows = registros.length ? registros : initRegistros(turno);
 
   const update = (idx, field, val) => {
     const updated = rows.map((r, i) => i === idx ? { ...r, [field]: val } : r);
