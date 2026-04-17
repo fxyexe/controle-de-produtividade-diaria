@@ -19,6 +19,7 @@ const LINHAS_NOITE = [
   { hora: '23:30', maquina: 'Lix.1' }, { hora: '23:35', maquina: 'Lix.2' },
   { hora: '00:30', maquina: 'Lix.1' }, { hora: '00:35', maquina: 'Lix.2' },
   { hora: '01:30', maquina: 'Lix.1' }, { hora: '01:35', maquina: 'Lix.2' },
+  { hora: '02:05', maquina: 'Lix.1' }, { hora: '02:10', maquina: 'Lix.2' },
 ];
 
 function initRegistros(turno) {
