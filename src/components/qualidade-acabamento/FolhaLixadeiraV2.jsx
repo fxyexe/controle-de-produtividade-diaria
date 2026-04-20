@@ -2,24 +2,24 @@ import React from 'react';
 import { Input } from "@/components/ui/input";
 
 const LINHAS_DIA = [
-  { hora: '07:30', maquina: 'Lix.1' }, { hora: '07:40', maquina: 'Lix.2' },
-  { hora: '09:30', maquina: 'Lix.1' }, { hora: '09:40', maquina: 'Lix.2' },
-  { hora: '11:30', maquina: 'Lix.1' }, { hora: '11:40', maquina: 'Lix.2' },
-  { hora: '13:30', maquina: 'Lix.1' }, { hora: '13:40', maquina: 'Lix.2' },
-  { hora: '14:30', maquina: 'Lix.1' }, { hora: '14:40', maquina: 'Lix.2' },
-  { hora: '15:30', maquina: 'Lix.1' }, { hora: '15:40', maquina: 'Lix.2' },
-  { hora: '16:30', maquina: 'Lix.1' }, { hora: '16:40', maquina: 'Lix.2' },
+  { hora: '07:30', maquina: 'Lix.1' }, { hora: '07:40', maquina: 'Lix.2' }, { hora: '07:40', maquina: 'CAL' },
+  { hora: '09:30', maquina: 'Lix.1' }, { hora: '09:40', maquina: 'Lix.2' }, { hora: '09:40', maquina: 'CAL' },
+  { hora: '11:30', maquina: 'Lix.1' }, { hora: '11:40', maquina: 'Lix.2' }, { hora: '11:40', maquina: 'CAL' },
+  { hora: '13:30', maquina: 'Lix.1' }, { hora: '13:40', maquina: 'Lix.2' }, { hora: '13:40', maquina: 'CAL' },
+  { hora: '14:30', maquina: 'Lix.1' }, { hora: '14:40', maquina: 'Lix.2' }, { hora: '14:40', maquina: 'CAL' },
+  { hora: '15:30', maquina: 'Lix.1' }, { hora: '15:40', maquina: 'Lix.2' }, { hora: '15:40', maquina: 'CAL' },
+  { hora: '16:30', maquina: 'Lix.1' }, { hora: '16:40', maquina: 'Lix.2' }, { hora: '16:40', maquina: 'CAL' },
 ];
 
 const LINHAS_NOITE = [
-  { hora: '17:30', maquina: 'Lix.1' }, { hora: '17:40', maquina: 'Lix.2' },
-  { hora: '19:30', maquina: 'Lix.1' }, { hora: '19:35', maquina: 'Lix.2' },
-  { hora: '20:30', maquina: 'Lix.1' }, { hora: '20:35', maquina: 'Lix.2' },
-  { hora: '21:30', maquina: 'Lix.1' }, { hora: '21:35', maquina: 'Lix.2' },
-  { hora: '23:30', maquina: 'Lix.1' }, { hora: '23:35', maquina: 'Lix.2' },
-  { hora: '00:30', maquina: 'Lix.1' }, { hora: '00:35', maquina: 'Lix.2' },
-  { hora: '01:30', maquina: 'Lix.1' }, { hora: '01:35', maquina: 'Lix.2' },
-  { hora: '02:05', maquina: 'Lix.1' }, { hora: '02:10', maquina: 'Lix.2' },
+  { hora: '17:30', maquina: 'Lix.1' }, { hora: '17:40', maquina: 'Lix.2' }, { hora: '17:40', maquina: 'CAL' },
+  { hora: '19:30', maquina: 'Lix.1' }, { hora: '19:35', maquina: 'Lix.2' }, { hora: '19:35', maquina: 'CAL' },
+  { hora: '20:30', maquina: 'Lix.1' }, { hora: '20:35', maquina: 'Lix.2' }, { hora: '20:35', maquina: 'CAL' },
+  { hora: '21:30', maquina: 'Lix.1' }, { hora: '21:35', maquina: 'Lix.2' }, { hora: '21:35', maquina: 'CAL' },
+  { hora: '23:30', maquina: 'Lix.1' }, { hora: '23:35', maquina: 'Lix.2' }, { hora: '23:35', maquina: 'CAL' },
+  { hora: '00:30', maquina: 'Lix.1' }, { hora: '00:35', maquina: 'Lix.2' }, { hora: '00:35', maquina: 'CAL' },
+  { hora: '01:30', maquina: 'Lix.1' }, { hora: '01:35', maquina: 'Lix.2' }, { hora: '01:35', maquina: 'CAL' },
+  { hora: '02:05', maquina: 'Lix.1' }, { hora: '02:10', maquina: 'Lix.2' }, { hora: '02:10', maquina: 'CAL' },
 ];
 
 function initRegistros(turno) {
