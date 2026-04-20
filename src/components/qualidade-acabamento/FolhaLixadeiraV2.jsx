@@ -38,14 +38,26 @@ export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false
     onChange(updated);
   };
 
-  const inp = (idx, field) => (
-    <Input
-      value={rows[idx]?.[field] ?? ''}
-      onChange={e => update(idx, field, e.target.value)}
-      readOnly={readOnly}
-      className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
-    />
-  );
+  const inp = (idx, field, grow = false) => {
+    const val = rows[idx]?.[field] ?? '';
+    if (grow) return (
+      <input
+        value={val}
+        onChange={e => update(idx, field, e.target.value)}
+        readOnly={readOnly}
+        size={Math.max(8, val.length + 1)}
+        className="h-6 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 bg-transparent w-full"
+      />
+    );
+    return (
+      <Input
+        value={val}
+        onChange={e => update(idx, field, e.target.value)}
+        readOnly={readOnly}
+        className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
+      />
+    );
+  };
 
   return (
     <div className="overflow-x-auto">
@@ -69,8 +81,8 @@ export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false
             <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
               <td className="border border-slate-400 text-center font-medium py-0.5">{row.hora}</td>
               <td className="border border-slate-400 text-center py-0.5 font-medium">{row.maquina}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'produto')}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'pedido')}</td>
+              <td className="border border-slate-400 p-0">{inp(idx, 'produto', true)}</td>
+              <td className="border border-slate-400 p-0">{inp(idx, 'pedido', true)}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'esp1')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'esp2')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'esp3')}</td>

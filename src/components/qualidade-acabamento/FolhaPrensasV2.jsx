@@ -33,14 +33,26 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false, 
     onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
   };
 
-  const inp = (idx, field) => (
-    <Input
-      value={rows[idx]?.[field] ?? ''}
-      onChange={e => update(idx, field, e.target.value)}
-      readOnly={readOnly}
-      className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
-    />
-  );
+  const inp = (idx, field, grow = false) => {
+    const val = rows[idx]?.[field] ?? '';
+    if (grow) return (
+      <input
+        value={val}
+        onChange={e => update(idx, field, e.target.value)}
+        readOnly={readOnly}
+        size={Math.max(8, val.length + 1)}
+        className="h-6 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 bg-transparent w-full"
+      />
+    );
+    return (
+      <Input
+        value={val}
+        onChange={e => update(idx, field, e.target.value)}
+        readOnly={readOnly}
+        className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
+      />
+    );
+  };
 
   return (
     <div className="overflow-x-auto">
@@ -87,8 +99,8 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false, 
                   <td className={`border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50 ${topBorder} ${bottomBorder} border-l-2 border-l-slate-600`}>
                     {String(p + 1).padStart(2, '0')}
                   </td>
-                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'produto')}</td>
-                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'pedido')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'produto', true)}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'pedido', true)}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'temp_prensa')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida1')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida2')}</td>
