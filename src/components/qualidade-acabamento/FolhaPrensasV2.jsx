@@ -33,12 +33,13 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false, 
     onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
   };
 
-  const inp = (idx, field) => (
+  const inp = (idx, field, expand = false) => (
     <Input
       value={rows[idx]?.[field] ?? ''}
       onChange={e => update(idx, field, e.target.value)}
       readOnly={readOnly}
-      className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
+      style={expand ? { minWidth: '80px', width: `${Math.max(80, ((rows[idx]?.[field] ?? '').length + 2) * 8)}px` } : {}}
+      className={`h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400 ${expand ? '' : 'w-full'}`}
     />
   );
 
@@ -49,8 +50,8 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false, 
           <tr className="bg-slate-100">
             <th className="border border-slate-400 px-1 py-1 w-14 text-center">Horas</th>
             <th className="border border-slate-400 px-1 py-1 w-12 text-center">Nº Prensa</th>
-            <th className="border border-slate-400 px-1 py-1 text-center">Produto</th>
-            <th className="border border-slate-400 px-1 py-1 w-20 text-center">Pedido</th>
+            <th className="border border-slate-400 px-1 py-1 text-center min-w-[80px]">Produto</th>
+            <th className="border border-slate-400 px-1 py-1 text-center min-w-[80px]">Pedido</th>
             <th className="border border-slate-400 px-1 py-1 w-16 text-center">Temp. (°C) Prensa</th>
             <th className="border border-slate-400 px-1 py-1 w-14 text-center">Medida 1</th>
             <th className="border border-slate-400 px-1 py-1 w-14 text-center">Medida 2</th>
@@ -87,8 +88,8 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false, 
                   <td className={`border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50 ${topBorder} ${bottomBorder} border-l-2 border-l-slate-600`}>
                     {String(p + 1).padStart(2, '0')}
                   </td>
-                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'produto')}</td>
-                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'pedido')}</td>
+                  <td className={`border border-slate-400 p-0 overflow-visible ${topBorder} ${bottomBorder}`}>{inp(idx, 'produto', true)}</td>
+                  <td className={`border border-slate-400 p-0 overflow-visible ${topBorder} ${bottomBorder}`}>{inp(idx, 'pedido', true)}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'temp_prensa')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida1')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida2')}</td>

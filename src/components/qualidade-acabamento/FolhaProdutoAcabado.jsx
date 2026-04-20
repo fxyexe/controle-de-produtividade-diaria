@@ -51,10 +51,11 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
     update(idx, field, !rows[idx]?.[field]);
   };
 
-  const inp = (idx, field) => (
+  const inp = (idx, field, expand = false) => (
     <Input value={rows[idx]?.[field] ?? ''} onChange={e => update(idx, field, e.target.value)}
       readOnly={readOnly}
-      className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400" />
+      style={expand ? { minWidth: '80px', width: `${Math.max(80, ((rows[idx]?.[field] ?? '').length + 2) * 8)}px` } : {}}
+      className={`h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400 ${expand ? '' : 'w-full'}`} />
   );
 
   return (
@@ -129,8 +130,8 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
           <tr className="bg-slate-100">
             <th className="border border-slate-400 px-1 py-1 w-14">Horas</th>
             <th className="border border-slate-400 px-1 py-1 w-20">Máquina</th>
-            <th className="border border-slate-400 px-1 py-1">Produto</th>
-            <th className="border border-slate-400 px-1 py-1 w-28">Pedido</th>
+            <th className="border border-slate-400 px-1 py-1 min-w-[80px]">Produto</th>
+            <th className="border border-slate-400 px-1 py-1 min-w-[80px]">Pedido</th>
             <th className="border border-slate-400 px-1 py-1 w-20 bg-yellow-50">Fardo 1</th>
             <th className="border border-slate-400 px-1 py-1 w-20 bg-yellow-50">Fardo 2</th>
             <th className="border border-slate-400 px-1 py-1 w-24">Cliente</th>
@@ -150,8 +151,8 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
               <td className="border border-slate-400 text-center font-medium py-0.5 text-xs">{row.hora}</td>
               <td className="border border-slate-400 text-center py-0.5 text-xs font-medium">{row.maquina}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'produto')}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'pedido')}</td>
+              <td className="border border-slate-400 p-0 overflow-visible">{inp(idx, 'produto', true)}</td>
+              <td className="border border-slate-400 p-0 overflow-visible">{inp(idx, 'pedido', true)}</td>
               <td className="border border-slate-400 p-0 bg-yellow-50/30">{inp(idx, 'altura_fardos')}</td>
               <td className="border border-slate-400 p-0 bg-yellow-50/30">{inp(idx, 'altura_fardos2')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'cliente')}</td>

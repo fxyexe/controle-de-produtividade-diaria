@@ -38,12 +38,13 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
     onChange(updated);
   };
 
-  const inp = (idx, field) => (
+  const inp = (idx, field, expand = false) => (
     <Input
       value={rows[idx]?.[field] ?? ''}
       onChange={e => update(idx, field, e.target.value)}
       readOnly={readOnly}
-      className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
+      style={expand ? { minWidth: '80px', width: `${Math.max(80, ((rows[idx]?.[field] ?? '').length + 2) * 8)}px` } : {}}
+      className={`h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400 ${expand ? '' : 'w-full'}`}
     />
   );
 
@@ -53,8 +54,8 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
         <thead>
           <tr className="bg-slate-200">
             <th className="border border-slate-400 px-2 py-1 w-14" rowSpan={2}>Horas</th>
-            <th className="border border-slate-400 px-2 py-1" rowSpan={2}>Produto</th>
-            <th className="border border-slate-400 px-2 py-1 w-24" rowSpan={2}>Pedido</th>
+            <th className="border border-slate-400 px-2 py-1 min-w-[80px]" rowSpan={2}>Produto</th>
+            <th className="border border-slate-400 px-2 py-1 min-w-[80px]" rowSpan={2}>Pedido</th>
             <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Nº Prensa</th>
             <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Esp. Mín.</th>
             <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Esp. Máx.</th>
@@ -73,8 +74,8 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
               <td className="border border-slate-400 text-center font-medium py-0.5 text-xs">
                 {row.hora || <span className="text-slate-300 text-[10px]">auto</span>}
               </td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'produto')}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'pedido')}</td>
+              <td className="border border-slate-400 p-0 overflow-visible">{inp(idx, 'produto', true)}</td>
+              <td className="border border-slate-400 p-0 overflow-visible">{inp(idx, 'pedido', true)}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'n_prensa')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'esp_min')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'esp_max')}</td>
