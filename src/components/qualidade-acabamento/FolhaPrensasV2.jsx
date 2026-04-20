@@ -33,13 +33,12 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false, 
     onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
   };
 
-  const inp = (idx, field, expand = false) => (
+  const inp = (idx, field) => (
     <Input
       value={rows[idx]?.[field] ?? ''}
       onChange={e => update(idx, field, e.target.value)}
       readOnly={readOnly}
-      style={expand ? { minWidth: '80px', width: `${Math.max(80, ((rows[idx]?.[field] ?? '').length + 2) * 8)}px` } : {}}
-      className={`h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400 ${expand ? '' : 'w-full'}`}
+      className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
     />
   );
 
@@ -88,8 +87,8 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false, 
                   <td className={`border border-slate-400 text-center font-medium py-0.5 text-xs bg-slate-50 ${topBorder} ${bottomBorder} border-l-2 border-l-slate-600`}>
                     {String(p + 1).padStart(2, '0')}
                   </td>
-                  <td className={`border border-slate-400 p-0 overflow-visible ${topBorder} ${bottomBorder}`}>{inp(idx, 'produto', true)}</td>
-                  <td className={`border border-slate-400 p-0 overflow-visible ${topBorder} ${bottomBorder}`}>{inp(idx, 'pedido', true)}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'produto')}</td>
+                  <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'pedido')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'temp_prensa')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida1')}</td>
                   <td className={`border border-slate-400 p-0 ${topBorder} ${bottomBorder}`}>{inp(idx, 'medida2')}</td>

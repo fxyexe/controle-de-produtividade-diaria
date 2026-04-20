@@ -38,13 +38,12 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
     onChange(updated);
   };
 
-  const inp = (idx, field, expand = false) => (
+  const inp = (idx, field) => (
     <Input
       value={rows[idx]?.[field] ?? ''}
       onChange={e => update(idx, field, e.target.value)}
       readOnly={readOnly}
-      style={expand ? { minWidth: '80px', width: `${Math.max(80, ((rows[idx]?.[field] ?? '').length + 2) * 8)}px` } : {}}
-      className={`h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400 ${expand ? '' : 'w-full'}`}
+      className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
     />
   );
 
@@ -74,8 +73,8 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
               <td className="border border-slate-400 text-center font-medium py-0.5 text-xs">
                 {row.hora || <span className="text-slate-300 text-[10px]">auto</span>}
               </td>
-              <td className="border border-slate-400 p-0 overflow-visible">{inp(idx, 'produto', true)}</td>
-              <td className="border border-slate-400 p-0 overflow-visible">{inp(idx, 'pedido', true)}</td>
+              <td className="border border-slate-400 p-0">{inp(idx, 'produto')}</td>
+              <td className="border border-slate-400 p-0">{inp(idx, 'pedido')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'n_prensa')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'esp_min')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'esp_max')}</td>
