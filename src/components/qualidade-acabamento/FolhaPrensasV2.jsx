@@ -23,7 +23,7 @@ function buildDefaultRows(turno) {
   return rows;
 }
 
-export default function FolhaPrensasV2({ registros, onChange, readOnly = false, turno = 'dia' }) {
+export default function FolhaPrensasV2({ registros, onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada }) {
   const defaultRows = buildDefaultRows(turno);
   const rows = (!registros || registros.length === 0)
     ? defaultRows
@@ -31,17 +31,20 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false, 
 
   const update = (idx, field, val) => {
     onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
+    if (onCelulaEditada) onCelulaEditada(`${idx}:${field}`);
   };
 
   const inp = (idx, field, grow = false) => {
     const val = rows[idx]?.[field] ?? '';
+    const editada = celulasEditadas.includes(`${idx}:${field}`);
+    const bgClass = editada ? 'bg-yellow-200' : 'bg-transparent';
     if (grow) return (
       <input
         value={val}
         onChange={e => update(idx, field, e.target.value)}
         readOnly={readOnly}
         size={Math.max(8, val.length + 1)}
-        className="h-6 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 bg-transparent w-full"
+        className={`h-6 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 w-full ${bgClass}`}
       />
     );
     return (
@@ -49,7 +52,7 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false, 
         value={val}
         onChange={e => update(idx, field, e.target.value)}
         readOnly={readOnly}
-        className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
+        className={`w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400 ${bgClass}`}
       />
     );
   };

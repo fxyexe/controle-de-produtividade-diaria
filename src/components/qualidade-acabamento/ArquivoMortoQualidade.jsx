@@ -14,7 +14,7 @@ const TIPOS = [
   { key: 'prensa', label: 'Prensa', codigo: 'RQ-12' },
 ];
 
-export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, onVisualizar }) {
+export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEncarregado, onVisualizar }) {
   const queryClient = useQueryClient();
   const [busca, setBusca] = useState('');
   const [turnoFiltro, setTurnoFiltro] = useState('todos');

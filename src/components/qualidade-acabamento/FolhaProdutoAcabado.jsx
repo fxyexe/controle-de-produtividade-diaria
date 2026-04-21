@@ -41,10 +41,13 @@ const CE2_TOLERANCIAS = [
 const PS122 = [['12mm','15/32','11,2','12,7'],['15mm','19/32','14,3','15,9'],['18mm','23/32','17,5','19,0']];
 const ALTURA_FARDOS = [['12mm','86,0','95,0'],['15mm','86,0','95,0'],['18mm','87,5','95,0']];
 
-export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false, turno = 'dia' }) {
+export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada }) {
   const rows = registros.length ? registros : initRegistros(turno);
 
-  const update = (idx, field, val) => onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
+  const update = (idx, field, val) => {
+    onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
+    if (onCelulaEditada) onCelulaEditada(`${idx}:${field}`);
+  };
 
   const toggle = (idx, field) => {
     if (readOnly) return;
@@ -53,19 +56,21 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
   const inp = (idx, field, grow = false) => {
     const val = rows[idx]?.[field] ?? '';
+    const editada = celulasEditadas.includes(`${idx}:${field}`);
+    const bgClass = editada ? 'bg-yellow-200' : 'bg-transparent';
     if (grow) return (
       <input
         value={val}
         onChange={e => update(idx, field, e.target.value)}
         readOnly={readOnly}
         size={Math.max(8, val.length + 1)}
-        className="h-6 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 bg-transparent w-full"
+        className={`h-6 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 w-full ${bgClass}`}
       />
     );
     return (
       <Input value={val} onChange={e => update(idx, field, e.target.value)}
         readOnly={readOnly}
-        className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400" />
+        className={`w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400 ${bgClass}`} />
     );
   };
 

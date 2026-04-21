@@ -53,6 +53,8 @@ export default function QualidadeAcabamento() {
   const [salvando, setSalvando] = useState(false);
   const [showAssinatura, setShowAssinatura] = useState(false);
 
+  const [celulasEditadas, setCelulasEditadas] = useState([]);
+  const [salvandoEdicao, setSalvandoEdicao] = useState(false);
   const [showAlertNuvem, setShowAlertNuvem] = useState(false);
   const alertTimeoutRef = React.useRef(null);
   // Refs to always have latest values in async functions
@@ -93,7 +95,7 @@ export default function QualidadeAcabamento() {
   const { data: arquivoMorto = [] } = useQuery({
     queryKey: ['qualidade-acabamento-arquivo'],
     queryFn: () => base44.entities.FolhaQualidadeAcabamento.filter({ status: 'finalizada' }, '-created_date', 200),
-    enabled: abaAtiva === 'arquivo' && isAdmin
+    enabled: abaAtiva === 'arquivo' && (isAdmin || (user?.tipo === 'encarregado_qualidade' || user?.tipo === 'encarregado_producao'))
   });
 
   const salvarImediato = async (folha, regs, resp, observacao, tipo) => {
@@ -123,6 +125,7 @@ export default function QualidadeAcabamento() {
     setResponsavel(folha.responsavel || '');
     setObs(folha.obs || '');
     setRegistros(folha[CAMPO_REGISTROS[folha.tipo]] || []);
+    setCelulasEditadas(folha.celulas_editadas || []);
     setHasChanges(false);
   };
 
@@ -208,8 +211,38 @@ export default function QualidadeAcabamento() {
 
 
 
+  const isEncarregado = user?.tipo === 'encarregado_qualidade' || user?.tipo === 'encarregado_producao';
+
+  const handleCelulaEditada = (chave) => {
+    setCelulasEditadas(prev => prev.includes(chave) ? prev : [...prev, chave]);
+    setHasChanges(true);
+  };
+
+  const salvarEdicaoEncarregado = async () => {
+    if (!folhaAtual) return;
+    setSalvandoEdicao(true);
+    try {
+      const campoRegistros = CAMPO_REGISTROS[folhaAtual.tipo];
+      const novasEditadas = [...new Set([...(folhaAtual.celulas_editadas || []), ...celulasEditadas])];
+      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
+        [campoRegistros]: registros,
+        celulas_editadas: novasEditadas,
+        editado_por: user?.nome_completo || user?.usuario || 'Encarregado',
+      });
+      setHasChanges(false);
+      queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+      queryClient.invalidateQueries(['qualidade-acabamento']);
+      toast.success('Edição salva com sucesso!');
+    } catch (e) {
+      toast.error('Erro ao salvar edição: ' + (e?.message || String(e)));
+    } finally {
+      setSalvandoEdicao(false);
+    }
+  };
+
   const tipoInfo = TIPOS.find(t => t.key === tipoAtivo);
   const isFinalizada = folhaAtual?.status === 'finalizada';
+  
 
   // Reset folha when switching tipo
   const handleTipoChange = async (tipo) => {
@@ -225,7 +258,15 @@ export default function QualidadeAcabamento() {
 
   const renderForm = () => {
     const turno = folhaAtual?.turno || turnoAtivo;
-    const props = { registros, onChange: handleChange, readOnly: isFinalizada, turno };
+    const editandoFinalizada = isFinalizada && (isAdmin || isEncarregado);
+    const props = {
+      registros,
+      onChange: editandoFinalizada ? (regs) => { setRegistros(regs); setHasChanges(true); } : handleChange,
+      readOnly: isFinalizada && !editandoFinalizada,
+      turno,
+      celulasEditadas,
+      onCelulaEditada: editandoFinalizada ? handleCelulaEditada : undefined,
+    };
     switch (tipoAtivo) {
       case 'esquadrejadeira': return <FolhaEsquadrejadeira {...props} />;
       case 'lixadeira': return <FolhaLixadeiraV2 {...props} />;
@@ -302,6 +343,13 @@ export default function QualidadeAcabamento() {
                   </Button>
                 </>
               )}
+              {folhaAtual && isFinalizada && (isAdmin || isEncarregado) && hasChanges && (
+                <Button onClick={salvarEdicaoEncarregado} disabled={salvandoEdicao}
+                  className="h-8 text-xs bg-yellow-500 hover:bg-yellow-600 text-white">
+                  {salvandoEdicao ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
+                  Salvar Edição
+                </Button>
+              )}
               {folhaAtual && (
                 <Button onClick={() => window.print()} variant="outline" className="h-8 text-xs">
                   <Printer className="w-3 h-3 mr-1" /> Imprimir
@@ -372,6 +420,7 @@ export default function QualidadeAcabamento() {
             <ArquivoMortoQualidade
               arquivoMorto={arquivoMorto}
               isAdmin={isAdmin}
+              isEncarregado={isEncarregado}
               onVisualizar={(f) => {
                 setAbaAtiva('folhas');
                 handleTipoChange(f.tipo);
@@ -390,13 +439,18 @@ export default function QualidadeAcabamento() {
                   <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
                     alt="Brasnile" className="h-12 w-auto object-contain" />
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
                         Relatório {tipoInfo?.label?.toUpperCase()}
                       </h2>
                       <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${folhaAtual?.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
                         {folhaAtual?.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
                       </span>
+                      {folhaAtual?.editado_por && (
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-200 text-yellow-800 border border-yellow-400">
+                          ✏️ Editado por: {folhaAtual.editado_por}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -26,24 +26,27 @@ function initRegistros(turno) {
   return linhas.map(l => ({ ...l, produto: '', pedido: '', comp: '', larg: '', esquadro: '' }));
 }
 
-export default function FolhaEsquadrejadeira({ registros = [], onChange, readOnly = false, turno = 'dia' }) {
+export default function FolhaEsquadrejadeira({ registros = [], onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada }) {
   const rows = registros.length ? registros : initRegistros(turno);
 
   const update = (idx, field, val) => {
     const updated = rows.map((r, i) => i === idx ? { ...r, [field]: val } : r);
     onChange(updated);
+    if (onCelulaEditada) onCelulaEditada(`${idx}:${field}`);
   };
 
   const cell = "border border-slate-400 px-1 py-0.5 text-xs text-center";
   const inp = (idx, field, grow = false) => {
     const val = rows[idx]?.[field] ?? '';
+    const editada = celulasEditadas.includes(`${idx}:${field}`);
+    const bgClass = editada ? 'bg-yellow-200' : 'bg-transparent';
     if (grow) return (
       <input
         value={val}
         onChange={e => update(idx, field, e.target.value)}
         readOnly={readOnly}
         size={Math.max(8, val.length + 1)}
-        className="h-7 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 bg-transparent w-full"
+        className={`h-7 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 w-full ${bgClass}`}
       />
     );
     return (
@@ -51,7 +54,7 @@ export default function FolhaEsquadrejadeira({ registros = [], onChange, readOnl
         value={val}
         onChange={e => update(idx, field, e.target.value)}
         readOnly={readOnly}
-        className="w-full h-7 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
+        className={`w-full h-7 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400 ${bgClass}`}
       />
     );
   };

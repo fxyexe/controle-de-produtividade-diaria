@@ -38,6 +38,17 @@
       ],
       "default": "em_andamento"
     },
+    "editado_por": {
+      "type": "string",
+      "description": "Nome do encarregado que editou ap\u00f3s finaliza\u00e7\u00e3o"
+    },
+    "celulas_editadas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Lista de chaves 'idx:campo' editadas ap\u00f3s finaliza\u00e7\u00e3o"
+    },
     "registros_esquadrejadeira": {
       "type": "array",
       "items": {

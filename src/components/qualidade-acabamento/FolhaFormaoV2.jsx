@@ -15,7 +15,7 @@ function horaAtual() {
   return now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
 
-export default function FolhaFormaoV2({ registros, onChange, readOnly = false }) {
+export default function FolhaFormaoV2({ registros, onChange, readOnly = false, celulasEditadas = [], onCelulaEditada }) {
   const rows = (registros && registros.length > 0) ? registros : initRegistros();
 
   const calcMedia = (fibra1, fibra2, fibra3) => {
@@ -31,22 +31,24 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
       if (i !== idx) return r;
       const novaHora = (!r.hora && val !== '') ? horaAtual() : r.hora;
       const newRow = { ...r, hora: novaHora, [field]: val };
-      // Recalcula média com os valores mais recentes
       newRow.media = calcMedia(newRow.fibra1, newRow.fibra2, newRow.fibra3);
       return newRow;
     });
     onChange(updated);
+    if (onCelulaEditada) onCelulaEditada(`${idx}:${field}`);
   };
 
   const inp = (idx, field, grow = false) => {
     const val = rows[idx]?.[field] ?? '';
+    const editada = celulasEditadas.includes(`${idx}:${field}`);
+    const bgClass = editada ? 'bg-yellow-200' : 'bg-transparent';
     if (grow) return (
       <input
         value={val}
         onChange={e => update(idx, field, e.target.value)}
         readOnly={readOnly}
         size={Math.max(8, val.length + 1)}
-        className="h-6 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 bg-transparent w-full"
+        className={`h-6 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 w-full ${bgClass}`}
       />
     );
     return (
@@ -54,7 +56,7 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false })
         value={val}
         onChange={e => update(idx, field, e.target.value)}
         readOnly={readOnly}
-        className="w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400"
+        className={`w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400 ${bgClass}`}
       />
     );
   };
