@@ -1,5 +1,27 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+
+const COR_PALETTE = [
+  { bg: 'bg-blue-200', text: 'text-blue-900', border: 'border-blue-400' },
+  { bg: 'bg-green-200', text: 'text-green-900', border: 'border-green-400' },
+  { bg: 'bg-purple-200', text: 'text-purple-900', border: 'border-purple-400' },
+  { bg: 'bg-pink-200', text: 'text-pink-900', border: 'border-pink-500' },
+  { bg: 'bg-orange-200', text: 'text-orange-900', border: 'border-orange-400' },
+  { bg: 'bg-teal-200', text: 'text-teal-900', border: 'border-teal-400' },
+  { bg: 'bg-red-200', text: 'text-red-900', border: 'border-red-400' },
+  { bg: 'bg-indigo-200', text: 'text-indigo-900', border: 'border-indigo-400' },
+  { bg: 'bg-lime-200', text: 'text-lime-900', border: 'border-lime-500' },
+  { bg: 'bg-cyan-200', text: 'text-cyan-900', border: 'border-cyan-400' },
+  { bg: 'bg-rose-200', text: 'text-rose-900', border: 'border-rose-400' },
+  { bg: 'bg-amber-200', text: 'text-amber-900', border: 'border-amber-400' },
+];
+
+function corPorNome(nome) {
+  if (!nome) return COR_PALETTE[0];
+  let hash = 0;
+  for (let i = 0; i < nome.length; i++) hash = nome.charCodeAt(i) + ((hash << 5) - hash);
+  return COR_PALETTE[Math.abs(hash) % COR_PALETTE.length];
+}
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -134,6 +156,14 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
                               {f.responsavel && (
                                 <span className="ml-2 text-xs text-slate-400">· {f.responsavel}</span>
                               )}
+                              {f.editado_por && (() => {
+                                const cor = corPorNome(f.editado_por);
+                                return (
+                                  <span className={`ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${cor.bg} ${cor.text} ${cor.border}`}>
+                                    ✏️ {f.editado_por}
+                                  </span>
+                                );
+                              })()}
                             </div>
                             <button
                               onClick={() => isAdmin && alterarTurno(f)}
