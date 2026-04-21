@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 // Estrutura do registro: { hora, maquina, produto, pedido, ch1_esp1..ch1_esp5, ch1_umidade, ch2_..., ch3_... }
 
 const HORARIOS_DIA = ['07:30', '09:30', '11:30', '13:30', '14:30', '15:30', '16:30'];
-const HORARIOS_NOITE = ['17:30', '19:30', '20:30', '21:30', '23:30', '00:30', '01:30', '02:05'];
+const HORARIOS_NOITE = ['17:30', '17:40', '19:30', '19:35', '20:30', '20:35', '21:30', '21:35', '23:30', '23:35', '00:30', '00:35', '01:30', '01:35'];
 const MAQUINAS = ['Lix.1', 'Lix.2', 'CAL.1'];
 const CHS = ['CH1', 'CH2', 'CH3'];
 
