@@ -449,7 +449,7 @@ export default function QualidadeAcabamento() {
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
-                        Relatório {tipoInfo?.label?.toUpperCase()}
+                        Relatório {tipoInfo?.label?.toUpperCase()} — {folhaAtual?.turno === 'noite' ? 'NOITE' : 'DIA'}
                       </h2>
                       <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${folhaAtual?.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
                         {folhaAtual?.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
