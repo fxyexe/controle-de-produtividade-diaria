@@ -36,6 +36,12 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, onVi
     queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
   };
 
+  const alterarTurno = async (f) => {
+    const novoTurno = (f.turno || 'dia') === 'dia' ? 'noite' : 'dia';
+    await base44.entities.FolhaQualidadeAcabamento.update(f.id, { turno: novoTurno });
+    queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+  };
+
   const filtrar = (folhas) => {
     return folhas.filter(f => {
       const dataStr = f.data ? format(new Date(f.data + 'T12:00'), 'dd/MM/yyyy') : '';
@@ -129,9 +135,12 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, onVi
                                 <span className="ml-2 text-xs text-slate-400">· {f.responsavel}</span>
                               )}
                             </div>
-                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
+                            <button
+                              onClick={() => isAdmin && alterarTurno(f)}
+                              title={isAdmin ? 'Clique para alternar turno' : ''}
+                              className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full transition-opacity ${turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'} ${isAdmin ? 'cursor-pointer hover:opacity-75' : 'cursor-default'}`}>
                               {turno === 'noite' ? '🌙' : '☀️'} {turno === 'noite' ? 'Noite' : 'Dia'}
-                            </span>
+                            </button>
                           </div>
 
                           <div className="flex items-center gap-1.5">
