@@ -16,6 +16,14 @@
         "prensa"
       ]
     },
+    "turno": {
+      "type": "string",
+      "enum": [
+        "dia",
+        "noite"
+      ],
+      "default": "dia"
+    },
     "responsavel": {
       "type": "string"
     },
