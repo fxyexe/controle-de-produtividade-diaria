@@ -62,10 +62,12 @@ export default function AssinaturaModal({ onConfirmar, onCancelar }) {
 
   const confirmar = async () => {
     setEtapa('carregando');
+    const canvas = canvasRef.current;
+    const assinaturaDataUrl = canvas.toDataURL('image/png');
     await new Promise(r => setTimeout(r, 1200));
     setEtapa('sucesso');
     await new Promise(r => setTimeout(r, 1000));
-    onConfirmar();
+    onConfirmar(assinaturaDataUrl);
   };
 
   return (

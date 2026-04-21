@@ -166,16 +166,24 @@ export default function QualidadeAcabamento() {
   };
 
   const fecharTodasMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (assinaturaDataUrl) => {
+      // Upload assinatura como arquivo
+      let assinatura_url = null;
+      if (assinaturaDataUrl) {
+        const blob = await fetch(assinaturaDataUrl).then(r => r.blob());
+        const file = new File([blob], 'assinatura.png', { type: 'image/png' });
+        const res = await base44.integrations.Core.UploadFile({ file });
+        assinatura_url = res.file_url;
+      }
       const todasHoje = await base44.entities.FolhaQualidadeAcabamento.filter({ data: hoje }, '-created_date', 100);
       const abertas = todasHoje.filter(f => f.status === 'em_andamento');
       await Promise.all(abertas.map(f =>
-        base44.entities.FolhaQualidadeAcabamento.update(f.id, { status: 'finalizada' })
+        base44.entities.FolhaQualidadeAcabamento.update(f.id, { status: 'finalizada', assinatura_url })
       ));
       // Save current folha with current data too
       if (folhaAtual && folhaAtual.status === 'em_andamento') {
         await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
-          responsavel, obs, status: 'finalizada',
+          responsavel, obs, status: 'finalizada', assinatura_url,
           [CAMPO_REGISTROS[tipoAtivo]]: registros,
         });
       }
@@ -502,10 +510,23 @@ export default function QualidadeAcabamento() {
               </div>
 
               {/* Assinatura */}
-              <div className="mt-6 text-center print:block">
-                <div className="inline-block border-t-2 border-slate-400 pt-1 px-16">
-                  <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
-                </div>
+              <div className="mt-6 text-center">
+                {folhaAtual?.assinatura_url ? (
+                  <div className="inline-block">
+                    <img
+                      src={folhaAtual.assinatura_url}
+                      alt="Assinatura"
+                      className="h-24 object-contain mx-auto"
+                    />
+                    <div className="border-t-2 border-slate-400 pt-1 mt-1">
+                      <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="inline-block border-t-2 border-slate-400 pt-1 px-16">
+                    <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -554,7 +575,7 @@ export default function QualidadeAcabamento() {
 
       {showAssinatura && (
         <AssinaturaModal
-          onConfirmar={() => fecharTodasMutation.mutate()}
+          onConfirmar={(assinaturaDataUrl) => fecharTodasMutation.mutate(assinaturaDataUrl)}
           onCancelar={() => setShowAssinatura(false)}
         />
       )}
