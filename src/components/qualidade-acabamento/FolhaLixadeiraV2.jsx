@@ -1,13 +1,17 @@
 import React from 'react';
-import { Input } from "@/components/ui/input";
-
-// Cada horário tem 3 máquinas (Lix.1, Lix.2, CAL.1), cada uma com 3 canais (CH1, CH2, CH3)
-// Estrutura do registro: { hora, maquina, produto, pedido, ch1_esp1..ch1_esp5, ch1_umidade, ch2_..., ch3_... }
 
 const HORARIOS_DIA = ['07:30', '09:30', '11:30', '13:30', '14:30', '15:30', '16:30'];
 const HORARIOS_NOITE = ['17:30', '19:30', '20:30', '21:30', '23:30', '00:30', '01:30', '02:05'];
 const MAQUINAS = ['Lix.1', 'Lix.2', 'CAL.1'];
 const CHS = ['CH1', 'CH2', 'CH3'];
+
+const MAQ_COLORS = {
+  'Lix.1': { bg: 'bg-blue-50', text: 'text-blue-800', border: 'border-blue-300' },
+  'Lix.2': { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-300' },
+  'CAL.1': { bg: 'bg-orange-50', text: 'text-orange-800', border: 'border-orange-300' },
+};
+
+const CH_COLORS = ['bg-white', 'bg-slate-50', 'bg-blue-50/20'];
 
 function buildKey(horaIdx, maqIdx) {
   return horaIdx * MAQUINAS.length + maqIdx;
@@ -40,126 +44,145 @@ export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false
     if (onCelulaEditada) onCelulaEditada(`${idx}:${field}`);
   };
 
-  const inp = (idx, field, grow = false) => {
+  const inp = (idx, field) => {
     const val = rows[idx]?.[field] ?? '';
     const editada = celulasEditadas.includes(`${idx}:${field}`);
-    const bgClass = editada ? 'bg-yellow-200' : 'bg-transparent';
-    if (grow) return (
+    return (
       <input
         value={val}
         onChange={e => update(idx, field, e.target.value)}
         readOnly={readOnly}
-        size={Math.max(8, String(val).length + 1)}
-        className={`h-5 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 w-full ${bgClass}`}
-      />
-    );
-    return (
-      <Input
-        value={val}
-        onChange={e => update(idx, field, e.target.value)}
-        readOnly={readOnly}
-        className={`w-full h-5 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400 ${bgClass}`}
+        className={`w-full h-6 text-[11px] text-center border-0 bg-transparent focus:outline-none focus:bg-blue-50 rounded transition-colors p-0 ${editada ? 'bg-yellow-200 focus:bg-yellow-100' : ''}`}
       />
     );
   };
 
-  // Agrupa rows por horário: cada horário = 3 máquinas × índice global
-  const grupos = horarios.map((hora, horaIdx) => {
-    return MAQUINAS.map((maq, maqIdx) => ({
+  const grupos = horarios.map((hora, horaIdx) =>
+    MAQUINAS.map((maq, maqIdx) => ({
       idx: buildKey(horaIdx, maqIdx),
       hora,
       maquina: maq,
-    }));
-  });
+    }))
+  );
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-xs">
+    <div className="overflow-x-auto rounded-lg border border-slate-300 shadow-sm">
+      <table className="w-full border-collapse text-[11px]">
         <thead>
-          <tr className="bg-slate-200 text-center">
-            <th className="border border-slate-500 px-1 py-1 w-14" rowSpan={2}>Horas</th>
-            <th className="border border-slate-500 px-1 py-1 w-16" rowSpan={2}>Máq.</th>
-            <th className="border border-slate-500 px-1 py-1 w-6" rowSpan={2}>CH</th>
-            <th className="border border-slate-500 px-1 py-1 min-w-[90px]" rowSpan={2}>Produto</th>
-            <th className="border border-slate-500 px-1 py-1 min-w-[70px]" rowSpan={2}>Pedido</th>
-            <th className="border border-slate-500 px-1 py-1 text-center" colSpan={4}>Espessuras (mm)</th>
-            <th className="border border-slate-500 px-1 py-1 text-center" colSpan={2}>Umidade %</th>
+          {/* Linha 1: grupos de colunas */}
+          <tr>
+            <th className="border border-slate-400 bg-slate-800 text-white font-bold px-2 py-2 text-center w-14" rowSpan={2}>
+              Hora
+            </th>
+            <th className="border border-slate-400 bg-slate-800 text-white font-bold px-2 py-2 text-center w-16" rowSpan={2}>
+              Máq.
+            </th>
+            <th className="border border-slate-400 bg-slate-800 text-white font-bold px-1 py-2 text-center w-8" rowSpan={2}>
+              CH
+            </th>
+            <th className="border border-slate-400 bg-slate-800 text-white font-bold px-2 py-2 text-center min-w-[90px]" rowSpan={2}>
+              Produto
+            </th>
+            <th className="border border-slate-400 bg-slate-800 text-white font-bold px-2 py-2 text-center min-w-[70px]" rowSpan={2}>
+              Pedido
+            </th>
+            <th className="border border-slate-400 bg-slate-600 text-white font-bold px-2 py-1.5 text-center" colSpan={4}>
+              Espessuras (mm)
+            </th>
+            <th className="border border-slate-400 bg-teal-700 text-white font-bold px-2 py-1.5 text-center" colSpan={2}>
+              Umidade %
+            </th>
           </tr>
-          <tr className="bg-slate-100 text-center">
-            <th className="border border-slate-500 px-1 py-1 w-12">Esp.1</th>
-            <th className="border border-slate-500 px-1 py-1 w-12">Esp.2</th>
-            <th className="border border-slate-500 px-1 py-1 w-12">Esp.3</th>
-            <th className="border border-slate-500 px-1 py-1 w-12">Esp.4</th>
-            <th className="border border-slate-500 px-1 py-1 w-14">Mín.</th>
-            <th className="border border-slate-500 px-1 py-1 w-14">Máx.</th>
+          {/* Linha 2: sub-colunas */}
+          <tr>
+            {['Esp.1', 'Esp.2', 'Esp.3', 'Esp.4'].map(label => (
+              <th key={label} className="border border-slate-400 bg-slate-100 text-slate-700 font-semibold px-1 py-1 text-center w-12">
+                {label}
+              </th>
+            ))}
+            <th className="border border-slate-400 bg-teal-50 text-teal-800 font-semibold px-1 py-1 text-center w-14">Mín.</th>
+            <th className="border border-slate-400 bg-teal-50 text-teal-800 font-semibold px-1 py-1 text-center w-14">Máx.</th>
           </tr>
         </thead>
         <tbody>
-          {grupos.map((maquinas, horaIdx) => (
+          {grupos.map((maquinas, horaIdx) =>
             maquinas.map((item, maqIdx) => {
               const { idx, hora, maquina } = item;
-              const row = rows[idx] || {};
               const isFirstMaq = maqIdx === 0;
               const isLastMaq = maqIdx === MAQUINAS.length - 1;
-              const topBorder = isFirstMaq ? 'border-t-2 border-t-slate-600' : '';
-              const bottomBorder = isLastMaq ? 'border-b-2 border-b-slate-600' : '';
+              const maqColor = MAQ_COLORS[maquina];
 
               return CHS.map((ch, chIdx) => {
                 const chKey = `ch${chIdx + 1}`;
                 const isFirstCh = chIdx === 0;
                 const isLastCh = chIdx === CHS.length - 1;
-                const rowSpanNeeded = isFirstMaq && isFirstCh ? MAQUINAS.length * CHS.length : undefined;
-                const maqRowSpan = isFirstCh ? CHS.length : undefined;
+                const isGroupStart = isFirstMaq && isFirstCh;
+                const isGroupEnd = isLastMaq && isLastCh;
+                const rowBg = CH_COLORS[chIdx];
+                const groupTopClass = isFirstMaq && isFirstCh ? 'border-t-2 border-t-slate-500' : '';
+                const groupBottomClass = isLastMaq && isLastCh ? 'border-b-2 border-b-slate-500' : '';
 
                 return (
-                  <tr key={`${idx}-${ch}`} className={chIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'}>
-                    {/* Hora: rowSpan = total de sub-linhas no grupo horário */}
-                    {isFirstMaq && isFirstCh && (
+                  <tr key={`${idx}-${ch}`} className={rowBg}>
+                    {/* Hora */}
+                    {isGroupStart && (
                       <td
-                        className="border-2 border-slate-600 text-center font-bold bg-slate-100 align-middle text-xs"
+                        className="border-2 border-slate-500 bg-slate-700 text-white text-center font-bold align-middle text-xs py-1"
                         rowSpan={MAQUINAS.length * CHS.length}
                       >
                         {hora}
                       </td>
                     )}
-                    {/* Máquina: rowSpan = 3 (CH1, CH2, CH3) */}
+
+                    {/* Máquina */}
                     {isFirstCh && (
                       <td
-                        className={`border border-slate-400 text-center font-semibold bg-slate-50 align-middle text-xs border-l-2 border-l-slate-600 ${isFirstMaq ? topBorder : ''} ${isLastMaq && isLastCh ? bottomBorder : ''}`}
+                        className={`border border-slate-300 text-center font-bold align-middle text-[11px] px-1 ${maqColor.bg} ${maqColor.text} ${groupTopClass} ${groupBottomClass}`}
                         rowSpan={CHS.length}
                       >
                         {maquina}
                       </td>
                     )}
-                    {/* CH label */}
-                    <td className={`border border-slate-400 text-center text-[10px] font-medium bg-slate-50/50 ${isFirstMaq && isFirstCh ? topBorder : ''} ${isLastMaq && isLastCh ? bottomBorder : ''}`}>
+
+                    {/* CH */}
+                    <td className={`border border-slate-300 text-center text-[10px] font-semibold text-slate-500 px-1 ${groupTopClass} ${groupBottomClass}`}>
                       {ch}
                     </td>
-                    {/* Produto: rowSpan = 3 (apenas no CH1) */}
+
+                    {/* Produto */}
                     {isFirstCh && (
-                      <td className={`border border-slate-400 p-0 ${isFirstMaq ? topBorder : ''} ${isLastMaq && isLastCh ? bottomBorder : ''}`} rowSpan={CHS.length}>
-                        {inp(idx, 'produto', true)}
+                      <td
+                        className={`border border-slate-300 p-0 ${groupTopClass} ${isLastMaq && isLastCh ? groupBottomClass : ''}`}
+                        rowSpan={CHS.length}
+                      >
+                        {inp(idx, 'produto')}
                       </td>
                     )}
-                    {/* Pedido: rowSpan = 3 */}
+
+                    {/* Pedido */}
                     {isFirstCh && (
-                      <td className={`border border-slate-400 p-0 ${isFirstMaq ? topBorder : ''} ${isLastMaq && isLastCh ? bottomBorder : ''}`} rowSpan={CHS.length}>
-                        {inp(idx, 'pedido', true)}
+                      <td
+                        className={`border border-slate-300 p-0 ${groupTopClass} ${isLastMaq && isLastCh ? groupBottomClass : ''}`}
+                        rowSpan={CHS.length}
+                      >
+                        {inp(idx, 'pedido')}
                       </td>
                     )}
-                    {/* Espessuras por canal */}
-                    <td className="border border-slate-400 p-0">{inp(idx, `${chKey}_esp1`)}</td>
-                    <td className="border border-slate-400 p-0">{inp(idx, `${chKey}_esp2`)}</td>
-                    <td className="border border-slate-400 p-0">{inp(idx, `${chKey}_esp3`)}</td>
-                    <td className="border border-slate-400 p-0">{inp(idx, `${chKey}_esp4`)}</td>
-                    {/* Umidade por canal */}
-                    <td className="border border-slate-400 p-0">{inp(idx, `${chKey}_umidade_min`)}</td>
-                    <td className="border border-slate-400 border-r-2 border-r-slate-600 p-0">{inp(idx, `${chKey}_umidade_max`)}</td>
+
+                    {/* Espessuras */}
+                    <td className={`border border-slate-300 p-0 ${groupTopClass} ${groupBottomClass}`}>{inp(idx, `${chKey}_esp1`)}</td>
+                    <td className={`border border-slate-300 p-0 ${groupTopClass} ${groupBottomClass}`}>{inp(idx, `${chKey}_esp2`)}</td>
+                    <td className={`border border-slate-300 p-0 ${groupTopClass} ${groupBottomClass}`}>{inp(idx, `${chKey}_esp3`)}</td>
+                    <td className={`border border-slate-300 p-0 ${groupTopClass} ${groupBottomClass}`}>{inp(idx, `${chKey}_esp4`)}</td>
+
+                    {/* Umidade */}
+                    <td className={`border border-slate-300 p-0 bg-teal-50/40 ${groupTopClass} ${groupBottomClass}`}>{inp(idx, `${chKey}_umidade_min`)}</td>
+                    <td className={`border border-slate-300 p-0 bg-teal-50/40 ${groupTopClass} ${groupBottomClass}`}>{inp(idx, `${chKey}_umidade_max`)}</td>
                   </tr>
                 );
               });
             })
-          ))}
+          )}
         </tbody>
       </table>
     </div>
