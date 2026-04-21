@@ -21,9 +21,9 @@ function initRegistros(turno) {
       rows.push({
         hora, maquina,
         produto: '', pedido: '',
-        ch1_esp1: '', ch1_esp2: '', ch1_esp3: '', ch1_esp4: '', ch1_umidade: '',
-        ch2_esp1: '', ch2_esp2: '', ch2_esp3: '', ch2_esp4: '', ch2_umidade: '',
-        ch3_esp1: '', ch3_esp2: '', ch3_esp3: '', ch3_esp4: '', ch3_umidade: '',
+        ch1_esp1: '', ch1_esp2: '', ch1_esp3: '', ch1_esp4: '', ch1_umidade_min: '', ch1_umidade_max: '',
+        ch2_esp1: '', ch2_esp2: '', ch2_esp3: '', ch2_esp4: '', ch2_umidade_min: '', ch2_umidade_max: '',
+        ch3_esp1: '', ch3_esp2: '', ch3_esp3: '', ch3_esp4: '', ch3_umidade_min: '', ch3_umidade_max: '',
       });
     });
   });
@@ -83,13 +83,15 @@ export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false
             <th className="border border-slate-500 px-1 py-1 min-w-[90px]" rowSpan={2}>Produto</th>
             <th className="border border-slate-500 px-1 py-1 min-w-[70px]" rowSpan={2}>Pedido</th>
             <th className="border border-slate-500 px-1 py-1 text-center" colSpan={4}>Espessuras (mm)</th>
-            <th className="border border-slate-500 px-1 py-1 w-16" rowSpan={2}>Umidade %</th>
+            <th className="border border-slate-500 px-1 py-1 text-center" colSpan={2}>Umidade %</th>
           </tr>
           <tr className="bg-slate-100 text-center">
             <th className="border border-slate-500 px-1 py-1 w-12">Esp.1</th>
             <th className="border border-slate-500 px-1 py-1 w-12">Esp.2</th>
             <th className="border border-slate-500 px-1 py-1 w-12">Esp.3</th>
             <th className="border border-slate-500 px-1 py-1 w-12">Esp.4</th>
+            <th className="border border-slate-500 px-1 py-1 w-14">Mín.</th>
+            <th className="border border-slate-500 px-1 py-1 w-14">Máx.</th>
           </tr>
         </thead>
         <tbody>
@@ -151,7 +153,8 @@ export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false
                     <td className="border border-slate-400 p-0">{inp(idx, `${chKey}_esp3`)}</td>
                     <td className="border border-slate-400 p-0">{inp(idx, `${chKey}_esp4`)}</td>
                     {/* Umidade por canal */}
-                    <td className="border border-slate-400 border-r-2 border-r-slate-600 p-0">{inp(idx, `${chKey}_umidade`)}</td>
+                    <td className="border border-slate-400 p-0">{inp(idx, `${chKey}_umidade_min`)}</td>
+                    <td className="border border-slate-400 border-r-2 border-r-slate-600 p-0">{inp(idx, `${chKey}_umidade_max`)}</td>
                   </tr>
                 );
               });
