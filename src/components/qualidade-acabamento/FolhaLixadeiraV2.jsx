@@ -1,98 +1,184 @@
 import React from 'react';
-import { Input } from "@/components/ui/input";
 
-const LINHAS_DIA = [
-  { hora: '07:30', maquina: 'Lix.1' }, { hora: '07:40', maquina: 'Lix.2' }, { hora: '07:40', maquina: 'CAL' },
-  { hora: '09:30', maquina: 'Lix.1' }, { hora: '09:40', maquina: 'Lix.2' }, { hora: '09:40', maquina: 'CAL' },
-  { hora: '11:30', maquina: 'Lix.1' }, { hora: '11:40', maquina: 'Lix.2' }, { hora: '11:40', maquina: 'CAL' },
-  { hora: '13:30', maquina: 'Lix.1' }, { hora: '13:40', maquina: 'Lix.2' }, { hora: '13:40', maquina: 'CAL' },
-  { hora: '14:30', maquina: 'Lix.1' }, { hora: '14:40', maquina: 'Lix.2' }, { hora: '14:40', maquina: 'CAL' },
-  { hora: '15:30', maquina: 'Lix.1' }, { hora: '15:40', maquina: 'Lix.2' }, { hora: '15:40', maquina: 'CAL' },
-  { hora: '16:30', maquina: 'Lix.1' }, { hora: '16:40', maquina: 'Lix.2' }, { hora: '16:40', maquina: 'CAL' },
+// Horários agrupados por bloco (cada bloco = 1 hora com 4 sub-linhas)
+const BLOCOS_DIA = [
+  '07:30', '09:30', '11:30', '13:30', '14:30', '15:30', '16:30',
+];
+const BLOCOS_NOITE = [
+  '17:30', '19:30', '20:30', '21:30', '23:30', '00:30', '01:30', '02:05',
 ];
 
-const LINHAS_NOITE = [
-  { hora: '17:30', maquina: 'Lix.1' }, { hora: '17:40', maquina: 'Lix.2' }, { hora: '17:40', maquina: 'CAL' },
-  { hora: '19:30', maquina: 'Lix.1' }, { hora: '19:35', maquina: 'Lix.2' }, { hora: '19:35', maquina: 'CAL' },
-  { hora: '20:30', maquina: 'Lix.1' }, { hora: '20:35', maquina: 'Lix.2' }, { hora: '20:35', maquina: 'CAL' },
-  { hora: '21:30', maquina: 'Lix.1' }, { hora: '21:35', maquina: 'Lix.2' }, { hora: '21:35', maquina: 'CAL' },
-  { hora: '23:30', maquina: 'Lix.1' }, { hora: '23:35', maquina: 'Lix.2' }, { hora: '23:35', maquina: 'CAL' },
-  { hora: '00:30', maquina: 'Lix.1' }, { hora: '00:35', maquina: 'Lix.2' }, { hora: '00:35', maquina: 'CAL' },
-  { hora: '01:30', maquina: 'Lix.1' }, { hora: '01:35', maquina: 'Lix.2' }, { hora: '01:35', maquina: 'CAL' },
-  { hora: '02:05', maquina: 'Lix.1' }, { hora: '02:10', maquina: 'Lix.2' }, { hora: '02:10', maquina: 'CAL' },
-];
+// Sub-linhas por bloco
+const SUB_LINHAS = ['Lix.1', 'CH2', 'CH3', 'CAL.1'];
 
-function initRegistros(turno) {
-  const linhas = turno === 'noite' ? LINHAS_NOITE : LINHAS_DIA;
-  return linhas.map(l => ({
-    ...l, produto: '', pedido: '',
-    esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', umidade: '',
+// Cada bloco tem: produto, pedido (compartilhados), e medidas por sub-linha
+function initBlocos(turno) {
+  const horas = turno === 'noite' ? BLOCOS_NOITE : BLOCOS_DIA;
+  return horas.map(hora => ({
+    hora,
+    produto: '',
+    pedido: '',
+    sublinhas: SUB_LINHAS.map(maquina => ({
+      maquina,
+      esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', umidade: '',
+    })),
   }));
 }
 
+// Detecta se registros já estão no formato novo (blocos) ou no formato antigo (flat)
+function isFormatoNovo(registros) {
+  return registros && registros.length > 0 && registros[0].sublinhas !== undefined;
+}
+
 export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada }) {
-  const rows = (registros && registros.length > 0) ? registros : initRegistros(turno);
+  // Se não tem registros ou está no formato antigo (arquivo morto), usa formato antigo para exibir
+  const formatoNovo = isFormatoNovo(registros);
 
-  const update = (idx, field, val) => {
-    const updated = rows.map((r, i) => i === idx ? { ...r, [field]: val } : r);
+  // Para folhas novas (sem registros), inicia no formato novo
+  const blocos = formatoNovo
+    ? registros
+    : (registros && registros.length > 0)
+      ? null // formato antigo — renderiza tabela legada
+      : initBlocos(turno);
+
+  const updateBloco = (bIdx, field, val) => {
+    const updated = blocos.map((b, i) => i === bIdx ? { ...b, [field]: val } : b);
     onChange(updated);
-    if (onCelulaEditada) onCelulaEditada(`${idx}:${field}`);
+    if (onCelulaEditada) onCelulaEditada(`${bIdx}:${field}`);
   };
 
-  const inp = (idx, field, grow = false) => {
-    const val = rows[idx]?.[field] ?? '';
-    const editada = celulasEditadas.includes(`${idx}:${field}`);
-    const bgClass = editada ? 'bg-yellow-200' : 'bg-transparent';
-    if (grow) return (
-      <input
-        value={val}
-        onChange={e => update(idx, field, e.target.value)}
-        readOnly={readOnly}
-        size={Math.max(8, val.length + 1)}
-        className={`h-6 text-xs border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 w-full ${bgClass}`}
-      />
-    );
+  const updateSublinha = (bIdx, sIdx, field, val) => {
+    const updated = blocos.map((b, i) => {
+      if (i !== bIdx) return b;
+      const novasSubs = b.sublinhas.map((s, j) => j === sIdx ? { ...s, [field]: val } : s);
+      return { ...b, sublinhas: novasSubs };
+    });
+    onChange(updated);
+    if (onCelulaEditada) onCelulaEditada(`${bIdx}:${sIdx}:${field}`);
+  };
+
+  const inp = (val, onChange, editada = false) => (
+    <input
+      value={val ?? ''}
+      onChange={e => !readOnly && onChange(e.target.value)}
+      readOnly={readOnly}
+      className={`w-full h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
+    />
+  );
+
+  const inpGrow = (val, onChange, editada = false) => (
+    <input
+      value={val ?? ''}
+      onChange={e => !readOnly && onChange(e.target.value)}
+      readOnly={readOnly}
+      size={Math.max(8, (val ?? '').length + 1)}
+      className={`h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 w-full ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
+    />
+  );
+
+  // ---- FORMATO ANTIGO (arquivo morto com dados flat) ----
+  if (!blocos) {
     return (
-      <Input
-        value={val}
-        onChange={e => update(idx, field, e.target.value)}
-        readOnly={readOnly}
-        className={`w-full h-6 text-xs border-0 rounded-none text-center p-0 focus:ring-1 focus:ring-blue-400 ${bgClass}`}
-      />
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-xs">
+          <thead>
+            <tr className="bg-slate-100">
+              <th className="border border-slate-400 px-2 py-1 w-14">Horas</th>
+              <th className="border border-slate-400 px-2 py-1 w-16">Máquina</th>
+              <th className="border border-slate-400 px-2 py-1 min-w-[80px]">Produto</th>
+              <th className="border border-slate-400 px-2 py-1 min-w-[80px]">Pedido</th>
+              <th className="border border-slate-400 px-2 py-1 w-16">Esp. 1</th>
+              <th className="border border-slate-400 px-2 py-1 w-16">Esp. 2</th>
+              <th className="border border-slate-400 px-2 py-1 w-16">Esp. 3</th>
+              <th className="border border-slate-400 px-2 py-1 w-16">Esp. 4</th>
+              <th className="border border-slate-400 px-2 py-1 w-16">Esp. 5</th>
+              <th className="border border-slate-400 px-2 py-1 w-20">Umidade %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {registros.map((row, idx) => (
+              <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
+                <td className="border border-slate-400 text-center font-medium py-0.5">{row.hora}</td>
+                <td className="border border-slate-400 text-center py-0.5 font-medium">{row.maquina}</td>
+                <td className="border border-slate-400 p-0 text-center text-xs">{row.produto}</td>
+                <td className="border border-slate-400 p-0 text-center text-xs">{row.pedido}</td>
+                <td className="border border-slate-400 p-0 text-center text-xs">{row.esp1}</td>
+                <td className="border border-slate-400 p-0 text-center text-xs">{row.esp2}</td>
+                <td className="border border-slate-400 p-0 text-center text-xs">{row.esp3}</td>
+                <td className="border border-slate-400 p-0 text-center text-xs">{row.esp4}</td>
+                <td className="border border-slate-400 p-0 text-center text-xs">{row.esp5}</td>
+                <td className="border border-slate-400 p-0 text-center text-xs">{row.umidade}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     );
-  };
+  }
 
+  // ---- FORMATO NOVO (blocos com sub-linhas) ----
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-xs">
+      <table className="w-full border-collapse text-[11px]">
         <thead>
           <tr className="bg-slate-100">
-            <th className="border border-slate-400 px-2 py-1 w-14">Horas</th>
-            <th className="border border-slate-400 px-2 py-1 w-16">Máquina</th>
-            <th className="border border-slate-400 px-2 py-1 min-w-[80px]">Produto</th>
-            <th className="border border-slate-400 px-2 py-1 min-w-[80px]">Pedido</th>
-            <th className="border border-slate-400 px-2 py-1 w-16">Esp. 1</th>
-            <th className="border border-slate-400 px-2 py-1 w-16">Esp. 2</th>
-            <th className="border border-slate-400 px-2 py-1 w-16">Esp. 3</th>
-            <th className="border border-slate-400 px-2 py-1 w-16">Esp. 4</th>
-            <th className="border border-slate-400 px-2 py-1 w-16">Esp. 5</th>
-            <th className="border border-slate-400 px-2 py-1 w-20">Umidade %</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Horas</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Máq.</th>
+            <th className="border border-slate-400 px-1 py-1 min-w-[90px] text-center" rowSpan={2}>Produto</th>
+            <th className="border border-slate-400 px-1 py-1 min-w-[70px] text-center" rowSpan={2}>Pedido</th>
+            <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={6}>Espessuras (mm)</th>
+            <th className="border border-slate-400 px-1 py-1 w-16 text-center" rowSpan={2}>Umidade %</th>
+          </tr>
+          <tr className="bg-slate-100">
+            <th className="border border-slate-400 px-1 py-1 w-14 bg-blue-50">Esp. 1</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 bg-blue-50">Esp. 2</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 bg-blue-50">Esp. 3</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 bg-blue-50">Esp. 4</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 bg-blue-50">Esp. 5</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 bg-blue-50">Esp. 6</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, idx) => (
-            <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
-              <td className="border border-slate-400 text-center font-medium py-0.5">{row.hora}</td>
-              <td className="border border-slate-400 text-center py-0.5 font-medium">{row.maquina}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'produto', true)}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'pedido', true)}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'esp1')}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'esp2')}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'esp3')}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'esp4')}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'esp5')}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'umidade')}</td>
-            </tr>
+          {blocos.map((bloco, bIdx) => (
+            bloco.sublinhas.map((sub, sIdx) => {
+              const isFirst = sIdx === 0;
+              const rowSpan = bloco.sublinhas.length;
+              const isLix1 = sub.maquina === 'Lix.1';
+              const bgRow = bIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40';
+              const editadaProd = celulasEditadas.includes(`${bIdx}:produto`);
+              const editadaPed = celulasEditadas.includes(`${bIdx}:pedido`);
+              return (
+                <tr key={`${bIdx}-${sIdx}`} className={bgRow}>
+                  {isFirst && (
+                    <>
+                      <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle" rowSpan={rowSpan}>
+                        {bloco.hora}
+                      </td>
+                    </>
+                  )}
+                  <td className={`border border-slate-400 text-center font-semibold py-0.5 px-1 ${isLix1 ? 'text-blue-700' : 'text-slate-600'}`}>
+                    {sub.maquina}
+                  </td>
+                  {isFirst && (
+                    <>
+                      <td className="border border-slate-400 p-0 align-middle" rowSpan={rowSpan}>
+                        {inpGrow(bloco.produto, v => updateBloco(bIdx, 'produto', v), editadaProd)}
+                      </td>
+                      <td className="border border-slate-400 p-0 align-middle" rowSpan={rowSpan}>
+                        {inpGrow(bloco.pedido, v => updateBloco(bIdx, 'pedido', v), editadaPed)}
+                      </td>
+                    </>
+                  )}
+                  <td className="border border-slate-400 p-0">{inp(sub.esp1, v => updateSublinha(bIdx, sIdx, 'esp1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp1`))}</td>
+                  <td className="border border-slate-400 p-0">{inp(sub.esp2, v => updateSublinha(bIdx, sIdx, 'esp2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp2`))}</td>
+                  <td className="border border-slate-400 p-0">{inp(sub.esp3, v => updateSublinha(bIdx, sIdx, 'esp3', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp3`))}</td>
+                  <td className="border border-slate-400 p-0">{inp(sub.esp4, v => updateSublinha(bIdx, sIdx, 'esp4', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp4`))}</td>
+                  <td className="border border-slate-400 p-0">{inp(sub.esp5, v => updateSublinha(bIdx, sIdx, 'esp5', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp5`))}</td>
+                  <td className="border border-slate-400 p-0">{inp(sub.esp6, v => updateSublinha(bIdx, sIdx, 'esp6', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp6`))}</td>
+                  <td className="border border-slate-400 p-0">{inp(sub.umidade, v => updateSublinha(bIdx, sIdx, 'umidade', v), celulasEditadas.includes(`${bIdx}:${sIdx}:umidade`))}</td>
+                </tr>
+              );
+            })
           ))}
         </tbody>
       </table>
