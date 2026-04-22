@@ -1,9 +1,7 @@
 import React from 'react';
 
-// Horários por turno (cada hora = bloco com Lix.1 + CAL.1)
 const BLOCOS_DIA = ['07:30','09:30','11:30','13:30','14:30','15:30','16:30'];
 const BLOCOS_NOITE = ['17:30','19:30','20:30','21:30','23:30','00:30','01:30'];
-
 const SUB_LINHAS = ['Lix.1', 'Lix.2( )', 'CAL.( )'];
 
 function initBlocos(turno) {
@@ -15,18 +13,17 @@ function initBlocos(turno) {
     cliente: '',
     carimbo_boa: '',
     carimbo_ruim: '',
-    cert_ce4: false,
-    cert_ce2: false,
-    cert_fsc: false,
-    cert_ukca: false,
-    cert_ps122: false,
     pintura_boa: '',
     pintura_ruim: '',
     sublinhas: SUB_LINHAS.map(maquina => ({
       maquina,
       altura_fardos: '',
       altura_fardos2: '',
-      tip1: '', tip2: '', tip3: '', tip4: '', tip5: '', tip6: '', tip7: '', tip8: '',
+      cert_ce4: false,
+      cert_1pac: false,
+      cert_1mkca: false,
+      cert_lmkca: false,
+      cert_ps122: false,
     })),
   }));
 }
@@ -43,23 +40,26 @@ const CE2_TOLERANCIAS = [
 const PS122 = [['12mm','15/32','11,2','12,7'],['15mm','19/32','14,3','15,9'],['18mm','23/32','17,5','19,0']];
 const ALTURA_FARDOS = [['12mm','86,0','95,0'],['15mm','86,0','95,0'],['18mm','87,5','95,0']];
 
+const CERTS = [
+  { field: 'cert_ce4', label: 'CE4' },
+  { field: 'cert_1pac', label: '1PAC' },
+  { field: 'cert_1mkca', label: '1MKCA' },
+  { field: 'cert_lmkca', label: 'LMKCA' },
+  { field: 'cert_ps122', label: 'PS1-22' },
+];
+
 export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada }) {
   const formatoNovo = isFormatoNovo(registros);
   const blocos = formatoNovo
     ? registros
     : (registros && registros.length > 0)
-      ? null // formato antigo — legado
+      ? null
       : initBlocos(turno);
 
   const updateBloco = (bIdx, field, val) => {
     const updated = blocos.map((b, i) => i === bIdx ? { ...b, [field]: val } : b);
     onChange(updated);
     if (onCelulaEditada) onCelulaEditada(`${bIdx}:${field}`);
-  };
-
-  const toggleBloco = (bIdx, field) => {
-    if (readOnly) return;
-    updateBloco(bIdx, field, !blocos[bIdx]?.[field]);
   };
 
   const updateSub = (bIdx, sIdx, field, val) => {
@@ -70,6 +70,12 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
     });
     onChange(updated);
     if (onCelulaEditada) onCelulaEditada(`${bIdx}:${sIdx}:${field}`);
+  };
+
+  const toggleSub = (bIdx, sIdx, field) => {
+    if (readOnly) return;
+    const sub = blocos[bIdx]?.sublinhas[sIdx];
+    updateSub(bIdx, sIdx, field, !sub?.[field]);
   };
 
   const inp = (val, onCh, editada = false) => (
@@ -210,34 +216,23 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         <thead>
           <tr className="bg-slate-100">
             <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Horas</th>
-            <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Máq.</th>
+            <th className="border border-slate-400 px-1 py-1 w-16 text-center" rowSpan={2}>Máq.</th>
             <th className="border border-slate-400 px-1 py-1 min-w-[90px] text-center" rowSpan={2}>Produto</th>
             <th className="border border-slate-400 px-1 py-1 min-w-[70px] text-center" rowSpan={2}>Pedido</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50" colSpan={2}>Altura Fardos</th>
-            <th className="border border-slate-400 px-1 py-1 w-20 text-center" rowSpan={2}>Cliente</th>
-            <th className="border border-slate-400 px-1 py-1 text-center bg-amber-50" colSpan={2}>Carimbo</th>
-            <th className="border border-slate-400 px-1 py-1 text-center bg-green-50" colSpan={5}>Certificações</th>
-            <th className="border border-slate-400 px-1 py-1 text-center bg-orange-50" colSpan={8}>Tip. Laminação (mm)</th>
-            <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={2}>Pintura</th>
+            <th className="border border-slate-400 px-1 py-1 w-24 text-center" rowSpan={2}>Cliente</th>
+            <th className="border border-slate-400 px-1 py-1 text-center bg-amber-50" colSpan={2}>Legalidade Carimbo</th>
+            <th className="border border-slate-400 px-1 py-1 text-center bg-green-50" colSpan={5}>Tipo Certificação</th>
+            <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={2}>Pintura nas Caixas</th>
           </tr>
           <tr className="bg-slate-100 text-[10px]">
             <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50 w-14">Fardo 1</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50 w-14">Fardo 2</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-amber-50 w-14">Boa</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-amber-50 w-14">Ruim</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-green-50 w-10">CE4</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-green-50 w-10">CE2+</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-green-50 w-10">FSC</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-green-50 w-10">UKCA</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-green-50 w-12">PS1-22</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-orange-50 w-12">1</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-orange-50 w-12">2</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-orange-50 w-12">3</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-orange-50 w-12">4</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-orange-50 w-12">5</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-orange-50 w-12">6</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-orange-50 w-12">7</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-orange-50 w-12">8</th>
+            {CERTS.map(c => (
+              <th key={c.field} className="border border-slate-400 px-1 py-0.5 bg-green-50 w-12">{c.label}</th>
+            ))}
             <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 w-14">Boa</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 w-14">Ruim</th>
           </tr>
@@ -255,7 +250,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                       {bloco.hora}
                     </td>
                   )}
-                  <td className={`border border-slate-400 text-center font-semibold py-0.5 px-1 ${sub.maquina === 'Lix.1' ? 'text-blue-700' : 'text-slate-600'}`}>
+                  <td className={`border border-slate-400 text-center font-semibold py-0.5 px-1 text-[10px] ${sub.maquina === 'Lix.1' ? 'text-blue-700' : 'text-slate-600'}`}>
                     {sub.maquina}
                   </td>
                   {isFirst && (
@@ -280,31 +275,28 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                       <td className="border border-slate-400 p-0 align-middle" rowSpan={rowSpan}>
                         {inpGrow(bloco.cliente, v => updateBloco(bIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:cliente`))}
                       </td>
+                      {/* Carimbo — por bloco */}
                       <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle" rowSpan={rowSpan}>
                         {inp(bloco.carimbo_boa, v => updateBloco(bIdx, 'carimbo_boa', v), celulasEditadas.includes(`${bIdx}:carimbo_boa`))}
                       </td>
                       <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle" rowSpan={rowSpan}>
                         {inp(bloco.carimbo_ruim, v => updateBloco(bIdx, 'carimbo_ruim', v), celulasEditadas.includes(`${bIdx}:carimbo_ruim`))}
                       </td>
-                      {['cert_ce4','cert_ce2','cert_fsc','cert_ukca','cert_ps122'].map(field => (
-                        <td key={field} rowSpan={rowSpan}
-                          className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${bloco[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
-                          onClick={() => toggleBloco(bIdx, field)}>
-                          <span className={`font-mono text-[11px] ${bloco[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>
-                            {bloco[field] ? '(X)' : '( )'}
-                          </span>
-                        </td>
-                      ))}
                     </>
                   )}
-                  {/* Tip. Laminação — por sub-linha */}
-                  {['tip1','tip2','tip3','tip4','tip5','tip6','tip7','tip8'].map(f => (
-                    <td key={f} className="border border-slate-400 p-0 bg-orange-50/20">
-                      {inp(sub[f], v => updateSub(bIdx, sIdx, f, v), celulasEditadas.includes(`${bIdx}:${sIdx}:${f}`))}
+                  {/* Certificações — por sub-linha */}
+                  {CERTS.map(({ field }) => (
+                    <td key={field}
+                      className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
+                      onClick={() => toggleSub(bIdx, sIdx, field)}>
+                      <span className={`font-mono text-[11px] ${sub[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>
+                        {sub[field] ? 'X' : ''}
+                      </span>
                     </td>
                   ))}
                   {isFirst && (
                     <>
+                      {/* Pintura — por bloco */}
                       <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle" rowSpan={rowSpan}>
                         {inp(bloco.pintura_boa, v => updateBloco(bIdx, 'pintura_boa', v), celulasEditadas.includes(`${bIdx}:pintura_boa`))}
                       </td>
