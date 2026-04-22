@@ -21,29 +21,6 @@ import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 
-// Paleta de cores vibrantes (sem preto/cinza escuro)
-const COR_PALETTE = [
-  { bg: 'bg-blue-200', text: 'text-blue-900', border: 'border-blue-400' },
-  { bg: 'bg-green-200', text: 'text-green-900', border: 'border-green-400' },
-  { bg: 'bg-purple-200', text: 'text-purple-900', border: 'border-purple-400' },
-  { bg: 'bg-pink-200', text: 'text-pink-900', border: 'border-pink-500' },
-  { bg: 'bg-orange-200', text: 'text-orange-900', border: 'border-orange-400' },
-  { bg: 'bg-teal-200', text: 'text-teal-900', border: 'border-teal-400' },
-  { bg: 'bg-red-200', text: 'text-red-900', border: 'border-red-400' },
-  { bg: 'bg-indigo-200', text: 'text-indigo-900', border: 'border-indigo-400' },
-  { bg: 'bg-lime-200', text: 'text-lime-900', border: 'border-lime-500' },
-  { bg: 'bg-cyan-200', text: 'text-cyan-900', border: 'border-cyan-400' },
-  { bg: 'bg-rose-200', text: 'text-rose-900', border: 'border-rose-400' },
-  { bg: 'bg-amber-200', text: 'text-amber-900', border: 'border-amber-400' },
-];
-
-function corPorNome(nome) {
-  if (!nome) return COR_PALETTE[0];
-  let hash = 0;
-  for (let i = 0; i < nome.length; i++) hash = nome.charCodeAt(i) + ((hash << 5) - hash);
-  return COR_PALETTE[Math.abs(hash) % COR_PALETTE.length];
-}
-
 const TIPOS = [
   { key: 'esquadrejadeira', label: 'Esquadrejadeira', codigo: 'RQ-08', rev: 'Revisão: 05' },
   { key: 'lixadeira', label: 'Lixadeira', codigo: 'RQ-09', rev: 'Revisão: 08' },
@@ -472,19 +449,16 @@ export default function QualidadeAcabamento() {
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
-                        Relatório {tipoInfo?.label?.toUpperCase()} — {folhaAtual?.turno === 'noite' ? 'NOITE' : 'DIA'}
+                        Relatório {tipoInfo?.label?.toUpperCase()}
                       </h2>
                       <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${folhaAtual?.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
                         {folhaAtual?.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
                       </span>
-                      {folhaAtual?.editado_por && (() => {
-                        const cor = corPorNome(folhaAtual.editado_por);
-                        return (
-                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${cor.bg} ${cor.text} ${cor.border}`}>
-                            ✏️ Editado por: {folhaAtual.editado_por}
-                          </span>
-                        );
-                      })()}
+                      {folhaAtual?.editado_por && (
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-200 text-yellow-800 border border-yellow-400">
+                          ✏️ Editado por: {folhaAtual.editado_por}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
