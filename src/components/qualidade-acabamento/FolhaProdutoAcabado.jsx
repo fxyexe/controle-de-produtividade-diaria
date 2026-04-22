@@ -4,7 +4,7 @@ import React from 'react';
 const BLOCOS_DIA = ['07:30','09:30','11:30','13:30','14:30','15:30','16:30'];
 const BLOCOS_NOITE = ['17:30','19:30','20:30','21:30','23:30','00:30','01:30'];
 
-const SUB_LINHAS = ['Lix.1', 'CAL.1'];
+const SUB_LINHAS = ['Lix.1', 'Lix.2( )', 'CAL.( )'];
 
 function initBlocos(turno) {
   const horas = turno === 'noite' ? BLOCOS_NOITE : BLOCOS_DIA;

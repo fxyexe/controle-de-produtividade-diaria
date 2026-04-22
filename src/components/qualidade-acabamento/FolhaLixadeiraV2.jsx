@@ -9,7 +9,7 @@ const BLOCOS_NOITE = [
 ];
 
 // Sub-linhas por bloco
-const SUB_LINHAS = ['Lix.1', 'CH2', 'CH3', 'CAL.1'];
+const SUB_LINHAS = ['Lix.1', 'Lix.2( )', 'CAL.( )'];
 
 // Cada bloco tem: produto, pedido (compartilhados), e medidas por sub-linha
 function initBlocos(turno) {
