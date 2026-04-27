@@ -310,7 +310,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             );
 
             if (isNoite) {
-              // Lix.1 → hora principal (1 linha), Lix.2+CAL → horaSub (rowspan=2)
+              // Lix.1 → hora principal (1 linha, rowspan=1), Lix.2+CAL+extra → horaSub (rowspan=3)
               const subsSep = bloco.sublinhas.slice(1);
               return (
                 <React.Fragment key={bIdx}>
@@ -333,16 +333,24 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
               );
             }
 
-            // TURNO DIA — hora em rowspan=3, cada sub-linha com linha própria
+            // TURNO DIA — Lix.1 hora própria (rowspan=1), restantes compartilham hora com rowspan
+            const subsDia = bloco.sublinhas.slice(1);
             return (
               <React.Fragment key={bIdx}>
-                {bloco.sublinhas.map((sub, sIdx) => {
-                  const horaCell = sIdx === 0
-                    ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle text-[11px]" rowSpan={totalSubs}>
-                        {bloco.hora}
+                {renderSubRow(bloco.sublinhas[0], 0,
+                  <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle text-[11px]">
+                    {bloco.hora}
+                  </td>,
+                  true
+                )}
+                {subsDia.map((sub, relIdx) => {
+                  const sIdx = relIdx + 1;
+                  const horaCell = relIdx === 0
+                    ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-200 align-middle text-slate-600 text-[11px]" rowSpan={subsDia.length}>
+                        {''}
                       </td>
                     : null;
-                  return renderSubRow(sub, sIdx, horaCell, sIdx === 0);
+                  return renderSubRow(sub, sIdx, horaCell, false);
                 })}
               </React.Fragment>
             );
