@@ -327,18 +327,24 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               {chapa.ch}
                             </td>
 
-                            {/* Produto: rowspan = totalLinhas, só na primeira linha do bloco */}
-                            {isFirstMaq && isFirstChapa && (
-                              <td className="border border-slate-400 p-0 align-middle" rowSpan={totalLinhas}>
+                            {/* Produto: rowspan=3 só para Lix.1; Lix.2 e CAL têm célula vazia com rowspan=3 */}
+                            {isFirstChapa && isLix1 && (
+                              <td className="border border-slate-400 p-0 align-middle" rowSpan={3}>
                                 {inpGrow(bloco.produto ?? '', v => updateBloco(bIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:produto`))}
                               </td>
                             )}
+                            {isFirstChapa && !isLix1 && (
+                              <td className="border border-slate-400 p-0" rowSpan={3}></td>
+                            )}
 
-                            {/* Pedido: rowspan = totalLinhas */}
-                            {isFirstMaq && isFirstChapa && (
-                              <td className="border border-slate-400 p-0 align-middle" rowSpan={totalLinhas}>
+                            {/* Pedido: rowspan=3 só para Lix.1; Lix.2 e CAL têm célula vazia com rowspan=3 */}
+                            {isFirstChapa && isLix1 && (
+                              <td className="border border-slate-400 p-0 align-middle" rowSpan={3}>
                                 {inpGrow(bloco.pedido ?? '', v => updateBloco(bIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:pedido`))}
                               </td>
+                            )}
+                            {isFirstChapa && !isLix1 && (
+                              <td className="border border-slate-400 p-0" rowSpan={3}></td>
                             )}
 
                             {/* Fardo 1 individual por chapa */}
