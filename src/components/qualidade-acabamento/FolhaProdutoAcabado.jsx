@@ -27,13 +27,13 @@ function initSublinha(maquina) {
   return {
     maquina,
     produto: '', pedido: '', cliente: '',
+    fardo1: '', fardo2: '',
     carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
     cert_ce4: false, cert_1pac: false, cert_1mkca: false, cert_lmkca: false, cert_ps122: false,
-    // 2 chapas por máquina com Fardo1 e Fardo2, CH3 sem fardo
     chapas: [
-      { ch: 'CH1', fardo1: '', fardo2: '' },
-      { ch: 'CH2', fardo1: '', fardo2: '' },
-      { ch: 'CH3', fardo1: '', fardo2: '' },
+      { ch: 'CH1' },
+      { ch: 'CH2' },
+      { ch: 'CH3' },
     ],
   };
 }
@@ -347,23 +347,17 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               <td className="border border-slate-400 p-0" rowSpan={3}></td>
                             )}
 
-                            {/* Fardo 1: input em CH1, vazio em CH2 e CH3 */}
-                            {cIdx === 0 && (
-                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
-                                {inp(chapas[0]?.fardo1 ?? '', v => updateChapa(bIdx, sIdx, 0, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:0:fardo1`))}
+                            {/* Fardo 1: rowspan=3 na primeira chapa, editável */}
+                            {isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={3}>
+                                {inp(sub.fardo1 ?? '', v => updateSub(bIdx, sIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo1`))}
                               </td>
                             )}
-                            {(cIdx === 1 || cIdx === 2) && (
-                              <td className="border border-slate-400 bg-yellow-50/10"></td>
-                            )}
 
-                            {/* Fardo 2: input em CH2, vazio em CH1 e CH3 */}
-                            {(cIdx === 0 || cIdx === 2) && (
-                              <td className="border border-slate-400 bg-yellow-50/10"></td>
-                            )}
-                            {cIdx === 1 && (
-                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
-                                {inp(chapas[1]?.fardo2 ?? '', v => updateChapa(bIdx, sIdx, 1, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:1:fardo2`))}
+                            {/* Fardo 2: rowspan=3 na primeira chapa, editável */}
+                            {isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={3}>
+                                {inp(sub.fardo2 ?? '', v => updateSub(bIdx, sIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo2`))}
                               </td>
                             )}
 
