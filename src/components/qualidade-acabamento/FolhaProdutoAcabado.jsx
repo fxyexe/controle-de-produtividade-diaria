@@ -230,7 +230,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <th className="border border-slate-400 px-1 py-1 w-16 text-center" rowSpan={2}>Máq.</th>
             <th className="border border-slate-400 px-1 py-1 min-w-[90px] text-center" rowSpan={2}>Produto</th>
             <th className="border border-slate-400 px-1 py-1 min-w-[70px] text-center" rowSpan={2}>Pedido</th>
-            <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50" colSpan={2}>Altura Fardos</th>
+            <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50" colSpan={2}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
             <th className="border border-slate-400 px-1 py-1 w-24 text-center" rowSpan={2}>Cliente</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-amber-50" colSpan={2}>Legalidade Carimbo</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-green-50" colSpan={5}>Tipo Certificação</th>
