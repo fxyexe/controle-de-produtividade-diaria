@@ -311,7 +311,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                       {chapas.map((chapa, cIdx) => {
                         const isFirstChapa = cIdx === 0;
                         return (
-                          <tr key={`${bIdx}-${sIdx}-${cIdx}`} className={bgRow}>
+                          <tr key={`${bIdx}-${sIdx}-${cIdx}`} className={bgRow} style={{ height: '28px' }}>
                             {/* Hora: aparece na primeira chapa de Lix.1 (rowspan=3) e primeira de Lix.2 (rowspan=6) */}
                             {isFirstChapa && horaCell}
 
