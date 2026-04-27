@@ -1,0 +1,133 @@
+{
+  "name": "MaterialEstoque",
+  "type": "object",
+  "properties": {
+    "material": {
+      "type": "string",
+      "description": "Descri\u00e7\u00e3o do material"
+    },
+    "comprimento": {
+      "type": "number",
+      "description": "Comprimento em mm"
+    },
+    "largura": {
+      "type": "number",
+      "description": "Largura em mm"
+    },
+    "bitola_mm": {
+      "type": "number",
+      "description": "Bitola em mm"
+    },
+    "turno": {
+      "type": "string",
+      "enum": [
+        "TURNO A",
+        "TURNO B"
+      ],
+      "default": "TURNO A",
+      "description": "Turno do lan\u00e7amento"
+    },
+    "po": {
+      "type": "string",
+      "description": "N\u00famero do P.O."
+    },
+    "lote": {
+      "type": "string",
+      "description": "N\u00famero do lote"
+    },
+    "mercado": {
+      "type": "string",
+      "description": "Mercado destino"
+    },
+    "observacao": {
+      "type": "string",
+      "description": "Observa\u00e7\u00f5es"
+    },
+    "chapas": {
+      "type": "number",
+      "description": "Quantidade de chapas"
+    },
+    "peso_kg": {
+      "type": "number",
+      "description": "Peso total em Kg"
+    },
+    "m3_pacote": {
+      "type": "number",
+      "description": "M3 por pacote"
+    },
+    "kg_m3": {
+      "type": "number",
+      "description": "Kg por M3"
+    },
+    "qualidade": {
+      "type": "string",
+      "enum": [
+        "1 qualidade",
+        "2 Qual - FALLDOWN",
+        "3 Qual - SHOP GRADE"
+      ],
+      "default": "1 qualidade",
+      "description": "Qualidade do material"
+    },
+    "variacao": {
+      "type": "string",
+      "description": "Varia\u00e7\u00e3o"
+    },
+    "certificados": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Lista de certificados"
+    },
+    "altura_1_cm": {
+      "type": "number",
+      "description": "Altura 1 em cm"
+    },
+    "altura_2_cm": {
+      "type": "number",
+      "description": "Altura 2 em cm"
+    },
+    "altura_3_cm": {
+      "type": "number",
+      "description": "Altura 3 em cm"
+    },
+    "altura_4_cm": {
+      "type": "number",
+      "description": "Altura 4 em cm"
+    },
+    "altura_media": {
+      "type": "number",
+      "description": "Altura m\u00e9dia calculada"
+    },
+    "bitola_media": {
+      "type": "number",
+      "description": "Bitola m\u00e9dia"
+    },
+    "operador_classificacao": {
+      "type": "string",
+      "description": "Nome do operador da classifica\u00e7\u00e3o"
+    },
+    "acabamento": {
+      "type": "string",
+      "description": "Tipo de acabamento (ex: C+/C)"
+    },
+    "secao": {
+      "type": "string",
+      "description": "Se\u00e7\u00e3o do material"
+    },
+    "codigo": {
+      "type": "string",
+      "description": "C\u00f3digo do material"
+    },
+    "codigo_barras": {
+      "type": "string",
+      "description": "C\u00f3digo de barras"
+    }
+  },
+  "required": [
+    "material",
+    "chapas"
+  ]
+}

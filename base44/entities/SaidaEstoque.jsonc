@@ -1,0 +1,46 @@
+{
+  "name": "SaidaEstoque",
+  "type": "object",
+  "properties": {
+    "material": {
+      "type": "string",
+      "description": "Descri\u00e7\u00e3o do material"
+    },
+    "chapas": {
+      "type": "number",
+      "description": "Quantidade de chapas"
+    },
+    "m3_pacote": {
+      "type": "number",
+      "description": "M\u00b3 do pacote"
+    },
+    "peso_kg": {
+      "type": "number",
+      "description": "Peso em Kg"
+    },
+    "po": {
+      "type": "string",
+      "description": "P.O."
+    },
+    "lote": {
+      "type": "string",
+      "description": "Lote"
+    },
+    "qualidade": {
+      "type": "string",
+      "description": "Qualidade"
+    },
+    "turno": {
+      "type": "string",
+      "description": "Turno"
+    },
+    "codigo_barras": {
+      "type": "string",
+      "description": "C\u00f3digo de barras escaneado"
+    }
+  },
+  "required": [
+    "material",
+    "chapas"
+  ]
+}

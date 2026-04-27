@@ -1,0 +1,54 @@
+{
+  "name": "FluxoCaixa",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "string",
+      "format": "date",
+      "description": "Data do lan\u00e7amento"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "ENTRADA",
+        "SAIDA"
+      ],
+      "description": "Tipo do lan\u00e7amento"
+    },
+    "descricao": {
+      "type": "string",
+      "description": "Descri\u00e7\u00e3o do lan\u00e7amento"
+    },
+    "valor": {
+      "type": "number",
+      "description": "Valor do lan\u00e7amento"
+    },
+    "forma_pagamento": {
+      "type": "string",
+      "enum": [
+        "A PRAZO",
+        "A VISTA",
+        "CART\u00c3O CR\u00c9DITO",
+        "CHEQUE",
+        "PIX",
+        "TRANSFER\u00caNCIA"
+      ],
+      "default": "A VISTA",
+      "description": "Forma de pagamento"
+    },
+    "material": {
+      "type": "string",
+      "description": "Material/produto relacionado"
+    },
+    "observacao": {
+      "type": "string",
+      "description": "Observa\u00e7\u00f5es"
+    }
+  },
+  "required": [
+    "data",
+    "tipo",
+    "descricao",
+    "valor"
+  ]
+}

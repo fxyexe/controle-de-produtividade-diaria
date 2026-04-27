@@ -1,0 +1,59 @@
+{
+  "name": "Atendimento",
+  "type": "object",
+  "properties": {
+    "nome_usuario": {
+      "type": "string",
+      "description": "Nome do usu\u00e1rio que enviou a mensagem"
+    },
+    "setor": {
+      "type": "string",
+      "description": "Setor do usu\u00e1rio",
+      "enum": [
+        "colagem",
+        "acabamento",
+        "secador",
+        "laminadora",
+        "estoque"
+      ]
+    },
+    "mensagens": {
+      "type": "array",
+      "description": "Array de mensagens da conversa",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "usuario",
+              "admin"
+            ],
+            "description": "Tipo de remetente"
+          },
+          "texto": {
+            "type": "string",
+            "description": "Conte\u00fado da mensagem"
+          },
+          "hora": {
+            "type": "string",
+            "description": "Hora da mensagem"
+          }
+        }
+      }
+    },
+    "lido": {
+      "type": "boolean",
+      "default": false,
+      "description": "Se o admin leu a conversa"
+    },
+    "ultima_mensagem_hora": {
+      "type": "string",
+      "description": "Hora da \u00faltima mensagem"
+    }
+  },
+  "required": [
+    "nome_usuario",
+    "setor"
+  ]
+}

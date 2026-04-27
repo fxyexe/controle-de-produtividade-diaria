@@ -1,0 +1,37 @@
+{
+  "name": "ComissaoConfig",
+  "type": "object",
+  "properties": {
+    "equipes": {
+      "type": "array",
+      "description": "Configura\u00e7\u00e3o de nomes das equipes",
+      "items": {
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "string",
+            "description": "N\u00famero da equipe (01-15)"
+          },
+          "montador": {
+            "type": "string",
+            "description": "Nome do montador"
+          },
+          "ajudante": {
+            "type": "string",
+            "description": "Nome do ajudante"
+          },
+          "passadeira": {
+            "type": "string",
+            "description": "Nome da passadeira"
+          }
+        }
+      }
+    },
+    "descarte": {
+      "type": "number",
+      "default": 2.2,
+      "description": "Valor de descarte padr\u00e3o"
+    }
+  },
+  "required": []
+}

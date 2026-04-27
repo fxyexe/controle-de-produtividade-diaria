@@ -1,0 +1,61 @@
+{
+  "name": "FolhaColagem",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "string",
+      "format": "date",
+      "description": "Data da folha de colagem"
+    },
+    "turno": {
+      "type": "string",
+      "enum": [
+        "dia",
+        "noite"
+      ],
+      "default": "dia",
+      "description": "Turno da produ\u00e7\u00e3o"
+    },
+    "itens": {
+      "type": "array",
+      "description": "Itens da colagem",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pedido": {
+            "type": "string",
+            "description": "N\u00famero do pedido/contrato"
+          },
+          "espessura": {
+            "type": "number",
+            "description": "Espessura em mm"
+          },
+          "dimensoes": {
+            "type": "string",
+            "description": "Dimens\u00f5es (largura x comprimento)"
+          },
+          "pcs": {
+            "type": "number",
+            "description": "Quantidade de pe\u00e7as"
+          },
+          "m3": {
+            "type": "number",
+            "description": "Volume em m\u00b3"
+          }
+        }
+      }
+    },
+    "total_m3": {
+      "type": "number",
+      "description": "Total de M\u00b3"
+    },
+    "folha_produtividade_id": {
+      "type": "string",
+      "description": "ID da folha de produtividade origem"
+    }
+  },
+  "required": [
+    "data",
+    "turno"
+  ]
+}

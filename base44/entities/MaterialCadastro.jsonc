@@ -1,0 +1,116 @@
+{
+  "name": "MaterialCadastro",
+  "type": "object",
+  "properties": {
+    "codigo": {
+      "type": "number",
+      "description": "C\u00f3digo do material"
+    },
+    "produto": {
+      "type": "string",
+      "description": "Descri\u00e7\u00e3o completa do produto"
+    },
+    "unidade": {
+      "type": "string",
+      "default": "M3",
+      "description": "Unidade de medida"
+    },
+    "secao": {
+      "type": "string",
+      "default": "RESINADO",
+      "description": "Se\u00e7\u00e3o do material"
+    },
+    "comprimento_m": {
+      "type": "number",
+      "description": "Comprimento em metros"
+    },
+    "largura_m": {
+      "type": "number",
+      "description": "Largura em metros"
+    },
+    "bitola_mm": {
+      "type": "number",
+      "description": "Bitola em mm"
+    },
+    "chapas": {
+      "type": "number",
+      "description": "Quantidade padr\u00e3o de chapas por pacote"
+    },
+    "m3_pacote": {
+      "type": "number",
+      "description": "M\u00b3 por pacote"
+    },
+    "kg_m3": {
+      "type": "number",
+      "description": "Kg por M\u00b3 (densidade)"
+    },
+    "peso_kg": {
+      "type": "number",
+      "description": "Peso padr\u00e3o em Kg"
+    },
+    "qualidade": {
+      "type": "string",
+      "description": "Qualidade padr\u00e3o"
+    },
+    "acabamento": {
+      "type": "string",
+      "description": "Acabamento padr\u00e3o (ex: C+/C)"
+    },
+    "mercado": {
+      "type": "string",
+      "description": "Mercado destino padr\u00e3o"
+    },
+    "certificados": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Certificados padr\u00e3o"
+    },
+    "variacao": {
+      "type": "string",
+      "description": "Varia\u00e7\u00e3o"
+    },
+    "altura_1_cm": {
+      "type": "number",
+      "description": "Altura 1 padr\u00e3o em cm"
+    },
+    "altura_2_cm": {
+      "type": "number",
+      "description": "Altura 2 padr\u00e3o em cm"
+    },
+    "altura_3_cm": {
+      "type": "number",
+      "description": "Altura 3 padr\u00e3o em cm"
+    },
+    "altura_4_cm": {
+      "type": "number",
+      "description": "Altura 4 padr\u00e3o em cm"
+    },
+    "bitola_media": {
+      "type": "number",
+      "description": "Bitola m\u00e9dia padr\u00e3o"
+    },
+    "observacao": {
+      "type": "string",
+      "description": "Observa\u00e7\u00e3o padr\u00e3o"
+    },
+    "especie": {
+      "type": "string",
+      "description": "Esp\u00e9cie da madeira (ex: Pinus)"
+    },
+    "po": {
+      "type": "string",
+      "description": "P.O. padr\u00e3o"
+    },
+    "lote": {
+      "type": "string",
+      "description": "Lote padr\u00e3o"
+    }
+  },
+  "required": [
+    "codigo",
+    "produto"
+  ]
+}

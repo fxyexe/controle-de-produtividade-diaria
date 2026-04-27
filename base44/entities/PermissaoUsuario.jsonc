@@ -1,0 +1,37 @@
+{
+  "name": "PermissaoUsuario",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Email do usu\u00e1rio"
+    },
+    "nome": {
+      "type": "string",
+      "description": "Nome do funcion\u00e1rio"
+    },
+    "setores_liberados": {
+      "type": "array",
+      "description": "Setores que o usu\u00e1rio tem permiss\u00e3o de acessar",
+      "items": {
+        "type": "string",
+        "enum": [
+          "colagem",
+          "acabamento",
+          "secador",
+          "laminadora",
+          "estoque"
+        ]
+      },
+      "default": []
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true,
+      "description": "Se o acesso est\u00e1 ativo"
+    }
+  },
+  "required": [
+    "email"
+  ]
+}

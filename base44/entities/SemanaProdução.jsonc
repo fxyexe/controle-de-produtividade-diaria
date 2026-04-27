@@ -1,0 +1,98 @@
+{
+  "name": "SemanaProdu\u00e7\u00e3o",
+  "type": "object",
+  "properties": {
+    "numero_semana": {
+      "type": "number",
+      "description": "N\u00famero da semana (ex: 8)"
+    },
+    "descricao": {
+      "type": "string",
+      "description": "Descri\u00e7\u00e3o da semana (ex: Semana 08 - 16/02 a 20/02)"
+    },
+    "data_inicio": {
+      "type": "string",
+      "format": "date",
+      "description": "Data de in\u00edcio da semana"
+    },
+    "data_fim": {
+      "type": "string",
+      "format": "date",
+      "description": "Data de fim da semana"
+    },
+    "pedidos": {
+      "type": "array",
+      "description": "Lista de pedidos da semana",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string",
+            "description": "Data do pedido (ex: 04/03 PNG, 10/03)"
+          },
+          "cliente": {
+            "type": "string"
+          },
+          "pedido": {
+            "type": "string"
+          },
+          "qualidade": {
+            "type": "string"
+          },
+          "espessura": {
+            "type": "number"
+          },
+          "camadas": {
+            "type": "number"
+          },
+          "ch_cx": {
+            "type": "number",
+            "description": "Chapas por caixa"
+          },
+          "n_cx": {
+            "type": "number",
+            "description": "N\u00famero de caixas total"
+          },
+          "t_chapa": {
+            "type": "number",
+            "description": "Total de chapas"
+          },
+          "n_container": {
+            "type": "string",
+            "description": "N\u00famero de containers"
+          },
+          "cx_por_container": {
+            "type": "number",
+            "description": "Caixas por container"
+          },
+          "observacoes": {
+            "type": "string"
+          },
+          "dimensao": {
+            "type": "string",
+            "description": "Dimens\u00e3o ex: 2440x1220mm"
+          },
+          "pacotes_feitos": {
+            "type": "number",
+            "default": 0
+          },
+          "concluido": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    "ativa": {
+      "type": "boolean",
+      "default": true,
+      "description": "Se a semana est\u00e1 ativa/em produ\u00e7\u00e3o"
+    }
+  },
+  "required": [
+    "numero_semana"
+  ]
+}

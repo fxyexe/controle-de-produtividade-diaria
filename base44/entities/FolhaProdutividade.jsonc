@@ -1,0 +1,237 @@
+{
+  "name": "FolhaProdutividade",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "string",
+      "format": "date",
+      "description": "Data da folha"
+    },
+    "numero_folha": {
+      "type": "number",
+      "description": "N\u00famero da folha no dia (1, 2, 3...)"
+    },
+    "descricao": {
+      "type": "string",
+      "description": "Descri\u00e7\u00e3o/nome da folha (ex: Material A, Turno 1)"
+    },
+    "qualidade": {
+      "type": "string",
+      "description": "Qualidade do material"
+    },
+    "contrato": {
+      "type": "string",
+      "description": "Contrato relacionado"
+    },
+    "turno": {
+      "type": "string",
+      "enum": [
+        "dia",
+        "noite"
+      ],
+      "description": "Turno da produ\u00e7\u00e3o"
+    },
+    "equipes": {
+      "type": "array",
+      "description": "Configura\u00e7\u00e3o de cada equipe com sua dimens\u00e3o",
+      "items": {
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "string"
+          },
+          "dimensao": {
+            "type": "string"
+          },
+          "espessura_mm": {
+            "type": "number"
+          },
+          "largura_mm": {
+            "type": "number"
+          },
+          "comprimento_mm": {
+            "type": "number"
+          },
+          "qualidade": {
+            "type": "string"
+          },
+          "contrato": {
+            "type": "string"
+          },
+          "periodos_retalho": {
+            "type": "array",
+            "description": "Per\u00edodos de uso de retalho",
+            "items": {
+              "type": "object",
+              "properties": {
+                "inicio": {
+                  "type": "string"
+                },
+                "fim": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "producao": {
+      "type": "array",
+      "description": "Dados de produ\u00e7\u00e3o por hora e equipe",
+      "items": {
+        "type": "object",
+        "properties": {
+          "hora": {
+            "type": "string"
+          },
+          "equipe01": {
+            "type": "number"
+          },
+          "equipe02": {
+            "type": "number"
+          },
+          "equipe03": {
+            "type": "number"
+          },
+          "equipe04": {
+            "type": "number"
+          },
+          "equipe05": {
+            "type": "number"
+          },
+          "equipe06": {
+            "type": "number"
+          },
+          "equipe07": {
+            "type": "number"
+          },
+          "equipe08": {
+            "type": "number"
+          },
+          "equipe09": {
+            "type": "number"
+          },
+          "equipe10": {
+            "type": "number"
+          },
+          "equipe11": {
+            "type": "number"
+          },
+          "equipe12": {
+            "type": "number"
+          },
+          "equipe13": {
+            "type": "number"
+          },
+          "equipe14": {
+            "type": "number"
+          },
+          "equipe15": {
+            "type": "number"
+          },
+          "equipe16": {
+            "type": "number"
+          },
+          "equipe17": {
+            "type": "number"
+          },
+          "equipe18": {
+            "type": "number"
+          },
+          "equipe19": {
+            "type": "number"
+          },
+          "equipe20": {
+            "type": "number"
+          },
+          "equipe21": {
+            "type": "number"
+          },
+          "equipe22": {
+            "type": "number"
+          },
+          "equipe23": {
+            "type": "number"
+          },
+          "equipe24": {
+            "type": "number"
+          },
+          "equipe25": {
+            "type": "number"
+          },
+          "equipe26": {
+            "type": "number"
+          },
+          "equipe27": {
+            "type": "number"
+          },
+          "equipe28": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "mudancasEquipes": {
+            "type": "object",
+            "description": "Mudan\u00e7as de material por equipe nesta hora",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "capa": {
+      "type": "string"
+    },
+    "retalho": {
+      "type": "string"
+    },
+    "observacoes": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "em_andamento",
+        "finalizada"
+      ],
+      "default": "em_andamento"
+    },
+    "totalM3Mesclado": {
+      "type": "object",
+      "description": "Total M\u00b3 fixo quando folha \u00e9 mesclada"
+    },
+    "pedidos": {
+      "type": "array",
+      "description": "Controle de pedidos por material",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "espessura": {
+            "type": "number"
+          },
+          "dimensao": {
+            "type": "string"
+          },
+          "qualidade": {
+            "type": "string"
+          },
+          "contrato": {
+            "type": "string"
+          },
+          "total_pedido": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "data"
+  ]
+}
