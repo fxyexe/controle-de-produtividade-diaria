@@ -29,7 +29,7 @@ function initSublinha(maquina) {
     produto: '', pedido: '', cliente: '',
     carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
     cert_ce4: false, cert_1pac: false, cert_1mkca: false, cert_lmkca: false, cert_ps122: false,
-    // 3 chapas por máquina, cada uma com Fardo1 e Fardo2
+    // 2 chapas por máquina com Fardo1 e Fardo2, CH3 sem fardo
     chapas: [
       { ch: 'CH1', fardo1: '', fardo2: '' },
       { ch: 'CH2', fardo1: '', fardo2: '' },
@@ -347,15 +347,25 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               <td className="border border-slate-400 p-0" rowSpan={3}></td>
                             )}
 
-                            {/* Fardo 1 individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-yellow-50/30">
-                              {inp(chapa.fardo1 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo1`))}
-                            </td>
+                            {/* Fardo 1: rowspan=2 só nas primeiras 2 chapas (CH1), CH3 sem fardo */}
+                            {cIdx === 0 && (
+                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={2}>
+                                {inp(chapa.fardo1 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo1`))}
+                              </td>
+                            )}
+                            {cIdx === 2 && (
+                              <td className="border border-slate-400 bg-yellow-50/10"></td>
+                            )}
 
-                            {/* Fardo 2 individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-yellow-50/30">
-                              {inp(chapa.fardo2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo2`))}
-                            </td>
+                            {/* Fardo 2: rowspan=2 só nas primeiras 2 chapas (CH1), CH3 sem fardo */}
+                            {cIdx === 0 && (
+                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={2}>
+                                {inp(chapa.fardo2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo2`))}
+                              </td>
+                            )}
+                            {cIdx === 2 && (
+                              <td className="border border-slate-400 bg-yellow-50/10"></td>
+                            )}
 
                             {/* Cliente: rowspan = totalLinhas */}
                             {isFirstMaq && isFirstChapa && (
