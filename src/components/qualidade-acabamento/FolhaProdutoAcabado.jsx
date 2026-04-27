@@ -10,7 +10,7 @@ const BLOCOS_NOITE = [
   { hora: '00:30', horaSub: '00:35' },
   { hora: '01:30', horaSub: '01:35' },
 ];
-const SUB_LINHAS = ['Lix.1', 'Lix.2( )', 'CAL.( )'];
+const SUB_LINHAS = ['Lix.1', 'Lix.2( )', 'CAL.( )', ''];
 
 function initBlocos(turno) {
   if (turno === 'noite') {
