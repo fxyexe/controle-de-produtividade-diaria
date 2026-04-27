@@ -347,20 +347,28 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               <td className="border border-slate-400 p-0" rowSpan={3}></td>
                             )}
 
-                            {/* Fardo 1: rowspan=2 só nas primeiras 2 chapas (CH1), CH3 sem fardo */}
+                            {/* Fardo 1: CH1=metade superior, CH2=metade inferior (divisor no meio de CH2), CH3 vazio */}
                             {cIdx === 0 && (
-                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={2}>
+                              <td className="border-l border-t border-r border-slate-400 p-0 bg-yellow-50/30 align-middle border-b-0">
                                 {inp(chapa.fardo1 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo1`))}
+                              </td>
+                            )}
+                            {cIdx === 1 && (
+                              <td className="border-l border-b border-r border-slate-400 p-0 bg-yellow-50/30 align-middle border-t-0">
                               </td>
                             )}
                             {cIdx === 2 && (
                               <td className="border border-slate-400 bg-yellow-50/10"></td>
                             )}
 
-                            {/* Fardo 2: rowspan=2 só nas primeiras 2 chapas (CH1), CH3 sem fardo */}
+                            {/* Fardo 2: CH1=metade superior, CH2=metade inferior (divisor no meio de CH2), CH3 vazio */}
                             {cIdx === 0 && (
-                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={2}>
-                                {inp(chapa.fardo2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo2`))}
+                              <td className="border-l border-t border-r border-slate-400 p-0 bg-yellow-50/30 align-middle border-b-0">
+                              </td>
+                            )}
+                            {cIdx === 1 && (
+                              <td className="border-l border-b border-r border-slate-400 p-0 bg-yellow-50/30 align-middle border-t-0">
+                                {inp(chapas[1]?.fardo2 ?? '', v => updateChapa(bIdx, sIdx, 1, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:1:fardo2`))}
                               </td>
                             )}
                             {cIdx === 2 && (
