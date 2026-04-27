@@ -368,42 +368,34 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               </td>
                             )}
 
-                            {/* Carimbo Boa: rowspan=3 por máquina */}
-                            {isFirstChapa && (
-                              <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle" rowSpan={3}>
-                                {inp(sub.carimbo_boa ?? '', v => updateSub(bIdx, sIdx, 'carimbo_boa', v), celulasEditadas.includes(`${bIdx}:${sIdx}:carimbo_boa`))}
-                              </td>
-                            )}
+                            {/* Carimbo Boa: célula individual por chapa */}
+                            <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle">
+                              {inp(chapa.carimbo_boa ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'carimbo_boa', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:carimbo_boa`))}
+                            </td>
 
-                            {/* Carimbo Ruim: rowspan=3 por máquina */}
-                            {isFirstChapa && (
-                              <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle" rowSpan={3}>
-                                {inp(sub.carimbo_ruim ?? '', v => updateSub(bIdx, sIdx, 'carimbo_ruim', v), celulasEditadas.includes(`${bIdx}:${sIdx}:carimbo_ruim`))}
-                              </td>
-                            )}
+                            {/* Carimbo Ruim: célula individual por chapa */}
+                            <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle">
+                              {inp(chapa.carimbo_ruim ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'carimbo_ruim', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:carimbo_ruim`))}
+                            </td>
 
-                            {/* Certs: rowspan=3 por máquina */}
-                            {isFirstChapa && CERTS.map(({ field }) => (
-                              <td key={field} rowSpan={3}
-                                className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
-                                onClick={() => toggleSub(bIdx, sIdx, field)}>
-                                <span className={`font-mono text-[11px] ${sub[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{sub[field] ? 'X' : ''}</span>
+                            {/* Certs: célula individual por chapa */}
+                            {CERTS.map(({ field }) => (
+                              <td key={field}
+                                className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
+                                onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, field, !chapa[field])}>
+                                <span className={`font-mono text-[11px] ${chapa[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{chapa[field] ? 'X' : ''}</span>
                               </td>
                             ))}
 
-                            {/* Pintura Boa: rowspan=totalLinhas */}
-                            {isFirstMaq && isFirstChapa && (
-                              <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle" rowSpan={totalLinhas}>
-                                {inp(bloco.pintura_boa ?? '', v => updateBloco(bIdx, 'pintura_boa', v), celulasEditadas.includes(`${bIdx}:pintura_boa`))}
-                              </td>
-                            )}
+                            {/* Pintura Boa: célula individual por chapa */}
+                            <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle">
+                              {inp(chapa.pintura_boa ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'pintura_boa', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:pintura_boa`))}
+                            </td>
 
-                            {/* Pintura Ruim: rowspan=totalLinhas */}
-                            {isFirstMaq && isFirstChapa && (
-                              <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle" rowSpan={totalLinhas}>
-                                {inp(bloco.pintura_ruim ?? '', v => updateBloco(bIdx, 'pintura_ruim', v), celulasEditadas.includes(`${bIdx}:pintura_ruim`))}
-                              </td>
-                            )}
+                            {/* Pintura Ruim: célula individual por chapa */}
+                            <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle">
+                              {inp(chapa.pintura_ruim ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'pintura_ruim', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:pintura_ruim`))}
+                            </td>
                           </tr>
                         );
                       })}
