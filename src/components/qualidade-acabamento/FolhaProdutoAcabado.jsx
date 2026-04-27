@@ -18,32 +18,33 @@ const BLOCOS_NOITE = [
   { hora: '00:30', horaSub: '00:35' },
   { hora: '01:30', horaSub: '01:35' },
 ];
-const SUB_LINHAS = ['Lix.1', 'Lix.2( )', 'CAL.( )', ''];
+
+// Cada máquina tem 3 chapas (CH1, CH2, CH3)
+const MAQUINAS = ['Lix.1', 'Lix.2( )', 'CAL.( )'];
+const CH_LABELS = ['CH1', 'CH2', 'CH3'];
+
+function initSublinha(maquina) {
+  return {
+    maquina,
+    produto: '', pedido: '', cliente: '',
+    carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
+    cert_ce4: false, cert_1pac: false, cert_1mkca: false, cert_lmkca: false, cert_ps122: false,
+    // 3 chapas por máquina, cada uma com Fardo1 e Fardo2
+    chapas: [
+      { ch: 'CH1', fardo1: '', fardo2: '' },
+      { ch: 'CH2', fardo1: '', fardo2: '' },
+      { ch: 'CH3', fardo1: '', fardo2: '' },
+    ],
+  };
+}
 
 function initBlocos(turno) {
-  if (turno === 'noite') {
-    return BLOCOS_NOITE.map(({ hora, horaSub }) => ({
-      hora, horaSub,
-      produto: '', pedido: '', cliente: '',
-      carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
-      sublinhas: SUB_LINHAS.map(maquina => ({
-        maquina, produto: '', pedido: '', cliente: '',
-        altura_fardos: '', altura_fardos2: '',
-        carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
-        cert_ce4: false, cert_1pac: false, cert_1mkca: false, cert_lmkca: false, cert_ps122: false,
-      })),
-    }));
-  }
-  return BLOCOS_DIA.map(({ hora, horaSub }) => ({
+  const lista = turno === 'noite' ? BLOCOS_NOITE : BLOCOS_DIA;
+  return lista.map(({ hora, horaSub }) => ({
     hora, horaSub,
     produto: '', pedido: '', cliente: '',
     carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
-    sublinhas: SUB_LINHAS.map(maquina => ({
-      maquina, produto: '', pedido: '', cliente: '',
-      altura_fardos: '', altura_fardos2: '',
-      carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
-      cert_ce4: false, cert_1pac: false, cert_1mkca: false, cert_lmkca: false, cert_ps122: false,
-    })),
+    sublinhas: MAQUINAS.map(initSublinha),
   }));
 }
 
@@ -89,6 +90,20 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
     });
     onChange(updated);
     if (onCelulaEditada) onCelulaEditada(`${bIdx}:${sIdx}:${field}`);
+  };
+
+  const updateChapa = (bIdx, sIdx, cIdx, field, val) => {
+    const updated = blocos.map((b, i) => {
+      if (i !== bIdx) return b;
+      const novasSubs = b.sublinhas.map((s, j) => {
+        if (j !== sIdx) return s;
+        const novasChapas = (s.chapas || []).map((c, k) => k === cIdx ? { ...c, [field]: val } : c);
+        return { ...s, chapas: novasChapas };
+      });
+      return { ...b, sublinhas: novasSubs };
+    });
+    onChange(updated);
+    if (onCelulaEditada) onCelulaEditada(`${bIdx}:${sIdx}:${cIdx}:${field}`);
   };
 
   const toggleSub = (bIdx, sIdx, field) => {
@@ -228,14 +243,22 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
   }
 
   // ---- FORMATO NOVO ----
+  // Estrutura: por bloco → por máquina (3) → por chapa (CH1/CH2/CH3)
+  // Horas: Lix.1 tem hora própria, Lix.2+CAL têm horaSub
+  // Produto/Pedido/Cliente: rowspan = total de linhas do bloco (3 máquinas × 3 chapas = 9)
+  // Máq.: rowspan = 3 (cobre as 3 chapas)
+  // Carimbo/Certs/Pintura: rowspan = 3 por máquina
+  // CH + Fardo1 + Fardo2: linha individual
+
   return (
     <div className="overflow-x-auto">
       <ReferenciaTables />
       <table className="w-full border-collapse text-[11px]">
         <thead>
           <tr className="bg-slate-100">
-            <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Horas</th>
-            <th className="border border-slate-400 px-1 py-1 w-16 text-center" rowSpan={2}>Máq.</th>
+            <th className="border border-slate-400 px-1 py-1 w-12 text-center" rowSpan={2}>Horas</th>
+            <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Máq.</th>
+            <th className="border border-slate-400 px-1 py-1 w-8 text-center" rowSpan={2}>CH</th>
             <th className="border border-slate-400 px-1 py-1 min-w-[90px] text-center" rowSpan={2}>Produto</th>
             <th className="border border-slate-400 px-1 py-1 min-w-[70px] text-center" rowSpan={2}>Pedido</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50" colSpan={2}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
@@ -245,120 +268,137 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={2}>Pintura nas Caixas</th>
           </tr>
           <tr className="bg-slate-100 text-[10px]">
-            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50 w-14">Fardo 1</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50 w-14">Fardo 2</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-amber-50 w-14">Boa</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-amber-50 w-14">Ruim</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50 w-12">Fardo 1</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50 w-12">Fardo 2</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-amber-50 w-12">Boa</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-amber-50 w-12">Ruim</th>
             {CERTS.map(c => (
-              <th key={c.field} className="border border-slate-400 px-1 py-0.5 bg-green-50 w-12">{c.label}</th>
+              <th key={c.field} className="border border-slate-400 px-1 py-0.5 bg-green-50 w-10">{c.label}</th>
             ))}
-            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 w-14">Boa</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 w-14">Ruim</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 w-12">Boa</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 w-12">Ruim</th>
           </tr>
         </thead>
         <tbody>
           {blocos.map((bloco, bIdx) => {
             const bgRow = bIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40';
-            const isNoite = bloco.horaSub !== undefined;
+            const totalLinhas = bloco.sublinhas.length * 3; // 3 máquinas × 3 chapas
 
-            const totalSubs = bloco.sublinhas.length;
-
-            // Renderiza uma linha por sub-linha. Cliente/Produto/Pedido/Carimbo/Pintura compartilham via rowspan na primeira linha.
-            const renderSubRow = (sub, sIdx, horaCell, isFirstOfBloco) => (
-              <tr key={`${bIdx}-${sIdx}`} className={bgRow}>
-                {horaCell}
-                <td className={`border border-slate-400 text-center font-semibold py-0.5 px-1 text-[10px] ${sIdx === 0 ? 'text-blue-700' : 'text-slate-600'}`}>
-                  {sub.maquina}
-                </td>
-                {isFirstOfBloco && (
-                  <td className="border border-slate-400 p-0 align-middle" rowSpan={totalSubs}>
-                    {inpGrow(bloco.produto ?? '', v => updateBloco(bIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:produto`))}
-                  </td>
-                )}
-                {isFirstOfBloco && (
-                  <td className="border border-slate-400 p-0 align-middle" rowSpan={totalSubs}>
-                    {inpGrow(bloco.pedido ?? '', v => updateBloco(bIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:pedido`))}
-                  </td>
-                )}
-                <td className="border border-slate-400 p-0 bg-yellow-50/30">
-                  {inp(sub.altura_fardos ?? '', v => updateSub(bIdx, sIdx, 'altura_fardos', v), celulasEditadas.includes(`${bIdx}:${sIdx}:altura_fardos`))}
-                </td>
-                <td className="border border-slate-400 p-0 bg-yellow-50/30">
-                  {inp(sub.altura_fardos2 ?? '', v => updateSub(bIdx, sIdx, 'altura_fardos2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:altura_fardos2`))}
-                </td>
-                {isFirstOfBloco && (
-                  <td className="border border-slate-400 p-0 align-middle" rowSpan={totalSubs}>
-                    {inpGrow(bloco.cliente ?? '', v => updateBloco(bIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:cliente`))}
-                  </td>
-                )}
-                <td className="border border-slate-400 p-0 bg-amber-50/30">
-                  {inp(sub.carimbo_boa ?? '', v => updateSub(bIdx, sIdx, 'carimbo_boa', v), celulasEditadas.includes(`${bIdx}:${sIdx}:carimbo_boa`))}
-                </td>
-                <td className="border border-slate-400 p-0 bg-amber-50/30">
-                  {inp(sub.carimbo_ruim ?? '', v => updateSub(bIdx, sIdx, 'carimbo_ruim', v), celulasEditadas.includes(`${bIdx}:${sIdx}:carimbo_ruim`))}
-                </td>
-                {CERTS.map(({ field }) => (
-                  <td key={field}
-                    className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
-                    onClick={() => toggleSub(bIdx, sIdx, field)}>
-                    <span className={`font-mono text-[11px] ${sub[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{sub[field] ? 'X' : ''}</span>
-                  </td>
-                ))}
-                {isFirstOfBloco && (
-                  <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle" rowSpan={totalSubs}>
-                    {inp(bloco.pintura_boa ?? '', v => updateBloco(bIdx, 'pintura_boa', v), celulasEditadas.includes(`${bIdx}:pintura_boa`))}
-                  </td>
-                )}
-                {isFirstOfBloco && (
-                  <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle" rowSpan={totalSubs}>
-                    {inp(bloco.pintura_ruim ?? '', v => updateBloco(bIdx, 'pintura_ruim', v), celulasEditadas.includes(`${bIdx}:pintura_ruim`))}
-                  </td>
-                )}
-              </tr>
-            );
-
-            if (isNoite) {
-              // Lix.1 → hora principal (1 linha, rowspan=1), Lix.2+CAL+extra → horaSub (rowspan=3)
-              const subsSep = bloco.sublinhas.slice(1);
-              return (
-                <React.Fragment key={bIdx}>
-                  {renderSubRow(bloco.sublinhas[0], 0,
-                    <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle text-[11px]">
-                      {bloco.hora}
-                    </td>,
-                    true
-                  )}
-                  {subsSep.map((sub, relIdx) => {
-                    const sIdx = relIdx + 1;
-                    const horaCell = relIdx === 0
-                      ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-200 align-middle text-slate-600 text-[11px]" rowSpan={subsSep.length}>
+            // Lix.1 = sIdx 0, Lix.2 = sIdx 1, CAL = sIdx 2
+            return (
+              <React.Fragment key={bIdx}>
+                {bloco.sublinhas.map((sub, sIdx) => {
+                  const chapas = sub.chapas && sub.chapas.length === 3 ? sub.chapas : [
+                    { ch: 'CH1', fardo1: '', fardo2: '' },
+                    { ch: 'CH2', fardo1: '', fardo2: '' },
+                    { ch: 'CH3', fardo1: '', fardo2: '' },
+                  ];
+                  const isLix1 = sIdx === 0;
+                  const isFirstMaq = sIdx === 0;
+                  // hora: Lix.1 tem bloco.hora, Lix.2 e CAL têm bloco.horaSub (agrupadas)
+                  const horaCell = isLix1
+                    ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle text-[11px]" rowSpan={3}>
+                        {bloco.hora}
+                      </td>
+                    : sIdx === 1
+                      ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-200 align-middle text-slate-600 text-[11px]" rowSpan={6}>
                           {bloco.horaSub}
                         </td>
                       : null;
-                    return renderSubRow(sub, sIdx, horaCell, false);
-                  })}
-                </React.Fragment>
-              );
-            }
 
-            // TURNO DIA — Lix.1 hora própria (rowspan=1), restantes com horaSub em rowspan
-            const subsDia = bloco.sublinhas.slice(1);
-            return (
-              <React.Fragment key={bIdx}>
-                {renderSubRow(bloco.sublinhas[0], 0,
-                  <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle text-[11px]">
-                    {bloco.hora}
-                  </td>,
-                  true
-                )}
-                {subsDia.map((sub, relIdx) => {
-                  const sIdx = relIdx + 1;
-                  const horaCell = relIdx === 0
-                    ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-200 align-middle text-slate-600 text-[11px]" rowSpan={subsDia.length}>
-                        {bloco.horaSub}
-                      </td>
-                    : null;
-                  return renderSubRow(sub, sIdx, horaCell, false);
+                  return (
+                    <React.Fragment key={`${bIdx}-${sIdx}`}>
+                      {chapas.map((chapa, cIdx) => {
+                        const isFirstChapa = cIdx === 0;
+                        return (
+                          <tr key={`${bIdx}-${sIdx}-${cIdx}`} className={bgRow}>
+                            {/* Hora: aparece na primeira chapa de Lix.1 (rowspan=3) e primeira de Lix.2 (rowspan=6) */}
+                            {isFirstChapa && horaCell}
+
+                            {/* Máquina: rowspan=3 cobrindo as 3 chapas */}
+                            {isFirstChapa && (
+                              <td className={`border border-slate-400 text-center font-semibold py-0.5 px-1 text-[10px] align-middle ${isLix1 ? 'text-blue-700' : 'text-slate-600'}`} rowSpan={3}>
+                                {sub.maquina}
+                              </td>
+                            )}
+
+                            {/* CH individual */}
+                            <td className="border border-slate-400 text-center text-[10px] font-medium py-0.5 text-slate-500">
+                              {chapa.ch}
+                            </td>
+
+                            {/* Produto: rowspan = totalLinhas, só na primeira linha do bloco */}
+                            {isFirstMaq && isFirstChapa && (
+                              <td className="border border-slate-400 p-0 align-middle" rowSpan={totalLinhas}>
+                                {inpGrow(bloco.produto ?? '', v => updateBloco(bIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:produto`))}
+                              </td>
+                            )}
+
+                            {/* Pedido: rowspan = totalLinhas */}
+                            {isFirstMaq && isFirstChapa && (
+                              <td className="border border-slate-400 p-0 align-middle" rowSpan={totalLinhas}>
+                                {inpGrow(bloco.pedido ?? '', v => updateBloco(bIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:pedido`))}
+                              </td>
+                            )}
+
+                            {/* Fardo 1 individual por chapa */}
+                            <td className="border border-slate-400 p-0 bg-yellow-50/30">
+                              {inp(chapa.fardo1 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo1`))}
+                            </td>
+
+                            {/* Fardo 2 individual por chapa */}
+                            <td className="border border-slate-400 p-0 bg-yellow-50/30">
+                              {inp(chapa.fardo2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo2`))}
+                            </td>
+
+                            {/* Cliente: rowspan = totalLinhas */}
+                            {isFirstMaq && isFirstChapa && (
+                              <td className="border border-slate-400 p-0 align-middle" rowSpan={totalLinhas}>
+                                {inpGrow(bloco.cliente ?? '', v => updateBloco(bIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:cliente`))}
+                              </td>
+                            )}
+
+                            {/* Carimbo Boa: rowspan=3 por máquina */}
+                            {isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle" rowSpan={3}>
+                                {inp(sub.carimbo_boa ?? '', v => updateSub(bIdx, sIdx, 'carimbo_boa', v), celulasEditadas.includes(`${bIdx}:${sIdx}:carimbo_boa`))}
+                              </td>
+                            )}
+
+                            {/* Carimbo Ruim: rowspan=3 por máquina */}
+                            {isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle" rowSpan={3}>
+                                {inp(sub.carimbo_ruim ?? '', v => updateSub(bIdx, sIdx, 'carimbo_ruim', v), celulasEditadas.includes(`${bIdx}:${sIdx}:carimbo_ruim`))}
+                              </td>
+                            )}
+
+                            {/* Certs: rowspan=3 por máquina */}
+                            {isFirstChapa && CERTS.map(({ field }) => (
+                              <td key={field} rowSpan={3}
+                                className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
+                                onClick={() => toggleSub(bIdx, sIdx, field)}>
+                                <span className={`font-mono text-[11px] ${sub[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{sub[field] ? 'X' : ''}</span>
+                              </td>
+                            ))}
+
+                            {/* Pintura Boa: rowspan=totalLinhas */}
+                            {isFirstMaq && isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle" rowSpan={totalLinhas}>
+                                {inp(bloco.pintura_boa ?? '', v => updateBloco(bIdx, 'pintura_boa', v), celulasEditadas.includes(`${bIdx}:pintura_boa`))}
+                              </td>
+                            )}
+
+                            {/* Pintura Ruim: rowspan=totalLinhas */}
+                            {isFirstMaq && isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle" rowSpan={totalLinhas}>
+                                {inp(bloco.pintura_ruim ?? '', v => updateBloco(bIdx, 'pintura_ruim', v), celulasEditadas.includes(`${bIdx}:pintura_ruim`))}
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })}
+                    </React.Fragment>
+                  );
                 })}
               </React.Fragment>
             );
