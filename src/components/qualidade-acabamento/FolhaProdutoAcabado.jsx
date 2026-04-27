@@ -19,7 +19,9 @@ function initBlocos(turno) {
       produto: '', pedido: '', cliente: '',
       carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
       sublinhas: SUB_LINHAS.map(maquina => ({
-        maquina, altura_fardos: '', altura_fardos2: '',
+        maquina, produto: '', pedido: '', cliente: '',
+        altura_fardos: '', altura_fardos2: '',
+        carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
         cert_ce4: false, cert_1pac: false, cert_1mkca: false, cert_lmkca: false, cert_ps122: false,
       })),
     }));
@@ -29,7 +31,9 @@ function initBlocos(turno) {
     produto: '', pedido: '', cliente: '',
     carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
     sublinhas: SUB_LINHAS.map(maquina => ({
-      maquina, altura_fardos: '', altura_fardos2: '',
+      maquina, produto: '', pedido: '', cliente: '',
+      altura_fardos: '', altura_fardos2: '',
+      carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
       cert_ce4: false, cert_1pac: false, cert_1mkca: false, cert_lmkca: false, cert_ps122: false,
     })),
   }));
@@ -263,67 +267,60 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             if (isNoite) {
               const lix1 = bloco.sublinhas[0];
               const subsSep = bloco.sublinhas.slice(1);
+
+              const renderSubRow = (sub, sIdx, horaCell) => (
+                <tr key={`${bIdx}-${sIdx}`} className={bgRow}>
+                  {horaCell}
+                  <td className={`border border-slate-400 text-center font-semibold py-0.5 px-1 text-[10px] ${sIdx === 0 ? 'text-blue-700' : 'text-slate-600'}`}>
+                    {sub.maquina}
+                  </td>
+                  <td className="border border-slate-400 p-0">
+                    {inpGrow(sub.produto ?? '', v => updateSub(bIdx, sIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:${sIdx}:produto`))}
+                  </td>
+                  <td className="border border-slate-400 p-0">
+                    {inpGrow(sub.pedido ?? '', v => updateSub(bIdx, sIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:${sIdx}:pedido`))}
+                  </td>
+                  <td className="border border-slate-400 p-0 bg-yellow-50/30">
+                    {inp(sub.altura_fardos, v => updateSub(bIdx, sIdx, 'altura_fardos', v), celulasEditadas.includes(`${bIdx}:${sIdx}:altura_fardos`))}
+                  </td>
+                  <td className="border border-slate-400 p-0 bg-yellow-50/30">
+                    {inp(sub.altura_fardos2, v => updateSub(bIdx, sIdx, 'altura_fardos2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:altura_fardos2`))}
+                  </td>
+                  <td className="border border-slate-400 p-0">
+                    {inpGrow(sub.cliente ?? '', v => updateSub(bIdx, sIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:${sIdx}:cliente`))}
+                  </td>
+                  <td className="border border-slate-400 p-0 bg-amber-50/30">
+                    {inp(sub.carimbo_boa ?? '', v => updateSub(bIdx, sIdx, 'carimbo_boa', v), celulasEditadas.includes(`${bIdx}:${sIdx}:carimbo_boa`))}
+                  </td>
+                  <td className="border border-slate-400 p-0 bg-amber-50/30">
+                    {inp(sub.carimbo_ruim ?? '', v => updateSub(bIdx, sIdx, 'carimbo_ruim', v), celulasEditadas.includes(`${bIdx}:${sIdx}:carimbo_ruim`))}
+                  </td>
+                  {CERTS.map(({ field }) => (
+                    <td key={field} className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
+                      onClick={() => toggleSub(bIdx, sIdx, field)}>
+                      <span className={`font-mono text-[11px] ${sub[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{sub[field] ? 'X' : ''}</span>
+                    </td>
+                  ))}
+                  <td className="border border-slate-400 p-0 bg-blue-50/30">
+                    {inp(sub.pintura_boa ?? '', v => updateSub(bIdx, sIdx, 'pintura_boa', v), celulasEditadas.includes(`${bIdx}:${sIdx}:pintura_boa`))}
+                  </td>
+                  <td className="border border-slate-400 p-0 bg-blue-50/30">
+                    {inp(sub.pintura_ruim ?? '', v => updateSub(bIdx, sIdx, 'pintura_ruim', v), celulasEditadas.includes(`${bIdx}:${sIdx}:pintura_ruim`))}
+                  </td>
+                </tr>
+              );
+
               return (
                 <React.Fragment key={bIdx}>
-                  {/* Lix.1 com hora principal */}
-                  <tr className={bgRow}>
-                    <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle">
-                      {bloco.hora}
-                    </td>
-                    <td className="border border-slate-400 text-center font-semibold py-0.5 px-1 text-[10px] text-blue-700">
-                      {lix1.maquina}
-                    </td>
-                    <td className="border border-slate-400 p-0 align-middle" rowSpan={1 + subsSep.length}>
-                      {inpGrow(bloco.produto, v => updateBloco(bIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:produto`))}
-                    </td>
-                    <td className="border border-slate-400 p-0 align-middle" rowSpan={1 + subsSep.length}>
-                      {inpGrow(bloco.pedido, v => updateBloco(bIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:pedido`))}
-                    </td>
-                    <SubCells sub={lix1} sIdx={0} />
-                    <td className="border border-slate-400 p-0 align-middle" rowSpan={1 + subsSep.length}>
-                      {inpGrow(bloco.cliente, v => updateBloco(bIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:cliente`))}
-                    </td>
-                    <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle" rowSpan={1 + subsSep.length}>
-                      {inp(bloco.carimbo_boa, v => updateBloco(bIdx, 'carimbo_boa', v), celulasEditadas.includes(`${bIdx}:carimbo_boa`))}
-                    </td>
-                    <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle" rowSpan={1 + subsSep.length}>
-                      {inp(bloco.carimbo_ruim, v => updateBloco(bIdx, 'carimbo_ruim', v), celulasEditadas.includes(`${bIdx}:carimbo_ruim`))}
-                    </td>
-                    {CERTS.map(({ field }) => (
-                      <td key={field} className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${lix1[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
-                        onClick={() => toggleSub(bIdx, 0, field)}>
-                        <span className={`font-mono text-[11px] ${lix1[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{lix1[field] ? 'X' : ''}</span>
-                      </td>
-                    ))}
-                    <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle" rowSpan={1 + subsSep.length}>
-                      {inp(bloco.pintura_boa, v => updateBloco(bIdx, 'pintura_boa', v), celulasEditadas.includes(`${bIdx}:pintura_boa`))}
-                    </td>
-                    <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle" rowSpan={1 + subsSep.length}>
-                      {inp(bloco.pintura_ruim, v => updateBloco(bIdx, 'pintura_ruim', v), celulasEditadas.includes(`${bIdx}:pintura_ruim`))}
-                    </td>
-                  </tr>
-                  {/* Lix.2 e CAL com horaSub */}
+                  {renderSubRow(lix1, 0,
+                    <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle">{bloco.hora}</td>
+                  )}
                   {subsSep.map((sub, relIdx) => {
                     const sIdx = relIdx + 1;
-                    return (
-                      <tr key={`${bIdx}-sub-${sIdx}`} className={bgRow}>
-                        {relIdx === 0 && (
-                          <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-200 align-middle text-slate-600" rowSpan={subsSep.length}>
-                            {bloco.horaSub}
-                          </td>
-                        )}
-                        <td className="border border-slate-400 text-center font-semibold py-0.5 px-1 text-[10px] text-slate-600">
-                          {sub.maquina}
-                        </td>
-                        <SubCells sub={sub} sIdx={sIdx} />
-                        {CERTS.map(({ field }) => (
-                          <td key={field} className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
-                            onClick={() => toggleSub(bIdx, sIdx, field)}>
-                            <span className={`font-mono text-[11px] ${sub[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{sub[field] ? 'X' : ''}</span>
-                          </td>
-                        ))}
-                      </tr>
-                    );
+                    const horaCell = relIdx === 0
+                      ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-200 align-middle text-slate-600" rowSpan={subsSep.length}>{bloco.horaSub}</td>
+                      : null;
+                    return renderSubRow(sub, sIdx, horaCell);
                   })}
                 </React.Fragment>
               );
