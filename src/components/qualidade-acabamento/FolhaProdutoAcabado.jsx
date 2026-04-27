@@ -1,6 +1,14 @@
 import React from 'react';
 
-const BLOCOS_DIA = ['07:30','09:30','11:30','13:30','14:30','15:30','16:30'];
+const BLOCOS_DIA = [
+  { hora: '07:30', horaSub: '07:40' },
+  { hora: '09:30', horaSub: '09:40' },
+  { hora: '11:30', horaSub: '11:40' },
+  { hora: '13:30', horaSub: '13:40' },
+  { hora: '14:30', horaSub: '14:40' },
+  { hora: '15:30', horaSub: '15:40' },
+  { hora: '16:30', horaSub: '16:40' },
+];
 const BLOCOS_NOITE = [
   { hora: '17:30', horaSub: '17:40' },
   { hora: '19:30', horaSub: '19:35' },
@@ -26,8 +34,8 @@ function initBlocos(turno) {
       })),
     }));
   }
-  return BLOCOS_DIA.map(hora => ({
-    hora,
+  return BLOCOS_DIA.map(({ hora, horaSub }) => ({
+    hora, horaSub,
     produto: '', pedido: '', cliente: '',
     carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
     sublinhas: SUB_LINHAS.map(maquina => ({
@@ -333,7 +341,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
               );
             }
 
-            // TURNO DIA — Lix.1 hora própria (rowspan=1), restantes compartilham hora com rowspan
+            // TURNO DIA — Lix.1 hora própria (rowspan=1), restantes com horaSub em rowspan
             const subsDia = bloco.sublinhas.slice(1);
             return (
               <React.Fragment key={bIdx}>
@@ -347,7 +355,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                   const sIdx = relIdx + 1;
                   const horaCell = relIdx === 0
                     ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-200 align-middle text-slate-600 text-[11px]" rowSpan={subsDia.length}>
-                        {''}
+                        {bloco.horaSub}
                       </td>
                     : null;
                   return renderSubRow(sub, sIdx, horaCell, false);
