@@ -347,19 +347,15 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               <td className="border border-slate-400 p-0" rowSpan={3}></td>
                             )}
 
-                            {/* Fardo 1: rowspan=3 na primeira chapa, editável */}
-                            {isFirstChapa && (
-                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={3}>
-                                {inp(sub.fardo1 ?? '', v => updateSub(bIdx, sIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo1`))}
-                              </td>
-                            )}
+                            {/* Fardo 1: célula individual por chapa */}
+                            <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
+                              {cIdx === 0 && inp(sub.fardo1 ?? '', v => updateSub(bIdx, sIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo1`))}
+                            </td>
 
-                            {/* Fardo 2: rowspan=3 na primeira chapa, editável */}
-                            {isFirstChapa && (
-                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={3}>
-                                {inp(sub.fardo2 ?? '', v => updateSub(bIdx, sIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo2`))}
-                              </td>
-                            )}
+                            {/* Fardo 2: célula individual por chapa */}
+                            <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
+                              {cIdx === 1 && inp(sub.fardo2 ?? '', v => updateSub(bIdx, sIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo2`))}
+                            </td>
 
                             {/* Cliente: rowspan = totalLinhas */}
                             {isFirstMaq && isFirstChapa && (
