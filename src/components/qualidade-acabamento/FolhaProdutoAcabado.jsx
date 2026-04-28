@@ -258,7 +258,6 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
           <tr className="bg-slate-100">
             <th className="border border-slate-400 px-1 py-1 w-12 text-center" rowSpan={2}>Horas</th>
             <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Máq.</th>
-            <th className="border border-slate-400 px-1 py-1 w-8 text-center" rowSpan={2}>CH</th>
             <th className="border border-slate-400 px-1 py-1 min-w-[90px] text-center" rowSpan={2}>Produto</th>
             <th className="border border-slate-400 px-1 py-1 min-w-[70px] text-center" rowSpan={2}>Pedido</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50 w-16" colSpan={2}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
@@ -321,11 +320,6 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                                 {sub.maquina}
                               </td>
                             )}
-
-                            {/* CH individual */}
-                            <td className="border border-slate-400 text-center text-[10px] font-medium py-0.5 text-slate-500">
-                              {chapa.ch}
-                            </td>
 
                             {/* Produto: rowspan=3 por sublinha, editável para todas as máquinas */}
                             {isFirstChapa && (
