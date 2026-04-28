@@ -258,10 +258,10 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
           <tr className="bg-slate-100">
             <th className="border border-slate-400 px-1 py-1 w-12 text-center" rowSpan={2}>Horas</th>
             <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Máq.</th>
-            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Produto</th>
-            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Pedido</th>
+            <th className="border border-slate-400 px-1 py-1 text-center w-20" rowSpan={2}>Produto</th>
+            <th className="border border-slate-400 px-1 py-1 text-center w-20" rowSpan={2}>Pedido</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50 w-16" colSpan={2}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
-            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Cliente</th>
+            <th className="border border-slate-400 px-1 py-1 text-center w-20" rowSpan={2}>Cliente</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-amber-50" colSpan={2}>Legalidade Carimbo</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-green-50" colSpan={5}>Tipo Certificação</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={2}>Pintura nas Caixas</th>
@@ -323,7 +323,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
                             {/* Produto: rowspan=3 por sublinha, editável para todas as máquinas */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ minWidth: 90 }}>
+                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ width: 80, maxWidth: 80 }}>
                                 <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
                                   {inpGrow(sub.produto ?? bloco.produto ?? '', v => updateSub(bIdx, sIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:${sIdx}:produto`))}
                                 </div>
@@ -332,7 +332,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
                             {/* Pedido: rowspan=3 por sublinha, editável para todas as máquinas */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ minWidth: 80 }}>
+                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ width: 80, maxWidth: 80 }}>
                                 <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
                                   {inpGrow(sub.pedido ?? bloco.pedido ?? '', v => updateSub(bIdx, sIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:${sIdx}:pedido`))}
                                 </div>
@@ -351,7 +351,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
                             {/* Cliente: rowspan=3 por sublinha, igual ao Produto */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ minWidth: 90 }}>
+                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ width: 80, maxWidth: 80 }}>
                                 <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
                                   {inpGrow(sub.cliente ?? bloco.cliente ?? '', v => updateSub(bIdx, sIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:${sIdx}:cliente`))}
                                 </div>
