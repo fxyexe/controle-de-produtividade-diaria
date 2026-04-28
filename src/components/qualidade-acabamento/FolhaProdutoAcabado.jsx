@@ -253,29 +253,47 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
   return (
     <div className="overflow-x-auto">
       <ReferenciaTables />
-      <table className="w-full border-collapse text-[11px]">
+      <table className="border-collapse text-[11px]" style={{ tableLayout: 'fixed', width: 'max-content', minWidth: '100%' }}>
+        <colgroup>
+          <col style={{ width: 52 }} />  {/* Horas */}
+          <col style={{ width: 56 }} />  {/* Máq. */}
+          <col style={{ width: 80 }} />  {/* Produto */}
+          <col style={{ width: 80 }} />  {/* Pedido */}
+          <col style={{ width: 48 }} />  {/* Fardo 1 */}
+          <col style={{ width: 48 }} />  {/* Fardo 2 */}
+          <col style={{ width: 80 }} />  {/* Cliente */}
+          <col style={{ width: 44 }} />  {/* Carimbo Boa */}
+          <col style={{ width: 44 }} />  {/* Carimbo Ruim */}
+          <col style={{ width: 38 }} />  {/* CE4 */}
+          <col style={{ width: 38 }} />  {/* 1PAC */}
+          <col style={{ width: 44 }} />  {/* 1MKCA */}
+          <col style={{ width: 44 }} />  {/* LMKCA */}
+          <col style={{ width: 44 }} />  {/* PS1-22 */}
+          <col style={{ width: 44 }} />  {/* Pintura Boa */}
+          <col style={{ width: 44 }} />  {/* Pintura Ruim */}
+        </colgroup>
         <thead>
           <tr className="bg-slate-100">
-            <th className="border border-slate-400 px-1 py-1 w-12 text-center" rowSpan={2}>Horas</th>
-            <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Máq.</th>
-            <th className="border border-slate-400 px-1 py-1 text-center w-20" rowSpan={2}>Produto</th>
-            <th className="border border-slate-400 px-1 py-1 text-center w-20" rowSpan={2}>Pedido</th>
-            <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50 w-16" colSpan={2}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
-            <th className="border border-slate-400 px-1 py-1 text-center w-20" rowSpan={2}>Cliente</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Horas</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Máq.</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Produto</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Pedido</th>
+            <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50" colSpan={2}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Cliente</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-amber-50" colSpan={2}>Legalidade Carimbo</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-green-50" colSpan={5}>Tipo Certificação</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={2}>Pintura nas Caixas</th>
           </tr>
           <tr className="bg-slate-100 text-[10px]">
-            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50 w-8">Fardo 1</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50 w-8">Fardo 2</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-amber-50 w-12">Boa</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-amber-50 w-12">Ruim</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50">Fardo 1</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50">Fardo 2</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-amber-50">Boa</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-amber-50">Ruim</th>
             {CERTS.map(c => (
-              <th key={c.field} className="border border-slate-400 px-1 py-0.5 bg-green-50 w-10">{c.label}</th>
+              <th key={c.field} className="border border-slate-400 px-1 py-0.5 bg-green-50">{c.label}</th>
             ))}
-            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 w-12">Boa</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 w-12">Ruim</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50">Boa</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50">Ruim</th>
           </tr>
         </thead>
         <tbody>
