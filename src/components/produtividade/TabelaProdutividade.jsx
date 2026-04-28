@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import TabelaProdutividadeMobile from './TabelaProdutividadeMobile';
@@ -55,57 +55,41 @@ export default function TabelaProdutividade({
         );
     }
 
-    const handleChange = async (horaIdx, equipeKey, value) => {
-        if (readOnly) return;
-        
-        // Se está preenchendo um valor (não está limpando)
-        const numValue = value === '' ? null : Number(value);
-        if (numValue && numValue > 0 && dataFolha && folhaAtualId) {
-            // Validar se não há conflito com outras folhas do mesmo dia
-            const equipeNum = equipeKey.replace('equipe', '');
-            const hora = producao[horaIdx]?.hora;
-            const configAtual = getEquipeConfig(equipeNum);
-            
-            try {
-                // Buscar todas as folhas do mesmo dia (exceto a atual)
-                const folhasDoDia = await base44.entities.FolhaProdutividade.filter({ 
-                    data: dataFolha,
-                    status: 'em_andamento'
-                });
-                
-                const outrasFolhas = folhasDoDia.filter(f => f.id !== folhaAtualId);
-                
-                // Verificar se alguma folha tem produção nessa mesma hora e equipe
-                for (const folha of outrasFolhas) {
-                    if (!folha.producao || !folha.equipes) continue;
-                    
-                    const rowNaOutra = folha.producao.find(r => r.hora === hora);
-                    if (!rowNaOutra) continue;
-                    
-                    const qtdNaOutra = rowNaOutra[equipeKey];
-                    if (qtdNaOutra && !isNaN(qtdNaOutra) && qtdNaOutra > 0) {
-                        // Tem produção! Verificar se o material é diferente
-                        const configNaOutra = folha.equipes.find(e => e.numero === equipeNum);
-                        
-                        // Montar identificador do material atual e da outra folha
-                        const materialAtual = `${configAtual.espessura_mm}x${configAtual.largura_mm}x${configAtual.comprimento_mm}`;
-                        const materialOutraFolha = configNaOutra 
-                            ? `${configNaOutra.espessura_mm}x${configNaOutra.largura_mm}x${configNaOutra.comprimento_mm}`
-                            : '';
-                        
-                        if (materialAtual !== materialOutraFolha) {
-                            toast.error(`⚠️ CONFLITO: Na ${folha.descricao || 'Folha ' + folha.numero_folha} já existe ${qtdNaOutra} peças de ${configNaOutra?.dimensao || 'outro material'} às ${hora} na Equipe ${equipeNum}!`, {
-                                duration: 6000
-                            });
-                            return; // Bloquear mudança
-                        }
+    const conflictTimerRef = useRef(null);
+
+    const validarConflito = useCallback(async (horaIdx, equipeKey, numValue) => {
+        if (!numValue || numValue <= 0 || !dataFolha || !folhaAtualId) return;
+        const equipeNum = equipeKey.replace('equipe', '');
+        const hora = producao[horaIdx]?.hora;
+        const configAtual = getEquipeConfig(equipeNum);
+        try {
+            const folhasDoDia = await base44.entities.FolhaProdutividade.filter({ data: dataFolha, status: 'em_andamento' });
+            const outrasFolhas = folhasDoDia.filter(f => f.id !== folhaAtualId);
+            for (const folha of outrasFolhas) {
+                if (!folha.producao || !folha.equipes) continue;
+                const rowNaOutra = folha.producao.find(r => r.hora === hora);
+                if (!rowNaOutra) continue;
+                const qtdNaOutra = rowNaOutra[equipeKey];
+                if (qtdNaOutra && !isNaN(qtdNaOutra) && qtdNaOutra > 0) {
+                    const configNaOutra = folha.equipes.find(e => e.numero === equipeNum);
+                    const materialAtual = `${configAtual.espessura_mm}x${configAtual.largura_mm}x${configAtual.comprimento_mm}`;
+                    const materialOutraFolha = configNaOutra ? `${configNaOutra.espessura_mm}x${configNaOutra.largura_mm}x${configNaOutra.comprimento_mm}` : '';
+                    if (materialAtual !== materialOutraFolha) {
+                        toast.error(`⚠️ CONFLITO: Na ${folha.descricao || 'Folha ' + folha.numero_folha} já existe ${qtdNaOutra} peças de ${configNaOutra?.dimensao || 'outro material'} às ${hora} na Equipe ${equipeNum}!`, { duration: 6000 });
                     }
                 }
-            } catch (err) {
-                console.error('Erro ao validar conflito:', err);
             }
+        } catch (err) {
+            console.error('Erro ao validar conflito:', err);
         }
+    }, [dataFolha, folhaAtualId, producao, equipes]);
+
+    const handleChange = (horaIdx, equipeKey, value) => {
+        if (readOnly) return;
         
+        const numValue = value === '' ? null : Number(value);
+
+        // Atualizar estado imediatamente (sem bloquear)
         const newProducao = producao.map((row, idx) => {
             if (idx === horaIdx) {
                 const updatedRow = {
@@ -127,6 +111,12 @@ export default function TabelaProdutividade({
         });
         
         onUpdateProducao(newProducao);
+
+        // Validar conflito com debounce (500ms após parar de digitar)
+        if (conflictTimerRef.current) clearTimeout(conflictTimerRef.current);
+        conflictTimerRef.current = setTimeout(() => {
+            validarConflito(horaIdx, equipeKey, numValue);
+        }, 500);
     };
 
     const calcularTotalEquipe = (equipeKey) => {
