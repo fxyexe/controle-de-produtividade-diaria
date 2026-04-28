@@ -364,14 +364,18 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               </td>
                             )}
 
-                            {/* Carimbo Boa: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle">
-                              {inp(chapa.carimbo_boa ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'carimbo_boa', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:carimbo_boa`))}
+                            {/* Carimbo Boa: clicável igual Certificação */}
+                            <td
+                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.carimbo_boa ? 'bg-amber-200' : 'bg-amber-50/30'}`}
+                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'carimbo_boa', !chapa.carimbo_boa)}>
+                              <span className={`font-mono text-[11px] ${chapa.carimbo_boa ? 'text-amber-800 font-bold' : 'text-slate-400'}`}>{chapa.carimbo_boa ? 'X' : ''}</span>
                             </td>
 
-                            {/* Carimbo Ruim: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle">
-                              {inp(chapa.carimbo_ruim ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'carimbo_ruim', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:carimbo_ruim`))}
+                            {/* Carimbo Ruim: clicável igual Certificação */}
+                            <td
+                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.carimbo_ruim ? 'bg-amber-200' : 'bg-amber-50/30'}`}
+                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'carimbo_ruim', !chapa.carimbo_ruim)}>
+                              <span className={`font-mono text-[11px] ${chapa.carimbo_ruim ? 'text-amber-800 font-bold' : 'text-slate-400'}`}>{chapa.carimbo_ruim ? 'X' : ''}</span>
                             </td>
 
                             {/* Certs: célula individual por chapa */}
@@ -383,14 +387,18 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               </td>
                             ))}
 
-                            {/* Pintura Boa: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle">
-                              {inp(chapa.pintura_boa ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'pintura_boa', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:pintura_boa`))}
+                            {/* Pintura Boa: clicável igual Certificação */}
+                            <td
+                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.pintura_boa ? 'bg-blue-200' : 'bg-blue-50/30'}`}
+                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'pintura_boa', !chapa.pintura_boa)}>
+                              <span className={`font-mono text-[11px] ${chapa.pintura_boa ? 'text-blue-800 font-bold' : 'text-slate-400'}`}>{chapa.pintura_boa ? 'X' : ''}</span>
                             </td>
 
-                            {/* Pintura Ruim: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-blue-50/30 align-middle">
-                              {inp(chapa.pintura_ruim ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'pintura_ruim', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:pintura_ruim`))}
+                            {/* Pintura Ruim: clicável igual Certificação */}
+                            <td
+                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.pintura_ruim ? 'bg-blue-200' : 'bg-blue-50/30'}`}
+                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'pintura_ruim', !chapa.pintura_ruim)}>
+                              <span className={`font-mono text-[11px] ${chapa.pintura_ruim ? 'text-blue-800 font-bold' : 'text-slate-400'}`}>{chapa.pintura_ruim ? 'X' : ''}</span>
                             </td>
                           </tr>
                         );
