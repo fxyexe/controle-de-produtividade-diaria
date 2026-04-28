@@ -42,19 +42,6 @@ export default function TabelaProdutividade({
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
 
-    if (isMobile) {
-        return (
-            <TabelaProdutividadeMobile
-                producao={producao}
-                equipes={equipes}
-                onUpdateProducao={onUpdateProducao}
-                onUpdateEquipe={onUpdateEquipe}
-                readOnly={readOnly}
-                totalM3Fixo={totalM3Fixo}
-            />
-        );
-    }
-
     const conflictTimerRef = useRef(null);
 
     const validarConflito = useCallback(async (horaIdx, equipeKey, numValue) => {
@@ -83,6 +70,19 @@ export default function TabelaProdutividade({
             console.error('Erro ao validar conflito:', err);
         }
     }, [dataFolha, folhaAtualId, producao, equipes]);
+
+    if (isMobile) {
+        return (
+            <TabelaProdutividadeMobile
+                producao={producao}
+                equipes={equipes}
+                onUpdateProducao={onUpdateProducao}
+                onUpdateEquipe={onUpdateEquipe}
+                readOnly={readOnly}
+                totalM3Fixo={totalM3Fixo}
+            />
+        );
+    }
 
     const handleChange = (horaIdx, equipeKey, value) => {
         if (readOnly) return;
