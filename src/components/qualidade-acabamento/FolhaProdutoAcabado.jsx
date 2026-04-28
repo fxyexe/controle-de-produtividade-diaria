@@ -117,14 +117,9 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
       className={`w-full h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`} />
   );
   const inpGrow = (val, onCh, editada = false) => (
-    <div style={{ display: 'grid' }}>
-      <span style={{ visibility: 'hidden', whiteSpace: 'pre', fontSize: 11, padding: '0 4px', minWidth: 60, gridArea: '1/1' }}>
-        {(val ?? '') + ' '}
-      </span>
-      <input value={val ?? ''} onChange={e => !readOnly && onCh(e.target.value)} readOnly={readOnly}
-        className={`h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
-        style={{ gridArea: '1/1', width: '100%', minWidth: 60 }} />
-    </div>
+    <input value={val ?? ''} onChange={e => !readOnly && onCh(e.target.value)} readOnly={readOnly}
+      className={`w-full h-full text-[11px] border-0 rounded-none text-center p-1 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
+      style={{ display: 'block', minWidth: 80, resize: 'none' }} />
   );
 
   const ReferenciaTables = () => (
@@ -328,15 +323,19 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
                             {/* Produto: rowspan=3 por sublinha, editável para todas as máquinas */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0 align-middle" rowSpan={3}>
-                                {inpGrow(sub.produto ?? bloco.produto ?? '', v => updateSub(bIdx, sIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:${sIdx}:produto`))}
+                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ minWidth: 90 }}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
+                                  {inpGrow(sub.produto ?? bloco.produto ?? '', v => updateSub(bIdx, sIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:${sIdx}:produto`))}
+                                </div>
                               </td>
                             )}
 
                             {/* Pedido: rowspan=3 por sublinha, editável para todas as máquinas */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0 align-middle" rowSpan={3}>
-                                {inpGrow(sub.pedido ?? bloco.pedido ?? '', v => updateSub(bIdx, sIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:${sIdx}:pedido`))}
+                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ minWidth: 80 }}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
+                                  {inpGrow(sub.pedido ?? bloco.pedido ?? '', v => updateSub(bIdx, sIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:${sIdx}:pedido`))}
+                                </div>
                               </td>
                             )}
 
@@ -352,8 +351,10 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
                             {/* Cliente: rowspan=3 por sublinha, igual ao Produto */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0 align-middle" rowSpan={3}>
-                                {inpGrow(sub.cliente ?? bloco.cliente ?? '', v => updateSub(bIdx, sIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:${sIdx}:cliente`))}
+                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ minWidth: 90 }}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
+                                  {inpGrow(sub.cliente ?? bloco.cliente ?? '', v => updateSub(bIdx, sIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:${sIdx}:cliente`))}
+                                </div>
                               </td>
                             )}
 
