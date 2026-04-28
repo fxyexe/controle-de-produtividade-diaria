@@ -117,9 +117,14 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
       className={`w-full h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`} />
   );
   const inpGrow = (val, onCh, editada = false) => (
-    <input value={val ?? ''} onChange={e => !readOnly && onCh(e.target.value)} readOnly={readOnly}
-      className={`h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
-      style={{ width: `${Math.max(60, (val ?? '').length * 7 + 16)}px`, minWidth: '60px' }} />
+    <div style={{ display: 'grid' }}>
+      <span style={{ visibility: 'hidden', whiteSpace: 'pre', fontSize: 11, padding: '0 4px', minWidth: 60, gridArea: '1/1' }}>
+        {(val ?? '') + ' '}
+      </span>
+      <input value={val ?? ''} onChange={e => !readOnly && onCh(e.target.value)} readOnly={readOnly}
+        className={`h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
+        style={{ gridArea: '1/1', width: '100%', minWidth: 60 }} />
+    </div>
   );
 
   const ReferenciaTables = () => (
