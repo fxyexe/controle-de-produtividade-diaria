@@ -345,10 +345,10 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               {inp(chapa.fardo2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo2`))}
                             </td>
 
-                            {/* Cliente: rowspan = totalLinhas */}
-                            {isFirstMaq && isFirstChapa && (
-                              <td className="border border-slate-400 p-0 align-middle" rowSpan={totalLinhas}>
-                                {inpGrow(bloco.cliente ?? '', v => updateBloco(bIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:cliente`))}
+                            {/* Cliente: rowspan=3 por sublinha, igual ao Produto */}
+                            {isFirstChapa && (
+                              <td className="border border-slate-400 p-0 align-middle" rowSpan={3}>
+                                {inpGrow(sub.cliente ?? bloco.cliente ?? '', v => updateSub(bIdx, sIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:${sIdx}:cliente`))}
                               </td>
                             )}
 
