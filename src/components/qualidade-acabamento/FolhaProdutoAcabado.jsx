@@ -118,8 +118,8 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
   );
   const inpGrow = (val, onCh, editada = false) => (
     <input value={val ?? ''} onChange={e => !readOnly && onCh(e.target.value)} readOnly={readOnly}
-      size={Math.max(8, (val ?? '').length + 1)}
-      className={`h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 w-full ${editada ? 'bg-yellow-200' : 'bg-transparent'}`} />
+      className={`h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
+      style={{ width: `${Math.max(60, (val ?? '').length * 7 + 16)}px`, minWidth: '60px' }} />
   );
 
   const ReferenciaTables = () => (
@@ -258,10 +258,10 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
           <tr className="bg-slate-100">
             <th className="border border-slate-400 px-1 py-1 w-12 text-center" rowSpan={2}>Horas</th>
             <th className="border border-slate-400 px-1 py-1 w-14 text-center" rowSpan={2}>Máq.</th>
-            <th className="border border-slate-400 px-1 py-1 min-w-[90px] text-center" rowSpan={2}>Produto</th>
-            <th className="border border-slate-400 px-1 py-1 min-w-[70px] text-center" rowSpan={2}>Pedido</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Produto</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Pedido</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50 w-16" colSpan={2}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
-            <th className="border border-slate-400 px-1 py-1 w-24 text-center" rowSpan={2}>Cliente</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Cliente</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-amber-50" colSpan={2}>Legalidade Carimbo</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-green-50" colSpan={5}>Tipo Certificação</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={2}>Pintura nas Caixas</th>
