@@ -117,9 +117,19 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
       className={`w-full h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`} />
   );
   const inpGrow = (val, onCh, editada = false) => (
-    <input value={val ?? ''} onChange={e => !readOnly && onCh(e.target.value)} readOnly={readOnly}
-      className={`w-full h-full text-[11px] border-0 rounded-none text-center p-1 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
-      style={{ display: 'block', minWidth: 80, resize: 'none' }} />
+    <div style={{ position: 'relative', display: 'inline-block', minWidth: 72, width: '100%' }}>
+      <span style={{
+        visibility: 'hidden', whiteSpace: 'pre', fontSize: 11, padding: '0 4px',
+        position: 'absolute', pointerEvents: 'none', fontFamily: 'inherit',
+      }}>{(val || '') + 'M'}</span>
+      <input
+        value={val ?? ''}
+        onChange={e => !readOnly && onCh(e.target.value)}
+        readOnly={readOnly}
+        className={`h-full text-[11px] border-0 rounded-none text-center p-1 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
+        style={{ width: '100%', minWidth: 72, display: 'block' }}
+      />
+    </div>
   );
 
   const ReferenciaTables = () => (
@@ -253,24 +263,24 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
   return (
     <div className="overflow-x-auto">
       <ReferenciaTables />
-      <table className="border-collapse text-[11px]" style={{ tableLayout: 'fixed', width: 'max-content', minWidth: '100%' }}>
+      <table className="border-collapse text-[11px]" style={{ width: 'max-content', minWidth: '100%' }}>
         <colgroup>
-          <col style={{ width: 52 }} />  {/* Horas */}
-          <col style={{ width: 56 }} />  {/* Máq. */}
-          <col style={{ width: 80 }} />  {/* Produto */}
-          <col style={{ width: 80 }} />  {/* Pedido */}
-          <col style={{ width: 48 }} />  {/* Fardo 1 */}
-          <col style={{ width: 48 }} />  {/* Fardo 2 */}
-          <col style={{ width: 80 }} />  {/* Cliente */}
-          <col style={{ width: 44 }} />  {/* Carimbo Boa */}
-          <col style={{ width: 44 }} />  {/* Carimbo Ruim */}
-          <col style={{ width: 38 }} />  {/* CE4 */}
-          <col style={{ width: 38 }} />  {/* 1PAC */}
-          <col style={{ width: 44 }} />  {/* 1MKCA */}
-          <col style={{ width: 44 }} />  {/* LMKCA */}
-          <col style={{ width: 44 }} />  {/* PS1-22 */}
-          <col style={{ width: 44 }} />  {/* Pintura Boa */}
-          <col style={{ width: 44 }} />  {/* Pintura Ruim */}
+          <col style={{ width: 52 }} />
+          <col style={{ width: 56 }} />
+          <col />  {/* Produto - cresce */}
+          <col />  {/* Pedido - cresce */}
+          <col style={{ width: 48 }} />
+          <col style={{ width: 48 }} />
+          <col />  {/* Cliente - cresce */}
+          <col style={{ width: 44 }} />
+          <col style={{ width: 44 }} />
+          <col style={{ width: 38 }} />
+          <col style={{ width: 38 }} />
+          <col style={{ width: 44 }} />
+          <col style={{ width: 44 }} />
+          <col style={{ width: 44 }} />
+          <col style={{ width: 44 }} />
+          <col style={{ width: 44 }} />
         </colgroup>
         <thead>
           <tr className="bg-slate-100">
@@ -341,7 +351,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
                             {/* Produto: rowspan=3 por sublinha, editável para todas as máquinas */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ width: 80, maxWidth: 80 }}>
+                              <td className="border border-slate-400 p-0" rowSpan={3}>
                                 <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
                                   {inpGrow(sub.produto ?? bloco.produto ?? '', v => updateSub(bIdx, sIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:${sIdx}:produto`))}
                                 </div>
@@ -350,7 +360,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
                             {/* Pedido: rowspan=3 por sublinha, editável para todas as máquinas */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ width: 80, maxWidth: 80 }}>
+                              <td className="border border-slate-400 p-0" rowSpan={3}>
                                 <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
                                   {inpGrow(sub.pedido ?? bloco.pedido ?? '', v => updateSub(bIdx, sIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:${sIdx}:pedido`))}
                                 </div>
@@ -369,7 +379,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
                             {/* Cliente: rowspan=3 por sublinha, igual ao Produto */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={3} style={{ width: 80, maxWidth: 80 }}>
+                              <td className="border border-slate-400 p-0" rowSpan={3}>
                                 <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
                                   {inpGrow(sub.cliente ?? bloco.cliente ?? '', v => updateSub(bIdx, sIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:${sIdx}:cliente`))}
                                 </div>
