@@ -22,11 +22,11 @@ import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 
 const TIPOS = [
-  { key: 'esquadrejadeira', label: 'Esquadrejadeira', codigo: 'RQ-08', rev: 'Revisão: 05' },
-  { key: 'lixadeira', label: 'Lixadeira', codigo: 'RQ-09', rev: 'Revisão: 08' },
-  { key: 'produto_acabado', label: 'Produto Acabado', codigo: 'RQ-10', rev: 'Revisão: 12' },
-  { key: 'formao', label: 'Formão', codigo: 'RQ-11', rev: 'Revisão: 03' },
-  { key: 'prensa', label: 'Prensa', codigo: 'RQ-12', rev: 'Revisão: 06' },
+  { key: 'esquadrejadeira', label: 'Esquadrejadeira', titulo: 'RELATÓRIO ESQUADREJADEIRA', codigo: 'RQ-10', rev: 'Revisão: 05', data: '18/04/2024' },
+  { key: 'lixadeira', label: 'Lixadeira', titulo: 'RELATÓRIO LIXADEIRA', codigo: 'RQ-11', rev: 'Revisão: 08', data: '27/06/2025' },
+  { key: 'produto_acabado', label: 'Produto Acabado', titulo: 'RELATÓRIO DE PRODUTO ACABADO', codigo: 'RQ-13', rev: 'Revisão: 06', data: '19/08/2026' },
+  { key: 'formao', label: 'Formão', titulo: 'RELATÓRIO DE FORMÃO', codigo: 'RQ-09', rev: 'Revisão: 03', data: '19/08/2024' },
+  { key: 'prensa', label: 'Prensa', titulo: 'RELATÓRIO PRENSAS', codigo: 'RQ-12', rev: 'Revisão: 06', data: '19/08/2024' },
 ];
 
 const CAMPO_REGISTROS = {
@@ -449,7 +449,7 @@ export default function QualidadeAcabamento() {
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
-                        Relatório {tipoInfo?.label?.toUpperCase()}
+                        {tipoInfo?.titulo}
                       </h2>
                       <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${folhaAtual?.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
                         {folhaAtual?.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
@@ -465,7 +465,7 @@ export default function QualidadeAcabamento() {
                 <div className="text-right text-xs text-slate-600 border border-slate-300 rounded p-2 bg-slate-50">
                   <div className="font-bold text-sm">{tipoInfo?.codigo}</div>
                   <div>{tipoInfo?.rev}</div>
-                  <div>Data: {format(new Date(), 'dd/MM/yyyy')}</div>
+                  <div>Data: {tipoInfo?.data}</div>
                   <div>Aprovado: Tayrine</div>
                 </div>
               </div>
