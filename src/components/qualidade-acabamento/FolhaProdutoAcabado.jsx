@@ -347,14 +347,18 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               <td className="border border-slate-400 p-0" rowSpan={3}></td>
                             )}
 
-                            {/* Fardo 1: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
-                              {inp(chapa.fardo1 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo1`))}
+                            {/* Fardo 1: toggle X */}
+                            <td
+                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.fardo1 ? 'bg-yellow-200' : 'bg-yellow-50/30'}`}
+                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'fardo1', !chapa.fardo1)}>
+                              <span className={`font-mono text-[11px] ${chapa.fardo1 ? 'text-yellow-800 font-bold' : 'text-slate-400'}`}>{chapa.fardo1 ? 'X' : ''}</span>
                             </td>
 
-                            {/* Fardo 2: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
-                              {inp(chapa.fardo2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo2`))}
+                            {/* Fardo 2: toggle X */}
+                            <td
+                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.fardo2 ? 'bg-yellow-200' : 'bg-yellow-50/30'}`}
+                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'fardo2', !chapa.fardo2)}>
+                              <span className={`font-mono text-[11px] ${chapa.fardo2 ? 'text-yellow-800 font-bold' : 'text-slate-400'}`}>{chapa.fardo2 ? 'X' : ''}</span>
                             </td>
 
                             {/* Cliente: rowspan = totalLinhas */}
@@ -364,14 +368,18 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               </td>
                             )}
 
-                            {/* Carimbo Boa: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle">
-                              {inp(chapa.carimbo_boa ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'carimbo_boa', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:carimbo_boa`))}
+                            {/* Carimbo Boa: toggle X */}
+                            <td
+                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.carimbo_boa ? 'bg-amber-200' : 'bg-amber-50/30'}`}
+                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'carimbo_boa', !chapa.carimbo_boa)}>
+                              <span className={`font-mono text-[11px] ${chapa.carimbo_boa ? 'text-amber-800 font-bold' : 'text-slate-400'}`}>{chapa.carimbo_boa ? 'X' : ''}</span>
                             </td>
 
-                            {/* Carimbo Ruim: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-amber-50/30 align-middle">
-                              {inp(chapa.carimbo_ruim ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'carimbo_ruim', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:carimbo_ruim`))}
+                            {/* Carimbo Ruim: toggle X */}
+                            <td
+                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.carimbo_ruim ? 'bg-amber-200' : 'bg-amber-50/30'}`}
+                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'carimbo_ruim', !chapa.carimbo_ruim)}>
+                              <span className={`font-mono text-[11px] ${chapa.carimbo_ruim ? 'text-amber-800 font-bold' : 'text-slate-400'}`}>{chapa.carimbo_ruim ? 'X' : ''}</span>
                             </td>
 
                             {/* Certs: célula individual por chapa */}
