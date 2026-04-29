@@ -264,8 +264,8 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         </table>
         <div className="text-[10px] text-slate-600 italic">Especificações Altura dos fardos Ce4: 87cm a 90cm</div>
       </div>
+      <ExemploCarimbos />
     </div>
-    <ExemploCarimbos />
     </div>
   );
 
