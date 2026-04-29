@@ -136,29 +136,41 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
     <div className="flex flex-col gap-2 text-[10px]">
       <div className="font-bold text-[11px] text-slate-700 mb-1">Exemplos carimbos CE2+ / FSC / UKCA / PS1-22</div>
 
-      {/* Carimbo CE2+ 18mm */}
-      <div className="border-2 border-slate-600 p-1.5 w-44 bg-white">
-        <div className="text-[9px] text-slate-500 mb-0.5">1034</div>
-        <div className="flex gap-2 items-start">
-          <div className="text-2xl font-bold leading-none">CE</div>
-          <div className="flex flex-col text-[9px] leading-tight mt-0.5">
-            <span>BRASNILE INDUSTRIAL LTDA.</span>
-            <span>TRÊS BARRAS · SANTA CATARINA, BRAZIL</span>
-            <span>ROD. SC-303 · KM-05</span>
-            <span>DOP-BR-2019-01-CE2+</span>
+      {/* Linha 1: CE2+ 18mm + FSC lado a lado */}
+      <div className="flex gap-2">
+        <div className="border-2 border-slate-600 p-1.5 w-44 bg-white">
+          <div className="text-[9px] text-slate-500 mb-0.5">1034</div>
+          <div className="flex gap-2 items-start">
+            <div className="text-2xl font-bold leading-none">CE</div>
+            <div className="flex flex-col text-[9px] leading-tight mt-0.5">
+              <span>BRASNILE INDUSTRIAL LTDA.</span>
+              <span>TRÊS BARRAS · SANTA CATARINA, BRAZIL</span>
+              <span>ROD. SC-303 · KM-05</span>
+              <span>DOP-BR-2019-01-CE2+</span>
+            </div>
+          </div>
+          <div className="mt-1 text-[9px] leading-tight">
+            <div className="font-bold">19</div>
+            <div>EN 13986:2004 +A1:2015</div>
+            <div>EN 636-2 S</div>
+            <div>E1</div>
+            <div>18mm</div>
+            <div className="mt-0.5 font-semibold">Bond Class 3<br/>Structural</div>
           </div>
         </div>
-        <div className="mt-1 text-[9px] leading-tight">
-          <div className="font-bold">19</div>
-          <div>EN 13986:2004 +A1:2015</div>
-          <div>EN 636-2 S</div>
-          <div>E1</div>
-          <div>18mm</div>
-          <div className="mt-0.5 font-semibold">Bond Class 3<br/>Structural</div>
+
+        {/* FSC ao lado do CE */}
+        <div className="border-2 border-slate-600 p-1.5 w-36 bg-white flex gap-2 items-start">
+          <div className="flex flex-col items-center text-center">
+            <div className="text-xl font-bold">FSC</div>
+            <div className="text-[8px]">www.fsc.org</div>
+            <div className="text-[8px] font-semibold mt-0.5">100%<br/>Wood from well-<br/>managed forests</div>
+          </div>
+          <div className="text-[9px] font-semibold mt-1">FSC® C148654</div>
         </div>
       </div>
 
-      {/* Carimbo CE2+ + UKCA 12mm */}
+      {/* Linha 2: CE2+ + UKCA 12mm */}
       <div className="border-2 border-slate-600 p-1.5 w-44 bg-white">
         <div className="text-[9px] text-slate-500 mb-0.5">1034</div>
         <div className="flex gap-2 items-start">
@@ -185,16 +197,6 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
           <div className="mt-0.5 font-semibold">Bond Class 3<br/>Structural</div>
           <div className="mt-0.5">UK0836-CPR-22/F6485</div>
         </div>
-      </div>
-
-      {/* FSC */}
-      <div className="border-2 border-slate-600 p-1.5 w-44 bg-white flex gap-2 items-start">
-        <div className="flex flex-col items-center text-center">
-          <div className="text-xl font-bold">FSC</div>
-          <div className="text-[8px]">www.fsc.org</div>
-          <div className="text-[8px] font-semibold mt-0.5">100%<br/>Wood from well-<br/>managed forests</div>
-        </div>
-        <div className="text-[9px] font-semibold mt-1">FSC® C148654</div>
       </div>
     </div>
   );
