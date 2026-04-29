@@ -182,13 +182,11 @@ export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false
       {/* CE2+ */}
       <table className="border-collapse">
         <thead>
-          <tr><th colSpan={3} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px]">Espessura do painel (EN 315) CE2+</th></tr>
-          <tr className="bg-slate-50">
-            <th className="border border-slate-500 px-3 py-0.5 text-[11px]"></th>
-            <th className="border border-slate-500 px-3 py-0.5 text-center text-[11px]" colSpan={2}>Tolerância (mm)</th>
+          <tr className="bg-slate-200">
+            <th className="border border-slate-500 px-3 py-1 font-bold text-[11px]" rowSpan={2}>Espessura do painel (EN 315) CE2+</th>
+            <th className="border border-slate-500 px-3 py-1 text-center font-bold text-[11px]" colSpan={2}>Tolerância (mm)</th>
           </tr>
           <tr className="bg-slate-50">
-            <th className="border border-slate-500 px-3 py-0.5 text-[11px]"></th>
             <th className="border border-slate-500 px-3 py-0.5 text-[11px]">Mín.</th>
             <th className="border border-slate-500 px-3 py-0.5 text-[11px]">Máx.</th>
           </tr>
