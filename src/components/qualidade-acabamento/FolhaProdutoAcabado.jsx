@@ -168,24 +168,6 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
           </div>
           <div className="text-[9px] font-semibold mt-1">FSC® C148654</div>
         </div>
-
-        {/* PS1-22 / IBCI ao lado do FSC */}
-        <div className="border-2 border-slate-600 p-1.5 w-28 bg-white flex items-center justify-center" style={{ minHeight: 80 }}>
-          <div className="flex flex-col items-center text-center text-[8px] leading-tight gap-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
-            <div className="text-[11px] font-black tracking-widest">IBCI</div>
-            <div className="font-bold text-[8px]">AUDITED BY</div>
-            <div className="mt-0.5">RATED SHEATHING</div>
-            <div>C-D</div>
-            <div>32/16</div>
-            <div>SIZED FOR SPACING</div>
-            <div>THICKNESS 0.453 IN.</div>
-            <div>EXPOSURE 1</div>
-            <div className="mt-0.5 font-semibold">PS1-22</div>
-            <div>15/32 CATEGORY</div>
-            <div className="mt-0.5">BRASNILE</div>
-            <div>MILL IBCI-008</div>
-          </div>
-        </div>
       </div>
 
       {/* Linha 2: CE2+ + UKCA 12mm */}
