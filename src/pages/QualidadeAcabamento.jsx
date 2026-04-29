@@ -26,7 +26,7 @@ const TIPOS = [
   { key: 'lixadeira', label: 'Lixadeira', titulo: 'RELATÓRIO LIXADEIRA', codigo: 'RQ-11', rev: 'Revisão: 08', data: '27/06/2025', aprovado: 'Tayrine' },
   { key: 'produto_acabado', label: 'Produto Acabado', titulo: 'RELATÓRIO DE PRODUTO ACABADO', codigo: 'RQ-13', rev: 'Revisão: 06', data: '19/08/2026' },
   { key: 'formao', label: 'Formão', titulo: 'RELATÓRIO DE FORMÃO', codigo: 'RQ-09', rev: 'Revisão: 03', data: '19/08/2024' },
-  { key: 'prensa', label: 'Prensa', titulo: 'RELATÓRIO PRENSAS', codigo: 'RQ-12', rev: 'Revisão: 06', data: '19/08/2024' },
+  { key: 'prensa', label: 'Prensa', titulo: 'RELATÓRIO PRENSAS', codigo: 'RQ-12', rev: 'Revisão: 12', data: '08/01/2026', aprovado: 'Tayrine' },
 ];
 
 const CAMPO_REGISTROS = {
