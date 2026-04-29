@@ -134,8 +134,96 @@ export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false
   // Para noite, Lix.1 aparece com hora principal, Lix.2+CAL aparecem com horaSub
   const isNoite = turno === 'noite' || (blocos[0]?.horaSub !== undefined);
 
+  const cell = "border border-slate-500 px-2 py-0.5 text-center text-[11px]";
+
+  const ReferenciaTables = () => (
+    <div className="flex gap-6 mb-4 flex-wrap items-start text-xs">
+      {/* PS1-22 */}
+      <table className="border-collapse">
+        <thead>
+          <tr><th colSpan={4} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px]">Especificações espessura PS1-22</th></tr>
+          <tr className="bg-slate-50">
+            <th className="border border-slate-500 px-2 py-0.5 text-[11px]">Espessura Nominal</th>
+            <th className="border border-slate-500 px-2 py-0.5 text-[11px]">mm</th>
+            <th className="border border-slate-500 px-2 py-0.5 text-[11px]">Pol.</th>
+            <th className="border border-slate-500 px-2 py-0.5 text-center text-[11px]" colSpan={2}>Tolerância</th>
+          </tr>
+          <tr className="bg-slate-50">
+            <th className="border border-slate-500 px-2 py-0.5 text-[11px]"></th>
+            <th className="border border-slate-500 px-2 py-0.5 text-[11px]"></th>
+            <th className="border border-slate-500 px-2 py-0.5 text-[11px]"></th>
+            <th className="border border-slate-500 px-2 py-0.5 text-[11px]">Mín.</th>
+            <th className="border border-slate-500 px-2 py-0.5 text-[11px]">Máx.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            ['12', '15/32', '11,2', '12,7'],
+            ['15', '19/32', '14,3', '15,9'],
+            ['18', '23/32', '17,5', '19,0'],
+          ].map(([mm, pol, min, max]) => (
+            <tr key={mm}>
+              <td className={cell}></td>
+              <td className={cell}>{mm}</td>
+              <td className={cell}>{pol}</td>
+              <td className={cell}>{min}</td>
+              <td className={cell}>{max}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {/* CE4 */}
+      <table className="border-collapse">
+        <thead>
+          <tr><th className="border border-slate-500 px-6 py-1 bg-slate-200 text-center font-bold text-[11px]">Especificações espessura CE4</th></tr>
+        </thead>
+        <tbody>
+          <tr><td className="border border-slate-500 px-8 py-3 text-center font-bold text-[13px]">± 0,7mm</td></tr>
+        </tbody>
+      </table>
+
+      {/* CE2+ */}
+      <table className="border-collapse">
+        <thead>
+          <tr><th colSpan={3} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px]">Espessura do painel (EN 315) CE2+</th></tr>
+          <tr className="bg-slate-50">
+            <th className="border border-slate-500 px-3 py-0.5 text-[11px]"></th>
+            <th className="border border-slate-500 px-3 py-0.5 text-center text-[11px]" colSpan={2}>Tolerância (mm)</th>
+          </tr>
+          <tr className="bg-slate-50">
+            <th className="border border-slate-500 px-3 py-0.5 text-[11px]"></th>
+            <th className="border border-slate-500 px-3 py-0.5 text-[11px]">Mín.</th>
+            <th className="border border-slate-500 px-3 py-0.5 text-[11px]">Máx.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            ['9',  '8,33',  '9,47'],
+            ['12', '11,24', '12,56'],
+            ['15', '14,15', '15,65'],
+            ['18', '17,06', '18,74'],
+            ['20', '19',    '20,8'],
+            ['21', '19,97', '21,83'],
+            ['22', '20,94', '22,86'],
+            ['24', '22,88', '24,92'],
+            ['27', '25,25', '27,81'],
+            ['30', '28,1',  '30,9'],
+          ].map(([mm, min, max]) => (
+            <tr key={mm}>
+              <td className={cell}>{mm}</td>
+              <td className={cell}>{min}</td>
+              <td className={cell}>{max}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <div className="overflow-x-auto">
+      <ReferenciaTables />
       <table className="w-full border-collapse text-[11px]">
         <thead>
           <tr className="bg-slate-100">
