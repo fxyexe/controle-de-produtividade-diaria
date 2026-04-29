@@ -143,15 +143,12 @@ export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false
         <thead>
           <tr><th colSpan={4} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px]">Especificações espessura PS1-22</th></tr>
           <tr className="bg-slate-50">
-            <th className="border border-slate-500 px-2 py-0.5 text-[11px]">Espessura Nominal</th>
-            <th className="border border-slate-500 px-2 py-0.5 text-[11px]">mm</th>
-            <th className="border border-slate-500 px-2 py-0.5 text-[11px]">Pol.</th>
+            <th className="border border-slate-500 px-2 py-0.5 text-[11px]" colSpan={2}>Espessura Nominal</th>
             <th className="border border-slate-500 px-2 py-0.5 text-center text-[11px]" colSpan={2}>Tolerância</th>
           </tr>
           <tr className="bg-slate-50">
-            <th className="border border-slate-500 px-2 py-0.5 text-[11px]"></th>
-            <th className="border border-slate-500 px-2 py-0.5 text-[11px]"></th>
-            <th className="border border-slate-500 px-2 py-0.5 text-[11px]"></th>
+            <th className="border border-slate-500 px-2 py-0.5 text-[11px]">mm</th>
+            <th className="border border-slate-500 px-2 py-0.5 text-[11px]">Pol.</th>
             <th className="border border-slate-500 px-2 py-0.5 text-[11px]">Mín.</th>
             <th className="border border-slate-500 px-2 py-0.5 text-[11px]">Máx.</th>
           </tr>
@@ -163,7 +160,6 @@ export default function FolhaLixadeiraV2({ registros, onChange, readOnly = false
             ['18', '23/32', '17,5', '19,0'],
           ].map(([mm, pol, min, max]) => (
             <tr key={mm}>
-              <td className={cell}></td>
               <td className={cell}>{mm}</td>
               <td className={cell}>{pol}</td>
               <td className={cell}>{min}</td>
