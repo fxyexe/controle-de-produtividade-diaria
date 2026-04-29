@@ -200,7 +200,8 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
   );
 
   const ReferenciaTables = () => (
-    <div className="flex gap-6 mb-4 flex-wrap items-start text-xs">
+    <div className="mb-4">
+    <div className="flex gap-6 flex-wrap items-start text-xs">
       <table className="border-collapse">
         <thead>
           <tr><th colSpan={3} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px]">ESPESSURAS CE2+</th></tr>
@@ -263,7 +264,8 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         </table>
         <div className="text-[10px] text-slate-600 italic">Especificações Altura dos fardos Ce4: 87cm a 90cm</div>
       </div>
-      <ExemploCarimbos />
+    </div>
+    <ExemploCarimbos />
     </div>
   );
 
