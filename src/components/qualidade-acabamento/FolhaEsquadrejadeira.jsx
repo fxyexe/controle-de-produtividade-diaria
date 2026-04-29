@@ -77,14 +77,13 @@ export default function FolhaEsquadrejadeira({ registros = [], onChange, readOnl
             <td className={`${cell} font-medium`} rowSpan={2}>2500 X 1250mm</td>
             <td className={cell}>Máx 2500mm</td>
             <td className={cell}>Máx 1250mm</td>
-            <td className={`${cell} font-medium`} rowSpan={2}>Mín 0,0mm</td>
+            <td className={`${cell} font-medium`} rowSpan={4}><div>Mín 0,0mm</div><div>Máx 0,2mm</div></td>
           </tr>
           <tr><td className={cell}>Mín 2498mm</td><td className={cell}>Mín 1248mm</td></tr>
           <tr>
             <td className={`${cell} font-medium`} rowSpan={2}>2440 x 1220mm</td>
             <td className={cell}>Máx 2440mm</td>
             <td className={cell}>Máx 1220mm</td>
-            <td className={`${cell} font-medium`} rowSpan={2}>Máx 0,2mm</td>
           </tr>
           <tr><td className={cell}>Mín 2438mm</td><td className={cell}>Mín 1218mm</td></tr>
         </tbody>
