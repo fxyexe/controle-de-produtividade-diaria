@@ -168,6 +168,34 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
           </div>
           <div className="text-[9px] font-semibold mt-1">FSC® C148654</div>
         </div>
+
+        {/* Carimbo IBCI / PS1-22 */}
+        <div className="border-2 border-black p-0 w-36 bg-white text-center font-bold text-black overflow-hidden" style={{fontFamily: 'Arial, sans-serif'}}>
+          {/* Topo: AUDITED BY IBCI */}
+          <div className="border-b-2 border-black px-1 py-0.5">
+            <div className="text-[8px] font-bold tracking-wide">AUDITED BY</div>
+            <div className="text-[22px] font-black leading-none tracking-tight">IBCI</div>
+          </div>
+          {/* Meio: especificações */}
+          <div className="border-b-2 border-black px-1 py-1">
+            <div className="text-[8px] font-bold leading-tight">RATED SHEATHING</div>
+            <div className="text-[8px] font-bold leading-tight">C-D</div>
+            <div className="text-[8px] font-bold leading-tight">32/16</div>
+            <div className="text-[8px] font-bold leading-tight">SIZED FOR SPACING</div>
+            <div className="text-[8px] font-bold leading-tight">EXPOSURE 1</div>
+            <div className="text-[8px] font-bold leading-tight">THICKNESS 0.453 IN.</div>
+          </div>
+          {/* PS1-22 */}
+          <div className="border-b-2 border-black px-1 py-0.5">
+            <div className="text-[8px] font-bold leading-tight">PS1-22</div>
+            <div className="text-[8px] font-bold leading-tight">15/32 CATEGORY</div>
+          </div>
+          {/* BRASNILE */}
+          <div className="px-1 py-0.5">
+            <div className="text-[8px] font-bold leading-tight">BRASNILE</div>
+            <div className="text-[8px] font-bold leading-tight">MILL IBCI - 008</div>
+          </div>
+        </div>
       </div>
 
       {/* Linha 2: CE2+ + UKCA 12mm */}
