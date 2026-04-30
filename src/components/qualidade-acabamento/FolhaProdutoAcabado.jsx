@@ -11,12 +11,12 @@ const BLOCOS_DIA = [
 ];
 const BLOCOS_NOITE = [
   { hora: '17:30', horaSub: '17:40' },
-  { hora: '19:30', horaSub: '19:35' },
-  { hora: '20:30', horaSub: '20:35' },
-  { hora: '21:30', horaSub: '21:35' },
-  { hora: '23:30', horaSub: '23:35' },
-  { hora: '00:30', horaSub: '00:35' },
-  { hora: '01:30', horaSub: '01:35' },
+  { hora: '19:30', horaSub: '19:40' },
+  { hora: '20:30', horaSub: '20:40' },
+  { hora: '22:30', horaSub: '22:40' },
+  { hora: '23:30', horaSub: '23:40' },
+  { hora: '00:30', horaSub: '00:40' },
+  { hora: '01:30', horaSub: '01:40' },
 ];
 
 // Cada máquina tem 3 chapas (CH1, CH2, CH3)
