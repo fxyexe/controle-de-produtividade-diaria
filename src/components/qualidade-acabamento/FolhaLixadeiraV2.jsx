@@ -35,8 +35,11 @@ function initBlocos(turno) {
       maquina,
       produto: '',
       pedido: '',
-      esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', esp6: '', umidade: '',
-      chapas: initChapas(),
+      chapas: [
+        { ch: 'CH1', esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', esp6: '', umidade: '' },
+        { ch: 'CH2', esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', esp6: '', umidade: '' },
+        { ch: 'CH3', esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', esp6: '', umidade: '' },
+      ],
     })),
   }));
 }
@@ -71,6 +74,20 @@ export default function FolhaLixadeiraV2({ registros = [], onChange, readOnly = 
     });
     onChange(updated);
     if (onCelulaEditada) onCelulaEditada(`${bIdx}:${sIdx}:${field}`);
+  };
+
+  const updateChapa = (bIdx, sIdx, cIdx, field, val) => {
+    const updated = blocos.map((b, i) => {
+      if (i !== bIdx) return b;
+      const novasSubs = b.sublinhas.map((s, j) => {
+        if (j !== sIdx) return s;
+        const novasChapas = (s.chapas || []).map((c, k) => k === cIdx ? { ...c, [field]: val } : c);
+        return { ...s, chapas: novasChapas };
+      });
+      return { ...b, sublinhas: novasSubs };
+    });
+    onChange(updated);
+    if (onCelulaEditada) onCelulaEditada(`${bIdx}:${sIdx}:${cIdx}:${field}`);
   };
 
   const inpGrow = (val, onCh, editada = false) => (
@@ -239,18 +256,14 @@ export default function FolhaLixadeiraV2({ registros = [], onChange, readOnly = 
                               </td>
                             )}
 
-                            {/* Espessuras e Umidade: rowspan=3 por sublinha */}
-                            {isFirstChapa && (
-                              <>
-                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp1, v => updateSub(bIdx, sIdx, 'esp1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp1`))}</td>
-                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp2, v => updateSub(bIdx, sIdx, 'esp2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp2`))}</td>
-                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp3, v => updateSub(bIdx, sIdx, 'esp3', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp3`))}</td>
-                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp4, v => updateSub(bIdx, sIdx, 'esp4', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp4`))}</td>
-                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp5, v => updateSub(bIdx, sIdx, 'esp5', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp5`))}</td>
-                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp6, v => updateSub(bIdx, sIdx, 'esp6', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp6`))}</td>
-                                <td className="border border-slate-400 p-0" rowSpan={3}>{inp(sub.umidade, v => updateSub(bIdx, sIdx, 'umidade', v), celulasEditadas.includes(`${bIdx}:${sIdx}:umidade`))}</td>
-                              </>
-                            )}
+                            {/* Espessuras e Umidade: individual por chapa */}
+                            <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(chapa.esp1 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'esp1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:esp1`))}</td>
+                            <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(chapa.esp2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'esp2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:esp2`))}</td>
+                            <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(chapa.esp3 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'esp3', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:esp3`))}</td>
+                            <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(chapa.esp4 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'esp4', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:esp4`))}</td>
+                            <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(chapa.esp5 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'esp5', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:esp5`))}</td>
+                            <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(chapa.esp6 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'esp6', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:esp6`))}</td>
+                            <td className="border border-slate-400 p-0">{inp(chapa.umidade ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'umidade', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:umidade`))}</td>
                           </tr>
                         );
                       })}
