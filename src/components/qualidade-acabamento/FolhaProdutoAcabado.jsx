@@ -364,13 +364,14 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
       <ReferenciaTables />
       <table className="border-collapse text-[11px]" style={{ width: 'max-content', minWidth: '100%' }}>
         <colgroup>
-          <col style={{ width: 52 }} />
-          <col style={{ width: 56 }} />
-          <col />  {/* Produto - cresce */}
-          <col />  {/* Pedido - cresce */}
-          <col style={{ width: 48 }} />
-          <col style={{ width: 48 }} />
-          <col />  {/* Cliente - cresce */}
+          <col style={{ width: 52 }} />  {/* Horas */}
+          <col style={{ width: 56 }} />  {/* Máq. */}
+          <col style={{ width: 36 }} />  {/* Linha */}
+          <col />                        {/* Produto - cresce */}
+          <col />                        {/* Pedido - cresce */}
+          <col style={{ width: 60 }} />  {/* Fardo 1 */}
+          <col style={{ width: 60 }} />  {/* Fardo 2 */}
+          <col />                        {/* Cliente - cresce */}
           <col style={{ width: 44 }} />
           <col style={{ width: 44 }} />
           <col style={{ width: 38 }} />
