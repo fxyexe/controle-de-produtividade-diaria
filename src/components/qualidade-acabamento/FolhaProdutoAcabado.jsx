@@ -61,9 +61,9 @@ const ALTURA_FARDOS = [['12mm','86,0','95,0'],['15mm','86,0','95,0'],['18mm','87
 
 const CERTS = [
   { field: 'cert_ce4', label: 'CE4' },
-  { field: 'cert_1pac', label: '1PAC' },
-  { field: 'cert_1mkca', label: '1MKCA' },
-  { field: 'cert_lmkca', label: 'LMKCA' },
+  { field: 'cert_ce2', label: 'CE2+' },
+  { field: 'cert_fsc', label: 'FSC' },
+  { field: 'cert_ukca', label: 'UKCA' },
   { field: 'cert_ps122', label: 'PS1-22' },
 ];
 
