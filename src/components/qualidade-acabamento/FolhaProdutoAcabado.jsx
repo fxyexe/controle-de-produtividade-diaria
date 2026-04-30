@@ -28,7 +28,7 @@ function initSublinha(maquina) {
     maquina,
     produto: '', pedido: '', cliente: '',
     fardo1: '', fardo2: '',
-    carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
+    carimbo_boa: false, carimbo_ruim: false, pintura_boa: false, pintura_ruim: false,
     cert_ce4: false, cert_1pac: false, cert_1mkca: false, cert_lmkca: false, cert_ps122: false,
     chapas: [
       { ch: 'CH1' },
@@ -467,15 +467,23 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               </td>
                             )}
 
-                            {/* Fardo 1: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
-                              {inp(chapa.fardo1 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo1`))}
-                            </td>
+                            {/* Fardo 1: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={3}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
+                                  {inpGrow(sub.fardo1 ?? '', v => updateSub(bIdx, sIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo1`))}
+                                </div>
+                              </td>
+                            )}
 
-                            {/* Fardo 2: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
-                              {inp(chapa.fardo2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo2`))}
-                            </td>
+                            {/* Fardo 2: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={3}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
+                                  {inpGrow(sub.fardo2 ?? '', v => updateSub(bIdx, sIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo2`))}
+                                </div>
+                              </td>
+                            )}
 
                             {/* Cliente: rowspan=3 por sublinha, igual ao Produto */}
                             {isFirstChapa && (
@@ -486,42 +494,50 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               </td>
                             )}
 
-                            {/* Carimbo Boa: clicável igual Certificação */}
-                            <td
-                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.carimbo_boa ? 'bg-amber-200' : 'bg-amber-50/30'}`}
-                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'carimbo_boa', !chapa.carimbo_boa)}>
-                              <span className={`font-mono text-[11px] ${chapa.carimbo_boa ? 'text-amber-800 font-bold' : 'text-slate-400'}`}>{chapa.carimbo_boa ? 'X' : ''}</span>
-                            </td>
+                            {/* Carimbo Boa: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td rowSpan={3}
+                                className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub.carimbo_boa ? 'bg-amber-200' : 'bg-amber-50/30'}`}
+                                onClick={() => !readOnly && updateSub(bIdx, sIdx, 'carimbo_boa', !sub.carimbo_boa)}>
+                                <span className={`font-mono text-[11px] ${sub.carimbo_boa ? 'text-amber-800 font-bold' : 'text-slate-400'}`}>{sub.carimbo_boa ? 'X' : ''}</span>
+                              </td>
+                            )}
 
-                            {/* Carimbo Ruim: clicável igual Certificação */}
-                            <td
-                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.carimbo_ruim ? 'bg-amber-200' : 'bg-amber-50/30'}`}
-                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'carimbo_ruim', !chapa.carimbo_ruim)}>
-                              <span className={`font-mono text-[11px] ${chapa.carimbo_ruim ? 'text-amber-800 font-bold' : 'text-slate-400'}`}>{chapa.carimbo_ruim ? 'X' : ''}</span>
-                            </td>
+                            {/* Carimbo Ruim: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td rowSpan={3}
+                                className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub.carimbo_ruim ? 'bg-amber-200' : 'bg-amber-50/30'}`}
+                                onClick={() => !readOnly && updateSub(bIdx, sIdx, 'carimbo_ruim', !sub.carimbo_ruim)}>
+                                <span className={`font-mono text-[11px] ${sub.carimbo_ruim ? 'text-amber-800 font-bold' : 'text-slate-400'}`}>{sub.carimbo_ruim ? 'X' : ''}</span>
+                              </td>
+                            )}
 
-                            {/* Certs: célula individual por chapa */}
-                            {CERTS.map(({ field }) => (
-                              <td key={field}
-                                className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
-                                onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, field, !chapa[field])}>
-                                <span className={`font-mono text-[11px] ${chapa[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{chapa[field] ? 'X' : ''}</span>
+                            {/* Certs: rowspan=3 por sublinha */}
+                            {isFirstChapa && CERTS.map(({ field }) => (
+                              <td key={field} rowSpan={3}
+                                className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
+                                onClick={() => !readOnly && updateSub(bIdx, sIdx, field, !sub[field])}>
+                                <span className={`font-mono text-[11px] ${sub[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{sub[field] ? 'X' : ''}</span>
                               </td>
                             ))}
 
-                            {/* Pintura Boa: clicável igual Certificação */}
-                            <td
-                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.pintura_boa ? 'bg-blue-200' : 'bg-blue-50/30'}`}
-                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'pintura_boa', !chapa.pintura_boa)}>
-                              <span className={`font-mono text-[11px] ${chapa.pintura_boa ? 'text-blue-800 font-bold' : 'text-slate-400'}`}>{chapa.pintura_boa ? 'X' : ''}</span>
-                            </td>
+                            {/* Pintura Boa: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td rowSpan={3}
+                                className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub.pintura_boa ? 'bg-blue-200' : 'bg-blue-50/30'}`}
+                                onClick={() => !readOnly && updateSub(bIdx, sIdx, 'pintura_boa', !sub.pintura_boa)}>
+                                <span className={`font-mono text-[11px] ${sub.pintura_boa ? 'text-blue-800 font-bold' : 'text-slate-400'}`}>{sub.pintura_boa ? 'X' : ''}</span>
+                              </td>
+                            )}
 
-                            {/* Pintura Ruim: clicável igual Certificação */}
-                            <td
-                              className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa.pintura_ruim ? 'bg-blue-200' : 'bg-blue-50/30'}`}
-                              onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'pintura_ruim', !chapa.pintura_ruim)}>
-                              <span className={`font-mono text-[11px] ${chapa.pintura_ruim ? 'text-blue-800 font-bold' : 'text-slate-400'}`}>{chapa.pintura_ruim ? 'X' : ''}</span>
-                            </td>
+                            {/* Pintura Ruim: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td rowSpan={3}
+                                className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub.pintura_ruim ? 'bg-blue-200' : 'bg-blue-50/30'}`}
+                                onClick={() => !readOnly && updateSub(bIdx, sIdx, 'pintura_ruim', !sub.pintura_ruim)}>
+                                <span className={`font-mono text-[11px] ${sub.pintura_ruim ? 'text-blue-800 font-bold' : 'text-slate-400'}`}>{sub.pintura_ruim ? 'X' : ''}</span>
+                              </td>
+                            )}
                           </tr>
                         );
                       })}
