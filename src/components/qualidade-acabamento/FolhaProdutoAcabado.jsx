@@ -467,25 +467,25 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               </td>
                             )}
 
-                            {/* Fardo 1: rowspan=2 (CH1 e CH2 apenas) */}
-                            {cIdx === 0 && (
-                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={2}>
-                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 56 }}>
+                            {/* Fardo 1: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={3}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
                                   {inpGrow(sub.fardo1 ?? '', v => updateSub(bIdx, sIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo1`))}
                                 </div>
                               </td>
                             )}
 
-                            {/* Fardo 2: rowspan=2 (CH1 e CH2 apenas) */}
-                            {cIdx === 0 && (
-                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={2}>
-                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 56 }}>
+                            {/* Fardo 2: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle" rowSpan={3}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
                                   {inpGrow(sub.fardo2 ?? '', v => updateSub(bIdx, sIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo2`))}
                                 </div>
                               </td>
                             )}
 
-                            {/* Cliente: rowspan=3 por sublinha */}
+                            {/* Cliente: rowspan=3 por sublinha, igual ao Produto */}
                             {isFirstChapa && (
                               <td className="border border-slate-400 p-0" rowSpan={3}>
                                 <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
@@ -494,45 +494,45 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               </td>
                             )}
 
-                            {/* Carimbo Boa: rowspan=2 (CH1 e CH2) */}
-                            {cIdx === 0 && (
-                              <td rowSpan={2}
+                            {/* Carimbo Boa: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td rowSpan={3}
                                 className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub.carimbo_boa ? 'bg-amber-200' : 'bg-amber-50/30'}`}
                                 onClick={() => !readOnly && updateSub(bIdx, sIdx, 'carimbo_boa', !sub.carimbo_boa)}>
                                 <span className={`font-mono text-[11px] ${sub.carimbo_boa ? 'text-amber-800 font-bold' : 'text-slate-400'}`}>{sub.carimbo_boa ? 'X' : ''}</span>
                               </td>
                             )}
 
-                            {/* Carimbo Ruim: rowspan=2 (CH1 e CH2) */}
-                            {cIdx === 0 && (
-                              <td rowSpan={2}
+                            {/* Carimbo Ruim: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td rowSpan={3}
                                 className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub.carimbo_ruim ? 'bg-amber-200' : 'bg-amber-50/30'}`}
                                 onClick={() => !readOnly && updateSub(bIdx, sIdx, 'carimbo_ruim', !sub.carimbo_ruim)}>
                                 <span className={`font-mono text-[11px] ${sub.carimbo_ruim ? 'text-amber-800 font-bold' : 'text-slate-400'}`}>{sub.carimbo_ruim ? 'X' : ''}</span>
                               </td>
                             )}
 
-                            {/* Certs: rowspan=2 (CH1 e CH2) */}
-                            {cIdx === 0 && CERTS.map(({ field }) => (
-                              <td key={field} rowSpan={2}
+                            {/* Certs: rowspan=3 por sublinha */}
+                            {isFirstChapa && CERTS.map(({ field }) => (
+                              <td key={field} rowSpan={3}
                                 className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
                                 onClick={() => !readOnly && updateSub(bIdx, sIdx, field, !sub[field])}>
                                 <span className={`font-mono text-[11px] ${sub[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{sub[field] ? 'X' : ''}</span>
                               </td>
                             ))}
 
-                            {/* Pintura Boa: rowspan=2 (CH1 e CH2) */}
-                            {cIdx === 0 && (
-                              <td rowSpan={2}
+                            {/* Pintura Boa: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td rowSpan={3}
                                 className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub.pintura_boa ? 'bg-blue-200' : 'bg-blue-50/30'}`}
                                 onClick={() => !readOnly && updateSub(bIdx, sIdx, 'pintura_boa', !sub.pintura_boa)}>
                                 <span className={`font-mono text-[11px] ${sub.pintura_boa ? 'text-blue-800 font-bold' : 'text-slate-400'}`}>{sub.pintura_boa ? 'X' : ''}</span>
                               </td>
                             )}
 
-                            {/* Pintura Ruim: rowspan=2 (CH1 e CH2) */}
-                            {cIdx === 0 && (
-                              <td rowSpan={2}
+                            {/* Pintura Ruim: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td rowSpan={3}
                                 className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${sub.pintura_ruim ? 'bg-blue-200' : 'bg-blue-50/30'}`}
                                 onClick={() => !readOnly && updateSub(bIdx, sIdx, 'pintura_ruim', !sub.pintura_ruim)}>
                                 <span className={`font-mono text-[11px] ${sub.pintura_ruim ? 'text-blue-800 font-bold' : 'text-slate-400'}`}>{sub.pintura_ruim ? 'X' : ''}</span>
