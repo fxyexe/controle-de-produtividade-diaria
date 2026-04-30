@@ -166,9 +166,8 @@ export default function QualidadeAcabamento() {
     }
   };
 
-  const fecharTodasMutation = useMutation({
+  const fecharMutation = useMutation({
     mutationFn: async (assinaturaDataUrl) => {
-      // Upload assinatura como arquivo
       let assinatura_url = null;
       if (assinaturaDataUrl) {
         const blob = await fetch(assinaturaDataUrl).then(r => r.blob());
@@ -176,35 +175,15 @@ export default function QualidadeAcabamento() {
         const res = await base44.integrations.Core.UploadFile({ file });
         assinatura_url = res.file_url;
       }
-      const todasHoje = await base44.entities.FolhaQualidadeAcabamento.filter({ data: hoje }, '-created_date', 100);
-      const abertas = todasHoje.filter(f => f.status === 'em_andamento');
-      await Promise.all(abertas.map(f =>
-        base44.entities.FolhaQualidadeAcabamento.update(f.id, { status: 'finalizada', assinatura_url })
-      ));
-      // Save current folha with current data too
-      if (folhaAtual && folhaAtual.status === 'em_andamento') {
-        await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
-          responsavel, obs, status: 'finalizada', assinatura_url,
-          [CAMPO_REGISTROS[tipoAtivo]]: registros,
-        });
-      }
+      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
+        responsavel, obs, status: 'finalizada', assinatura_url,
+        [CAMPO_REGISTROS[tipoAtivo]]: registros,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['qualidade-acabamento']);
       setFolhaAtual(null);
       setShowAssinatura(false);
-      toast.success('Todas as folhas finalizadas!');
-    }
-  });
-
-  const fecharMutation = useMutation({
-    mutationFn: () => base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
-      responsavel, obs, status: 'finalizada',
-      [CAMPO_REGISTROS[tipoAtivo]]: registros,
-    }),
-    onSuccess: () => {
-      queryClient.invalidateQueries(['qualidade-acabamento']);
-      setFolhaAtual(null);
       toast.success('Folha finalizada!');
     }
   });
@@ -366,7 +345,7 @@ export default function QualidadeAcabamento() {
                     disabled={fecharMutation.isPending} variant="outline"
                     className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50">
                     {fecharMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
-                    Finalizar
+                    Finalizar esta Folha
                   </Button>
                 </>
               )}
@@ -594,7 +573,7 @@ export default function QualidadeAcabamento() {
 
       {showAssinatura && (
         <AssinaturaModal
-          onConfirmar={(assinaturaDataUrl) => fecharTodasMutation.mutate(assinaturaDataUrl)}
+          onConfirmar={(assinaturaDataUrl) => fecharMutation.mutate(assinaturaDataUrl)}
           onCancelar={() => setShowAssinatura(false)}
         />
       )}
