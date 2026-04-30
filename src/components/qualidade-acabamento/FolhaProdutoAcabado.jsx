@@ -366,7 +366,6 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         <colgroup>
           <col style={{ width: 52 }} />  {/* Horas */}
           <col style={{ width: 56 }} />  {/* Máq. */}
-          <col style={{ width: 36 }} />  {/* Linha */}
           <col />                        {/* Produto - cresce */}
           <col />                        {/* Pedido - cresce */}
           <col style={{ width: 60 }} />  {/* Fardo 1 */}
@@ -386,7 +385,6 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
           <tr className="bg-slate-100">
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Horas</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Máq.</th>
-            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Linha</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Produto</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Pedido</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50" colSpan={2}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
@@ -448,11 +446,6 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                                 {sub.maquina}
                               </td>
                             )}
-
-                            {/* Linha (F1/F2) — 3ª coluna, logo após Máq. */}
-                            <td className="border border-slate-400 text-center font-medium py-0.5 px-1 text-[10px] bg-slate-50 align-middle">
-                              {chapa.ch}
-                            </td>
 
                             {/* Produto: rowspan=2 por sublinha */}
                             {isFirstChapa && (
