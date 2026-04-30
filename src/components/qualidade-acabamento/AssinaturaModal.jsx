@@ -71,21 +71,20 @@ export default function AssinaturaModal({ onConfirmar, onCancelar }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white p-4">
       {etapa === 'assinar' && (
-        <div className="w-full max-w-4xl flex flex-col items-center gap-6">
-          <h1 className="text-3xl font-bold text-slate-800 tracking-wide uppercase text-center">
+        <div className="w-full max-w-4xl flex flex-col items-center gap-4" style={{ maxHeight: '100vh' }}>
+          <h1 className="text-2xl font-bold text-slate-800 tracking-wide uppercase text-center shrink-0">
             Assinatura do Responsável
           </h1>
-          <p className="text-slate-500 text-base -mt-3">Marcelo — Responsável do Setor</p>
 
-          <div className="w-full border-4 border-slate-400 rounded-2xl overflow-hidden bg-white shadow-xl">
+          <div className="w-full border-4 border-slate-400 rounded-2xl overflow-hidden bg-white shadow-xl flex-1" style={{ minHeight: 0 }}>
             <canvas
               ref={canvasRef}
               width={1200}
               height={500}
-              className="w-full touch-none cursor-crosshair block"
-              style={{ height: '500px' }}
+              className="w-full h-full touch-none cursor-crosshair block"
+              style={{ display: 'block' }}
               onMouseDown={iniciar}
               onMouseMove={desenhar}
               onMouseUp={parar}
@@ -96,7 +95,7 @@ export default function AssinaturaModal({ onConfirmar, onCancelar }) {
             />
           </div>
 
-          <div className="flex gap-3 w-full">
+          <div className="flex gap-3 w-full shrink-0">
             <button onClick={onCancelar}
               className="flex-1 py-4 rounded-xl border-2 border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-lg">
               Cancelar
