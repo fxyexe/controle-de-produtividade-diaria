@@ -31,9 +31,8 @@ function initSublinha(maquina) {
     carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
     cert_ce4: false, cert_1pac: false, cert_1mkca: false, cert_lmkca: false, cert_ps122: false,
     chapas: [
-      { ch: 'CH1' },
-      { ch: 'CH2' },
-      { ch: 'CH3' },
+      { ch: 'F1' },
+      { ch: 'F2' },
     ],
   };
 }
@@ -388,13 +387,14 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Máq.</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Produto</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Pedido</th>
-            <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50" colSpan={2}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
+            <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50" colSpan={3}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Cliente</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-amber-50" colSpan={2}>Legalidade Carimbo</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-green-50" colSpan={5}>Tipo Certificação</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={2}>Pintura nas Caixas</th>
           </tr>
           <tr className="bg-slate-100 text-[10px]">
+            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50">Linha</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50">Fardo 1</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50">Fardo 2</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-amber-50">Boa</th>
@@ -409,26 +409,25 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         <tbody>
           {blocos.map((bloco, bIdx) => {
             const bgRow = bIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40';
-            const totalLinhas = bloco.sublinhas.length * 3; // 3 máquinas × 3 chapas
+            const totalLinhas = bloco.sublinhas.length * 2; // 3 máquinas × 2 linhas
 
             // Lix.1 = sIdx 0, Lix.2 = sIdx 1, CAL = sIdx 2
             return (
               <React.Fragment key={bIdx}>
                 {bloco.sublinhas.map((sub, sIdx) => {
-                  const chapas = sub.chapas && sub.chapas.length === 3 ? sub.chapas : [
-                    { ch: 'CH1', fardo1: '', fardo2: '' },
-                    { ch: 'CH2', fardo1: '', fardo2: '' },
-                    { ch: 'CH3', fardo1: '', fardo2: '' },
+                  const chapas = sub.chapas && sub.chapas.length >= 2 ? sub.chapas.slice(0, 2) : [
+                    { ch: 'F1', fardo1: '', fardo2: '' },
+                    { ch: 'F2', fardo1: '', fardo2: '' },
                   ];
                   const isLix1 = sIdx === 0;
                   const isFirstMaq = sIdx === 0;
                   // hora: Lix.1 tem bloco.hora, Lix.2 e CAL têm bloco.horaSub (agrupadas)
                   const horaCell = isLix1
-                    ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle text-[11px]" rowSpan={3}>
+                    ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle text-[11px]" rowSpan={2}>
                         {bloco.hora}
                       </td>
                     : sIdx === 1
-                      ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-200 align-middle text-slate-600 text-[11px]" rowSpan={6}>
+                      ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-200 align-middle text-slate-600 text-[11px]" rowSpan={4}>
                           {bloco.horaSub}
                         </td>
                       : null;
@@ -442,45 +441,50 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                             {/* Hora: aparece na primeira chapa de Lix.1 (rowspan=3) e primeira de Lix.2 (rowspan=6) */}
                             {isFirstChapa && horaCell}
 
-                            {/* Máquina: rowspan=3 cobrindo as 3 chapas */}
+                            {/* Máquina: rowspan=2 cobrindo as 2 linhas */}
                             {isFirstChapa && (
-                              <td className={`border border-slate-400 text-center font-semibold py-0.5 px-1 text-[10px] align-middle ${isLix1 ? 'text-blue-700' : 'text-slate-600'}`} rowSpan={3}>
+                              <td className={`border border-slate-400 text-center font-semibold py-0.5 px-1 text-[10px] align-middle ${isLix1 ? 'text-blue-700' : 'text-slate-600'}`} rowSpan={2}>
                                 {sub.maquina}
                               </td>
                             )}
 
-                            {/* Produto: rowspan=3 por sublinha, editável para todas as máquinas */}
+                            {/* Produto: rowspan=2 por sublinha */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={3}>
-                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
+                              <td className="border border-slate-400 p-0" rowSpan={2}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 56 }}>
                                   {inpGrow(sub.produto ?? bloco.produto ?? '', v => updateSub(bIdx, sIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:${sIdx}:produto`))}
                                 </div>
                               </td>
                             )}
 
-                            {/* Pedido: rowspan=3 por sublinha, editável para todas as máquinas */}
+                            {/* Pedido: rowspan=2 por sublinha */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={3}>
-                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
+                              <td className="border border-slate-400 p-0" rowSpan={2}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 56 }}>
                                   {inpGrow(sub.pedido ?? bloco.pedido ?? '', v => updateSub(bIdx, sIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:${sIdx}:pedido`))}
                                 </div>
                               </td>
                             )}
 
-                            {/* Fardo 1: célula individual por chapa */}
+                            {/* Linha (F1/F2) */}
+                            <td className="border border-slate-400 text-center font-medium py-0.5 px-1 text-[10px] bg-yellow-50/50">
+                              {chapa.ch}
+                            </td>
+
+                            {/* Fardo 1: célula individual por linha */}
                             <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
                               {inp(chapa.fardo1 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo1`))}
                             </td>
 
-                            {/* Fardo 2: célula individual por chapa */}
+                            {/* Fardo 2: célula individual por linha */}
                             <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
                               {inp(chapa.fardo2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo2`))}
                             </td>
 
-                            {/* Cliente: rowspan=3 por sublinha, igual ao Produto */}
+                            {/* Cliente: rowspan=2 por sublinha */}
                             {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={3}>
-                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
+                              <td className="border border-slate-400 p-0" rowSpan={2}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 56 }}>
                                   {inpGrow(sub.cliente ?? bloco.cliente ?? '', v => updateSub(bIdx, sIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:${sIdx}:cliente`))}
                                 </div>
                               </td>
