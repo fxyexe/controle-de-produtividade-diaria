@@ -72,7 +72,7 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false, c
             <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Nº Prensa</th>
             <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Esp. Mín.</th>
             <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Esp. Máx.</th>
-            <th className="border border-slate-400 px-2 py-1 text-center bg-blue-100" colSpan={4}>Medidas (mm)</th>
+            <th className="border border-slate-400 px-2 py-1 text-center bg-blue-100" colSpan={4}>% Fibras</th>
           </tr>
           <tr className="bg-slate-100">
             <th className="border border-slate-400 px-2 py-1 w-20">Medida 1</th>
