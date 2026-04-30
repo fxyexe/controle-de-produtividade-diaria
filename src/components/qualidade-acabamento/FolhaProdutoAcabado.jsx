@@ -467,15 +467,23 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               </td>
                             )}
 
-                            {/* Fardo 1: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
-                              {inp(chapa.fardo1 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo1`))}
-                            </td>
+                            {/* Fardo 1: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-yellow-50/30" rowSpan={3}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
+                                  {inpGrow(sub.fardo1 ?? '', v => updateSub(bIdx, sIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo1`))}
+                                </div>
+                              </td>
+                            )}
 
-                            {/* Fardo 2: célula individual por chapa */}
-                            <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
-                              {inp(chapa.fardo2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo2`))}
-                            </td>
+                            {/* Fardo 2: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <td className="border border-slate-400 p-0 bg-yellow-50/30" rowSpan={3}>
+                                <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 84 }}>
+                                  {inpGrow(sub.fardo2 ?? '', v => updateSub(bIdx, sIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:fardo2`))}
+                                </div>
+                              </td>
+                            )}
 
                             {/* Cliente: rowspan=3 por sublinha, igual ao Produto */}
                             {isFirstChapa && (
