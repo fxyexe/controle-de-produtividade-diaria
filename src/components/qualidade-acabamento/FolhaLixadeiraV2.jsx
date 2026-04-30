@@ -158,8 +158,6 @@ export default function FolhaLixadeiraV2({ registros = [], onChange, readOnly = 
           <col style={{ width: 44 }} />
           <col style={{ width: 44 }} />
           <col style={{ width: 44 }} />
-          <col style={{ width: 44 }} />
-          <col style={{ width: 44 }} />
           <col style={{ width: 52 }} />
           <col style={{ width: 52 }} />
         </colgroup>
@@ -170,7 +168,7 @@ export default function FolhaLixadeiraV2({ registros = [], onChange, readOnly = 
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>CH</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Produto</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Pedido</th>
-            <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={6}>Espessuras (mm)</th>
+            <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={4}>Espessuras (mm)</th>
             <th className="border border-slate-400 px-1 py-1 text-center" colSpan={2}>Umidade %</th>
           </tr>
           <tr className="bg-slate-100">
@@ -178,8 +176,6 @@ export default function FolhaLixadeiraV2({ registros = [], onChange, readOnly = 
             <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 text-[10px]">Esp.2</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 text-[10px]">Esp.3</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 text-[10px]">Esp.4</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 text-[10px]">Esp.5</th>
-            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 text-[10px]">Esp.6</th>
             <th className="border border-slate-400 px-1 py-0.5 text-[10px]">Umid.1</th>
             <th className="border border-slate-400 px-1 py-0.5 text-[10px]">Umid.2</th>
           </tr>
@@ -264,8 +260,6 @@ export default function FolhaLixadeiraV2({ registros = [], onChange, readOnly = 
                             <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(chapa.esp2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'esp2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:esp2`))}</td>
                             <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(chapa.esp3 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'esp3', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:esp3`))}</td>
                             <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(chapa.esp4 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'esp4', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:esp4`))}</td>
-                            <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(chapa.esp5 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'esp5', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:esp5`))}</td>
-                            <td className="border border-slate-400 p-0 bg-blue-50/30">{inp(chapa.esp6 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'esp6', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:esp6`))}</td>
                             <td className="border border-slate-400 p-0">{inp(chapa.umidade ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'umidade', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:umidade`))}</td>
                             <td className="border border-slate-400 p-0">{inp(chapa.umidade2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'umidade2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:umidade2`))}</td>
                           </tr>
