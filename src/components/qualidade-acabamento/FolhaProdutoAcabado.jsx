@@ -385,9 +385,9 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
           <tr className="bg-slate-100">
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Horas</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Máq.</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Linha</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Produto</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Pedido</th>
-            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Linha</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50" colSpan={2}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Cliente</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-amber-50" colSpan={2}>Legalidade Carimbo</th>
@@ -448,6 +448,11 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               </td>
                             )}
 
+                            {/* Linha (F1/F2) — 3ª coluna, logo após Máq. */}
+                            <td className="border border-slate-400 text-center font-medium py-0.5 px-1 text-[10px] bg-slate-50 align-middle">
+                              {chapa.ch}
+                            </td>
+
                             {/* Produto: rowspan=2 por sublinha */}
                             {isFirstChapa && (
                               <td className="border border-slate-400 p-0" rowSpan={2}>
@@ -465,11 +470,6 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                                 </div>
                               </td>
                             )}
-
-                            {/* Linha (F1/F2) — antes dos fardos, fora do grupo amarelo */}
-                            <td className="border border-slate-400 text-center font-medium py-0.5 px-1 text-[10px] bg-slate-50 align-middle">
-                              {chapa.ch}
-                            </td>
 
                             {/* Fardo 1: célula individual por linha */}
                             <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
