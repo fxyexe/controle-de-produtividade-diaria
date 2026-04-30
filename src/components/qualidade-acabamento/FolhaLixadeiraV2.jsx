@@ -35,6 +35,7 @@ function initBlocos(turno) {
       maquina,
       produto: '',
       pedido: '',
+      esp1: '', esp2: '', esp3: '', esp4: '', esp5: '', esp6: '', umidade: '',
       chapas: initChapas(),
     })),
   }));
@@ -52,6 +53,15 @@ export default function FolhaLixadeiraV2({ registros = [], onChange, readOnly = 
     : (registros && registros.length > 0)
       ? null
       : initBlocos(turno);
+
+  const inp = (val, onCh, editada = false) => (
+    <input
+      value={val ?? ''}
+      onChange={e => !readOnly && onCh(e.target.value)}
+      readOnly={readOnly}
+      className={`w-full h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
+    />
+  );
 
   const updateSub = (bIdx, sIdx, field, val) => {
     const updated = blocos.map((b, i) => {
@@ -122,19 +132,36 @@ export default function FolhaLixadeiraV2({ registros = [], onChange, readOnly = 
     <div className="overflow-x-auto">
       <table className="border-collapse text-[11px]" style={{ width: 'max-content', minWidth: '100%' }}>
         <colgroup>
-          <col style={{ width: 52 }} />  {/* Horas */}
-          <col style={{ width: 60 }} />  {/* Máq */}
-          <col style={{ width: 36 }} />  {/* CH */}
-          <col />                        {/* Produto */}
-          <col />                        {/* Pedido */}
+          <col style={{ width: 52 }} />
+          <col style={{ width: 60 }} />
+          <col style={{ width: 36 }} />
+          <col />
+          <col />
+          <col style={{ width: 44 }} />
+          <col style={{ width: 44 }} />
+          <col style={{ width: 44 }} />
+          <col style={{ width: 44 }} />
+          <col style={{ width: 44 }} />
+          <col style={{ width: 44 }} />
+          <col style={{ width: 52 }} />
         </colgroup>
         <thead>
           <tr className="bg-slate-100">
-            <th className="border border-slate-400 px-1 py-1 text-center">Horas</th>
-            <th className="border border-slate-400 px-1 py-1 text-center"></th>
-            <th className="border border-slate-400 px-1 py-1 text-center">CH</th>
-            <th className="border border-slate-400 px-1 py-1 text-center">Produto</th>
-            <th className="border border-slate-400 px-1 py-1 text-center">Pedido</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Horas</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}></th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>CH</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Produto</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Pedido</th>
+            <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={6}>Espessuras (mm)</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Umidade %</th>
+          </tr>
+          <tr className="bg-slate-100">
+            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 text-[10px]">Esp.1</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 text-[10px]">Esp.2</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 text-[10px]">Esp.3</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 text-[10px]">Esp.4</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 text-[10px]">Esp.5</th>
+            <th className="border border-slate-400 px-1 py-0.5 bg-blue-50 text-[10px]">Esp.6</th>
           </tr>
         </thead>
         <tbody>
@@ -210,6 +237,19 @@ export default function FolhaLixadeiraV2({ registros = [], onChange, readOnly = 
                                   {inpGrow(sub.pedido, v => updateSub(bIdx, sIdx, 'pedido', v), editadaPed)}
                                 </div>
                               </td>
+                            )}
+
+                            {/* Espessuras e Umidade: rowspan=3 por sublinha */}
+                            {isFirstChapa && (
+                              <>
+                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp1, v => updateSub(bIdx, sIdx, 'esp1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp1`))}</td>
+                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp2, v => updateSub(bIdx, sIdx, 'esp2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp2`))}</td>
+                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp3, v => updateSub(bIdx, sIdx, 'esp3', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp3`))}</td>
+                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp4, v => updateSub(bIdx, sIdx, 'esp4', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp4`))}</td>
+                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp5, v => updateSub(bIdx, sIdx, 'esp5', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp5`))}</td>
+                                <td className="border border-slate-400 p-0 bg-blue-50/30" rowSpan={3}>{inp(sub.esp6, v => updateSub(bIdx, sIdx, 'esp6', v), celulasEditadas.includes(`${bIdx}:${sIdx}:esp6`))}</td>
+                                <td className="border border-slate-400 p-0" rowSpan={3}>{inp(sub.umidade, v => updateSub(bIdx, sIdx, 'umidade', v), celulasEditadas.includes(`${bIdx}:${sIdx}:umidade`))}</td>
+                              </>
                             )}
                           </tr>
                         );
