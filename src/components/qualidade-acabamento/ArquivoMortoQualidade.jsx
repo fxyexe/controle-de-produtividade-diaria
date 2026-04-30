@@ -19,21 +19,32 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
   const [busca, setBusca] = useState('');
   const [turnoFiltro, setTurnoFiltro] = useState('todos');
   const [tiposExpandidos, setTiposExpandidos] = useState({});
+  const [executando, setExecutando] = useState(null); // id da folha em operação
 
   const toggleTipo = (key) =>
     setTiposExpandidos(prev => ({ ...prev, [key]: !prev[key] }));
 
   const reabrir = async (f) => {
-    if (!window.confirm('Reabrir esta folha?')) return;
-    await base44.entities.FolhaQualidadeAcabamento.update(f.id, { status: 'em_andamento' });
-    queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
-    queryClient.invalidateQueries(['qualidade-acabamento']);
+    if (executando || !window.confirm('Reabrir esta folha?')) return;
+    setExecutando(f.id);
+    try {
+      await base44.entities.FolhaQualidadeAcabamento.update(f.id, { status: 'em_andamento' });
+      queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+      queryClient.invalidateQueries(['qualidade-acabamento']);
+    } finally {
+      setExecutando(null);
+    }
   };
 
   const excluir = async (f) => {
-    if (!window.confirm('Excluir permanentemente?')) return;
-    await base44.entities.FolhaQualidadeAcabamento.delete(f.id);
-    queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+    if (executando || !window.confirm('Excluir permanentemente?')) return;
+    setExecutando(f.id);
+    try {
+      await base44.entities.FolhaQualidadeAcabamento.delete(f.id);
+      queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+    } finally {
+      setExecutando(null);
+    }
   };
 
   const alterarTurno = async (f) => {
@@ -150,13 +161,13 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
                             </button>
                             {isAdmin && (
                               <>
-                                <button onClick={() => reabrir(f)}
-                                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium hover:bg-amber-100 transition-colors">
-                                  <RotateCcw className="w-3 h-3" /> Reabrir
+                                <button onClick={() => reabrir(f)} disabled={!!executando}
+                                 className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium hover:bg-amber-100 transition-colors disabled:opacity-50">
+                                 <RotateCcw className="w-3 h-3" /> Reabrir
                                 </button>
-                                <button onClick={() => excluir(f)}
-                                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium hover:bg-red-100 transition-colors">
-                                  <Trash2 className="w-3 h-3" /> Excluir
+                                <button onClick={() => excluir(f)} disabled={!!executando}
+                                 className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium hover:bg-red-100 transition-colors disabled:opacity-50">
+                                 <Trash2 className="w-3 h-3" /> Excluir
                                 </button>
                               </>
                             )}
