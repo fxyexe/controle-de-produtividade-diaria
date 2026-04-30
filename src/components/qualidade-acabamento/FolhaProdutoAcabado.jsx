@@ -387,14 +387,14 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Máq.</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Produto</th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Pedido</th>
-            <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50" colSpan={3}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Linha</th>
+            <th className="border border-slate-400 px-1 py-1 text-center bg-yellow-50" colSpan={2}>Altura dos Fardos<br/><span className="text-[9px] font-normal text-slate-500">64,3 — 92,7</span></th>
             <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Cliente</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-amber-50" colSpan={2}>Legalidade Carimbo</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-green-50" colSpan={5}>Tipo Certificação</th>
             <th className="border border-slate-400 px-1 py-1 text-center bg-blue-50" colSpan={2}>Pintura nas Caixas</th>
           </tr>
           <tr className="bg-slate-100 text-[10px]">
-            <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50">Linha</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50">Fardo 1</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50">Fardo 2</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-amber-50">Boa</th>
@@ -466,8 +466,8 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               </td>
                             )}
 
-                            {/* Linha (F1/F2) */}
-                            <td className="border border-slate-400 text-center font-medium py-0.5 px-1 text-[10px] bg-yellow-50/50">
+                            {/* Linha (F1/F2) — antes dos fardos, fora do grupo amarelo */}
+                            <td className="border border-slate-400 text-center font-medium py-0.5 px-1 text-[10px] bg-slate-50 align-middle">
                               {chapa.ch}
                             </td>
 
