@@ -37,7 +37,8 @@ const CAMPO_REGISTROS = {
   prensa: 'registros_prensa_v2',
 };
 
-const hoje = format(new Date(), 'yyyy-MM-dd');
+// Data sempre baseada no horário de Brasília (UTC-3), independente do relógio do dispositivo
+const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }).split('/').reverse().join('-');
 
 export default function QualidadeAcabamento() {
   const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
