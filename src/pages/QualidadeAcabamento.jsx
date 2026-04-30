@@ -57,6 +57,7 @@ export default function QualidadeAcabamento() {
   const [salvandoEdicao, setSalvandoEdicao] = useState(false);
   const [showAlertNuvem, setShowAlertNuvem] = useState(false);
   const alertTimeoutRef = React.useRef(null);
+  const autosaveTimerRef = React.useRef(null);
   // Refs to always have latest values in async functions
   const registrosRef = React.useRef(registros);
   const responsavelRef = React.useRef(responsavel);
@@ -215,6 +216,24 @@ export default function QualidadeAcabamento() {
     setShowAlertNuvem(true);
     if (alertTimeoutRef.current) clearTimeout(alertTimeoutRef.current);
     alertTimeoutRef.current = setTimeout(() => setShowAlertNuvem(false), 2000);
+
+    // Autosave com debounce de 2 segundos
+    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    autosaveTimerRef.current = setTimeout(async () => {
+      const folha = folhaAtualRef.current;
+      if (!folha || folha.status === 'finalizada') return;
+      try {
+        await base44.entities.FolhaQualidadeAcabamento.update(folha.id, {
+          responsavel: responsavelRef.current,
+          obs: obsRef.current,
+          [CAMPO_REGISTROS[folha.tipo]]: newRegistros,
+        });
+        setHasChanges(false);
+        queryClient.invalidateQueries(['qualidade-acabamento']);
+      } catch (e) {
+        // silencioso — usuário ainda pode salvar manualmente
+      }
+    }, 2000);
   };
 
 
