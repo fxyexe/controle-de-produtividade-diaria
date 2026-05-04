@@ -133,106 +133,44 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
   const ExemploCarimbos = () => (
     <div className="flex flex-col gap-3 text-[10px]">
-      <div className="font-bold text-[11px] text-slate-700 mb-1">Exemplos carimbos CE2+ / FSC / UKCA / PS1-22</div>
+      <div className="font-bold text-[11px] text-slate-700 mb-1">Exemplos carimbos CE4 / CE2+ / CE2++UKCA / FSC / PS1-22</div>
 
       <div className="flex gap-3 flex-wrap items-start justify-center">
 
-        {/* Carimbo CE2+ 18mm */}
-        <div className="border-2 border-slate-700 bg-white" style={{ width: 220 }}>
-          <div className="relative flex items-start justify-center px-3 pt-2 pb-0">
-            <div className="absolute left-3 text-[10px] text-slate-500">1034</div>
-            <div style={{ fontSize: 34, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
-            <div className="font-bold">BRASNILE INDUSTRIAL LTDA.</div>
-            <div>ROD. SC-303 · KM-05</div>
-            <div>BARRA GRANDE</div>
-            <div>TRÊS BARRAS · SANTA CATARINA · BRAZIL</div>
-            <div>DOP-BR-2019-01-CE2+</div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
-            <div className="font-bold">19</div>
-            <div>EN 13986:2004 +A1:2015</div>
-            <div>EN 636-2 S</div>
-            <div>E1</div>
-            <div>18mm</div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] font-bold leading-snug text-center">
-            Bond Class 3<br />Structural
-          </div>
-        </div>
+        {/* Carimbo CE4 */}
+        <img
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/b4522d594_image.png"
+          alt="Carimbo CE4"
+          style={{ height: 200, width: 'auto', objectFit: 'contain' }}
+        />
 
-        {/* Carimbo CE2+ + UKCA 12mm */}
-        <div className="border-2 border-slate-700 bg-white" style={{ width: 220 }}>
-          <div className="relative flex items-start justify-center px-3 pt-2 pb-0">
-            <div className="absolute left-3 text-[10px] text-slate-500">1034</div>
-            <div className="flex items-start gap-1">
-              <div style={{ fontSize: 34, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
-              {/* UKCA box */}
-              <div className="border-2 border-slate-700 flex flex-col items-center justify-center px-1 py-0.5 mt-0.5" style={{ minWidth: 34 }}>
-                <div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1 }}>UK</div>
-                <div className="border-t border-slate-700 w-full" />
-                <div style={{ fontSize: 11, fontWeight: 900, lineHeight: 1 }}>CA</div>
-              </div>
-            </div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
-            <div className="font-bold">BRASNILE INDUSTRIAL LTDA.</div>
-            <div>ROD. SC-303 · KM-05</div>
-            <div>BARRA GRANDE</div>
-            <div>TRÊS BARRAS · SANTA CATARINA · BRAZIL</div>
-            <div>DOP-BR-2019-01-CE2+</div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
-            <div className="font-bold">19</div>
-            <div>EN 13986:2004 +A1:2015</div>
-            <div>EN 636-2 S</div>
-            <div>E1</div>
-            <div>12mm</div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] font-bold leading-snug text-center">
-            Bond Class 3<br />Structural
-            <div className="font-normal mt-0.5">UK0836-CPR-22/F6485</div>
-          </div>
-        </div>
+        {/* Carimbo CE2+ + UKCA */}
+        <img
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/26285fd38_image.png"
+          alt="Carimbo CE2+ UKCA"
+          style={{ height: 200, width: 'auto', objectFit: 'contain' }}
+        />
+
+        {/* Carimbo CE2+ */}
+        <img
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/621e6debc_image.png"
+          alt="Carimbo CE2+"
+          style={{ height: 200, width: 'auto', objectFit: 'contain' }}
+        />
 
         {/* Carimbo FSC */}
-        <div className="border-2 border-slate-700 bg-white overflow-hidden" style={{ width: 130 }}>
-          <img
-            src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/d4646d941_image.png"
-            alt="FSC Certified"
-            className="w-full object-contain"
-          />
-        </div>
+        <img
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/d4646d941_image.png"
+          alt="FSC Certified"
+          style={{ height: 200, width: 'auto', objectFit: 'contain' }}
+        />
 
         {/* Carimbo IBCI / PS1-22 */}
-        <div className="border-2 border-black bg-white text-center font-bold text-black overflow-hidden" style={{ width: 170, fontFamily: 'Arial, sans-serif' }}>
-          <div className="border-b-2 border-black px-2 py-1">
-            <div className="text-[9px] font-bold tracking-wide">AUDITED BY</div>
-            <div className="text-[26px] font-black leading-none tracking-tight">IBCI</div>
-          </div>
-          <div className="border-b-2 border-black px-2 py-1.5">
-            <div className="text-[9px] font-bold leading-tight">RATED SHEATHING</div>
-            <div className="text-[9px] font-bold leading-tight">C-D · 32/16</div>
-            <div className="text-[9px] font-bold leading-tight">SIZED FOR SPACING</div>
-            <div className="text-[9px] font-bold leading-tight">EXPOSURE 1</div>
-            <div className="text-[9px] font-bold leading-tight">THICKNESS 0.453 IN.</div>
-          </div>
-          <div className="border-b-2 border-black px-2 py-1">
-            <div className="text-[9px] font-bold leading-tight">PS1-22</div>
-            <div className="text-[9px] font-bold leading-tight">15/32 CATEGORY</div>
-          </div>
-          <div className="px-2 py-1">
-            <div className="text-[9px] font-bold leading-tight">BRASNILE</div>
-            <div className="text-[9px] font-bold leading-tight">MILL IBCI - 008</div>
-          </div>
-        </div>
+        <img
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/de5f88fde_image.png"
+          alt="Carimbo IBCI PS1-22"
+          style={{ height: 200, width: 'auto', objectFit: 'contain' }}
+        />
 
       </div>
     </div>
