@@ -133,7 +133,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
   const ExemploCarimbos = () => (
     <div className="flex flex-col gap-3 text-[10px]">
-      <div className="font-bold text-[11px] text-slate-700 mb-1">Exemplos carimbos CE4 / CE2+ / CE2++UKCA / FSC / PS1-22</div>
+      <div className="font-bold text-base text-slate-700 mb-2">Exemplos carimbos CE4 / CE2+ / CE2++UKCA / FSC / PS1-22</div>
 
       <div className="flex gap-3 flex-wrap items-start justify-center">
 
