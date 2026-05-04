@@ -137,69 +137,34 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
       <div className="flex gap-3 flex-wrap items-start justify-center">
 
-        {/* Carimbo CE2+ 18mm */}
-        <div className="border-2 border-slate-700 bg-white" style={{ width: 220 }}>
-          <div className="relative flex items-start justify-center px-3 pt-2 pb-0">
-            <div className="absolute left-3 text-[10px] text-slate-500">1034</div>
-            <div style={{ fontSize: 34, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
-            <div className="font-bold">BRASNILE INDUSTRIAL LTDA.</div>
-            <div>ROD. SC-303 · KM-05</div>
-            <div>BARRA GRANDE</div>
-            <div>TRÊS BARRAS · SANTA CATARINA · BRAZIL</div>
-            <div>DOP-BR-2019-01-CE2+</div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
-            <div className="font-bold">19</div>
-            <div>EN 13986:2004 +A1:2015</div>
-            <div>EN 636-2 S</div>
-            <div>E1</div>
-            <div>18mm</div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] font-bold leading-snug text-center">
-            Bond Class 3<br />Structural
-          </div>
+        {/* Carimbo CE4 */}
+        <div className="overflow-hidden" style={{ width: 220 }}>
+          <img
+            src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4b2a970f6_image.png"
+            alt="Carimbo CE4"
+            className="w-full object-contain"
+            style={{ objectPosition: 'left' }}
+          />
         </div>
 
-        {/* Carimbo CE2+ + UKCA 12mm */}
-        <div className="border-2 border-slate-700 bg-white" style={{ width: 220 }}>
-          <div className="relative flex items-start justify-center px-3 pt-2 pb-0">
-            <div className="absolute left-3 text-[10px] text-slate-500">1034</div>
-            <div className="flex items-start gap-1">
-              <div style={{ fontSize: 34, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
-              {/* UKCA box */}
-              <div className="border-2 border-slate-700 flex flex-col items-center justify-center px-1 py-0.5 mt-0.5" style={{ minWidth: 34 }}>
-                <div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1 }}>UK</div>
-                <div className="border-t border-slate-700 w-full" />
-                <div style={{ fontSize: 11, fontWeight: 900, lineHeight: 1 }}>CA</div>
-              </div>
-            </div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
-            <div className="font-bold">BRASNILE INDUSTRIAL LTDA.</div>
-            <div>ROD. SC-303 · KM-05</div>
-            <div>BARRA GRANDE</div>
-            <div>TRÊS BARRAS · SANTA CATARINA · BRAZIL</div>
-            <div>DOP-BR-2019-01-CE2+</div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
-            <div className="font-bold">19</div>
-            <div>EN 13986:2004 +A1:2015</div>
-            <div>EN 636-2 S</div>
-            <div>E1</div>
-            <div>12mm</div>
-          </div>
-          <div className="border-t border-slate-400 mx-1" />
-          <div className="px-3 py-1.5 text-[10px] font-bold leading-snug text-center">
-            Bond Class 3<br />Structural
-            <div className="font-normal mt-0.5">UK0836-CPR-22/F6485</div>
-          </div>
+        {/* Carimbo CE2+ + UKCA */}
+        <div className="overflow-hidden" style={{ width: 220 }}>
+          <img
+            src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4b2a970f6_image.png"
+            alt="Carimbo CE2+ UKCA"
+            className="w-full object-contain"
+            style={{ objectPosition: 'center' }}
+          />
+        </div>
+
+        {/* Carimbo CE2+ */}
+        <div className="overflow-hidden" style={{ width: 220 }}>
+          <img
+            src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4b2a970f6_image.png"
+            alt="Carimbo CE2+"
+            className="w-full object-contain"
+            style={{ objectPosition: 'right' }}
+          />
         </div>
 
         {/* Carimbo FSC */}
