@@ -144,7 +144,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <div style={{ fontSize: 26, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] leading-snug">
+          <div className="px-2 py-1 text-[8px] leading-snug text-center">
             <div className="font-bold">BRASNILE INDUSTRIAL LTDA.</div>
             <div>ROD. SC-303 · KM-05</div>
             <div>BARRA GRANDE</div>
@@ -152,7 +152,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <div>DOP-BR-2019-01-CE2+</div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] leading-snug">
+          <div className="px-2 py-1 text-[8px] leading-snug text-center">
             <div className="font-bold">19</div>
             <div>EN 13986:2004 +A1:2015</div>
             <div>EN 636-2 S</div>
@@ -160,7 +160,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <div>18mm</div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] font-bold leading-snug">
+          <div className="px-2 py-1 text-[8px] font-bold leading-snug text-center">
             Bond Class 3<br />Structural
           </div>
         </div>
@@ -180,7 +180,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             </div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] leading-snug">
+          <div className="px-2 py-1 text-[8px] leading-snug text-center">
             <div className="font-bold">BRASNILE INDUSTRIAL LTDA.</div>
             <div>ROD. SC-303 · KM-05</div>
             <div>BARRA GRANDE</div>
@@ -188,7 +188,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <div>DOP-BR-2019-01-CE2+</div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] leading-snug">
+          <div className="px-2 py-1 text-[8px] leading-snug text-center">
             <div className="font-bold">19</div>
             <div>EN 13986:2004 +A1:2015</div>
             <div>EN 636-2 S</div>
@@ -196,7 +196,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <div>12mm</div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] font-bold leading-snug">
+          <div className="px-2 py-1 text-[8px] font-bold leading-snug text-center">
             Bond Class 3<br />Structural
             <div className="font-normal mt-0.5">UK0836-CPR-22/F6485</div>
           </div>
