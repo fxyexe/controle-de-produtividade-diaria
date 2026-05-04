@@ -138,13 +138,13 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
       <div className="flex gap-3 flex-wrap items-start justify-center">
 
         {/* Carimbo CE2+ 18mm */}
-        <div className="border-2 border-slate-700 bg-white" style={{ width: 170 }}>
-          <div className="flex items-start justify-between px-2 pt-1.5 pb-0">
-            <div className="text-[8px] text-slate-500">1034</div>
-            <div style={{ fontSize: 26, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
+        <div className="border-2 border-slate-700 bg-white" style={{ width: 220 }}>
+          <div className="flex items-start justify-between px-3 pt-2 pb-0">
+            <div className="text-[10px] text-slate-500">1034</div>
+            <div style={{ fontSize: 34, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] leading-snug text-center">
+          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
             <div className="font-bold">BRASNILE INDUSTRIAL LTDA.</div>
             <div>ROD. SC-303 · KM-05</div>
             <div>BARRA GRANDE</div>
@@ -152,7 +152,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <div>DOP-BR-2019-01-CE2+</div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] leading-snug text-center">
+          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
             <div className="font-bold">19</div>
             <div>EN 13986:2004 +A1:2015</div>
             <div>EN 636-2 S</div>
@@ -160,27 +160,27 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <div>18mm</div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] font-bold leading-snug text-center">
+          <div className="px-3 py-1.5 text-[10px] font-bold leading-snug text-center">
             Bond Class 3<br />Structural
           </div>
         </div>
 
         {/* Carimbo CE2+ + UKCA 12mm */}
-        <div className="border-2 border-slate-700 bg-white" style={{ width: 170 }}>
-          <div className="flex items-start justify-between px-2 pt-1.5 pb-0">
-            <div className="text-[8px] text-slate-500">1034</div>
+        <div className="border-2 border-slate-700 bg-white" style={{ width: 220 }}>
+          <div className="flex items-start justify-between px-3 pt-2 pb-0">
+            <div className="text-[10px] text-slate-500">1034</div>
             <div className="flex items-start gap-1">
-              <div style={{ fontSize: 26, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
+              <div style={{ fontSize: 34, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
               {/* UKCA box */}
-              <div className="border-2 border-slate-700 flex flex-col items-center justify-center px-0.5 py-0.5 mt-0.5" style={{ minWidth: 28 }}>
-                <div style={{ fontSize: 11, fontWeight: 900, lineHeight: 1 }}>UK</div>
+              <div className="border-2 border-slate-700 flex flex-col items-center justify-center px-1 py-0.5 mt-0.5" style={{ minWidth: 34 }}>
+                <div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1 }}>UK</div>
                 <div className="border-t border-slate-700 w-full" />
-                <div style={{ fontSize: 9, fontWeight: 900, lineHeight: 1 }}>CA</div>
+                <div style={{ fontSize: 11, fontWeight: 900, lineHeight: 1 }}>CA</div>
               </div>
             </div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] leading-snug text-center">
+          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
             <div className="font-bold">BRASNILE INDUSTRIAL LTDA.</div>
             <div>ROD. SC-303 · KM-05</div>
             <div>BARRA GRANDE</div>
@@ -188,7 +188,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <div>DOP-BR-2019-01-CE2+</div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] leading-snug text-center">
+          <div className="px-3 py-1.5 text-[10px] leading-snug text-center">
             <div className="font-bold">19</div>
             <div>EN 13986:2004 +A1:2015</div>
             <div>EN 636-2 S</div>
@@ -196,44 +196,43 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <div>12mm</div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
-          <div className="px-2 py-1 text-[8px] font-bold leading-snug text-center">
+          <div className="px-3 py-1.5 text-[10px] font-bold leading-snug text-center">
             Bond Class 3<br />Structural
             <div className="font-normal mt-0.5">UK0836-CPR-22/F6485</div>
           </div>
         </div>
 
         {/* Carimbo FSC */}
-        <div className="border-2 border-slate-700 bg-white flex flex-col items-center justify-center px-3 py-2 gap-1" style={{ width: 120 }}>
-          {/* Símbolo FSC simplificado */}
+        <div className="border-2 border-slate-700 bg-white flex flex-col items-center justify-center px-4 py-3 gap-1.5" style={{ width: 160 }}>
           <div className="flex items-center gap-1">
-            <div style={{ fontSize: 28, fontWeight: 900, lineHeight: 1 }}>FSC</div>
-            <div style={{ fontSize: 22, lineHeight: 1 }}>🌲</div>
+            <div style={{ fontSize: 36, fontWeight: 900, lineHeight: 1 }}>FSC</div>
+            <div style={{ fontSize: 28, lineHeight: 1 }}>🌲</div>
           </div>
-          <div className="text-[8px] text-slate-500">www.fsc.org</div>
-          <div className="text-[9px] font-bold text-center leading-tight">100%<br/>Wood from well-<br/>managed forests</div>
-          <div className="text-[8px] font-bold mt-0.5">FSC® C148654</div>
+          <div className="text-[10px] text-slate-500">www.fsc.org</div>
+          <div className="text-[11px] font-bold text-center leading-tight">100%<br/>Wood from well-<br/>managed forests</div>
+          <div className="text-[10px] font-bold mt-0.5">FSC® C148654</div>
         </div>
 
         {/* Carimbo IBCI / PS1-22 */}
-        <div className="border-2 border-black bg-white text-center font-bold text-black overflow-hidden" style={{ width: 130, fontFamily: 'Arial, sans-serif' }}>
-          <div className="border-b-2 border-black px-1 py-0.5">
-            <div className="text-[7px] font-bold tracking-wide">AUDITED BY</div>
-            <div className="text-[20px] font-black leading-none tracking-tight">IBCI</div>
+        <div className="border-2 border-black bg-white text-center font-bold text-black overflow-hidden" style={{ width: 170, fontFamily: 'Arial, sans-serif' }}>
+          <div className="border-b-2 border-black px-2 py-1">
+            <div className="text-[9px] font-bold tracking-wide">AUDITED BY</div>
+            <div className="text-[26px] font-black leading-none tracking-tight">IBCI</div>
           </div>
-          <div className="border-b-2 border-black px-1 py-1">
-            <div className="text-[7px] font-bold leading-tight">RATED SHEATHING</div>
-            <div className="text-[7px] font-bold leading-tight">C-D · 32/16</div>
-            <div className="text-[7px] font-bold leading-tight">SIZED FOR SPACING</div>
-            <div className="text-[7px] font-bold leading-tight">EXPOSURE 1</div>
-            <div className="text-[7px] font-bold leading-tight">THICKNESS 0.453 IN.</div>
+          <div className="border-b-2 border-black px-2 py-1.5">
+            <div className="text-[9px] font-bold leading-tight">RATED SHEATHING</div>
+            <div className="text-[9px] font-bold leading-tight">C-D · 32/16</div>
+            <div className="text-[9px] font-bold leading-tight">SIZED FOR SPACING</div>
+            <div className="text-[9px] font-bold leading-tight">EXPOSURE 1</div>
+            <div className="text-[9px] font-bold leading-tight">THICKNESS 0.453 IN.</div>
           </div>
-          <div className="border-b-2 border-black px-1 py-0.5">
-            <div className="text-[7px] font-bold leading-tight">PS1-22</div>
-            <div className="text-[7px] font-bold leading-tight">15/32 CATEGORY</div>
+          <div className="border-b-2 border-black px-2 py-1">
+            <div className="text-[9px] font-bold leading-tight">PS1-22</div>
+            <div className="text-[9px] font-bold leading-tight">15/32 CATEGORY</div>
           </div>
-          <div className="px-1 py-0.5">
-            <div className="text-[7px] font-bold leading-tight">BRASNILE</div>
-            <div className="text-[7px] font-bold leading-tight">MILL IBCI - 008</div>
+          <div className="px-2 py-1">
+            <div className="text-[9px] font-bold leading-tight">BRASNILE</div>
+            <div className="text-[9px] font-bold leading-tight">MILL IBCI - 008</div>
           </div>
         </div>
 
