@@ -135,7 +135,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
     <div className="flex flex-col gap-3 text-[10px]">
       <div className="font-bold text-[11px] text-slate-700 mb-1">Exemplos carimbos CE2+ / FSC / UKCA / PS1-22</div>
 
-      <div className="flex gap-3 flex-wrap items-start">
+      <div className="flex gap-3 flex-wrap items-start justify-center">
 
         {/* Carimbo CE2+ 18mm */}
         <div className="border-2 border-slate-700 bg-white" style={{ width: 170 }}>
