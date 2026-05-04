@@ -141,35 +141,35 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/b4522d594_image.png"
           alt="Carimbo CE4"
-          style={{ height: 200, width: 'auto', objectFit: 'contain' }}
+          style={{ height: 280, width: 'auto', objectFit: 'contain' }}
         />
 
         {/* Carimbo CE2+ + UKCA */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/26285fd38_image.png"
           alt="Carimbo CE2+ UKCA"
-          style={{ height: 200, width: 'auto', objectFit: 'contain' }}
+          style={{ height: 280, width: 'auto', objectFit: 'contain' }}
         />
 
         {/* Carimbo CE2+ */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/621e6debc_image.png"
           alt="Carimbo CE2+"
-          style={{ height: 200, width: 'auto', objectFit: 'contain' }}
+          style={{ height: 280, width: 'auto', objectFit: 'contain' }}
         />
 
         {/* Carimbo FSC */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/d4646d941_image.png"
           alt="FSC Certified"
-          style={{ height: 200, width: 'auto', objectFit: 'contain' }}
+          style={{ height: 280, width: 'auto', objectFit: 'contain' }}
         />
 
         {/* Carimbo IBCI / PS1-22 */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/de5f88fde_image.png"
           alt="Carimbo IBCI PS1-22"
-          style={{ height: 200, width: 'auto', objectFit: 'contain' }}
+          style={{ height: 280, width: 'auto', objectFit: 'contain' }}
         />
 
       </div>
