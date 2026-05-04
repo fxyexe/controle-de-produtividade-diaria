@@ -139,8 +139,8 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
         {/* Carimbo CE2+ 18mm */}
         <div className="border-2 border-slate-700 bg-white" style={{ width: 220 }}>
-          <div className="flex items-start justify-between px-3 pt-2 pb-0">
-            <div className="text-[10px] text-slate-500">1034</div>
+          <div className="relative flex items-start justify-center px-3 pt-2 pb-0">
+            <div className="absolute left-3 text-[10px] text-slate-500">1034</div>
             <div style={{ fontSize: 34, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
           </div>
           <div className="border-t border-slate-400 mx-1" />
@@ -167,8 +167,8 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
         {/* Carimbo CE2+ + UKCA 12mm */}
         <div className="border-2 border-slate-700 bg-white" style={{ width: 220 }}>
-          <div className="flex items-start justify-between px-3 pt-2 pb-0">
-            <div className="text-[10px] text-slate-500">1034</div>
+          <div className="relative flex items-start justify-center px-3 pt-2 pb-0">
+            <div className="absolute left-3 text-[10px] text-slate-500">1034</div>
             <div className="flex items-start gap-1">
               <div style={{ fontSize: 34, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
               {/* UKCA box */}
