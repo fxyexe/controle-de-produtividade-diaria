@@ -203,14 +203,12 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         </div>
 
         {/* Carimbo FSC */}
-        <div className="border-2 border-slate-700 bg-white flex flex-col items-center justify-center px-4 py-3 gap-1.5" style={{ width: 160 }}>
-          <div className="flex items-center gap-1">
-            <div style={{ fontSize: 36, fontWeight: 900, lineHeight: 1 }}>FSC</div>
-            <div style={{ fontSize: 28, lineHeight: 1 }}>🌲</div>
-          </div>
-          <div className="text-[10px] text-slate-500">www.fsc.org</div>
-          <div className="text-[11px] font-bold text-center leading-tight">100%<br/>Wood from well-<br/>managed forests</div>
-          <div className="text-[10px] font-bold mt-0.5">FSC® C148654</div>
+        <div className="border-2 border-slate-700 bg-white overflow-hidden" style={{ width: 130 }}>
+          <img
+            src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/d4646d941_image.png"
+            alt="FSC Certified"
+            className="w-full object-contain"
+          />
         </div>
 
         {/* Carimbo IBCI / PS1-22 */}
