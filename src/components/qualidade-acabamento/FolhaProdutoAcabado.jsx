@@ -132,98 +132,111 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
   );
 
   const ExemploCarimbos = () => (
-    <div className="flex flex-col gap-2 text-[10px]">
+    <div className="flex flex-col gap-3 text-[10px]">
       <div className="font-bold text-[11px] text-slate-700 mb-1">Exemplos carimbos CE2+ / FSC / UKCA / PS1-22</div>
 
-      {/* Linha 1: CE2+ 18mm + FSC lado a lado */}
-      <div className="flex gap-2">
-        <div className="border-2 border-slate-600 p-1.5 w-44 bg-white">
-          <div className="text-[9px] text-slate-500 mb-0.5">1034</div>
-          <div className="flex gap-2 items-start">
-            <div className="text-2xl font-bold leading-none">CE</div>
-            <div className="flex flex-col text-[9px] leading-tight mt-0.5">
-              <span>BRASNILE INDUSTRIAL LTDA.</span>
-              <span>TRÊS BARRAS · SANTA CATARINA, BRAZIL</span>
-              <span>ROD. SC-303 · KM-05</span>
-              <span>DOP-BR-2019-01-CE2+</span>
-            </div>
+      <div className="flex gap-3 flex-wrap items-start">
+
+        {/* Carimbo CE2+ 18mm */}
+        <div className="border-2 border-slate-700 bg-white" style={{ width: 170 }}>
+          <div className="flex items-start justify-between px-2 pt-1.5 pb-0">
+            <div className="text-[8px] text-slate-500">1034</div>
+            <div style={{ fontSize: 26, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
           </div>
-          <div className="mt-1 text-[9px] leading-tight">
+          <div className="border-t border-slate-400 mx-1" />
+          <div className="px-2 py-1 text-[8px] leading-snug">
+            <div className="font-bold">BRASNILE INDUSTRIAL LTDA.</div>
+            <div>ROD. SC-303 · KM-05</div>
+            <div>BARRA GRANDE</div>
+            <div>TRÊS BARRAS · SANTA CATARINA · BRAZIL</div>
+            <div>DOP-BR-2019-01-CE2+</div>
+          </div>
+          <div className="border-t border-slate-400 mx-1" />
+          <div className="px-2 py-1 text-[8px] leading-snug">
             <div className="font-bold">19</div>
             <div>EN 13986:2004 +A1:2015</div>
             <div>EN 636-2 S</div>
             <div>E1</div>
             <div>18mm</div>
-            <div className="mt-0.5 font-semibold">Bond Class 3<br/>Structural</div>
+          </div>
+          <div className="border-t border-slate-400 mx-1" />
+          <div className="px-2 py-1 text-[8px] font-bold leading-snug">
+            Bond Class 3<br />Structural
           </div>
         </div>
 
-        {/* FSC ao lado do CE */}
-        <div className="border-2 border-slate-600 p-1.5 w-36 bg-white flex gap-2 items-start">
-          <div className="flex flex-col items-center text-center">
-            <div className="text-xl font-bold">FSC</div>
-            <div className="text-[8px]">www.fsc.org</div>
-            <div className="text-[8px] font-semibold mt-0.5">100%<br/>Wood from well-<br/>managed forests</div>
+        {/* Carimbo CE2+ + UKCA 12mm */}
+        <div className="border-2 border-slate-700 bg-white" style={{ width: 170 }}>
+          <div className="flex items-start justify-between px-2 pt-1.5 pb-0">
+            <div className="text-[8px] text-slate-500">1034</div>
+            <div className="flex items-start gap-1">
+              <div style={{ fontSize: 26, fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>CE</div>
+              {/* UKCA box */}
+              <div className="border-2 border-slate-700 flex flex-col items-center justify-center px-0.5 py-0.5 mt-0.5" style={{ minWidth: 28 }}>
+                <div style={{ fontSize: 11, fontWeight: 900, lineHeight: 1 }}>UK</div>
+                <div className="border-t border-slate-700 w-full" />
+                <div style={{ fontSize: 9, fontWeight: 900, lineHeight: 1 }}>CA</div>
+              </div>
+            </div>
           </div>
-          <div className="text-[9px] font-semibold mt-1">FSC® C148654</div>
+          <div className="border-t border-slate-400 mx-1" />
+          <div className="px-2 py-1 text-[8px] leading-snug">
+            <div className="font-bold">BRASNILE INDUSTRIAL LTDA.</div>
+            <div>ROD. SC-303 · KM-05</div>
+            <div>BARRA GRANDE</div>
+            <div>TRÊS BARRAS · SANTA CATARINA · BRAZIL</div>
+            <div>DOP-BR-2019-01-CE2+</div>
+          </div>
+          <div className="border-t border-slate-400 mx-1" />
+          <div className="px-2 py-1 text-[8px] leading-snug">
+            <div className="font-bold">19</div>
+            <div>EN 13986:2004 +A1:2015</div>
+            <div>EN 636-2 S</div>
+            <div>E1</div>
+            <div>12mm</div>
+          </div>
+          <div className="border-t border-slate-400 mx-1" />
+          <div className="px-2 py-1 text-[8px] font-bold leading-snug">
+            Bond Class 3<br />Structural
+            <div className="font-normal mt-0.5">UK0836-CPR-22/F6485</div>
+          </div>
+        </div>
+
+        {/* Carimbo FSC */}
+        <div className="border-2 border-slate-700 bg-white flex flex-col items-center justify-center px-3 py-2 gap-1" style={{ width: 120 }}>
+          {/* Símbolo FSC simplificado */}
+          <div className="flex items-center gap-1">
+            <div style={{ fontSize: 28, fontWeight: 900, lineHeight: 1 }}>FSC</div>
+            <div style={{ fontSize: 22, lineHeight: 1 }}>🌲</div>
+          </div>
+          <div className="text-[8px] text-slate-500">www.fsc.org</div>
+          <div className="text-[9px] font-bold text-center leading-tight">100%<br/>Wood from well-<br/>managed forests</div>
+          <div className="text-[8px] font-bold mt-0.5">FSC® C148654</div>
         </div>
 
         {/* Carimbo IBCI / PS1-22 */}
-        <div className="border-2 border-black p-0 w-36 bg-white text-center font-bold text-black overflow-hidden" style={{fontFamily: 'Arial, sans-serif'}}>
-          {/* Topo: AUDITED BY IBCI */}
+        <div className="border-2 border-black bg-white text-center font-bold text-black overflow-hidden" style={{ width: 130, fontFamily: 'Arial, sans-serif' }}>
           <div className="border-b-2 border-black px-1 py-0.5">
-            <div className="text-[8px] font-bold tracking-wide">AUDITED BY</div>
-            <div className="text-[22px] font-black leading-none tracking-tight">IBCI</div>
+            <div className="text-[7px] font-bold tracking-wide">AUDITED BY</div>
+            <div className="text-[20px] font-black leading-none tracking-tight">IBCI</div>
           </div>
-          {/* Meio: especificações */}
           <div className="border-b-2 border-black px-1 py-1">
-            <div className="text-[8px] font-bold leading-tight">RATED SHEATHING</div>
-            <div className="text-[8px] font-bold leading-tight">C-D</div>
-            <div className="text-[8px] font-bold leading-tight">32/16</div>
-            <div className="text-[8px] font-bold leading-tight">SIZED FOR SPACING</div>
-            <div className="text-[8px] font-bold leading-tight">EXPOSURE 1</div>
-            <div className="text-[8px] font-bold leading-tight">THICKNESS 0.453 IN.</div>
+            <div className="text-[7px] font-bold leading-tight">RATED SHEATHING</div>
+            <div className="text-[7px] font-bold leading-tight">C-D · 32/16</div>
+            <div className="text-[7px] font-bold leading-tight">SIZED FOR SPACING</div>
+            <div className="text-[7px] font-bold leading-tight">EXPOSURE 1</div>
+            <div className="text-[7px] font-bold leading-tight">THICKNESS 0.453 IN.</div>
           </div>
-          {/* PS1-22 */}
           <div className="border-b-2 border-black px-1 py-0.5">
-            <div className="text-[8px] font-bold leading-tight">PS1-22</div>
-            <div className="text-[8px] font-bold leading-tight">15/32 CATEGORY</div>
+            <div className="text-[7px] font-bold leading-tight">PS1-22</div>
+            <div className="text-[7px] font-bold leading-tight">15/32 CATEGORY</div>
           </div>
-          {/* BRASNILE */}
           <div className="px-1 py-0.5">
-            <div className="text-[8px] font-bold leading-tight">BRASNILE</div>
-            <div className="text-[8px] font-bold leading-tight">MILL IBCI - 008</div>
+            <div className="text-[7px] font-bold leading-tight">BRASNILE</div>
+            <div className="text-[7px] font-bold leading-tight">MILL IBCI - 008</div>
           </div>
         </div>
-      </div>
 
-      {/* Linha 2: CE2+ + UKCA 12mm */}
-      <div className="border-2 border-slate-600 p-1.5 w-44 bg-white">
-        <div className="text-[9px] text-slate-500 mb-0.5">1034</div>
-        <div className="flex gap-2 items-start">
-          <div className="flex flex-col items-center gap-0.5">
-            <div className="text-2xl font-bold leading-none">CE</div>
-            <div className="border border-slate-600 text-[8px] font-bold px-1 py-0.5 leading-tight text-center">
-              <div>UK</div>
-              <div className="text-[7px]">CA</div>
-            </div>
-          </div>
-          <div className="flex flex-col text-[9px] leading-tight mt-0.5">
-            <span>BRASNILE INDUSTRIAL LTDA.</span>
-            <span>TRÊS BARRAS · SANTA CATARINA, BRAZIL</span>
-            <span>ROD. SC-303 · KM-05 · NDE</span>
-            <span>DOP-BR-2019-01-CE2+</span>
-          </div>
-        </div>
-        <div className="mt-1 text-[9px] leading-tight">
-          <div className="font-bold">1G</div>
-          <div>EN 13986:2004 +A1:2015</div>
-          <div>EN 636-2 S</div>
-          <div>E1</div>
-          <div>12mm</div>
-          <div className="mt-0.5 font-semibold">Bond Class 3<br/>Structural</div>
-          <div className="mt-0.5">UK0836-CPR-22/F6485</div>
-        </div>
       </div>
     </div>
   );
