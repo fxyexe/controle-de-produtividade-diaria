@@ -144,6 +144,11 @@ export default function Secador() {
   const isFinalizada = folhaAtual?.status === 'finalizada';
   const totalM3 = itens.reduce((acc, it) => acc + (Number(it.m3) || 0), 0);
 
+  const META_M3 = { 'INDUMEC': 30, 'OMECO 01': 45, 'OMECO 02': 45, 'FEZER': null };
+  const meta = META_M3[secadorAtivo] ?? null;
+  const progresso = meta ? Math.min((totalM3 / meta) * 100, 100) : 0;
+  const atingiu = meta && totalM3 >= meta;
+
   // ── TELA 1: Selecione o Secador ──
   if (tela === 'secadores') {
     const itensLista = [
@@ -440,12 +445,36 @@ export default function Secador() {
               </div>
 
               {/* Total M³ */}
-              <div className="rounded-lg px-4 py-3 mb-3 flex items-center justify-between" style={{ background: '#1a56db' }}>
-                <div className="flex items-center gap-2 text-white">
-                  <FileText className="w-4 h-4" />
-                  <span className="font-semibold text-sm">Total da Produção M³:</span>
+              <div className="rounded-lg px-4 py-3 mb-3" style={{ background: '#1a56db' }}>
+                <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-center gap-2 text-white">
+                    <FileText className="w-4 h-4" />
+                    <span className="font-semibold text-sm">Total da Produção M³:</span>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-white font-bold text-xl">{totalM3.toFixed(3)}</span>
+                    {meta && (
+                      <span className="text-white/60 text-sm ml-1">/ {meta} M³</span>
+                    )}
+                  </div>
                 </div>
-                <span className="text-white font-bold text-xl">{totalM3.toFixed(3)}</span>
+                {meta && (
+                  <div className="mt-2">
+                    <div className="w-full bg-white/20 rounded-full h-2.5 overflow-hidden">
+                      <div
+                        className={`h-2.5 rounded-full transition-all duration-500 ${atingiu ? 'bg-green-400' : 'bg-yellow-400'}`}
+                        style={{ width: `${progresso}%` }}
+                      />
+                    </div>
+                    <div className="flex justify-between text-white/70 text-xs mt-1">
+                      <span>{atingiu ? '✅ Meta atingida!' : `Faltam ${(meta - totalM3).toFixed(3)} M³`}</span>
+                      <span>{progresso.toFixed(1)}%</span>
+                    </div>
+                  </div>
+                )}
+                {!meta && (
+                  <p className="text-white/50 text-xs mt-1">Sem meta definida para este secador</p>
+                )}
               </div>
 
               {/* Botões de ação */}
