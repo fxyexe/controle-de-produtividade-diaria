@@ -1,0 +1,92 @@
+{
+  "name": "FolhaSecador",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "string",
+      "format": "date",
+      "description": "Data da folha"
+    },
+    "secador": {
+      "type": "string",
+      "enum": [
+        "INDUMEC",
+        "OMECO 01",
+        "OMECO 02",
+        "FEZER"
+      ],
+      "description": "Secador utilizado"
+    },
+    "equipe": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "description": "Equipe respons\u00e1vel"
+    },
+    "operador": {
+      "type": "string",
+      "description": "Nome do operador"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "em_andamento",
+        "finalizada"
+      ],
+      "default": "em_andamento"
+    },
+    "obs": {
+      "type": "string",
+      "description": "Observa\u00e7\u00f5es gerais"
+    },
+    "itens": {
+      "type": "array",
+      "description": "Itens da folha de produ\u00e7\u00e3o",
+      "items": {
+        "type": "object",
+        "properties": {
+          "especie": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
+          "umidade": {
+            "type": "number"
+          },
+          "espessura": {
+            "type": "number"
+          },
+          "comprimento": {
+            "type": "number"
+          },
+          "largura": {
+            "type": "number"
+          },
+          "num_folhas_altura": {
+            "type": "number"
+          },
+          "desconto": {
+            "type": "number"
+          },
+          "m3": {
+            "type": "number"
+          },
+          "hora": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "data",
+    "secador",
+    "equipe"
+  ]
+}

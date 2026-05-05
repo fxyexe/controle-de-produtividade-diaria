@@ -57,6 +57,7 @@ export default function Layout({ children, currentPageName }) {
     const [colagemExpanded, setColagemExpanded] = React.useState(false);
     const [acabamentoExpanded, setAcabamentoExpanded] = React.useState(false);
     const [laminadoraExpanded, setLaminadoraExpanded] = React.useState(false);
+    const [secadorExpanded, setSecadorExpanded] = React.useState(false);
     const [permissao, setPermissao] = React.useState(null);
     const [gifUrl, setGifUrl] = React.useState('');
     const [mostrarChat, setMostrarChat] = React.useState(false);
@@ -184,7 +185,14 @@ export default function Layout({ children, currentPageName }) {
                 { name: 'Qualidade', href: createPageUrl('QualidadeAcabamento'), icon: Award, active: currentPageName === 'QualidadeAcabamento' },
             ]
         },
-        { name: 'Secador', icon: Wind, setor: 'secador', href: '#' },
+        {
+            name: 'Secador',
+            icon: Wind,
+            setor: 'secador',
+            submenu: [
+                { name: 'Produção', href: createPageUrl('Secador'), icon: FileText, active: currentPageName === 'Secador' },
+            ]
+        },
         {
             name: 'Laminadora',
             icon: Package,
@@ -292,8 +300,9 @@ export default function Layout({ children, currentPageName }) {
                                 const hasActiveSubmenu = section.submenu.some(sub => sub.active);
                                 const isColagem = section.name === 'Colagem';
                                 const isLaminadora = section.name === 'Laminadora';
-                                const expandedState = isColagem ? colagemExpanded : isLaminadora ? laminadoraExpanded : acabamentoExpanded;
-                                const setExpanded = isColagem ? setColagemExpanded : isLaminadora ? setLaminadoraExpanded : setAcabamentoExpanded;
+                                const isSecador = section.name === 'Secador';
+                                const expandedState = isColagem ? colagemExpanded : isLaminadora ? laminadoraExpanded : isSecador ? secadorExpanded : acabamentoExpanded;
+                                const setExpanded = isColagem ? setColagemExpanded : isLaminadora ? setLaminadoraExpanded : isSecador ? setSecadorExpanded : setAcabamentoExpanded;
                                 const isExpanded = expandedState || hasActiveSubmenu;
 
                                 return (

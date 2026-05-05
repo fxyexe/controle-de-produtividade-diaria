@@ -17,6 +17,7 @@ import SaidaEstoque from './pages/SaidaEstoque';
 import TelaInicial from './pages/TelaInicial';
 import QualidadeLaminacao from './pages/QualidadeLaminacao';
 import QualidadeAcabamento from './pages/QualidadeAcabamento';
+import Secador from './pages/Secador.jsx';
 import __Layout from './Layout.jsx';
 
 export const PAGES = {
@@ -39,6 +40,7 @@ export const PAGES = {
     "TelaInicial": TelaInicial,
     "QualidadeLaminacao": QualidadeLaminacao,
     "QualidadeAcabamento": QualidadeAcabamento,
+    "Secador": Secador,
 }
 
 export const pagesConfig = {
