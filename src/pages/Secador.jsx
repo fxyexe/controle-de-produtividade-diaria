@@ -8,6 +8,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Save, Plus, Archive, Loader2, FileText, ArrowLeft, Trash2, Printer, ChevronRight, Users, Wind } from 'lucide-react';
 import { toast } from 'sonner';
+import { motion, AnimatePresence } from 'framer-motion';
 import VerificarAcesso from '@/components/VerificarAcesso';
 import TabelaItensSecador from '@/components/secador/TabelaItensSecador';
 import ArquivoMortoSecador from '@/components/secador/ArquivoMortoSecador';
@@ -139,12 +140,27 @@ export default function Secador() {
 
   // ── TELA 1: Selecione o Secador ──
   if (tela === 'secadores') {
+    const itensLista = [
+      ...SECADORES.map(s => ({ key: s, label: s, icon: <Wind className="w-5 h-5 text-white" />, onClick: () => { setSecadorAtivo(s); setTela('equipes'); }, style: 'bg-white/20 hover:bg-white/30' })),
+      ...(isAdmin || isEncarregado ? [{ key: 'arquivo', label: 'ARQUIVO MORTO', icon: <Archive className="w-5 h-5 text-white" />, onClick: () => setTela('arquivo'), style: 'bg-slate-700/80 hover:bg-slate-700' }] : []),
+    ];
     return (
       <VerificarAcesso setor="secador">
         <div className="min-h-screen flex flex-col items-center" style={{ background: '#1a56db' }}>
           <div className="w-full max-w-md px-4 py-8">
-            <h1 className="text-white text-xl font-bold text-center mb-6">Brasnile Industrial LTDA</h1>
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5">
+            <motion.h1
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-white text-xl font-bold text-center mb-6"
+            >
+              Brasnile Industrial LTDA
+            </motion.h1>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3 }}
+              className="bg-white/10 backdrop-blur-sm rounded-2xl p-5"
+            >
               <button
                 onClick={() => window.history.back()}
                 className="flex items-center gap-1 text-white/80 text-sm mb-4 hover:text-white transition-colors"
@@ -153,37 +169,27 @@ export default function Secador() {
               </button>
               <h2 className="text-white text-center font-semibold text-lg mb-4">Selecione o Secador</h2>
               <div className="space-y-3">
-                {SECADORES.map(s => (
-                  <button
-                    key={s}
-                    onClick={() => { setSecadorAtivo(s); setTela('equipes'); }}
-                    className="w-full flex items-center justify-between px-4 py-4 rounded-xl bg-white/20 hover:bg-white/30 text-white font-semibold transition-all"
+                {itensLista.map((item, i) => (
+                  <motion.button
+                    key={item.key}
+                    initial={{ opacity: 0, x: 60 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.08, duration: 0.35, ease: 'easeOut' }}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={item.onClick}
+                    className={`w-full flex items-center justify-between px-4 py-4 rounded-xl text-white font-semibold transition-all ${item.style}`}
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center">
-                        <Wind className="w-5 h-5 text-white" />
+                        {item.icon}
                       </div>
-                      <span className="tracking-wide">{s}</span>
+                      <span className="tracking-wide">{item.label}</span>
                     </div>
                     <ChevronRight className="w-5 h-5 text-white/70" />
-                  </button>
+                  </motion.button>
                 ))}
-                {(isAdmin || isEncarregado) && (
-                  <button
-                    onClick={() => setTela('arquivo')}
-                    className="w-full flex items-center justify-between px-4 py-4 rounded-xl bg-slate-700/80 hover:bg-slate-700 text-white font-semibold transition-all mt-2"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center">
-                        <Archive className="w-5 h-5 text-white" />
-                      </div>
-                      <span className="tracking-wide">ARQUIVO MORTO</span>
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-white/70" />
-                  </button>
-                )}
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </VerificarAcesso>
@@ -196,8 +202,19 @@ export default function Secador() {
       <VerificarAcesso setor="secador">
         <div className="min-h-screen flex flex-col items-center" style={{ background: '#1a56db' }}>
           <div className="w-full max-w-md px-4 py-8">
-            <h1 className="text-white text-xl font-bold text-center mb-6">Brasnile Industrial LTDA</h1>
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5">
+            <motion.h1
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-white text-xl font-bold text-center mb-6"
+            >
+              Brasnile Industrial LTDA
+            </motion.h1>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3 }}
+              className="bg-white/10 backdrop-blur-sm rounded-2xl p-5"
+            >
               <button
                 onClick={() => setTela('secadores')}
                 className="flex items-center gap-1 text-white/80 text-sm mb-4 hover:text-white transition-colors"
@@ -210,9 +227,13 @@ export default function Secador() {
               </div>
               <h2 className="text-white text-center font-semibold text-lg mb-4">Selecione a Equipe</h2>
               <div className="space-y-3">
-                {EQUIPES.map(e => (
-                  <button
+                {EQUIPES.map((e, i) => (
+                  <motion.button
                     key={e}
+                    initial={{ opacity: 0, x: 60 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.08, duration: 0.35, ease: 'easeOut' }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={async () => {
                       setEquipeAtiva(e);
                       setFolhaAtual(null);
@@ -246,10 +267,10 @@ export default function Secador() {
                       <span className="tracking-wide">EQUIPE {e}</span>
                     </div>
                     <ChevronRight className="w-5 h-5 text-white/70" />
-                  </button>
+                  </motion.button>
                 ))}
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </VerificarAcesso>
@@ -315,7 +336,12 @@ export default function Secador() {
           </div>
         </div>
 
-        <div className="px-3 py-3">
+        <motion.div
+          initial={{ opacity: 0, x: 40 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.35, ease: 'easeOut' }}
+          className="px-3 py-3"
+        >
           {folhaAtual ? (
             <div id="secador-print">
               {/* Campos do cabeçalho */}
@@ -463,7 +489,7 @@ export default function Secador() {
               <p className="text-sm text-muted-foreground">Criando folha de produção...</p>
             </div>
           )}
-        </div>
+        </motion.div>
 
         {/* Etiqueta de impressão */}
         {itemParaImprimir && (
