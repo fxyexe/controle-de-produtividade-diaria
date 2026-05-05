@@ -15,7 +15,13 @@ import ArquivoMortoSecador from '@/components/secador/ArquivoMortoSecador';
 import EtiquetaSecador from '@/components/secador/EtiquetaSecador';
 
 const SECADORES = ['INDUMEC', 'OMECO 01', 'OMECO 02', 'FEZER'];
-const EQUIPES = ['A', 'B', 'C', 'D', 'E'];
+const EQUIPES = [
+  { letra: 'A', label: 'Turno A', sub: '00:00 - 06:00' },
+  { letra: 'B', label: 'Turno B', sub: '06:00 - 12:00' },
+  { letra: 'C', label: 'Turno C', sub: '12:00 - 18:00' },
+  { letra: 'D', label: 'Turno D', sub: '18:00 - 00:00' },
+  { letra: 'E', label: 'Turno E', sub: 'Folgas' },
+];
 
 const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
   .split('/').reverse().join('-');
@@ -229,22 +235,21 @@ export default function Secador() {
               <div className="space-y-3">
                 {EQUIPES.map((e, i) => (
                   <motion.button
-                    key={e}
+                    key={e.letra}
                     initial={{ opacity: 0, x: 24 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.07, duration: 0.3, ease: 'easeOut' }}
                     whileTap={{ scale: 0.97 }}
                     onClick={async () => {
-                      setEquipeAtiva(e);
+                      setEquipeAtiva(e.letra);
                       setFolhaAtual(null);
                       setItens([]);
                       setTela('folha');
-                      // Cria a folha com a equipe selecionada diretamente
                       try {
                         const nova = await base44.entities.FolhaSecador.create({
                           data: hoje,
                           secador: secadorAtivo,
-                          equipe: e,
+                          equipe: e.letra,
                           operador: '',
                           obs: '',
                           status: 'em_andamento',
@@ -264,7 +269,10 @@ export default function Secador() {
                       <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center">
                         <Users className="w-5 h-5 text-white" />
                       </div>
-                      <span className="tracking-wide">EQUIPE {e}</span>
+                      <div className="text-left">
+                        <div className="tracking-wide font-bold">{e.label}</div>
+                        <div className={`text-xs font-normal mt-0.5 ${e.letra === 'E' ? 'text-yellow-300' : 'text-white/70'}`}>{e.sub}</div>
+                      </div>
                     </div>
                     <ChevronRight className="w-5 h-5 text-white/70" />
                   </motion.button>
@@ -351,8 +359,8 @@ export default function Secador() {
                   <div className="text-blue-700 font-bold text-sm">{secadorAtivo}</div>
                 </div>
                 <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-                  <div className="text-xs text-green-600 font-semibold mb-0.5">Turma</div>
-                  <div className="text-green-700 font-bold text-sm">EQUIPE {equipeAtiva}</div>
+                  <div className="text-xs text-green-600 font-semibold mb-0.5">Turno</div>
+                  <div className="text-green-700 font-bold text-sm">TURNO {equipeAtiva}</div>
                 </div>
                 <div className="border border-slate-200 rounded-lg px-3 py-2">
                   <div className="text-xs text-slate-500 font-semibold mb-0.5">Data</div>
