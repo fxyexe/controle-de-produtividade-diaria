@@ -1,15 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+// useMutation still used for finalizarMutation
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Save, Plus, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Trash2, Printer } from 'lucide-react';
+import { Save, Plus, Archive, Loader2, FileText, ArrowLeft, Trash2, Printer, ChevronRight, Users, Wind } from 'lucide-react';
 import { toast } from 'sonner';
-import { Link } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
 import VerificarAcesso from '@/components/VerificarAcesso';
 import TabelaItensSecador from '@/components/secador/TabelaItensSecador';
 import ArquivoMortoSecador from '@/components/secador/ArquivoMortoSecador';
@@ -26,63 +24,56 @@ export default function Secador() {
   const isAdmin = usuarioLogado?.tipo === 'admin';
   const isEncarregado = usuarioLogado?.tipo === 'encarregado_producao' || usuarioLogado?.tipo === 'encarregado_qualidade';
 
-  const [secadorAtivo, setSecadorAtivo] = useState('INDUMEC');
-  const [abaAtiva, setAbaAtiva] = useState('folhas');
+  // Fluxo de navegação: 'secadores' | 'equipes' | 'folha' | 'arquivo'
+  const [tela, setTela] = useState('secadores');
+  const [secadorAtivo, setSecadorAtivo] = useState(null);
+  const [equipeAtiva, setEquipeAtiva] = useState(null);
+
   const [folhaAtual, setFolhaAtual] = useState(null);
   const [itens, setItens] = useState([]);
   const [operador, setOperador] = useState('');
   const [obs, setObs] = useState('');
-  const [equipe, setEquipe] = useState('A');
   const [hasChanges, setHasChanges] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [itemParaImprimir, setItemParaImprimir] = useState(null);
-  const autosaveRef = React.useRef(null);
-  const itensRef = React.useRef(itens);
-  const operadorRef = React.useRef(operador);
-  const obsRef = React.useRef(obs);
-  const folhaRef = React.useRef(folhaAtual);
+  // turno: 1, 2, 3, 4
+  const [turno, setTurno] = useState(1);
+  const [horaInicio, setHoraInicio] = useState('');
+  const [horaFim, setHoraFim] = useState('');
+  const [dataFolha, setDataFolha] = useState(hoje);
 
-  React.useEffect(() => { itensRef.current = itens; }, [itens]);
-  React.useEffect(() => { operadorRef.current = operador; }, [operador]);
-  React.useEffect(() => { obsRef.current = obs; }, [obs]);
-  React.useEffect(() => { folhaRef.current = folhaAtual; }, [folhaAtual]);
+  const autosaveRef = useRef(null);
+  const itensRef = useRef(itens);
+  const operadorRef = useRef(operador);
+  const obsRef = useRef(obs);
+  const folhaRef = useRef(folhaAtual);
+
+  useEffect(() => { itensRef.current = itens; }, [itens]);
+  useEffect(() => { operadorRef.current = operador; }, [operador]);
+  useEffect(() => { obsRef.current = obs; }, [obs]);
+  useEffect(() => { folhaRef.current = folhaAtual; }, [folhaAtual]);
 
   const queryClient = useQueryClient();
-
-  const { data: folhas = [], isLoading } = useQuery({
-    queryKey: ['secador-folhas', hoje, secadorAtivo],
-    queryFn: () => base44.entities.FolhaSecador.filter({ data: hoje, secador: secadorAtivo, status: 'em_andamento' }, '-created_date', 20),
-  });
 
   const { data: arquivo = [] } = useQuery({
     queryKey: ['secador-arquivo'],
     queryFn: () => base44.entities.FolhaSecador.filter({ status: 'finalizada' }, '-created_date', 300),
-    enabled: abaAtiva === 'arquivo',
+    enabled: tela === 'arquivo',
   });
 
   const carregarFolha = (folha) => {
-    if (folhaAtual && hasChanges) {
-      if (!window.confirm('Você tem alterações não salvas. Descartar e continuar?')) return;
-    }
     setFolhaAtual(folha);
     setItens(folha.itens || []);
     setOperador(folha.operador || '');
     setObs(folha.obs || '');
-    setEquipe(folha.equipe || 'A');
     setHasChanges(false);
+    setTurno(folha.turno || 1);
+    setHoraInicio(folha.hora_inicio || '');
+    setHoraFim(folha.hora_fim || '');
+    setDataFolha(folha.data || hoje);
   };
 
-  const novaFolhaMutation = useMutation({
-    mutationFn: () => base44.entities.FolhaSecador.create({
-      data: hoje, secador: secadorAtivo, equipe, operador: operador || '',
-      obs: '', status: 'em_andamento', itens: [],
-    }),
-    onSuccess: (nova) => {
-      queryClient.invalidateQueries(['secador-folhas']);
-      carregarFolha(nova);
-      toast.success('Nova folha criada!');
-    },
-  });
+
 
   const handleChangeItens = (novosItens) => {
     setItens(novosItens);
@@ -107,7 +98,11 @@ export default function Secador() {
     if (!folhaAtual || salvando) return;
     setSalvando(true);
     try {
-      await base44.entities.FolhaSecador.update(folhaAtual.id, { itens, operador, obs, equipe });
+      await base44.entities.FolhaSecador.update(folhaAtual.id, {
+        itens, operador, obs,
+        equipe: equipeAtiva,
+        turno, hora_inicio: horaInicio, hora_fim: horaFim, data: dataFolha,
+      });
       setHasChanges(false);
       queryClient.invalidateQueries(['secador-folhas']);
       toast.success('Salvo com sucesso!');
@@ -118,12 +113,14 @@ export default function Secador() {
 
   const finalizarMutation = useMutation({
     mutationFn: () => base44.entities.FolhaSecador.update(folhaAtual.id, {
-      itens, operador, obs, equipe, status: 'finalizada',
+      itens, operador, obs, equipe: equipeAtiva, status: 'finalizada',
+      turno, hora_inicio: horaInicio, hora_fim: horaFim, data: dataFolha,
     }),
     onSuccess: () => {
       queryClient.invalidateQueries(['secador-folhas']);
       setFolhaAtual(null);
       setItens([]);
+      setTela('equipes');
       toast.success('Folha finalizada!');
     },
   });
@@ -134,234 +131,337 @@ export default function Secador() {
     queryClient.invalidateQueries(['secador-folhas']);
     setFolhaAtual(null);
     setItens([]);
+    setTela('equipes');
   };
 
   const isFinalizada = folhaAtual?.status === 'finalizada';
   const totalM3 = itens.reduce((acc, it) => acc + (Number(it.m3) || 0), 0);
 
-  return (
-    <VerificarAcesso setor="secador">
-      <div className="min-h-screen bg-background">
-
-        {/* Header */}
-        <div className="bg-card/90 backdrop-blur-sm border-b sticky top-0 z-10 print:hidden shadow-sm">
-          <div className="px-4 py-3">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <div className="flex items-center gap-3">
-                <Link to={createPageUrl('Produtividade')}>
-                  <Button variant="ghost" size="icon" className="h-8 w-8"><ArrowLeft className="w-4 h-4" /></Button>
-                </Link>
-                <div>
-                  <h1 className="text-base font-bold text-foreground">Secador</h1>
-                  <p className="text-xs text-muted-foreground">{format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2 items-center">
-                {/* Seletor equipe */}
-                <Select value={equipe} onValueChange={setEquipe}>
-                  <SelectTrigger className="h-8 text-xs w-28">
-                    <SelectValue placeholder="Equipe" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {EQUIPES.map(e => <SelectItem key={e} value={e}>Equipe {e}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-
-                <Button onClick={() => novaFolhaMutation.mutate()} disabled={novaFolhaMutation.isPending}
-                  className="h-8 text-xs bg-blue-600 hover:bg-blue-700">
-                  {novaFolhaMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Plus className="w-3 h-3 mr-1" />}
-                  Nova Folha
-                </Button>
-
-                {folhaAtual && !isFinalizada && hasChanges && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 bg-red-100 border border-red-400 rounded-lg animate-pulse">
-                    <span className="text-red-700 text-xs font-bold">⚠️ Não salvo!</span>
-                  </div>
-                )}
-
-                {folhaAtual && !isFinalizada && (
-                  <>
-                    <Button onClick={salvar} disabled={salvando} className="h-8 text-xs bg-green-600 hover:bg-green-700">
-                      {salvando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
-                      Salvar
-                    </Button>
-                    <Button onClick={excluirFolha} variant="outline" className="h-8 text-xs border-red-300 text-red-700 hover:bg-red-50">
-                      <Trash2 className="w-3 h-3 mr-1" /> Excluir
-                    </Button>
-                    <Button onClick={() => { if (window.confirm('Finalizar esta folha?')) finalizarMutation.mutate(); }}
-                      disabled={finalizarMutation.isPending} variant="outline"
-                      className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50">
-                      {finalizarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
-                      Finalizar
-                    </Button>
-                  </>
-                )}
-                {folhaAtual && (
-                  <Button onClick={() => window.print()} variant="outline" className="h-8 text-xs">
-                    <Printer className="w-3 h-3 mr-1" /> Imprimir
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {/* Abas Folhas / Arquivo */}
-            <div className="flex gap-2 mt-3">
-              <button onClick={() => setAbaAtiva('folhas')}
-                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${abaAtiva === 'folhas' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
-                Folhas do Dia
+  // ── TELA 1: Selecione o Secador ──
+  if (tela === 'secadores') {
+    return (
+      <VerificarAcesso setor="secador">
+        <div className="min-h-screen flex flex-col items-center" style={{ background: '#1a56db' }}>
+          <div className="w-full max-w-md px-4 py-8">
+            <h1 className="text-white text-xl font-bold text-center mb-6">Brasnile Industrial LTDA</h1>
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5">
+              <button
+                onClick={() => window.history.back()}
+                className="flex items-center gap-1 text-white/80 text-sm mb-4 hover:text-white transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" /> Voltar
               </button>
-              {(isAdmin || isEncarregado) && (
-                <button onClick={() => setAbaAtiva('arquivo')}
-                  className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${abaAtiva === 'arquivo' ? 'bg-amber-700 text-white' : 'bg-amber-50 border border-amber-300 text-amber-700 hover:bg-amber-100'}`}>
-                  <Archive className="w-3 h-3" /> Arquivo Morto
-                </button>
-              )}
-            </div>
-
-            {/* Seletor de secadores */}
-            {abaAtiva === 'folhas' && (
-              <div className="flex gap-1 mt-3 overflow-x-auto pb-1">
+              <h2 className="text-white text-center font-semibold text-lg mb-4">Selecione o Secador</h2>
+              <div className="space-y-3">
                 {SECADORES.map(s => (
-                  <button key={s} onClick={() => { setSecadorAtivo(s); setFolhaAtual(null); setItens([]); }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${secadorAtivo === s ? 'bg-slate-900 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}>
-                    {s}
+                  <button
+                    key={s}
+                    onClick={() => { setSecadorAtivo(s); setTela('equipes'); }}
+                    className="w-full flex items-center justify-between px-4 py-4 rounded-xl bg-white/20 hover:bg-white/30 text-white font-semibold transition-all"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center">
+                        <Wind className="w-5 h-5 text-white" />
+                      </div>
+                      <span className="tracking-wide">{s}</span>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-white/70" />
                   </button>
                 ))}
-              </div>
-            )}
-
-            {/* Lista de folhas do dia */}
-            {abaAtiva === 'folhas' && folhas.length > 0 && (
-              <div className="flex gap-1.5 mt-2 overflow-x-auto pb-1">
-                {folhas.map((f, i) => (
-                  <button key={f.id} onClick={() => carregarFolha(f)}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs whitespace-nowrap border transition-all ${folhaAtual?.id === f.id ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-200'}`}>
-                    <FileText className="w-3 h-3" />
-                    Folha {i + 1}
-                    {f.equipe && <span className="opacity-70">· Eq.{f.equipe}</span>}
-                    {f.operador && <span className="opacity-70">· {f.operador}</span>}
+                {(isAdmin || isEncarregado) && (
+                  <button
+                    onClick={() => setTela('arquivo')}
+                    className="w-full flex items-center justify-between px-4 py-4 rounded-xl bg-slate-700/80 hover:bg-slate-700 text-white font-semibold transition-all mt-2"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center">
+                        <Archive className="w-5 h-5 text-white" />
+                      </div>
+                      <span className="tracking-wide">ARQUIVO MORTO</span>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-white/70" />
                   </button>
-                ))}
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
+      </VerificarAcesso>
+    );
+  }
 
-        {/* Conteúdo */}
-        <div className="px-4 py-4">
+  // ── TELA 2: Selecione a Equipe ──
+  if (tela === 'equipes') {
+    return (
+      <VerificarAcesso setor="secador">
+        <div className="min-h-screen flex flex-col items-center" style={{ background: '#1a56db' }}>
+          <div className="w-full max-w-md px-4 py-8">
+            <h1 className="text-white text-xl font-bold text-center mb-6">Brasnile Industrial LTDA</h1>
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5">
+              <button
+                onClick={() => setTela('secadores')}
+                className="flex items-center gap-1 text-white/80 text-sm mb-4 hover:text-white transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" /> Voltar
+              </button>
+              <div className="text-center mb-4">
+                <span className="text-white/70 text-sm">Secador: </span>
+                <span className="text-white font-bold text-sm">{secadorAtivo}</span>
+              </div>
+              <h2 className="text-white text-center font-semibold text-lg mb-4">Selecione a Equipe</h2>
+              <div className="space-y-3">
+                {EQUIPES.map(e => (
+                  <button
+                    key={e}
+                    onClick={async () => {
+                      setEquipeAtiva(e);
+                      setFolhaAtual(null);
+                      setItens([]);
+                      setTela('folha');
+                      // Cria a folha com a equipe selecionada diretamente
+                      try {
+                        const nova = await base44.entities.FolhaSecador.create({
+                          data: hoje,
+                          secador: secadorAtivo,
+                          equipe: e,
+                          operador: '',
+                          obs: '',
+                          status: 'em_andamento',
+                          itens: [],
+                          turno: 1,
+                        });
+                        carregarFolha(nova);
+                        queryClient.invalidateQueries(['secador-folhas']);
+                        toast.success('Nova folha criada!');
+                      } catch (err) {
+                        toast.error('Erro ao criar folha');
+                      }
+                    }}
+                    className="w-full flex items-center justify-between px-4 py-4 rounded-xl bg-white/20 hover:bg-white/30 text-white font-semibold transition-all"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center">
+                        <Users className="w-5 h-5 text-white" />
+                      </div>
+                      <span className="tracking-wide">EQUIPE {e}</span>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-white/70" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </VerificarAcesso>
+    );
+  }
 
-          {/* ARQUIVO MORTO */}
-          {abaAtiva === 'arquivo' && (
+  // ── TELA: Arquivo Morto ──
+  if (tela === 'arquivo') {
+    return (
+      <VerificarAcesso setor="secador">
+        <div className="min-h-screen bg-background">
+          <div className="bg-card/90 backdrop-blur-sm border-b sticky top-0 z-10 shadow-sm">
+            <div className="px-4 py-3 flex items-center gap-3">
+              <button onClick={() => setTela('secadores')} className="p-1.5 hover:bg-accent rounded-lg">
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <h1 className="text-base font-bold text-foreground">Arquivo Morto — Secador</h1>
+            </div>
+          </div>
+          <div className="px-4 py-4">
             <ArquivoMortoSecador
               arquivo={arquivo}
               isAdmin={isAdmin}
               onVisualizar={(f) => {
-                setAbaAtiva('folhas');
                 setSecadorAtivo(f.secador);
-                setTimeout(() => carregarFolha(f), 100);
+                setEquipeAtiva(f.equipe);
+                carregarFolha(f);
+                setTela('folha');
               }}
             />
-          )}
+          </div>
+        </div>
+      </VerificarAcesso>
+    );
+  }
 
-          {/* FOLHAS */}
-          {abaAtiva === 'folhas' && (
-            folhaAtual ? (
-              <div id="secador-print">
-                {/* Cabeçalho do documento */}
-                <div className="flex items-start justify-between mb-4 border border-slate-300 rounded-lg p-3 bg-white">
-                  <div className="flex items-center gap-3">
-                    <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
-                      alt="Brasnile" className="h-12 w-auto object-contain" />
-                    <div>
-                      <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
-                        FOLHA DE PRODUÇÃO — SECADOR
-                      </h2>
-                      <div className="flex items-center gap-2 mt-1 flex-wrap">
-                        <span className="px-2 py-0.5 bg-blue-600 text-white text-xs font-bold rounded-md">{folhaAtual.secador}</span>
-                        <span className="px-2 py-0.5 bg-slate-700 text-white text-xs font-bold rounded-md">Equipe {folhaAtual.equipe}</span>
-                        {isFinalizada && <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full border border-green-300">✓ Finalizada</span>}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-right text-xs text-slate-600 border border-slate-300 rounded p-2 bg-slate-50">
-                    <div className="font-bold text-sm">Total M³</div>
-                    <div className="text-2xl font-bold text-green-700">{totalM3.toFixed(4)}</div>
-                    <div className="text-slate-400">{itens.length} itens</div>
-                  </div>
+  // ── TELA 3: Formulário de Produção ──
+  return (
+    <VerificarAcesso setor="secador">
+      <div className="min-h-screen bg-background">
+        {/* Header verde como na print */}
+        <div className="print:hidden sticky top-0 z-10" style={{ background: '#1e7e34' }}>
+          <div className="px-4 py-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setTela('equipes')}
+                  className="flex items-center gap-1 text-white/90 hover:text-white text-sm font-medium transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" /> Voltar
+                </button>
+                <div className="text-center flex-1">
+                  <div className="text-white font-bold text-base tracking-widest">PRODUÇÃO DO SECADOR</div>
+                  <div className="text-white/70 text-xs">RP-21 | Rev. 01</div>
                 </div>
+              </div>
+              <img
+                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
+                alt="Brasnile"
+                className="h-8 w-auto object-contain"
+              />
+            </div>
+          </div>
+        </div>
 
-                {/* Data / Operador / Equipe */}
-                <div className="flex items-center gap-4 mb-4 p-2 border border-slate-200 rounded-lg bg-slate-50/50 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-slate-700">Data:</span>
-                    <span className="text-sm text-slate-800 font-semibold">
-                      {format(new Date(folhaAtual.data + 'T12:00'), 'dd/MM/yyyy')}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-slate-700">Operador:</span>
-                    {isFinalizada ? (
-                      <span className="text-sm text-slate-800">{operador || '—'}</span>
-                    ) : (
-                      <Input value={operador} onChange={e => { setOperador(e.target.value); setHasChanges(true); }}
-                        className="h-7 text-sm w-48" placeholder="Nome do operador" />
-                    )}
-                  </div>
-                  {!isFinalizada && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-slate-700">Equipe:</span>
-                      <Select value={equipe} onValueChange={v => { setEquipe(v); setHasChanges(true); }}>
-                        <SelectTrigger className="h-7 text-xs w-24"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          {EQUIPES.map(e => <SelectItem key={e} value={e}>Equipe {e}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
+        <div className="px-3 py-3">
+          {folhaAtual ? (
+            <div id="secador-print">
+              {/* Campos do cabeçalho */}
+              <div className="grid grid-cols-2 gap-3 mb-3 md:grid-cols-4">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
+                  <div className="text-xs text-blue-500 font-semibold mb-0.5">Nome do Secador</div>
+                  <div className="text-blue-700 font-bold text-sm">{secadorAtivo}</div>
                 </div>
-
-                {/* Tabela de itens */}
-                <div className="bg-white border border-slate-300 rounded-lg p-3 overflow-hidden mb-4">
-                  <TabelaItensSecador
-                    itens={itens}
-                    onChange={isFinalizada ? () => {} : handleChangeItens}
-                    readOnly={isFinalizada && !isAdmin && !isEncarregado}
-                    onImprimirItem={(item) => setItemParaImprimir(item)}
-                    folha={folhaAtual}
+                <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                  <div className="text-xs text-green-600 font-semibold mb-0.5">Turma</div>
+                  <div className="text-green-700 font-bold text-sm">EQUIPE {equipeAtiva}</div>
+                </div>
+                <div className="border border-slate-200 rounded-lg px-3 py-2">
+                  <div className="text-xs text-slate-500 font-semibold mb-0.5">Data</div>
+                  <input
+                    type="date"
+                    value={dataFolha}
+                    onChange={e => { setDataFolha(e.target.value); setHasChanges(true); }}
+                    disabled={isFinalizada}
+                    className="text-sm font-medium text-slate-800 bg-transparent border-0 p-0 w-full focus:outline-none"
                   />
                 </div>
+                <div className="border border-slate-200 rounded-lg px-3 py-2">
+                  <div className="text-xs text-slate-500 font-semibold mb-0.5">Turno</div>
+                  <div className="flex gap-1">
+                    {[1, 2, 3, 4].map(t => (
+                      <button
+                        key={t}
+                        onClick={() => { if (!isFinalizada) { setTurno(t); setHasChanges(true); } }}
+                        className={`w-7 h-7 rounded text-xs font-bold transition-all ${turno === t ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
 
-                {/* OBS */}
-                <div className="border border-slate-300 rounded-lg p-3 bg-white">
-                  <div className="text-sm font-semibold text-slate-700 mb-1">Observações:</div>
+              {/* Horário e Operador */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                <div className="border border-slate-200 rounded-lg px-3 py-2">
+                  <div className="text-xs text-slate-500 font-semibold mb-1">Horário de Trabalho</div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="time"
+                      value={horaInicio}
+                      onChange={e => { setHoraInicio(e.target.value); setHasChanges(true); }}
+                      disabled={isFinalizada}
+                      className="text-sm border border-slate-200 rounded px-2 py-1 bg-transparent focus:outline-none focus:ring-1 focus:ring-blue-400"
+                    />
+                    <span className="text-slate-400 text-xs">até</span>
+                    <input
+                      type="time"
+                      value={horaFim}
+                      onChange={e => { setHoraFim(e.target.value); setHasChanges(true); }}
+                      disabled={isFinalizada}
+                      className="text-sm border border-slate-200 rounded px-2 py-1 bg-transparent focus:outline-none focus:ring-1 focus:ring-blue-400"
+                    />
+                  </div>
+                </div>
+                <div className="border border-slate-200 rounded-lg px-3 py-2">
+                  <div className="text-xs text-slate-500 font-semibold mb-1">Nome do Operador</div>
                   {isFinalizada ? (
-                    <p className="text-sm text-slate-700 whitespace-pre-wrap min-h-[40px]">{obs || '—'}</p>
+                    <span className="text-sm text-slate-800">{operador || '—'}</span>
                   ) : (
-                    <textarea value={obs} onChange={e => { setObs(e.target.value); setHasChanges(true); }}
-                      rows={3} className="w-full text-sm border border-slate-200 rounded p-2 resize-none focus:outline-none focus:ring-1 focus:ring-blue-400"
-                      placeholder="Observações..." />
+                    <input
+                      value={operador}
+                      onChange={e => { setOperador(e.target.value); setHasChanges(true); }}
+                      className="w-full text-sm border-0 bg-transparent p-0 focus:outline-none placeholder:text-slate-400"
+                      placeholder="Digite o nome do operador"
+                    />
                   )}
                 </div>
               </div>
-            ) : (
-              <div className="bg-card border border-border rounded-lg p-10 text-center">
-                <div className="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                  <FileText className="w-7 h-7 text-blue-600" />
+
+              {/* Tabela de Itens */}
+              <div className="bg-white border border-slate-200 rounded-lg p-3 mb-3">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-semibold text-slate-700">Itens de Produção</span>
                 </div>
-                <h2 className="text-lg font-bold text-foreground mb-1">Secador — {secadorAtivo}</h2>
-                <p className="text-sm text-muted-foreground mb-5">
-                  {folhas.length === 0
-                    ? 'Nenhuma folha aberta hoje. Crie uma nova.'
-                    : `${folhas.length} folha(s) abertas. Selecione uma acima ou crie nova.`}
-                </p>
-                <Button onClick={() => novaFolhaMutation.mutate()} disabled={novaFolhaMutation.isPending}
-                  className="bg-blue-600 hover:bg-blue-700">
-                  {novaFolhaMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}
-                  Nova Folha
-                </Button>
+                <TabelaItensSecador
+                  itens={itens}
+                  onChange={isFinalizada ? () => {} : handleChangeItens}
+                  readOnly={isFinalizada && !isAdmin && !isEncarregado}
+                  onImprimirItem={(item) => setItemParaImprimir(item)}
+                  folha={folhaAtual}
+                />
               </div>
-            )
+
+              {/* Total M³ */}
+              <div className="rounded-lg px-4 py-3 mb-3 flex items-center justify-between" style={{ background: '#1a56db' }}>
+                <div className="flex items-center gap-2 text-white">
+                  <FileText className="w-4 h-4" />
+                  <span className="font-semibold text-sm">Total da Produção M³:</span>
+                </div>
+                <span className="text-white font-bold text-xl">{totalM3.toFixed(3)}</span>
+              </div>
+
+              {/* Botões de ação */}
+              {!isFinalizada && (
+                <div className="grid grid-cols-2 gap-3 mb-3">
+                  <button
+                    onClick={salvar}
+                    disabled={salvando}
+                    className="flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-all"
+                  >
+                    {salvando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                    Salvar
+                  </button>
+                  <button
+                    onClick={() => { if (window.confirm('Fechar esta produção?')) finalizarMutation.mutate(); }}
+                    disabled={finalizarMutation.isPending}
+                    className="flex items-center justify-center gap-2 py-3 rounded-xl text-white font-semibold text-sm transition-all"
+                    style={{ background: '#1e7e34' }}
+                  >
+                    {finalizarMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Archive className="w-4 h-4" />}
+                    Fechar Produção
+                  </button>
+                </div>
+              )}
+
+              {/* Ações secundárias */}
+              <div className="flex gap-2 flex-wrap">
+                {!isFinalizada && (
+                  <button onClick={excluirFolha}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-300 text-red-600 text-xs hover:bg-red-50 transition-all">
+                    <Trash2 className="w-3.5 h-3.5" /> Excluir Folha
+                  </button>
+                )}
+                <button onClick={() => window.print()}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 text-xs hover:bg-slate-50 transition-all">
+                  <Printer className="w-3.5 h-3.5" /> Imprimir
+                </button>
+                {hasChanges && !isFinalizada && (
+                  <span className="flex items-center gap-1 px-3 py-1.5 bg-red-100 border border-red-300 text-red-700 text-xs rounded-lg animate-pulse font-bold">
+                    ⚠️ Não salvo!
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : (
+            /* Loading / criando folha */
+            <div className="flex flex-col items-center justify-center py-20">
+              <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-3" />
+              <p className="text-sm text-muted-foreground">Criando folha de produção...</p>
+            </div>
           )}
         </div>
 
