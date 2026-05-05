@@ -172,9 +172,9 @@ export default function Secador() {
                 {itensLista.map((item, i) => (
                   <motion.button
                     key={item.key}
-                    initial={{ opacity: 0, x: 60 }}
+                    initial={{ opacity: 0, x: 24 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.08, duration: 0.35, ease: 'easeOut' }}
+                    transition={{ delay: i * 0.07, duration: 0.3, ease: 'easeOut' }}
                     whileTap={{ scale: 0.97 }}
                     onClick={item.onClick}
                     className={`w-full flex items-center justify-between px-4 py-4 rounded-xl text-white font-semibold transition-all ${item.style}`}
@@ -230,9 +230,9 @@ export default function Secador() {
                 {EQUIPES.map((e, i) => (
                   <motion.button
                     key={e}
-                    initial={{ opacity: 0, x: 60 }}
+                    initial={{ opacity: 0, x: 24 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.08, duration: 0.35, ease: 'easeOut' }}
+                    transition={{ delay: i * 0.07, duration: 0.3, ease: 'easeOut' }}
                     whileTap={{ scale: 0.97 }}
                     onClick={async () => {
                       setEquipeAtiva(e);
@@ -337,9 +337,9 @@ export default function Secador() {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, x: 40 }}
+          initial={{ opacity: 0, x: 16 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.35, ease: 'easeOut' }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
           className="px-3 py-3"
         >
           {folhaAtual ? (
