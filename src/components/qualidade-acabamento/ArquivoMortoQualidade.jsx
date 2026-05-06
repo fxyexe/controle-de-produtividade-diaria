@@ -7,11 +7,11 @@ import { Lock, CheckCircle, RotateCcw, Trash2, Eye, ChevronDown, Search } from '
 import { Input } from "@/components/ui/input";
 
 const TIPOS = [
-  { key: 'esquadrejadeira', label: 'Esquadrejadeira', codigo: 'RQ-08' },
-  { key: 'lixadeira', label: 'Lixadeira', codigo: 'RQ-09' },
-  { key: 'produto_acabado', label: 'Produto Acabado', codigo: 'RQ-10' },
-  { key: 'formao', label: 'Formão', codigo: 'RQ-11' },
-  { key: 'prensa', label: 'Prensa', codigo: 'RQ-12' },
+  { key: 'esquadrejadeira', label: 'Esquadrejadeira', codigo: 'RQ-10' },
+  { key: 'lixadeira', label: 'Lixadeira', codigo: 'RQ-11' },
+  { key: 'produto_acabado', label: 'Produto Acabado', codigo: 'RQ-12' },
+  { key: 'formao', label: 'Formão', codigo: 'RQ-09' },
+  { key: 'prensa', label: 'Prensa', codigo: 'RQ-08' },
 ];
 
 export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEncarregado, onVisualizar }) {
