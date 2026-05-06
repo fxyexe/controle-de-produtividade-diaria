@@ -222,6 +222,23 @@ export default function QualidadeAcabamento() {
 
   const isEncarregado = user?.tipo === 'encarregado_qualidade' || user?.tipo === 'encarregado_producao';
 
+  const recuperarFolhasPerdidas = async () => {
+    if (!window.confirm('Isso vai finalizar todas as folhas de qualidade que ficaram como "em_andamento" em datas anteriores a hoje. Continuar?')) return;
+    const hoje30 = new Date();
+    hoje30.setDate(hoje30.getDate() - 30);
+    const dataLimite = hoje30.toISOString().split('T')[0];
+    const todasFolhas = await base44.entities.FolhaQualidadeAcabamento.filter({ status: 'em_andamento' }, '-created_date', 200);
+    const perdidas = todasFolhas.filter(f => f.data < hoje && f.data >= dataLimite);
+    if (perdidas.length === 0) { toast.info('Nenhuma folha perdida encontrada.'); return; }
+    let count = 0;
+    for (const f of perdidas) {
+      await base44.entities.FolhaQualidadeAcabamento.update(f.id, { status: 'finalizada' });
+      count++;
+    }
+    queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+    toast.success(`${count} folha(s) recuperada(s) e movidas para o Arquivo Morto!`);
+  };
+
   const handleCelulaEditada = (chave) => {
     setCelulasEditadas(prev => prev.includes(chave) ? prev : [...prev, chave]);
     setHasChanges(true);
@@ -318,6 +335,11 @@ export default function QualidadeAcabamento() {
                     🌙 Noite
                   </button>
                 </div>
+                {isAdmin && (
+                  <Button onClick={recuperarFolhasPerdidas} variant="outline" className="h-8 text-xs border-purple-400 text-purple-700 hover:bg-purple-50" title="Finaliza folhas em_andamento de datas passadas">
+                    <RotateCcw className="w-3 h-3 mr-1" /> Recuperar Perdidas
+                  </Button>
+                )}
                 <Button onClick={() => novaFolhaMutation.mutate()} disabled={novaFolhaMutation.isPending} className="h-8 text-xs bg-blue-600 hover:bg-blue-700">
                   {novaFolhaMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Plus className="w-3 h-3 mr-1" />}
                   Nova Folha
