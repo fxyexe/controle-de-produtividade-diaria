@@ -35,8 +35,7 @@ export default function Produtividade() {
                 } else {
                     setGifUrl('');
                 }
-            } catch (error) {
-                console.error('Erro ao carregar GIF:', error);
+            } catch {
                 setGifUrl('');
             }
         };
