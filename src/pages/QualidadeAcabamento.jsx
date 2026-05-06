@@ -176,9 +176,11 @@ export default function QualidadeAcabamento() {
         const res = await base44.integrations.Core.UploadFile({ file });
         assinatura_url = res.file_url;
       }
+      const tipoReal = folhaAtual.tipo;
       await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
         responsavel, obs, status: 'finalizada', assinatura_url,
-        [CAMPO_REGISTROS[tipoAtivo]]: registros,
+        turno: folhaAtual.turno || turnoAtivo,
+        [CAMPO_REGISTROS[tipoReal]]: registros,
       });
     },
     onSuccess: () => {
