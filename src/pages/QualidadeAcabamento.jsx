@@ -87,11 +87,8 @@ export default function QualidadeAcabamento() {
   }, [registerSaveFn]);
 
   const { data: folhas = [], isLoading } = useQuery({
-    queryKey: ['qualidade-acabamento', hoje, tipoAtivo],
-    queryFn: async () => {
-      const todas = await base44.entities.FolhaQualidadeAcabamento.filter({ data: hoje, tipo: tipoAtivo }, '-created_date', 20);
-      return todas.filter(f => f.status !== 'finalizada');
-    }
+    queryKey: ['qualidade-acabamento', tipoAtivo],
+    queryFn: () => base44.entities.FolhaQualidadeAcabamento.filter({ tipo: tipoAtivo, status: 'em_andamento' }, '-created_date', 20),
   });
 
   const { data: arquivoMorto = [] } = useQuery({
