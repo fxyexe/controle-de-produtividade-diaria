@@ -5,7 +5,8 @@ import { Trash2 } from "lucide-react";
 import { addHours, format, parseISO, getDay, differenceInMinutes } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import SeletorComposicao from './SeletorComposicao';
-import { COMPOSICOES_EXPORTACAO } from './ComposicoesCompensado';
+import { COMPOSICOES_EXPORTACAO, getTipoLamina } from './ComposicoesCompensado';
+import TabelasLaminas from './TabelasLaminas';
 
 export default function ControlePedidos({ pedidos = [], onUpdatePedidos, producao, equipes, dataFolha }) {
     // Detectar automaticamente materiais únicos das equipes E das mudanças
@@ -377,6 +378,96 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                            camadas={material.camadas}
                                        />
                                 </div>
+
+                                {/* Tabelas de Lâminas */}
+                                {(() => {
+                                    // Montar lista de lâminas da composição selecionada
+                                    let laminasComp = null;
+                                    if (pedido?.composicao_id) {
+                                        const comp = COMPOSICOES_EXPORTACAO.find(c => c.id === pedido.composicao_id);
+                                        if (comp) laminasComp = comp.laminas.map((mm, i) => ({ mm, tipo: getTipoLamina(i, comp.laminas.length) }));
+                                    } else if (pedido?.composicao_em_branco?.laminas) {
+                                        laminasComp = pedido.composicao_em_branco.laminas;
+                                    }
+
+                                    if (!laminasComp || totalPedido === 0) return null;
+
+                                    // Contar quantas vezes cada tipo aparece
+                                    const contagemPorTipo = { CAPA: 0, M_COLA: 0, M_SECO: 0 };
+                                    laminasComp.forEach(l => { if (contagemPorTipo[l.tipo] !== undefined) contagemPorTipo[l.tipo]++; });
+
+                                    const base = totalPedido / 0.9;
+                                    const faltanteBase = faltante / 0.9;
+
+                                    const tiposConfig = [
+                                        { tipo: 'CAPA',   label: 'CAPA',   bg: 'bg-green-500', text: 'text-white' },
+                                        { tipo: 'M_COLA', label: 'M.COLA', bg: 'bg-blue-500',  text: 'text-white' },
+                                        { tipo: 'M_SECO', label: 'M.SECO', bg: 'bg-red-500',   text: 'text-white' },
+                                    ].filter(t => contagemPorTipo[t.tipo] > 0);
+
+                                    return (
+                                        <div className="mt-3 border-t border-slate-200 pt-3">
+                                            <div className="flex gap-3">
+                                                {/* Tabela 1: Total do Pedido */}
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-[10px] font-bold text-slate-600 uppercase tracking-wide mb-1.5 text-center">📦 Lâminas para o Pedido Total</p>
+                                                    <table className="w-full text-xs rounded overflow-hidden border border-slate-200">
+                                                        <thead>
+                                                            <tr className="bg-slate-100">
+                                                                <th className="px-2 py-1 text-left font-bold text-slate-600">Tipo</th>
+                                                                <th className="px-2 py-1 text-center font-bold text-slate-600">Qtd</th>
+                                                                <th className="px-2 py-1 text-center font-bold text-slate-600">Pcs</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {tiposConfig.map(t => (
+                                                                <tr key={t.tipo} className="border-t border-slate-100">
+                                                                    <td className="px-2 py-1">
+                                                                        <span className={`${t.bg} ${t.text} text-[9px] font-bold px-1.5 py-0.5 rounded`}>{t.label}</span>
+                                                                    </td>
+                                                                    <td className="px-2 py-1 text-center text-slate-500 font-semibold text-[10px]">×{contagemPorTipo[t.tipo]}</td>
+                                                                    <td className="px-2 py-1 text-center font-bold text-slate-800">
+                                                                        {Math.ceil(base * contagemPorTipo[t.tipo])}
+                                                                    </td>
+                                                                </tr>
+                                                            ))}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                                {/* Tabela 2: Falta para Fechar */}
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-[10px] font-bold text-orange-600 uppercase tracking-wide mb-1.5 text-center">⏳ Lâminas p/ Fechar o Saldo</p>
+                                                    <table className="w-full text-xs rounded overflow-hidden border border-orange-200">
+                                                        <thead>
+                                                            <tr className="bg-orange-50">
+                                                                <th className="px-2 py-1 text-left font-bold text-orange-700">Tipo</th>
+                                                                <th className="px-2 py-1 text-center font-bold text-orange-700">Qtd</th>
+                                                                <th className="px-2 py-1 text-center font-bold text-orange-700">Pcs</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {tiposConfig.map(t => (
+                                                                <tr key={t.tipo} className="border-t border-orange-100">
+                                                                    <td className="px-2 py-1">
+                                                                        <span className={`${t.bg} ${t.text} text-[9px] font-bold px-1.5 py-0.5 rounded`}>{t.label}</span>
+                                                                    </td>
+                                                                    <td className="px-2 py-1 text-center text-orange-400 font-semibold text-[10px]">×{contagemPorTipo[t.tipo]}</td>
+                                                                    <td className="px-2 py-1 text-center font-bold text-orange-700">
+                                                                        {faltante > 0 ? Math.ceil(faltanteBase * contagemPorTipo[t.tipo]) : <span className="text-green-600">✓</span>}
+                                                                    </td>
+                                                                </tr>
+                                                            ))}
+                                                        </tbody>
+                                                    </table>
+                                                    {faltante === 0 && (
+                                                        <p className="text-[10px] text-green-600 font-bold text-center mt-1">Pedido concluído!</p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })()}
 
                                 {/* Barra de Progresso */}
                                 {totalPedido > 0 && (
