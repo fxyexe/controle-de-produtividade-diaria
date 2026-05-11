@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { addHours, format, parseISO, getDay, differenceInMinutes } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import SeletorComposicao from './SeletorComposicao';
+import { COMPOSICOES_EXPORTACAO } from './ComposicoesCompensado';
 
 export default function ControlePedidos({ pedidos = [], onUpdatePedidos, producao, equipes, dataFolha }) {
     // Detectar automaticamente materiais únicos das equipes E das mudanças
@@ -112,7 +114,29 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                 dimensao: material.dimensao,
                 qualidade: material.qualidade,
                 contrato: material.contrato,
-                total_pedido: parseInt(totalPedido) || 0
+                total_pedido: parseInt(totalPedido) || 0,
+                composicao_id: null
+            };
+            onUpdatePedidos([...pedidos, novoPedido]);
+        }
+    };
+
+    const atualizarComposicao = (material, composicaoId) => {
+        const pedidoExistente = getPedidoParaMaterial(material);
+        if (pedidoExistente) {
+            const novosPedidos = pedidos.map(p =>
+                p === pedidoExistente ? { ...p, composicao_id: composicaoId } : p
+            );
+            onUpdatePedidos(novosPedidos);
+        } else {
+            const novoPedido = {
+                id: Date.now(),
+                espessura: material.espessura,
+                dimensao: material.dimensao,
+                qualidade: material.qualidade,
+                contrato: material.contrato,
+                total_pedido: 0,
+                composicao_id: composicaoId
             };
             onUpdatePedidos([...pedidos, novoPedido]);
         }
@@ -266,16 +290,25 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                             {material.contrato && <div>Contrato: {material.contrato}</div>}
                                         </div>
                                     </div>
-                                    {totalPedido > 0 && produzidoTotal > totalPedido && (
-                                        <div className="bg-red-100 border border-red-300 rounded px-2 py-1">
-                                            <p className="text-xs font-semibold text-red-700">⚠️ QUANTIDADE ULTRAPASSADA</p>
-                                            <p className="text-[10px] text-red-600 mt-0.5">+{produzidoTotal - totalPedido} peças excedentes</p>
-                                            {horarioExcedido && (
-                                                <p className="text-[10px] text-red-600">Excedeu às {horarioExcedido}</p>
-                                            )}
-                                        </div>
-                                    )}
+                                    {/* Badge da composição selecionada */}
+                                    {pedido?.composicao_id && (() => {
+                                        const comp = COMPOSICOES_EXPORTACAO.find(c => c.id === pedido.composicao_id);
+                                        return comp ? (
+                                            <span className="text-[10px] bg-indigo-100 text-indigo-700 border border-indigo-300 rounded px-2 py-0.5 font-semibold">
+                                                🧱 {comp.label}
+                                            </span>
+                                        ) : null;
+                                    })()}
                                 </div>
+                                {totalPedido > 0 && produzidoTotal > totalPedido && (
+                                    <div className="bg-red-100 border border-red-300 rounded px-2 py-1 mt-2">
+                                        <p className="text-xs font-semibold text-red-700">⚠️ QUANTIDADE ULTRAPASSADA</p>
+                                        <p className="text-[10px] text-red-600 mt-0.5">+{produzidoTotal - totalPedido} peças excedentes</p>
+                                        {horarioExcedido && (
+                                            <p className="text-[10px] text-red-600">Excedeu às {horarioExcedido}</p>
+                                        )}
+                                    </div>
+                                )}
                                 
                                 {/* Resumo Compacto */}
                                 <div className="grid grid-cols-2 gap-2 mt-3">
@@ -301,6 +334,16 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                         <p className="text-[10px] text-slate-500">Progresso</p>
                                         <p className="text-base font-bold text-purple-600 mt-1">{porcentagem}%</p>
                                     </div>
+                                </div>
+
+                                {/* Seletor de Composição */}
+                                <div className="mt-3 border-t border-slate-200 pt-3">
+                                    <p className="text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">🧱 Composição de Lâminas</p>
+                                    <SeletorComposicao
+                                        composicaoId={pedido?.composicao_id || null}
+                                        onSelect={(compId) => atualizarComposicao(material, compId)}
+                                        espessura={material.espessura}
+                                    />
                                 </div>
 
                                 {/* Barra de Progresso */}
