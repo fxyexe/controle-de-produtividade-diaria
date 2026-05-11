@@ -130,12 +130,12 @@ export default function Produtividade() {
             <div className="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-center gap-4 py-3 bg-black/40 backdrop-blur-sm">
                 <span className="text-white/50 text-xs">© 2026 Brasnile Industrial LTDA</span>
                 <span className="text-white/30 text-xs">|</span>
-                <Link 
-                    to={createPageUrl('PoliticaDePrivacidade')}
+                <a 
+                    href="/PoliticaDePrivacidade"
                     className="text-white/70 hover:text-white text-xs underline transition-colors"
                 >
                     Política de Privacidade
-                </Link>
+                </a>
                 <span className="text-white/30 text-xs">|</span>
                 <a 
                     href="mailto:ruanribeiro994@gmail.com"
