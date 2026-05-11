@@ -7,22 +7,21 @@ const TIPO_LABEL = { CAPA: 'CAPA', M_COLA: 'M.COLA', M_SECO: 'M.SECO' };
 const TIPO_BG = { CAPA: '#22c55e', M_COLA: '#3b82f6', M_SECO: '#ef4444' };
 
 // Visualização vertical estilo imagem (coluna de lâminas coloridas com mm)
-function PilhaLaminas({ composicao, altura = 160 }) {
+function PilhaLaminas({ composicao }) {
     if (!composicao || !composicao.laminas) return null;
     const total = composicao.laminas.reduce((a, b) => a + b, 0);
     return (
-        <div className="flex flex-col items-stretch" style={{ height: altura, width: 90 }}>
+        <div className="flex flex-col items-stretch" style={{ width: 90 }}>
             {/* Label espessura */}
             <div className="text-center text-[11px] font-bold text-slate-700 mb-0.5">{composicao.espessura}mm</div>
-            <div className="flex-1 flex flex-col rounded overflow-hidden border border-slate-300 shadow-sm">
+            <div className="flex flex-col rounded overflow-hidden border border-slate-300 shadow-sm">
                 {composicao.laminas.map((lamina, idx) => {
                     const tipo = getTipoLamina(idx, composicao.laminas.length);
-                    const pct = (lamina / total) * 100;
                     return (
                         <div
                             key={idx}
                             className="flex items-center justify-between px-2 font-bold text-white text-[10px]"
-                            style={{ backgroundColor: TIPO_BG[tipo], flexBasis: `${pct}%`, minHeight: 16 }}
+                            style={{ backgroundColor: TIPO_BG[tipo], height: 22 }}
                         >
                             <span>{TIPO_LABEL[tipo]}</span>
                             <span>{lamina}</span>
@@ -31,7 +30,7 @@ function PilhaLaminas({ composicao, altura = 160 }) {
                 })}
             </div>
             {/* Total */}
-            <div className="text-center text-[10px] text-slate-500 font-semibold mt-0.5 bg-slate-100 rounded">
+            <div className="text-center text-[11px] text-slate-700 font-bold mt-1 bg-slate-100 rounded py-0.5">
                 {total.toFixed(1)}mm
             </div>
         </div>
@@ -39,20 +38,19 @@ function PilhaLaminas({ composicao, altura = 160 }) {
 }
 
 // Pilha para composição em branco
-function PilhaEmBranco({ camadas, espessura, altura = 160 }) {
+function PilhaEmBranco({ camadas, espessura }) {
     const numCamadas = camadas || 3;
-    const fakeAltura = 100 / numCamadas;
     return (
-        <div className="flex flex-col items-stretch" style={{ height: altura, width: 90 }}>
+        <div className="flex flex-col items-stretch" style={{ width: 90 }}>
             <div className="text-center text-[11px] font-bold text-slate-700 mb-0.5">{espessura ? `${espessura}mm` : '?mm'}</div>
-            <div className="flex-1 flex flex-col rounded overflow-hidden border-2 border-dashed border-slate-300">
+            <div className="flex flex-col rounded overflow-hidden border-2 border-dashed border-slate-300">
                 {Array.from({ length: numCamadas }).map((_, idx) => {
                     const tipo = getTipoLamina(idx, numCamadas);
                     return (
                         <div
                             key={idx}
                             className="flex items-center justify-between px-2 font-bold text-white text-[10px] opacity-30"
-                            style={{ backgroundColor: TIPO_BG[tipo], flexBasis: `${fakeAltura}%`, minHeight: 16 }}
+                            style={{ backgroundColor: TIPO_BG[tipo], height: 22 }}
                         >
                             <span>{TIPO_LABEL[tipo]}</span>
                             <span>?</span>
@@ -322,33 +320,28 @@ function EmBrancoEditor({ composicaoEmBranco, espessura, camadas, onSalvar, onLi
     );
 }
 
-function PilhaLaminasCustom({ laminas, espessura, altura = 200 }) {
+function PilhaLaminasCustom({ laminas, espessura }) {
     const total = laminas.reduce((acc, l) => acc + (parseFloat(l.mm) || 0), 0);
     return (
         <div className="flex flex-col items-stretch" style={{ width: 90 }}>
             <div className="text-center text-[11px] font-bold text-slate-700 mb-0.5">{espessura ? `${espessura}mm` : '?mm'}</div>
-            <div className="flex flex-col rounded overflow-hidden border border-slate-300 shadow-sm" style={{ height: altura }}>
-                {laminas.map((l, idx) => {
-                    const mm = parseFloat(l.mm) || 0;
-                    const pct = total > 0 ? (mm / total) * 100 : 100 / laminas.length;
-                    return (
-                        <div
-                            key={idx}
-                            className="flex items-center justify-between px-2 font-bold text-white text-[10px] transition-all"
-                            style={{
-                                backgroundColor: l.mm ? TIPO_BG[l.tipo] : '#cbd5e1',
-                                flexBasis: `${pct}%`,
-                                minHeight: 16,
-                                opacity: l.mm ? 1 : 0.4
-                            }}
-                        >
-                            <span>{TIPO_LABEL[l.tipo]}</span>
-                            <span>{l.mm || '?'}</span>
-                        </div>
-                    );
-                })}
+            <div className="flex flex-col rounded overflow-hidden border border-slate-300 shadow-sm">
+                {laminas.map((l, idx) => (
+                    <div
+                        key={idx}
+                        className="flex items-center justify-between px-2 font-bold text-white text-[10px]"
+                        style={{
+                            backgroundColor: l.mm ? TIPO_BG[l.tipo] : '#cbd5e1',
+                            height: 22,
+                            opacity: l.mm ? 1 : 0.4
+                        }}
+                    >
+                        <span>{TIPO_LABEL[l.tipo]}</span>
+                        <span>{l.mm || '?'}</span>
+                    </div>
+                ))}
             </div>
-            <div className="text-center text-[10px] text-slate-500 font-semibold mt-0.5 bg-slate-100 rounded">
+            <div className="text-center text-[11px] text-slate-700 font-bold mt-1 bg-slate-100 rounded py-0.5">
                 {total > 0 ? `${total.toFixed(1)}mm` : '—'}
             </div>
         </div>
