@@ -126,7 +126,7 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
         const pedidoExistente = getPedidoParaMaterial(material);
         if (pedidoExistente) {
             const novosPedidos = pedidos.map(p =>
-                p === pedidoExistente ? { ...p, composicao_id: composicaoId } : p
+                p === pedidoExistente ? { ...p, composicao_id: composicaoId, composicao_em_branco: null } : p
             );
             onUpdatePedidos(novosPedidos);
         } else {
@@ -137,7 +137,30 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                 qualidade: material.qualidade,
                 contrato: material.contrato,
                 total_pedido: 0,
-                composicao_id: composicaoId
+                composicao_id: composicaoId,
+                composicao_em_branco: null
+            };
+            onUpdatePedidos([...pedidos, novoPedido]);
+        }
+    };
+
+    const atualizarComposicaoEmBranco = (material, dadosEmBranco) => {
+        const pedidoExistente = getPedidoParaMaterial(material);
+        if (pedidoExistente) {
+            const novosPedidos = pedidos.map(p =>
+                p === pedidoExistente ? { ...p, composicao_id: null, composicao_em_branco: dadosEmBranco } : p
+            );
+            onUpdatePedidos(novosPedidos);
+        } else {
+            const novoPedido = {
+                id: Date.now(),
+                espessura: material.espessura,
+                dimensao: material.dimensao,
+                qualidade: material.qualidade,
+                contrato: material.contrato,
+                total_pedido: 0,
+                composicao_id: null,
+                composicao_em_branco: dadosEmBranco
             };
             onUpdatePedidos([...pedidos, novoPedido]);
         }
@@ -300,6 +323,11 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                             </span>
                                         ) : null;
                                     })()}
+                                    {pedido?.composicao_em_branco && (
+                                        <span className="text-[10px] bg-orange-100 text-orange-700 border border-orange-300 rounded px-2 py-0.5 font-semibold">
+                                            ✏️ Em Branco ({pedido.composicao_em_branco.numCamadas}C)
+                                        </span>
+                                    )}
                                 </div>
                                 {totalPedido > 0 && produzidoTotal > totalPedido && (
                                     <div className="bg-red-100 border border-red-300 rounded px-2 py-1 mt-2">
@@ -341,11 +369,13 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                 <div className="mt-3 border-t border-slate-200 pt-3">
                                     <p className="text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">🧱 Composição de Lâminas</p>
                                     <SeletorComposicao
-                                       composicaoId={pedido?.composicao_id || null}
-                                       onSelect={(compId) => atualizarComposicao(material, compId)}
-                                       espessura={material.espessura}
-                                       camadas={material.camadas}
-                                    />
+                                           composicaoId={pedido?.composicao_id || null}
+                                           composicaoEmBranco={pedido?.composicao_em_branco || null}
+                                           onSelect={(compId) => atualizarComposicao(material, compId)}
+                                           onSelectEmBranco={(dados) => atualizarComposicaoEmBranco(material, dados)}
+                                           espessura={material.espessura}
+                                           camadas={material.camadas}
+                                       />
                                 </div>
 
                                 {/* Barra de Progresso */}
