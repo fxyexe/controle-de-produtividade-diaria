@@ -22,7 +22,8 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                         espessura: eq.espessura_mm,
                         dimensao: eq.dimensao,
                         qualidade: eq.qualidade || '',
-                        contrato: eq.contrato || ''
+                        contrato: eq.contrato || '',
+                        camadas: eq.camadas || null
                     });
                 }
             }
@@ -340,9 +341,10 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                 <div className="mt-3 border-t border-slate-200 pt-3">
                                     <p className="text-[10px] font-bold text-slate-600 mb-1 uppercase tracking-wide">🧱 Composição de Lâminas</p>
                                     <SeletorComposicao
-                                        composicaoId={pedido?.composicao_id || null}
-                                        onSelect={(compId) => atualizarComposicao(material, compId)}
-                                        espessura={material.espessura}
+                                       composicaoId={pedido?.composicao_id || null}
+                                       onSelect={(compId) => atualizarComposicao(material, compId)}
+                                       espessura={material.espessura}
+                                       camadas={material.camadas}
                                     />
                                 </div>
 

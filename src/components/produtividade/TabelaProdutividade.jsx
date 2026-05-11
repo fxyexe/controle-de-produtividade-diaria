@@ -227,7 +227,8 @@ export default function TabelaProdutividade({
         setDimensaoTemp({
             espessura: config.espessura_mm || '',
             largura: config.largura_mm || '',
-            comprimento: config.comprimento_mm || ''
+            comprimento: config.comprimento_mm || '',
+            camadas: config.camadas || ''
         });
         setEditandoEquipe(equipeNum);
     };
@@ -241,6 +242,7 @@ export default function TabelaProdutividade({
             espessura_mm: Number(dimensaoTemp.espessura) || 0,
             largura_mm: Number(dimensaoTemp.largura) || 0,
             comprimento_mm: Number(dimensaoTemp.comprimento) || 0,
+            camadas: Number(dimensaoTemp.camadas) || 0,
             qualidade: config.qualidade || '',
             contrato: config.contrato || ''
         });
@@ -522,6 +524,22 @@ export default function TabelaProdutividade({
                                                                     className="h-8 text-sm"
                                                                 />
                                                             </div>
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-xs text-slate-600">Nº de Camadas</label>
+                                                            <select
+                                                                value={dimensaoTemp.camadas}
+                                                                onChange={(e) => setDimensaoTemp({...dimensaoTemp, camadas: e.target.value})}
+                                                                className="w-full h-8 text-sm border border-input rounded-md px-2 bg-transparent"
+                                                            >
+                                                                <option value="">Selecionar...</option>
+                                                                <option value="3">3 camadas</option>
+                                                                <option value="5">5 camadas</option>
+                                                                <option value="7">7 camadas</option>
+                                                                <option value="9">9 camadas</option>
+                                                                <option value="11">11 camadas</option>
+                                                                <option value="13">13 camadas</option>
+                                                            </select>
                                                         </div>
                                                         <div className="flex justify-end gap-2 pt-2">
                                                             <Button size="sm" variant="outline" onClick={() => setEditandoEquipe(null)}>

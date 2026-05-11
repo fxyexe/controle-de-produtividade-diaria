@@ -27,13 +27,15 @@ function VisualizacaoComposicao({ composicao }) {
     );
 }
 
-export default function SeletorComposicao({ composicaoId, onSelect, espessura }) {
+export default function SeletorComposicao({ composicaoId, onSelect, espessura, camadas }) {
     const [aberto, setAberto] = useState(false);
 
-    // Filtrar composições pela espessura do material (se disponível)
-    const composicoesFiltradas = espessura
-        ? COMPOSICOES_EXPORTACAO.filter(c => c.espessura === espessura)
-        : COMPOSICOES_EXPORTACAO;
+    // Filtrar composições pela espessura e camadas (se disponíveis)
+    const composicoesFiltradas = COMPOSICOES_EXPORTACAO.filter(c => {
+        const matchEsp = espessura ? c.espessura === espessura : true;
+        const matchCam = camadas ? c.camadas === Number(camadas) : true;
+        return matchEsp && matchCam;
+    });
 
     const composicaoAtual = COMPOSICOES_EXPORTACAO.find(c => c.id === composicaoId);
 
@@ -55,7 +57,11 @@ export default function SeletorComposicao({ composicaoId, onSelect, espessura })
                 <div className="absolute z-50 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden" style={{ minWidth: 260 }}>
                     <div className="p-2 border-b border-slate-100 bg-slate-50">
                         <p className="text-[11px] font-bold text-slate-700 uppercase tracking-wide">Composições Exportação</p>
-                        {espessura && <p className="text-[10px] text-slate-500">Filtrado: {espessura}mm</p>}
+                        {(espessura || camadas) && (
+                            <p className="text-[10px] text-slate-500">
+                                Filtrado: {espessura ? `${espessura}mm` : ''}{espessura && camadas ? ' · ' : ''}{camadas ? `${camadas}C` : ''}
+                            </p>
+                        )}
                     </div>
 
                     <div className="max-h-72 overflow-y-auto">
@@ -103,15 +109,7 @@ export default function SeletorComposicao({ composicaoId, onSelect, espessura })
 
                         {composicoesFiltradas.length === 0 && (
                             <div className="p-4 text-center text-xs text-slate-500">
-                                Nenhuma composição para {espessura}mm.<br />
-                                <button
-                                    className="text-blue-600 underline mt-1"
-                                    onClick={() => {
-                                        // Mostrar todas
-                                    }}
-                                >
-                                    Ver todas
-                                </button>
+                                Nenhuma composição para o filtro aplicado.
                             </div>
                         )}
                     </div>
