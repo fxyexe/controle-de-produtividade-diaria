@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Check, Layers } from 'lucide-react';
-import { COMPOSICOES_EXPORTACAO, getTipoLamina } from './ComposicoesCompensado';
+import { COMPOSICOES_EXPORTACAO, COMPOSICOES_FALLDOWN, isFalldown, getTipoLamina } from './ComposicoesCompensado';
 
 const TIPO_LABEL = { CAPA: 'CAPA', M_COLA: 'M.COLA', M_SECO: 'M.SECO' };
 const TIPO_BG = { CAPA: '#22c55e', M_COLA: '#3b82f6', M_SECO: '#ef4444' };
@@ -80,16 +80,18 @@ function Legenda() {
 }
 
 // Modal principal
-function ModalComposicao({ composicaoId, composicaoEmBranco, onSelect, onSelectEmBranco, onClose, espessura, camadas }) {
+function ModalComposicao({ composicaoId, composicaoEmBranco, onSelect, onSelectEmBranco, onClose, espessura, camadas, qualidade }) {
     const [tab, setTab] = useState('lista'); // 'lista' | 'embranco'
 
-    const composicoesFiltradas = COMPOSICOES_EXPORTACAO.filter(c => {
+    const listaBase = isFalldown(qualidade) ? COMPOSICOES_FALLDOWN : COMPOSICOES_EXPORTACAO;
+
+    const composicoesFiltradas = listaBase.filter(c => {
         const matchEsp = espessura ? c.espessura === espessura : true;
         const matchCam = camadas ? c.camadas === Number(camadas) : true;
         return matchEsp && matchCam;
     });
 
-    const composicoesTodas = espessura ? COMPOSICOES_EXPORTACAO.filter(c => c.espessura === espessura) : COMPOSICOES_EXPORTACAO;
+    const composicoesTodas = espessura ? listaBase.filter(c => c.espessura === espessura) : listaBase;
     const usarFiltradas = composicoesFiltradas.length > 0;
     const composicoesExibidas = usarFiltradas ? composicoesFiltradas : composicoesTodas;
 
@@ -107,6 +109,11 @@ function ModalComposicao({ composicaoId, composicaoEmBranco, onSelect, onSelectE
                             {(espessura || camadas) && (
                                 <span className="text-xs text-slate-500 bg-slate-200 rounded px-2 py-0.5">
                                     Filtro: {espessura ? `${espessura}mm` : ''}{espessura && camadas ? ' · ' : ''}{camadas ? `${camadas}C` : ''}
+                                </span>
+                            )}
+                            {isFalldown(qualidade) && (
+                                <span className="text-xs font-bold bg-orange-100 text-orange-700 border border-orange-300 rounded px-2 py-0.5">
+                                    🏷️ FALLDOWN
                                 </span>
                             )}
                         </div>
@@ -377,7 +384,7 @@ function MiniPilha({ composicao, composicaoEmBranco }) {
 }
 
 // Componente exportado
-export default function SeletorComposicao({ composicaoId, composicaoEmBranco, onSelect, onSelectEmBranco, espessura, camadas }) {
+export default function SeletorComposicao({ composicaoId, composicaoEmBranco, onSelect, onSelectEmBranco, espessura, camadas, qualidade }) {
     const [modalAberto, setModalAberto] = useState(false);
 
     const composicaoAtual = COMPOSICOES_EXPORTACAO.find(c => c.id === composicaoId);
@@ -417,6 +424,7 @@ export default function SeletorComposicao({ composicaoId, composicaoEmBranco, on
                     onClose={() => setModalAberto(false)}
                     espessura={espessura}
                     camadas={camadas}
+                    qualidade={qualidade}
                 />
             )}
         </div>

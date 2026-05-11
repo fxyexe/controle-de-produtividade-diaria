@@ -5,7 +5,7 @@ import { Trash2 } from "lucide-react";
 import { addHours, format, parseISO, getDay, differenceInMinutes } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import SeletorComposicao from './SeletorComposicao';
-import { COMPOSICOES_EXPORTACAO, getTipoLamina } from './ComposicoesCompensado';
+import { COMPOSICOES_EXPORTACAO, COMPOSICOES_FALLDOWN, isFalldown, getTipoLamina } from './ComposicoesCompensado';
 import TabelasLaminas from './TabelasLaminas';
 
 export default function ControlePedidos({ pedidos = [], onUpdatePedidos, producao, equipes, dataFolha }) {
@@ -317,7 +317,8 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                     </div>
                                     {/* Badge da composição selecionada */}
                                     {pedido?.composicao_id && (() => {
-                                        const comp = COMPOSICOES_EXPORTACAO.find(c => c.id === pedido.composicao_id);
+                                        const listaComp = isFalldown(material.qualidade) ? COMPOSICOES_FALLDOWN : COMPOSICOES_EXPORTACAO;
+                                        const comp = listaComp.find(c => c.id === pedido.composicao_id);
                                         return comp ? (
                                             <span className="text-[10px] bg-indigo-100 text-indigo-700 border border-indigo-300 rounded px-2 py-0.5 font-semibold">
                                                 🧱 {comp.label}
@@ -376,13 +377,15 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                                            onSelectEmBranco={(dados) => atualizarComposicaoEmBranco(material, dados)}
                                            espessura={material.espessura}
                                            camadas={material.camadas}
+                                           qualidade={material.qualidade}
                                        />
                                 </div>
 
                                 {/* Tabelas de Lâminas */}
                                 {(() => {
+                                    const listaComp = isFalldown(material.qualidade) ? COMPOSICOES_FALLDOWN : COMPOSICOES_EXPORTACAO;
                                     const composicaoAtual = pedido?.composicao_id
-                                        ? COMPOSICOES_EXPORTACAO.find(c => c.id === pedido.composicao_id)
+                                        ? listaComp.find(c => c.id === pedido.composicao_id)
                                         : null;
                                     return (
                                         <TabelasLaminas
