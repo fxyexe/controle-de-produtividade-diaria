@@ -2,9 +2,11 @@
 // Cada composição tem: id, espessura final, camadas, e lista de lâminas em mm
 export const COMPOSICOES_EXPORTACAO = [
     // 3 Camadas
+    { id: 'exp_3c_06', label: '06mm 3C', espessura: 6, camadas: 3, laminas: [2.20, 1.80, 2.20] },
     { id: 'exp_3c_09', label: '09mm 3C', espessura: 9, camadas: 3, laminas: [3.10, 3.10, 3.10] },
 
     // 5 Camadas
+    { id: 'exp_5c_09', label: '09mm 5C', espessura: 9, camadas: 5, laminas: [1.80, 1.80, 1.80, 1.80, 1.80] },
     { id: 'exp_5c_12a', label: '12mm 5C', espessura: 12, camadas: 5, laminas: [2.2, 3.1, 3.1, 3.1, 3.1] },
     { id: 'exp_5c_14', label: '14mm 5C', espessura: 14, camadas: 5, laminas: [3.1, 3.1, 3.5, 3.1, 3.8] },
     { id: 'exp_5c_15a', label: '15mm 5C (a)', espessura: 15, camadas: 5, laminas: [3.1, 3.1, 3.1, 3.1, 3.1] },
