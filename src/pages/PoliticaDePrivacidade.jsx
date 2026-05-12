@@ -1,14 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
 
 export default function PoliticaDePrivacidade() {
     return (
         <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-8">
                 <div className="mb-6">
-                    <Link to={createPageUrl('Produtividade')} className="text-blue-600 hover:underline text-sm">
-                        ← Voltar ao sistema
+                    <Link to="/LandingPage" className="text-blue-600 hover:underline text-sm">
+                        ← Voltar
                     </Link>
                 </div>
 

@@ -9,6 +9,9 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
+import LandingPage from './pages/LandingPage';
+import TermosDeServico from './pages/TermosDeServico';
+import PoliticaDePrivacidade from './pages/PoliticaDePrivacidade';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -70,7 +73,14 @@ function App() {
       <QueryClientProvider client={queryClientInstance}>
         <Router>
           <NavigationTracker />
-          <AuthenticatedApp />
+          <Routes>
+            {/* Rotas públicas — sem autenticação */}
+            <Route path="/LandingPage" element={<LandingPage />} />
+            <Route path="/TermosDeServico" element={<TermosDeServico />} />
+            <Route path="/PoliticaDePrivacidade" element={<PoliticaDePrivacidade />} />
+            {/* Rotas autenticadas */}
+            <Route path="/*" element={<AuthenticatedApp />} />
+          </Routes>
         </Router>
         <Toaster />
         <VisualEditAgent />
