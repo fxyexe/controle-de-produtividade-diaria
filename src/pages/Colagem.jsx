@@ -45,7 +45,7 @@ export default function Colagem() {
     }, []);
 
     const opcoes = [
-        { nome: 'CONTROLE DE PRODUÇÃO', icon: FileText, rota: 'Produtividade' },
+        { nome: 'CONTROLE DE PRODUÇÃO', icon: FileText, rota: 'AAAHome' },
         { nome: 'CONTROLE DE COLA', icon: Beaker, rota: 'ProducaoColagem' },
         { nome: 'ARQUIVO MORTO', icon: Archive, rota: 'ArquivoMorto' },
         { nome: 'COMISSÃO', icon: Award, rota: 'Comissao' },

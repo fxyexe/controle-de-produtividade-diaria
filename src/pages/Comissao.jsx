@@ -17,6 +17,15 @@ export default function Comissao() {
     const [editandoDescarte, setEditandoDescarte] = useState(false);
 
     useEffect(() => {
+        // Usar dados do localStorage primeiro (sistema customizado)
+        const stored = localStorage.getItem('usuarioLogado');
+        if (stored) {
+            try {
+                setUser(JSON.parse(stored));
+                setLoading(false);
+                return;
+            } catch { /* ignora */ }
+        }
         base44.auth.me().then(userData => {
             setUser(userData);
             setLoading(false);
@@ -465,7 +474,7 @@ export default function Comissao() {
         );
     }
 
-    if (!user || user.role !== 'admin') {
+    if (!user || (user.role !== 'admin' && user.tipo !== 'admin' && user.tipo !== 'encarregado_producao')) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center p-4">
                 <div className="max-w-md w-full bg-card border border-border rounded-2xl p-8 text-center shadow-lg">
