@@ -66,7 +66,17 @@ export default function Secador() {
     queryKey: ['secador-arquivo'],
     queryFn: () => base44.entities.FolhaSecador.filter({ status: 'finalizada' }, '-created_date', 300),
     enabled: tela === 'arquivo',
+    refetchInterval: 15000,
   });
+
+  // Atualização em tempo real via subscription
+  useEffect(() => {
+    const unsubscribe = base44.entities.FolhaSecador.subscribe(() => {
+      queryClient.invalidateQueries(['secador-arquivo']);
+      queryClient.invalidateQueries(['secador-folhas']);
+    });
+    return () => unsubscribe();
+  }, [queryClient]);
 
   const carregarFolha = (folha) => {
     setFolhaAtual(folha);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Loader2 } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
@@ -91,10 +91,14 @@ export default function Acabamento() {
         });
     };
 
-    // Carregar lista ao montar
+    // Carregar lista ao montar + auto-refresh a cada 15s
     React.useEffect(() => {
         carregarLista();
         base44.entities.MaterialCadastro.list('codigo').then(setMateriaisCadastrados).catch(() => {});
+        const unsubscribe = base44.entities.MaterialEstoque.subscribe(() => {
+            carregarLista();
+        });
+        return () => unsubscribe();
     }, []);
 
     // Atalhos de teclado

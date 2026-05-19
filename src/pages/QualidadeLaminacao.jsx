@@ -79,6 +79,14 @@ export default function QualidadeLaminacao() {
 
     useEffect(() => { carregarFolhas(); }, [carregarFolhas]);
 
+    // Atualização em tempo real via subscription
+    useEffect(() => {
+        const unsubscribe = base44.entities.FolhaQualidadeLaminacao.subscribe(() => {
+            carregarFolhas();
+        });
+        return () => unsubscribe();
+    }, [carregarFolhas]);
+
     const abrirNovaFolha = async () => {
         const hoje = format(new Date(), 'yyyy-MM-dd');
         const registros = HORAS.map(h => criarRegistroVazio(h));

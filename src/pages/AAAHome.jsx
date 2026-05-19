@@ -85,8 +85,17 @@ export default function AAAHome() {
         queryKey: ['folhas-hoje', hoje],
         queryFn: async () => {
             return await base44.entities.FolhaProdutividade.filter({ data: hoje, status: 'em_andamento' }, 'numero_folha');
-        }
+        },
+        refetchInterval: 15000,
     });
+
+    // Atualização em tempo real via subscription
+    useEffect(() => {
+        const unsubscribe = base44.entities.FolhaProdutividade.subscribe(() => {
+            queryClient.invalidateQueries(['folhas-hoje']);
+        });
+        return () => unsubscribe();
+    }, [queryClient]);
 
     useEffect(() => {
         if (folhasHoje.length > 0 && !folhaAtual) {
