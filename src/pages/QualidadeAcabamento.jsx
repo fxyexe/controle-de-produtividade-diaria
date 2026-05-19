@@ -94,9 +94,20 @@ export default function QualidadeAcabamento() {
 
   // Atualização em tempo real via subscription
   useEffect(() => {
-    const unsubscribe = base44.entities.FolhaQualidadeAcabamento.subscribe(() => {
-      queryClient.invalidateQueries(['qualidade-acabamento']);
-      queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+    const unsubscribe = base44.entities.FolhaQualidadeAcabamento.subscribe((event) => {
+      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
+      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
+      // Atualiza a folha aberta se ela foi modificada externamente
+      if (event?.id && folhaAtualRef.current?.id === event?.id && event?.data) {
+        const folhaAtualizada = event.data;
+        setFolhaAtual(folhaAtualizada);
+        // Só sobrescreve registros se não houver alterações não salvas localmente
+        if (!salvandoRef.current) {
+          setRegistros(folhaAtualizada[CAMPO_REGISTROS[folhaAtualizada.tipo]] || []);
+          setResponsavel(folhaAtualizada.responsavel || '');
+          setObs(folhaAtualizada.obs || '');
+        }
+      }
     });
     return () => unsubscribe();
   }, [queryClient]);
@@ -115,7 +126,7 @@ export default function QualidadeAcabamento() {
         obs: observacao,
         [CAMPO_REGISTROS[tipo]]: regs,
       });
-      queryClient.invalidateQueries(['qualidade-acabamento']);
+      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
     } catch (e) {
       queueSave('FolhaQualidadeAcabamento', folha.id, {
         responsavel: resp,
@@ -143,7 +154,7 @@ export default function QualidadeAcabamento() {
       data: hoje, tipo: tipoAtivo, turno: turnoAtivo, responsavel: '', obs: '', status: 'em_andamento'
     }),
     onSuccess: (nova) => {
-      queryClient.invalidateQueries(['qualidade-acabamento']);
+      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
       carregarFolha(nova);
       toast.success('Nova folha criada!');
     }
@@ -164,7 +175,7 @@ export default function QualidadeAcabamento() {
       await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, payload);
       console.log('[SAVE] sucesso!');
       setHasChanges(false);
-      queryClient.invalidateQueries(['qualidade-acabamento']);
+      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
       toast.success('Salvo com sucesso!');
     } catch (e) {
       console.error('[SAVE] erro:', e);
@@ -191,7 +202,7 @@ export default function QualidadeAcabamento() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['qualidade-acabamento']);
+      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
       setFolhaAtual(null);
       setShowAssinatura(false);
       toast.success('Folha finalizada!');
@@ -218,7 +229,7 @@ export default function QualidadeAcabamento() {
           [CAMPO_REGISTROS[folha.tipo]]: newRegistros,
         });
         setHasChanges(false);
-        queryClient.invalidateQueries(['qualidade-acabamento']);
+        queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
       } catch (e) {
         // silencioso — usuário ainda pode salvar manualmente
       }
@@ -263,8 +274,8 @@ export default function QualidadeAcabamento() {
         editado_por: user?.nome_completo || user?.usuario || 'Encarregado',
       });
       setHasChanges(false);
-      queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
-      queryClient.invalidateQueries(['qualidade-acabamento']);
+      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
+      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
       toast.success('Edição salva com sucesso!');
     } catch (e) {
       toast.error('Erro ao salvar edição: ' + (e?.message || String(e)));
@@ -367,7 +378,7 @@ export default function QualidadeAcabamento() {
                     const confirmacao = window.prompt('Para excluir esta folha permanentemente, digite EXCLUIR:');
                     if (confirmacao === 'EXCLUIR') {
                       await base44.entities.FolhaQualidadeAcabamento.delete(folhaAtual.id);
-                      queryClient.invalidateQueries(['qualidade-acabamento']);
+                      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
                       setFolhaAtual(null);
                       setRegistros([]);
                       toast.success('Folha excluída.');

@@ -92,7 +92,7 @@ export default function AAAHome() {
     // Atualização em tempo real via subscription
     useEffect(() => {
         const unsubscribe = base44.entities.FolhaProdutividade.subscribe(() => {
-            queryClient.invalidateQueries(['folhas-hoje']);
+            queryClient.invalidateQueries({ queryKey: ['folhas-hoje'] });
         });
         return () => unsubscribe();
     }, [queryClient]);
@@ -135,7 +135,7 @@ export default function AAAHome() {
             return novaFolha;
         },
         onSuccess: (novaFolha) => {
-            queryClient.invalidateQueries(['folhas-hoje']);
+            queryClient.invalidateQueries({ queryKey: ['folhas-hoje'] });
             carregarFolha(novaFolha);
             setShowNovaFolhaDialog(false);
             setNovaFolhaDescricao('');
@@ -196,7 +196,7 @@ export default function AAAHome() {
                 totalM3Mesclado,
                 pedidos
             });
-            queryClient.invalidateQueries(['folhas-hoje']);
+            queryClient.invalidateQueries({ queryKey: ['folhas-hoje'] });
             toast.success('Folha salva!');
         },
         onError: (err, variables, context) => {
@@ -213,7 +213,7 @@ export default function AAAHome() {
             await base44.entities.FolhaProdutividade.delete(id);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries(['folhas-hoje']);
+            queryClient.invalidateQueries({ queryKey: ['folhas-hoje'] });
             setFolhaAtual(null);
             toast.success('Folha excluída!');
         }
@@ -752,7 +752,7 @@ export default function AAAHome() {
                 pedidos
             });
 
-            queryClient.invalidateQueries(['folhas-hoje']);
+            queryClient.invalidateQueries({ queryKey: ['folhas-hoje'] });
             setFolhaAtual(null);
             toast.success('Folha fechada com sucesso!');
         } catch (err) {

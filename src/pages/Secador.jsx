@@ -72,8 +72,8 @@ export default function Secador() {
   // Atualização em tempo real via subscription
   useEffect(() => {
     const unsubscribe = base44.entities.FolhaSecador.subscribe(() => {
-      queryClient.invalidateQueries(['secador-arquivo']);
-      queryClient.invalidateQueries(['secador-folhas']);
+      queryClient.invalidateQueries({ queryKey: ['secador-arquivo'] });
+      queryClient.invalidateQueries({ queryKey: ['secador-folhas'] });
     });
     return () => unsubscribe();
   }, [queryClient]);
