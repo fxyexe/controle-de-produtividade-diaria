@@ -79,13 +79,10 @@ export default function QualidadeLaminacao() {
 
     useEffect(() => { carregarFolhas(); }, [carregarFolhas]);
 
-    // Atualização em tempo real via subscription — só recarrega se não houver salvo pendente
+    // Atualização em tempo real via subscription
     useEffect(() => {
         const unsubscribe = base44.entities.FolhaQualidadeLaminacao.subscribe(() => {
-            // Só recarrega se o saveTimeout não estiver ativo (usuário não está digitando)
-            if (!saveTimeout.current) {
-                carregarFolhas();
-            }
+            carregarFolhas();
         });
         return () => unsubscribe();
     }, [carregarFolhas]);

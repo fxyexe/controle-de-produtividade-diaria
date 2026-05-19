@@ -146,7 +146,7 @@ export default function TelaInicial() {
                             Política de Privacidade
                         </Link>
                         <p className="text-xs text-slate-500">
-                            © 2026 Brasnile Industrial LTDA
+                            © 2025 Brasnile Industrial LTDA
                         </p>
                     </div>
                 </div>

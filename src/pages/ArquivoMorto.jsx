@@ -52,15 +52,7 @@ export default function ArquivoMorto() {
     const queryClient = useQueryClient();
 
     useEffect(() => {
-        // Tentar pegar do localStorage primeiro (sistema customizado)
-        const stored = localStorage.getItem('usuarioLogado');
-        if (stored) {
-            try {
-                setUser(JSON.parse(stored));
-            } catch { /* ignora */ }
-        }
-        // Também tentar base44.auth.me como fallback
-        base44.auth.me().then(u => { if (u) setUser(prev => prev || u); }).catch(() => {});
+        base44.auth.me().then(setUser).catch(() => setUser(null));
     }, []);
 
     const { data: folhas = [], isLoading, refetch } = useQuery({
@@ -554,7 +546,7 @@ export default function ArquivoMorto() {
                                         Folha Total
                                     </Button>
                                 )}
-                                {(user?.role === 'admin' || user?.tipo === 'admin') && (
+                                {user?.role === 'admin' && (
                                     <>
                                         <Button 
                                             onClick={() => {
@@ -600,7 +592,7 @@ export default function ArquivoMorto() {
                     
                     {folhaSelecionada && (
                         <div className="mt-4">
-                            {user?.role !== 'admin' && user?.tipo !== 'admin' && (
+                            {user?.role !== 'admin' && (
                                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 print:hidden">
                                     <p className="text-sm text-amber-800">
                                         📋 Esta folha está fechada. Apenas administradores podem editar folhas arquivadas.
