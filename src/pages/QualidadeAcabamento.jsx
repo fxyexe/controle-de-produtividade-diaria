@@ -89,7 +89,17 @@ export default function QualidadeAcabamento() {
   const { data: folhas = [], isLoading } = useQuery({
     queryKey: ['qualidade-acabamento', tipoAtivo],
     queryFn: () => base44.entities.FolhaQualidadeAcabamento.filter({ tipo: tipoAtivo, status: 'em_andamento' }, '-created_date', 20),
+    refetchInterval: 15000,
   });
+
+  // Atualização em tempo real via subscription
+  useEffect(() => {
+    const unsubscribe = base44.entities.FolhaQualidadeAcabamento.subscribe(() => {
+      queryClient.invalidateQueries(['qualidade-acabamento']);
+      queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+    });
+    return () => unsubscribe();
+  }, [queryClient]);
 
   const { data: arquivoMorto = [] } = useQuery({
     queryKey: ['qualidade-acabamento-arquivo'],
