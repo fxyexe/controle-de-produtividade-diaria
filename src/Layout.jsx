@@ -46,6 +46,8 @@ import ChatAtendimento from '@/components/ChatAtendimento';
 import BotaoPublicar from '@/components/BotaoPublicar';
 import AtualizacaoOverlay from '@/components/AtualizacaoOverlay';
 import GifUploadInitial from '@/components/GifUploadInitial';
+import NotificacaoFlutuante from '@/components/NotificacaoFlutuante';
+import PainelNotificacoes from '@/components/PainelNotificacoes';
 
 export default function Layout({ children, currentPageName }) {
     const location = useLocation();
@@ -393,6 +395,9 @@ export default function Layout({ children, currentPageName }) {
                     {user?.tipo === 'admin' && (
                         <BotaoPublicar collapsed={sidebarColapsada} />
                     )}
+                    {user?.tipo === 'admin' && (
+                        <PainelNotificacoes collapsed={sidebarColapsada} />
+                    )}
                     <button
                         onClick={() => setMostrarChat(true)}
                         style={{ minHeight: 'unset', minWidth: 'unset' }}
@@ -614,6 +619,9 @@ export default function Layout({ children, currentPageName }) {
 
             {/* Overlay de atualização para todos os usuários */}
             <AtualizacaoOverlay />
+
+            {/* Notificações flutuantes em tempo real para todos */}
+            <NotificacaoFlutuante />
 
             </div>
             );

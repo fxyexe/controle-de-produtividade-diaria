@@ -1,0 +1,37 @@
+{
+  "name": "Notificacao",
+  "type": "object",
+  "properties": {
+    "titulo": {
+      "type": "string",
+      "description": "T\u00edtulo da notifica\u00e7\u00e3o"
+    },
+    "mensagem": {
+      "type": "string",
+      "description": "Texto da notifica\u00e7\u00e3o"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "info",
+        "sucesso",
+        "alerta",
+        "atualizacao"
+      ],
+      "default": "info",
+      "description": "Tipo/cor da notifica\u00e7\u00e3o"
+    },
+    "icone": {
+      "type": "string",
+      "description": "Emoji ou \u00edcone da notifica\u00e7\u00e3o"
+    },
+    "ativa": {
+      "type": "boolean",
+      "default": true,
+      "description": "Se a notifica\u00e7\u00e3o est\u00e1 ativa"
+    }
+  },
+  "required": [
+    "mensagem"
+  ]
+}
