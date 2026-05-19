@@ -354,11 +354,15 @@ export default function QualidadeAcabamento() {
                     Salvar
                   </Button>
                   <Button onClick={async () => {
-                    if (window.confirm('Excluir esta folha?')) {
+                    const confirmacao = window.prompt('Para excluir esta folha permanentemente, digite EXCLUIR:');
+                    if (confirmacao === 'EXCLUIR') {
                       await base44.entities.FolhaQualidadeAcabamento.delete(folhaAtual.id);
                       queryClient.invalidateQueries(['qualidade-acabamento']);
                       setFolhaAtual(null);
                       setRegistros([]);
+                      toast.success('Folha excluída.');
+                    } else if (confirmacao !== null) {
+                      toast.error('Texto incorreto. Exclusão cancelada.');
                     }
                   }} variant="outline" className="h-8 text-xs border-red-300 text-red-700 hover:bg-red-50">
                     <Trash2 className="w-3 h-3 mr-1" /> Excluir Folha
