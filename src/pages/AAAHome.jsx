@@ -89,6 +89,14 @@ export default function AAAHome() {
         refetchInterval: 15000,
     });
 
+    // Atualização em tempo real via subscription
+    useEffect(() => {
+        const unsubscribe = base44.entities.FolhaProdutividade.subscribe(() => {
+            queryClient.invalidateQueries(['folhas-hoje']);
+        });
+        return () => unsubscribe();
+    }, [queryClient]);
+
     useEffect(() => {
         if (folhasHoje.length > 0 && !folhaAtual) {
             carregarFolha(folhasHoje[0]);
