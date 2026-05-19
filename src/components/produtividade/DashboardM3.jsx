@@ -1,0 +1,177 @@
+import React from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { format, subDays, startOfWeek, endOfWeek } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { motion } from 'framer-motion';
+import { TrendingUp, BarChart2, Sun, Moon, Layers } from 'lucide-react';
+
+const EQUIPES_DIA = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')).filter(eq => eq !== '13');
+const EQUIPES_NOITE = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '0')).filter(eq => !['23', '24'].includes(eq));
+
+function calcularM3Folha(folha) {
+    if (folha.totalM3Mesclado?.total) return folha.totalM3Mesclado.total;
+    if (!folha.producao || !folha.equipes) return 0;
+    const equipesArray = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+    let total = 0;
+    equipesArray.forEach(eqNum => {
+        const config = folha.equipes?.find(e => e.numero === eqNum) || {};
+        let matAtual = config;
+        let pecas = 0;
+        (folha.producao || []).forEach(row => {
+            const qtd = row[`equipe${eqNum}`] || 0;
+            if (row.mudancasEquipes?.[eqNum]) {
+                if (pecas > 0 && matAtual?.espessura_mm && matAtual?.largura_mm && matAtual?.comprimento_mm) {
+                    total += pecas * (matAtual.espessura_mm / 1000) * (matAtual.largura_mm / 1000) * (matAtual.comprimento_mm / 1000);
+                }
+                const m = row.mudancasEquipes[eqNum];
+                matAtual = { espessura_mm: m.espessura, largura_mm: parseInt(m.dimensao?.split('x')[1]) || 0, comprimento_mm: parseInt(m.dimensao?.split('x')[2]) || 0 };
+                pecas = qtd;
+            } else {
+                pecas += qtd;
+            }
+        });
+        if (pecas > 0 && matAtual?.espessura_mm && matAtual?.largura_mm && matAtual?.comprimento_mm) {
+            total += pecas * (matAtual.espessura_mm / 1000) * (matAtual.largura_mm / 1000) * (matAtual.comprimento_mm / 1000);
+        }
+    });
+    return total;
+}
+
+export default function DashboardM3() {
+    const hoje = format(new Date(), 'yyyy-MM-dd');
+    const inicioSemana = format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
+    const fimSemana = format(endOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
+
+    const { data: folhasHoje = [] } = useQuery({
+        queryKey: ['dash-hoje', hoje],
+        queryFn: () => base44.entities.FolhaProdutividade.filter({ data: hoje }, 'numero_folha'),
+        refetchInterval: 30000,
+    });
+
+    const { data: folhasSemana = [] } = useQuery({
+        queryKey: ['dash-semana', inicioSemana],
+        queryFn: async () => {
+            const todas = await base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 50);
+            return todas.filter(f => f.data >= inicioSemana && f.data <= fimSemana);
+        },
+        refetchInterval: 60000,
+    });
+
+    // Calcular M³ do dia (folhas em andamento + finalizadas hoje)
+    const m3Dia = folhasHoje.reduce((acc, f) => acc + calcularM3Folha(f), 0);
+    const m3DiaTurno = {
+        dia: folhasHoje.filter(f => f.turno === 'dia').reduce((acc, f) => acc + calcularM3Folha(f), 0),
+        noite: folhasHoje.filter(f => f.turno === 'noite').reduce((acc, f) => acc + calcularM3Folha(f), 0),
+    };
+
+    // Calcular M³ da semana
+    const m3Semana = folhasSemana.reduce((acc, f) => acc + calcularM3Folha(f), 0);
+
+    // Últimos 5 dias com M³
+    const { data: folhasRecentes = [] } = useQuery({
+        queryKey: ['dash-recentes'],
+        queryFn: () => base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 40),
+        refetchInterval: 60000,
+    });
+
+    // Agrupar por data (últimos 5 dias)
+    const diasMap = {};
+    for (let i = 4; i >= 0; i--) {
+        const d = format(subDays(new Date(), i), 'yyyy-MM-dd');
+        diasMap[d] = 0;
+    }
+    folhasRecentes.forEach(f => {
+        if (diasMap.hasOwnProperty(f.data)) {
+            diasMap[f.data] += calcularM3Folha(f);
+        }
+    });
+    // Incluir hoje (em andamento)
+    folhasHoje.forEach(f => {
+        if (diasMap.hasOwnProperty(f.data)) {
+            diasMap[f.data] = (diasMap[f.data] || 0) + calcularM3Folha(f);
+        }
+    });
+    const maxVal = Math.max(...Object.values(diasMap), 0.1);
+
+    const pecasHoje = folhasHoje.reduce((acc, f) => {
+        if (!f.producao) return acc;
+        const equipesArray = f.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+        equipesArray.forEach(eq => {
+            f.producao.forEach(row => {
+                const v = row[`equipe${eq}`];
+                if (v && !isNaN(v)) acc += v;
+            });
+        });
+        return acc;
+    }, 0);
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="w-full max-w-2xl mx-auto px-4 mt-6"
+        >
+            <div className="grid grid-cols-2 gap-3 mb-3">
+                {/* Card M³ Hoje */}
+                <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-white">
+                    <div className="flex items-center gap-2 mb-2">
+                        <BarChart2 className="w-4 h-4 text-blue-300" />
+                        <span className="text-xs text-white/60 font-medium uppercase tracking-wider">Hoje</span>
+                    </div>
+                    <p className="text-3xl font-black text-blue-300">{m3Dia.toFixed(2)}</p>
+                    <p className="text-xs text-white/50 mt-1">m³ produzidos</p>
+                    <div className="flex gap-3 mt-3 pt-3 border-t border-white/10">
+                        <div className="flex items-center gap-1.5">
+                            <Sun className="w-3 h-3 text-yellow-300" />
+                            <span className="text-xs text-white/70">{m3DiaTurno.dia.toFixed(2)}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                            <Moon className="w-3 h-3 text-indigo-300" />
+                            <span className="text-xs text-white/70">{m3DiaTurno.noite.toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Card Semana */}
+                <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-white">
+                    <div className="flex items-center gap-2 mb-2">
+                        <TrendingUp className="w-4 h-4 text-green-300" />
+                        <span className="text-xs text-white/60 font-medium uppercase tracking-wider">Esta Semana</span>
+                    </div>
+                    <p className="text-3xl font-black text-green-300">{m3Semana.toFixed(2)}</p>
+                    <p className="text-xs text-white/50 mt-1">m³ acumulados</p>
+                    <div className="flex gap-3 mt-3 pt-3 border-t border-white/10">
+                        <div className="flex items-center gap-1.5">
+                            <Layers className="w-3 h-3 text-white/40" />
+                            <span className="text-xs text-white/70">{pecasHoje.toLocaleString('pt-BR')} peças hoje</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Mini gráfico de barras - últimos 5 dias */}
+            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-white">
+                <p className="text-xs text-white/50 font-medium uppercase tracking-wider mb-3">Últimos 5 dias (m³)</p>
+                <div className="flex items-end gap-2 h-16">
+                    {Object.entries(diasMap).map(([data, val]) => {
+                        const isHoje = data === hoje;
+                        const altura = maxVal > 0 ? Math.max((val / maxVal) * 100, 4) : 4;
+                        const label = format(new Date(data + 'T12:00:00'), 'dd/MM', { locale: ptBR });
+                        return (
+                            <div key={data} className="flex-1 flex flex-col items-center gap-1">
+                                <span className="text-[9px] text-white/50">{val > 0 ? val.toFixed(1) : ''}</span>
+                                <div
+                                    className={`w-full rounded-t transition-all duration-700 ${isHoje ? 'bg-blue-400' : 'bg-white/25'}`}
+                                    style={{ height: `${altura}%` }}
+                                />
+                                <span className={`text-[9px] ${isHoje ? 'text-blue-300 font-bold' : 'text-white/40'}`}>{label}</span>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        </motion.div>
+    );
+}

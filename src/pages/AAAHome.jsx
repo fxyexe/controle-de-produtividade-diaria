@@ -27,6 +27,7 @@ import ResumoProducaoPorEquipe from "@/components/produtividade/ResumoProducaoPo
 import ControlePedidos from "@/components/produtividade/ControlePedidos";
 import PullToRefresh from "@/components/PullToRefresh";
 import VerificarAcesso from "@/components/VerificarAcesso";
+import { useAutosave } from "@/hooks/useAutosave";
 
 const HORAS_DIA = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 const HORAS_NOITE = ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00'];
@@ -539,6 +540,9 @@ export default function AAAHome() {
         setPedidos(novosPedidos);
         setHasChanges(true);
     };
+
+    // Autosave: salva automaticamente 2 minutos após a última alteração
+    useAutosave(() => salvarMutation.mutateAsync(), hasChanges && !!folhaAtual, 120000);
 
     const fecharFolha = async () => {
         setShowFecharDialog(false);

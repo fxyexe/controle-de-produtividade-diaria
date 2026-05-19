@@ -5,6 +5,7 @@ import { Package, Archive, PaintBucket, Wind, Layers, Warehouse } from 'lucide-r
 import { motion } from 'framer-motion';
 import MarioGame from '@/components/MarioGame';
 import { base44 } from '@/api/base44Client';
+import DashboardM3 from '@/components/produtividade/DashboardM3';
 
 const codigoLinhas = [
     'const producao = await base44.entities.FolhaProdutividade.list();',
@@ -101,7 +102,7 @@ export default function Produtividade() {
             {/* Container principal - tudo centralizado verticalmente */}
             <div className="w-full flex flex-col items-center justify-center z-10">
                 {/* PCP com texto animado */}
-                <div className="mb-6 flex flex-col items-center justify-center">
+                <div className="mb-4 flex flex-col items-center justify-center">
                     <h2 className="text-white text-8xl font-black tracking-widest mb-2">
                         PCP
                     </h2>
@@ -114,6 +115,8 @@ export default function Produtividade() {
                         Planejamento e Controle de Produção
                     </motion.div>
                 </div>
+                {/* Dashboard de M³ em tempo real */}
+                <DashboardM3 />
             </div>
 
             {/* Área secreta para cliques - canto inferior esquerdo */}
