@@ -1,8 +1,19 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Shield, Lock, FileText, Users, ChevronRight } from 'lucide-react';
 
 export default function LandingPage() {
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        // Se já visitou antes, pula direto para o sistema
+        if (localStorage.getItem('jaVisitouLandingPage')) {
+            navigate('/TelaInicial', { replace: true });
+        } else {
+            localStorage.setItem('jaVisitouLandingPage', 'true');
+        }
+    }, []);
+
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 text-white flex flex-col">
 
