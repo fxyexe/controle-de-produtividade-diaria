@@ -26,21 +26,13 @@ function Nuvem({ className }) {
 
 export default function NotificacaoFlutuante() {
   const [notificacoes, setNotificacoes] = useState([]);
-  const [vistas, setVistas] = useState(() => {
-    const saved = localStorage.getItem('notif_vistas');
-    return saved ? JSON.parse(saved) : [];
-  });
   const ultimoIdRef = useRef(null);
 
   useEffect(() => {
     // Carrega notificações ativas ao montar
     const carregar = async () => {
-      const todas = await base44.entities.Notificacao.filter({ ativa: true }, '-created_date', 10);
-      // Mostra apenas as não vistas (nunca vistas por este usuário neste navegador)
-      const novas = todas.filter(n => !vistas.includes(n.id));
-      if (novas.length > 0) {
-        setNotificacoes(novas);
-      }
+      const ativas = await base44.entities.Notificacao.filter({ ativa: true }, '-created_date', 10);
+      setNotificacoes(ativas);
     };
     carregar();
 
@@ -50,14 +42,9 @@ export default function NotificacaoFlutuante() {
       const notifData = event.data;
 
       if (event.type === 'create' && notifData?.ativa) {
-        // Verifica se já foi vista nesta sessão
-        setVistas(vistasSalvas => {
-          if (vistasSalvas.includes(notifId)) return vistasSalvas;
-          setNotificacoes(prev => {
-            if (prev.find(n => n.id === notifId)) return prev;
-            return [notifData, ...prev];
-          });
-          return vistasSalvas;
+        setNotificacoes(prev => {
+          if (prev.find(n => n.id === notifId)) return prev;
+          return [notifData, ...prev];
         });
       } else if (event.type === 'update') {
         if (!notifData?.ativa) {
@@ -71,30 +58,27 @@ export default function NotificacaoFlutuante() {
     return () => unsubscribe();
   }, []);
 
-  const fecharNotificacao = (id) => {
-    setNotificacoes(prev => prev.filter(n => n.id !== id));
-    setVistas(prev => {
-      const novas = prev.includes(id) ? prev : [...prev, id];
-      localStorage.setItem('notif_vistas', JSON.stringify(novas));
-      return novas;
-    });
+  // Desativa no banco → some para TODOS via subscription
+  const desativarNotificacao = async (id) => {
+    base44.entities.Notificacao.update(id, { ativa: false });
+    // A subscription já vai remover do state quando receber o update
   };
 
-  // Auto-fecha cada notificação após 30s
+  const fecharNotificacao = (id) => {
+    desativarNotificacao(id);
+  };
+
+  // Auto-desativa no banco após 30s para todos
   useEffect(() => {
     if (notificacoes.length === 0) return;
     const timers = notificacoes.map(n =>
-      setTimeout(() => fecharNotificacao(n.id), 30000)
+      setTimeout(() => desativarNotificacao(n.id), 30000)
     );
     return () => timers.forEach(clearTimeout);
   }, [notificacoes.map(n => n.id).join(',')]); // eslint-disable-line
 
   const fecharTodas = () => {
-    const ids = notificacoes.map(n => n.id);
-    const novasVistas = [...vistas, ...ids];
-    setVistas(novasVistas);
-    localStorage.setItem('notif_vistas', JSON.stringify(novasVistas));
-    setNotificacoes([]);
+    notificacoes.forEach(n => desativarNotificacao(n.id));
   };
 
   if (notificacoes.length === 0) return null;
