@@ -36,15 +36,8 @@ export default function NotificacaoFlutuante() {
     // Carrega notificações ativas ao montar
     const carregar = async () => {
       const todas = await base44.entities.Notificacao.filter({ ativa: true }, '-created_date', 10);
-      // Limpa IDs antigos do localStorage (IDs que não existem mais como ativas)
-      const idsAtivos = todas.map(n => n.id);
-      const vistasFiltradas = vistas.filter(id => idsAtivos.includes(id));
-      if (vistasFiltradas.length !== vistas.length) {
-        setVistas(vistasFiltradas);
-        localStorage.setItem('notif_vistas', JSON.stringify(vistasFiltradas));
-      }
-      // Mostra apenas as não vistas nesta sessão
-      const novas = todas.filter(n => !vistasFiltradas.includes(n.id));
+      // Mostra apenas as não vistas (nunca vistas por este usuário neste navegador)
+      const novas = todas.filter(n => !vistas.includes(n.id));
       if (novas.length > 0) {
         setNotificacoes(novas);
       }
@@ -80,10 +73,21 @@ export default function NotificacaoFlutuante() {
 
   const fecharNotificacao = (id) => {
     setNotificacoes(prev => prev.filter(n => n.id !== id));
-    const novasVistas = [...vistas, id];
-    setVistas(novasVistas);
-    localStorage.setItem('notif_vistas', JSON.stringify(novasVistas));
+    setVistas(prev => {
+      const novas = prev.includes(id) ? prev : [...prev, id];
+      localStorage.setItem('notif_vistas', JSON.stringify(novas));
+      return novas;
+    });
   };
+
+  // Auto-fecha cada notificação após 30s
+  useEffect(() => {
+    if (notificacoes.length === 0) return;
+    const timers = notificacoes.map(n =>
+      setTimeout(() => fecharNotificacao(n.id), 30000)
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [notificacoes.map(n => n.id).join(',')]); // eslint-disable-line
 
   const fecharTodas = () => {
     const ids = notificacoes.map(n => n.id);
