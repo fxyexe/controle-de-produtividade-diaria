@@ -449,7 +449,7 @@ export default function Layout({ children, currentPageName }) {
                                     <ChevronDown className="w-4 h-4 text-muted-foreground" />
                                 </button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-56">
+                            <DropdownMenuContent side="top" align="start" sideOffset={8} className="w-56 z-[9999]">
                                 <div className="px-2 py-2">
                                     <p className="text-sm font-medium text-slate-800">{user?.nome_completo}</p>
                                     <p className="text-xs text-zinc-500">@{user?.usuario}</p>
