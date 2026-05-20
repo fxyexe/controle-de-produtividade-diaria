@@ -27,7 +27,7 @@ export default function FolhaPrensasV2({ registros, onChange, readOnly = false, 
   const defaultRows = buildDefaultRows(turno);
   const rows = (!registros || registros.length === 0)
     ? defaultRows
-    : defaultRows.map((def, i) => registros[i] ? { ...def, ...registros[i] } : def);
+    : registros;
 
   const update = (idx, field, val) => {
     onChange(rows.map((r, i) => i === idx ? { ...r, [field]: val } : r));
