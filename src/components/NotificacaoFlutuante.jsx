@@ -36,8 +36,15 @@ export default function NotificacaoFlutuante() {
     // Carrega notificações ativas ao montar
     const carregar = async () => {
       const todas = await base44.entities.Notificacao.filter({ ativa: true }, '-created_date', 10);
+      // Limpa IDs antigos do localStorage (IDs que não existem mais como ativas)
+      const idsAtivos = todas.map(n => n.id);
+      const vistasFiltradas = vistas.filter(id => idsAtivos.includes(id));
+      if (vistasFiltradas.length !== vistas.length) {
+        setVistas(vistasFiltradas);
+        localStorage.setItem('notif_vistas', JSON.stringify(vistasFiltradas));
+      }
       // Mostra apenas as não vistas nesta sessão
-      const novas = todas.filter(n => !vistas.includes(n.id));
+      const novas = todas.filter(n => !vistasFiltradas.includes(n.id));
       if (novas.length > 0) {
         setNotificacoes(novas);
       }
@@ -46,18 +53,25 @@ export default function NotificacaoFlutuante() {
 
     // Subscription em tempo real
     const unsubscribe = base44.entities.Notificacao.subscribe((event) => {
-      if (event.type === 'create' && event.data?.ativa) {
-        setNotificacoes(prev => {
-          // Evita duplicata
-          if (prev.find(n => n.id === event.id)) return prev;
-          return [event.data, ...prev];
+      const notifId = event.id || event.data?.id;
+      const notifData = event.data;
+
+      if (event.type === 'create' && notifData?.ativa) {
+        // Verifica se já foi vista nesta sessão
+        setVistas(vistasSalvas => {
+          if (vistasSalvas.includes(notifId)) return vistasSalvas;
+          setNotificacoes(prev => {
+            if (prev.find(n => n.id === notifId)) return prev;
+            return [notifData, ...prev];
+          });
+          return vistasSalvas;
         });
       } else if (event.type === 'update') {
-        if (!event.data?.ativa) {
-          setNotificacoes(prev => prev.filter(n => n.id !== event.id));
+        if (!notifData?.ativa) {
+          setNotificacoes(prev => prev.filter(n => n.id !== notifId));
         }
       } else if (event.type === 'delete') {
-        setNotificacoes(prev => prev.filter(n => n.id !== event.id));
+        setNotificacoes(prev => prev.filter(n => n.id !== notifId));
       }
     });
 
