@@ -163,6 +163,13 @@ export default function NotificacaoFlutuante() {
                       {notif.mensagem}
                     </p>
 
+                    {/* Assinatura */}
+                    {notif.assinatura && (
+                      <p className="text-white/50 text-[10px] pl-10 mt-1 italic">
+                        — {notif.assinatura}
+                      </p>
+                    )}
+
                     {/* Rodapé com data */}
                     <div className="flex items-center justify-between mt-3 pl-10">
                       <span className="text-white/50 text-[10px]">

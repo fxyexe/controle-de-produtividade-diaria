@@ -36,6 +36,7 @@ export default function PainelNotificacoes({ collapsed = false }) {
         tipo: form.tipo,
         icone: form.icone || '',
         ativa: true,
+        assinatura: 'Att. Ruan Ribeiro — IT Developer',
       });
       setForm({ titulo: '', mensagem: '', tipo: 'atualizacao', icone: '' });
       const lista = await base44.entities.Notificacao.list('-created_date', 20);
