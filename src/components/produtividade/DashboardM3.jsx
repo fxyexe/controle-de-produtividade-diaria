@@ -68,30 +68,39 @@ export default function DashboardM3() {
     // Calcular M³ da semana
     const m3Semana = folhasSemana.reduce((acc, f) => acc + calcularM3Folha(f), 0);
 
-    // Últimos 5 dias com M³
+    // Últimos 7 dias com M³ (para pegar dias úteis suficientes)
     const { data: folhasRecentes = [] } = useQuery({
         queryKey: ['dash-recentes'],
-        queryFn: () => base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 40),
+        queryFn: () => base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 60),
         refetchInterval: 60000,
     });
 
-    // Agrupar por data (últimos 5 dias)
-    const diasMap = {};
-    for (let i = 4; i >= 0; i--) {
+    // Montar lista dos últimos 7 dias, filtrando fins de semana sem produção
+    const todosOsDias = {};
+    for (let i = 6; i >= 0; i--) {
         const d = format(subDays(new Date(), i), 'yyyy-MM-dd');
-        diasMap[d] = 0;
+        todosOsDias[d] = 0;
     }
     folhasRecentes.forEach(f => {
-        if (diasMap.hasOwnProperty(f.data)) {
-            diasMap[f.data] += calcularM3Folha(f);
+        if (todosOsDias.hasOwnProperty(f.data)) {
+            todosOsDias[f.data] += calcularM3Folha(f);
         }
     });
-    // Incluir hoje (em andamento)
     folhasHoje.forEach(f => {
-        if (diasMap.hasOwnProperty(f.data)) {
-            diasMap[f.data] = (diasMap[f.data] || 0) + calcularM3Folha(f);
+        if (todosOsDias.hasOwnProperty(f.data)) {
+            todosOsDias[f.data] = (todosOsDias[f.data] || 0) + calcularM3Folha(f);
         }
     });
+
+    // Filtrar: remover sáb/dom que não têm produção; manter todos os dias úteis
+    const diasMap = Object.fromEntries(
+        Object.entries(todosOsDias).filter(([data, val]) => {
+            const diaSemana = new Date(data + 'T12:00:00').getDay(); // 0=dom, 6=sab
+            const fimDeSemana = diaSemana === 0 || diaSemana === 6;
+            return !fimDeSemana || val > 0;
+        })
+    );
+
     const maxVal = Math.max(...Object.values(diasMap), 0.1);
 
     const pecasHoje = folhasHoje.reduce((acc, f) => {
@@ -151,22 +160,27 @@ export default function DashboardM3() {
                 </div>
             </div>
 
-            {/* Mini gráfico de barras - últimos 5 dias */}
+            {/* Mini gráfico de barras */}
             <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-white">
-                <p className="text-xs text-white/50 font-medium uppercase tracking-wider mb-3">Últimos 5 dias (m³)</p>
-                <div className="flex items-end gap-2 h-16">
+                <p className="text-xs text-white/50 font-medium uppercase tracking-wider mb-4">Últimos dias (m³)</p>
+                <div className="flex items-end gap-2 h-28">
                     {Object.entries(diasMap).map(([data, val]) => {
                         const isHoje = data === hoje;
-                        const altura = maxVal > 0 ? Math.max((val / maxVal) * 100, 4) : 4;
+                        const altura = maxVal > 0 ? Math.max((val / maxVal) * 100, val > 0 ? 8 : 3) : 3;
                         const label = format(new Date(data + 'T12:00:00'), 'dd/MM', { locale: ptBR });
+                        const diaSemana = new Date(data + 'T12:00:00').getDay();
+                        const nomeDia = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'][diaSemana];
                         return (
                             <div key={data} className="flex-1 flex flex-col items-center gap-1">
-                                <span className="text-[9px] text-white/50">{val > 0 ? val.toFixed(1) : ''}</span>
-                                <div
-                                    className={`w-full rounded-t transition-all duration-700 ${isHoje ? 'bg-blue-400' : 'bg-white/25'}`}
-                                    style={{ height: `${altura}%` }}
-                                />
-                                <span className={`text-[9px] ${isHoje ? 'text-blue-300 font-bold' : 'text-white/40'}`}>{label}</span>
+                                <span className="text-[10px] text-white/60 font-semibold">{val > 0 ? val.toFixed(1) : ''}</span>
+                                <div className="flex-1 w-full flex items-end">
+                                    <div
+                                        className={`w-full rounded-t transition-all duration-700 ${isHoje ? 'bg-blue-400' : 'bg-white/30'}`}
+                                        style={{ height: val > 0 ? `${altura}%` : '3px' }}
+                                    />
+                                </div>
+                                <span className={`text-[10px] ${isHoje ? 'text-blue-300 font-bold' : 'text-white/40'}`}>{label}</span>
+                                <span className={`text-[9px] font-bold ${isHoje ? 'text-blue-400' : 'text-blue-300/70'}`}>{nomeDia}</span>
                             </div>
                         );
                     })}
