@@ -122,6 +122,11 @@ export default function DashboardM3() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="w-full max-w-2xl mx-auto px-4 mt-6"
         >
+            {/* Label seção */}
+            <div className="flex items-center gap-2 mb-3">
+                <div className="w-1 h-4 bg-cyan-400 rounded-full" />
+                <span className="text-cyan-400 text-xs font-semibold tracking-widest uppercase">Produção — Colagem</span>
+            </div>
             <div className="grid grid-cols-2 gap-3 mb-3">
                 {/* Card M³ Hoje */}
                 <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-white">

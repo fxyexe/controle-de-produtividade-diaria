@@ -115,15 +115,8 @@ export default function Produtividade() {
                         Planejamento e Controle de Produção
                     </motion.div>
                 </div>
-                {/* Seção Colagem */}
-                <div className="w-full flex flex-col items-center">
-                    <div className="flex items-center gap-2 mb-3 self-start max-w-xl w-full px-1">
-                        <div className="w-1 h-5 bg-cyan-400 rounded-full" />
-                        <span className="text-cyan-400 text-sm font-semibold tracking-widest uppercase">Produção — Colagem</span>
-                    </div>
-                    {/* Dashboard de M³ em tempo real */}
-                    <DashboardM3 />
-                </div>
+                {/* Dashboard de M³ em tempo real */}
+                <DashboardM3 />
             </div>
 
             {/* Área secreta para cliques - canto inferior esquerdo */}
