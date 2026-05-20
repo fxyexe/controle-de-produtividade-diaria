@@ -65,11 +65,13 @@ export default function QualidadeAcabamento() {
   const obsRef = React.useRef(obs);
   const folhaAtualRef = React.useRef(folhaAtual);
   const salvandoRef = React.useRef(false);
+  const hasChangesRef = React.useRef(false);
 
   React.useEffect(() => { registrosRef.current = registros; }, [registros]);
   React.useEffect(() => { responsavelRef.current = responsavel; }, [responsavel]);
   React.useEffect(() => { obsRef.current = obs; }, [obs]);
   React.useEffect(() => { folhaAtualRef.current = folhaAtual; }, [folhaAtual]);
+  React.useEffect(() => { hasChangesRef.current = hasChanges; }, [hasChanges]);
 
   const [abaAtiva, setAbaAtiva] = useState(() => {
     const params = new URLSearchParams(window.location.search);
@@ -100,9 +102,10 @@ export default function QualidadeAcabamento() {
       // Atualiza a folha aberta se ela foi modificada externamente
       if (event?.id && folhaAtualRef.current?.id === event?.id && event?.data) {
         const folhaAtualizada = event.data;
-        setFolhaAtual(folhaAtualizada);
-        // Só sobrescreve registros se não houver alterações não salvas localmente
-        if (!salvandoRef.current) {
+        // Só atualiza os dados se não houver alterações locais não salvas
+        // Isso evita que o retorno do autosave sobrescreva o que o usuário está digitando
+        if (!hasChangesRef.current) {
+          setFolhaAtual(folhaAtualizada);
           setRegistros(folhaAtualizada[CAMPO_REGISTROS[folhaAtualizada.tipo]] || []);
           setResponsavel(folhaAtualizada.responsavel || '');
           setObs(folhaAtualizada.obs || '');
