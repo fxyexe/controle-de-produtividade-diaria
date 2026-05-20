@@ -21,6 +21,30 @@ export default function PainelNotificacoes({ collapsed = false }) {
   const [form, setForm] = useState({ titulo: '', mensagem: '', tipo: 'atualizacao', icone: '' });
   const [enviando, setEnviando] = useState(false);
 
+  const TEMPLATES = [
+    {
+      label: '🔄 F5',
+      titulo: '🔄 Sistema Atualizado',
+      mensagem: 'O sistema foi atualizado com melhorias e correções. Por favor, pressione F5 (ou recarregue a página) para aplicar as atualizações.',
+      tipo: 'atualizacao',
+      icone: '🔄',
+    },
+    {
+      label: '🐛 Correção',
+      titulo: '🐛 Correção Aplicada',
+      mensagem: 'Uma correção foi aplicada no sistema. Recarregue a página (F5) para garantir o funcionamento correto.',
+      tipo: 'sucesso',
+      icone: '🐛',
+    },
+    {
+      label: '⚠️ Aviso',
+      titulo: '',
+      mensagem: '',
+      tipo: 'alerta',
+      icone: '⚠️',
+    },
+  ];
+
   useEffect(() => {
     if (!aberto) return;
     base44.entities.Notificacao.list('-created_date', 20).then(setNotificacoes).catch(() => {});
@@ -94,6 +118,20 @@ export default function PainelNotificacoes({ collapsed = false }) {
 
             {/* Formulário */}
             <div className="p-4 space-y-3 border-b border-border">
+              {/* Templates rápidos */}
+              <div className="flex gap-1.5 flex-wrap">
+                <span className="text-[10px] text-muted-foreground self-center font-semibold uppercase tracking-wide">Templates:</span>
+                {TEMPLATES.map(t => (
+                  <button
+                    key={t.label}
+                    onClick={() => setForm({ titulo: t.titulo, mensagem: t.mensagem, tipo: t.tipo, icone: t.icone })}
+                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                    className="px-2.5 py-1 rounded-full text-xs font-semibold border bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200 transition-all"
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
               {/* Tipo */}
               <div className="flex flex-wrap gap-1.5">
                 {TIPOS.map(t => (
