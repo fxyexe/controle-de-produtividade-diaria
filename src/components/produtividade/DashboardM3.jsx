@@ -100,7 +100,7 @@ export default function DashboardM3() {
     const diasComProducaoMes = new Set(folhasMes.map(f => f.data)).size;
     const mediaDiaMes = diasComProducaoMes > 0 ? m3Mes / diasComProducaoMes : 0;
 
-    const pecasHoje = folhasHoje.reduce((acc, f) => {
+    const calcularPecas = (folhas) => folhas.reduce((acc, f) => {
         if (!f.producao) return acc;
         const equipesArray = f.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
         equipesArray.forEach(eq => {
@@ -111,6 +111,9 @@ export default function DashboardM3() {
         });
         return acc;
     }, 0);
+
+    const pecasHoje = calcularPecas(folhasHoje);
+    const pecasSemana = calcularPecas(folhasSemanaVis);
 
     // --- Gráfico de barras: últimos 7 dias ---
     const todosOsDias = {};
@@ -218,7 +221,7 @@ export default function DashboardM3() {
                             <div className="flex gap-3 mt-3 pt-3 border-t border-white/10">
                                 <div className="flex items-center gap-1.5">
                                     <Layers className="w-3 h-3 text-white/40" />
-                                    <span className="text-xs text-white/70">{pecasHoje.toLocaleString('pt-BR')} peças hoje</span>
+                                    <span className="text-xs text-white/70">{isSemanaAtual ? pecasHoje.toLocaleString('pt-BR') + ' peças hoje' : pecasSemana.toLocaleString('pt-BR') + ' peças na semana'}</span>
                                 </div>
                             </div>
                         </>
