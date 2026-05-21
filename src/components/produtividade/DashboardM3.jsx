@@ -116,6 +116,7 @@ export default function DashboardM3() {
 
     const pecasHoje = calcularPecas(folhasHoje);
     const pecasSemana = calcularPecas(folhasSemanaVis);
+    const pecasMes = calcularPecas(folhasMes);
 
     // --- Gráfico de barras: últimos 7 dias ---
     const todosOsDias = {};
@@ -158,22 +159,32 @@ export default function DashboardM3() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 mb-3">
-                {/* Card M³ Hoje */}
-                <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-white">
+                {/* Card Hoje: M³ + Peças lado a lado */}
+                <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 text-white">
                     <div className="flex items-center gap-2 mb-2">
                         <BarChart2 className="w-4 h-4 text-blue-300" />
                         <span className="text-xs text-white/60 font-medium uppercase tracking-wider">Hoje</span>
                     </div>
-                    <p className="text-3xl font-black text-blue-300">{m3Dia.toFixed(2)}</p>
-                    <p className="text-xs text-white/50 mt-1">m³ produzidos</p>
-                    <div className="flex gap-3 mt-3 pt-3 border-t border-white/10">
-                        <div className="flex items-center gap-1.5">
-                            <Sun className="w-3 h-3 text-yellow-300" />
-                            <span className="text-xs text-white/70">{m3DiaTurno.dia.toFixed(2)}</span>
+                    <div className="flex gap-2">
+                        {/* M³ */}
+                        <div className="flex-1 bg-white/10 rounded-xl p-2">
+                            <p className="text-2xl font-black text-blue-300">{m3Dia.toFixed(2)}</p>
+                            <p className="text-[10px] text-white/50">m³</p>
+                            <div className="flex gap-2 mt-1.5">
+                                <div className="flex items-center gap-1">
+                                    <Sun className="w-3 h-3 text-yellow-300" />
+                                    <span className="text-[10px] text-white/60">{m3DiaTurno.dia.toFixed(1)}</span>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <Moon className="w-3 h-3 text-indigo-300" />
+                                    <span className="text-[10px] text-white/60">{m3DiaTurno.noite.toFixed(1)}</span>
+                                </div>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                            <Moon className="w-3 h-3 text-indigo-300" />
-                            <span className="text-xs text-white/70">{m3DiaTurno.noite.toFixed(2)}</span>
+                        {/* Peças */}
+                        <div className="flex-1 bg-white/10 rounded-xl p-2">
+                            <p className="text-2xl font-black text-cyan-300">{pecasHoje.toLocaleString('pt-BR')}</p>
+                            <p className="text-[10px] text-white/50">peças</p>
                         </div>
                     </div>
                 </div>
@@ -223,7 +234,7 @@ export default function DashboardM3() {
                             <div className="flex gap-3 mt-3 pt-3 border-t border-white/10">
                                 <div className="flex items-center gap-1.5">
                                     <Layers className="w-3 h-3 text-white/40" />
-                                    <span className="text-xs text-white/70">{isSemanaAtual ? pecasHoje.toLocaleString('pt-BR') + ' peças hoje' : pecasSemana.toLocaleString('pt-BR') + ' peças na semana'}</span>
+                                    <span className="text-xs text-white/70">{pecasSemana.toLocaleString('pt-BR')} peças</span>
                                 </div>
                             </div>
                         </>
@@ -252,8 +263,8 @@ export default function DashboardM3() {
                             <p className="text-xs text-white/50 mt-1">m³ no mês</p>
                             <div className="flex gap-3 mt-3 pt-3 border-t border-white/10">
                                 <div className="flex items-center gap-1.5">
-                                    <BarChart2 className="w-3 h-3 text-white/40" />
-                                    <span className="text-xs text-white/70">Média: {mediaDiaMes.toFixed(1)} m³/dia</span>
+                                    <Layers className="w-3 h-3 text-white/40" />
+                                    <span className="text-xs text-white/70">{pecasMes.toLocaleString('pt-BR')} peças</span>
                                 </div>
                             </div>
                         </>
