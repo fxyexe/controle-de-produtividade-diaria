@@ -1,13 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { format, subDays, startOfWeek, endOfWeek } from 'date-fns';
+import { format, subDays, startOfWeek, endOfWeek, addWeeks, subWeeks, startOfMonth, endOfMonth, getDaysInMonth } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
-import { TrendingUp, BarChart2, Sun, Moon, Layers } from 'lucide-react';
+import { TrendingUp, BarChart2, Sun, Moon, Layers, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 
 const EQUIPES_DIA = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')).filter(eq => eq !== '13');
-const EQUIPES_NOITE = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '0')).filter(eq => !['23', '24'].includes(eq));
+const EQUIPES_NOITE = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '00')).filter(eq => !['23', '24'].includes(eq));
 
 function calcularM3Folha(folha) {
     if (folha.totalM3Mesclado?.total) return folha.totalM3Mesclado.total;
@@ -40,68 +40,65 @@ function calcularM3Folha(folha) {
 
 export default function DashboardM3() {
     const hoje = format(new Date(), 'yyyy-MM-dd');
-    const inicioSemana = format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
-    const fimSemana = format(endOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
+    const [semanaOffset, setSemanaOffset] = useState(0); // 0 = semana atual, -1 = semana passada, etc.
+    const [modoVisualizacao, setModoVisualizacao] = useState('semana'); // 'semana' | 'mes'
 
+    // Referência da semana visualizada
+    const semanaRef = addWeeks(new Date(), semanaOffset);
+    const inicioSemanaVis = format(startOfWeek(semanaRef, { weekStartsOn: 1 }), 'yyyy-MM-dd');
+    const fimSemanaVis = format(endOfWeek(semanaRef, { weekStartsOn: 1 }), 'yyyy-MM-dd');
+    const isSemanaAtual = semanaOffset === 0;
+
+    // Label da semana navegada
+    const labelSemana = isSemanaAtual
+        ? 'Esta Semana'
+        : `Sem. ${format(new Date(inicioSemanaVis + 'T12:00:00'), 'dd/MM')} – ${format(new Date(fimSemanaVis + 'T12:00:00'), 'dd/MM')}`;
+
+    // Mês atual
+    const mesRef = new Date();
+    const inicioMes = format(startOfMonth(mesRef), 'yyyy-MM-dd');
+    const fimMes = format(endOfMonth(mesRef), 'yyyy-MM-dd');
+    const nomeMes = format(mesRef, "MMMM 'de' yyyy", { locale: ptBR });
+
+    // --- Queries ---
     const { data: folhasHoje = [] } = useQuery({
         queryKey: ['dash-hoje', hoje],
         queryFn: () => base44.entities.FolhaProdutividade.filter({ data: hoje }, 'numero_folha'),
         refetchInterval: 30000,
     });
 
-    const { data: folhasSemana = [] } = useQuery({
-        queryKey: ['dash-semana', inicioSemana],
-        queryFn: async () => {
-            const todas = await base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 50);
-            return todas.filter(f => f.data >= inicioSemana && f.data <= fimSemana);
-        },
+    // Buscar folhas para a semana navegada (pega mais para cobrir qualquer semana)
+    const { data: folhasPool = [] } = useQuery({
+        queryKey: ['dash-pool'],
+        queryFn: () => base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 100),
         refetchInterval: 60000,
     });
 
-    // Calcular M³ do dia (folhas em andamento + finalizadas hoje)
+    // Folhas da semana visualizada
+    const folhasSemanaVis = [
+        ...folhasPool.filter(f => f.data >= inicioSemanaVis && f.data <= fimSemanaVis),
+        ...(isSemanaAtual ? folhasHoje : []),
+    ];
+
+    // Folhas do mês atual
+    const folhasMes = [
+        ...folhasPool.filter(f => f.data >= inicioMes && f.data <= fimMes),
+        ...folhasHoje,
+    ];
+
+    // --- Cálculos ---
     const m3Dia = folhasHoje.reduce((acc, f) => acc + calcularM3Folha(f), 0);
     const m3DiaTurno = {
         dia: folhasHoje.filter(f => f.turno === 'dia').reduce((acc, f) => acc + calcularM3Folha(f), 0),
         noite: folhasHoje.filter(f => f.turno === 'noite').reduce((acc, f) => acc + calcularM3Folha(f), 0),
     };
 
-    // Calcular M³ da semana
-    const m3Semana = folhasSemana.reduce((acc, f) => acc + calcularM3Folha(f), 0);
+    const m3Semana = folhasSemanaVis.reduce((acc, f) => acc + calcularM3Folha(f), 0);
 
-    // Últimos 7 dias com M³ (para pegar dias úteis suficientes)
-    const { data: folhasRecentes = [] } = useQuery({
-        queryKey: ['dash-recentes'],
-        queryFn: () => base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 60),
-        refetchInterval: 60000,
-    });
-
-    // Montar lista dos últimos 7 dias, filtrando fins de semana sem produção
-    const todosOsDias = {};
-    for (let i = 6; i >= 0; i--) {
-        const d = format(subDays(new Date(), i), 'yyyy-MM-dd');
-        todosOsDias[d] = 0;
-    }
-    folhasRecentes.forEach(f => {
-        if (todosOsDias.hasOwnProperty(f.data)) {
-            todosOsDias[f.data] += calcularM3Folha(f);
-        }
-    });
-    folhasHoje.forEach(f => {
-        if (todosOsDias.hasOwnProperty(f.data)) {
-            todosOsDias[f.data] = (todosOsDias[f.data] || 0) + calcularM3Folha(f);
-        }
-    });
-
-    // Filtrar: remover sáb/dom que não têm produção; manter todos os dias úteis
-    const diasMap = Object.fromEntries(
-        Object.entries(todosOsDias).filter(([data, val]) => {
-            const diaSemana = new Date(data + 'T12:00:00').getDay(); // 0=dom, 6=sab
-            const fimDeSemana = diaSemana === 0 || diaSemana === 6;
-            return !fimDeSemana || val > 0;
-        })
-    );
-
-    const maxVal = Math.max(...Object.values(diasMap), 0.1);
+    const m3Mes = folhasMes.reduce((acc, f) => acc + calcularM3Folha(f), 0);
+    // Dias úteis do mês com produção
+    const diasComProducaoMes = new Set(folhasMes.map(f => f.data)).size;
+    const mediaDiaMes = diasComProducaoMes > 0 ? m3Mes / diasComProducaoMes : 0;
 
     const pecasHoje = folhasHoje.reduce((acc, f) => {
         if (!f.producao) return acc;
@@ -115,6 +112,33 @@ export default function DashboardM3() {
         return acc;
     }, 0);
 
+    // --- Gráfico de barras: últimos 7 dias ---
+    const todosOsDias = {};
+    for (let i = 6; i >= 0; i--) {
+        const d = format(subDays(new Date(), i), 'yyyy-MM-dd');
+        todosOsDias[d] = 0;
+    }
+    folhasPool.forEach(f => {
+        if (todosOsDias.hasOwnProperty(f.data)) {
+            todosOsDias[f.data] += calcularM3Folha(f);
+        }
+    });
+    folhasHoje.forEach(f => {
+        if (todosOsDias.hasOwnProperty(f.data)) {
+            todosOsDias[f.data] = (todosOsDias[f.data] || 0) + calcularM3Folha(f);
+        }
+    });
+
+    const diasMap = Object.fromEntries(
+        Object.entries(todosOsDias).filter(([data, val]) => {
+            const diaSemana = new Date(data + 'T12:00:00').getDay();
+            const fimDeSemana = diaSemana === 0 || diaSemana === 6;
+            return !fimDeSemana || val > 0;
+        })
+    );
+
+    const maxVal = Math.max(...Object.values(diasMap), 0.1);
+
     return (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -127,6 +151,7 @@ export default function DashboardM3() {
                 <div className="w-1 h-4 bg-cyan-400 rounded-full" />
                 <span className="text-cyan-400 text-xs font-semibold tracking-widest uppercase">Produção — Colagem</span>
             </div>
+
             <div className="grid grid-cols-2 gap-3 mb-3">
                 {/* Card M³ Hoje */}
                 <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-white">
@@ -148,20 +173,73 @@ export default function DashboardM3() {
                     </div>
                 </div>
 
-                {/* Card Semana */}
+                {/* Card Semana / Mês com toggle e navegação */}
                 <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-white">
-                    <div className="flex items-center gap-2 mb-2">
-                        <TrendingUp className="w-4 h-4 text-green-300" />
-                        <span className="text-xs text-white/60 font-medium uppercase tracking-wider">Esta Semana</span>
-                    </div>
-                    <p className="text-3xl font-black text-green-300">{m3Semana.toFixed(2)}</p>
-                    <p className="text-xs text-white/50 mt-1">m³ acumulados</p>
-                    <div className="flex gap-3 mt-3 pt-3 border-t border-white/10">
-                        <div className="flex items-center gap-1.5">
-                            <Layers className="w-3 h-3 text-white/40" />
-                            <span className="text-xs text-white/70">{pecasHoje.toLocaleString('pt-BR')} peças hoje</span>
+                    {/* Toggle semana/mês */}
+                    <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-1 bg-white/10 rounded-lg p-0.5">
+                            <button
+                                onClick={() => setModoVisualizacao('semana')}
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-semibold transition-all ${modoVisualizacao === 'semana' ? 'bg-white/20 text-white' : 'text-white/40'}`}
+                            >
+                                SEM
+                            </button>
+                            <button
+                                onClick={() => setModoVisualizacao('mes')}
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-semibold transition-all ${modoVisualizacao === 'mes' ? 'bg-white/20 text-white' : 'text-white/40'}`}
+                            >
+                                MÊS
+                            </button>
                         </div>
+                        <TrendingUp className="w-4 h-4 text-green-300" />
                     </div>
+
+                    {modoVisualizacao === 'semana' ? (
+                        <>
+                            {/* Navegação de semana */}
+                            <div className="flex items-center justify-between mb-1">
+                                <button
+                                    onClick={() => setSemanaOffset(o => o - 1)}
+                                    className="p-0.5 rounded hover:bg-white/20 text-white/50 hover:text-white transition-colors"
+                                >
+                                    <ChevronLeft className="w-3.5 h-3.5" />
+                                </button>
+                                <span className="text-[10px] text-white/50 font-medium uppercase tracking-wider">{labelSemana}</span>
+                                <button
+                                    onClick={() => setSemanaOffset(o => Math.min(o + 1, 0))}
+                                    disabled={isSemanaAtual}
+                                    className={`p-0.5 rounded transition-colors ${isSemanaAtual ? 'text-white/20 cursor-default' : 'hover:bg-white/20 text-white/50 hover:text-white'}`}
+                                >
+                                    <ChevronRight className="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                            <p className="text-3xl font-black text-green-300">{m3Semana.toFixed(2)}</p>
+                            <p className="text-xs text-white/50 mt-1">m³ acumulados</p>
+                            <div className="flex gap-3 mt-3 pt-3 border-t border-white/10">
+                                <div className="flex items-center gap-1.5">
+                                    <Layers className="w-3 h-3 text-white/40" />
+                                    <span className="text-xs text-white/70">{pecasHoje.toLocaleString('pt-BR')} peças hoje</span>
+                                </div>
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <div className="flex items-center justify-center mb-1">
+                                <span className="text-[10px] text-white/50 font-medium uppercase tracking-wider flex items-center gap-1">
+                                    <Calendar className="w-3 h-3" />
+                                    {nomeMes}
+                                </span>
+                            </div>
+                            <p className="text-3xl font-black text-green-300">{m3Mes.toFixed(2)}</p>
+                            <p className="text-xs text-white/50 mt-1">m³ no mês</p>
+                            <div className="flex gap-3 mt-3 pt-3 border-t border-white/10">
+                                <div className="flex items-center gap-1.5">
+                                    <BarChart2 className="w-3 h-3 text-white/40" />
+                                    <span className="text-xs text-white/70">Média: {mediaDiaMes.toFixed(1)} m³/dia</span>
+                                </div>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
 
