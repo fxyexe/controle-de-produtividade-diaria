@@ -272,7 +272,7 @@ export default function DashboardM3() {
                                 {materiaisSemana.length > 0 && (
                                     <div className="flex flex-wrap gap-1 mt-1">
                                         {materiaisSemana.map(m => (
-                                            <span key={`${m.esp}x${m.larg}x${m.comp}`} className="text-[9px] bg-white/10 text-white/70 rounded px-1.5 py-0.5 font-mono">
+                                            <span key={`${m.esp}x${m.larg}x${m.comp}`} className="text-[11px] bg-white/15 text-white/90 rounded-md px-2 py-1 font-semibold">
                                                 {m.esp}mm {m.larg}×{m.comp}
                                             </span>
                                         ))}
@@ -311,7 +311,7 @@ export default function DashboardM3() {
                                 {materiaisMes.length > 0 && (
                                     <div className="flex flex-wrap gap-1 mt-1">
                                         {materiaisMes.map(m => (
-                                            <span key={`${m.esp}x${m.larg}x${m.comp}`} className="text-[9px] bg-white/10 text-white/70 rounded px-1.5 py-0.5 font-mono">
+                                            <span key={`${m.esp}x${m.larg}x${m.comp}`} className="text-[11px] bg-white/15 text-white/90 rounded-md px-2 py-1 font-semibold">
                                                 {m.esp}mm {m.larg}×{m.comp}
                                             </span>
                                         ))}
