@@ -42,6 +42,7 @@ export default function DashboardM3() {
     const hoje = format(new Date(), 'yyyy-MM-dd');
     const [semanaOffset, setSemanaOffset] = useState(0); // 0 = semana atual, -1 = semana passada, etc.
     const [modoVisualizacao, setModoVisualizacao] = useState('semana'); // 'semana' | 'mes'
+    const [mesOffset, setMesOffset] = useState(0); // 0 = mês atual, -1 = mês passado, etc.
 
     // Referência da semana visualizada
     const semanaRef = addWeeks(new Date(), semanaOffset);
@@ -54,11 +55,12 @@ export default function DashboardM3() {
         ? 'Esta Semana'
         : `Sem. ${format(new Date(inicioSemanaVis + 'T12:00:00'), 'dd/MM')} – ${format(new Date(fimSemanaVis + 'T12:00:00'), 'dd/MM')}`;
 
-    // Mês atual
-    const mesRef = new Date();
+    // Mês navegado
+    const mesRef = new Date(new Date().getFullYear(), new Date().getMonth() + mesOffset, 1);
     const inicioMes = format(startOfMonth(mesRef), 'yyyy-MM-dd');
     const fimMes = format(endOfMonth(mesRef), 'yyyy-MM-dd');
-    const nomeMes = format(mesRef, "MMMM 'de' yyyy", { locale: ptBR });
+    const nomeMes = format(mesRef, "MMM/yyyy", { locale: ptBR });
+    const isMesAtual = mesOffset === 0;
 
     // --- Queries ---
     const { data: folhasHoje = [] } = useQuery({
@@ -227,11 +229,24 @@ export default function DashboardM3() {
                         </>
                     ) : (
                         <>
-                            <div className="flex items-center justify-center mb-1">
+                            <div className="flex items-center justify-between mb-1">
+                                <button
+                                    onClick={() => setMesOffset(o => o - 1)}
+                                    className="p-0.5 rounded hover:bg-white/20 text-white/50 hover:text-white transition-colors"
+                                >
+                                    <ChevronLeft className="w-3.5 h-3.5" />
+                                </button>
                                 <span className="text-[10px] text-white/50 font-medium uppercase tracking-wider flex items-center gap-1">
                                     <Calendar className="w-3 h-3" />
                                     {nomeMes}
                                 </span>
+                                <button
+                                    onClick={() => setMesOffset(o => Math.min(o + 1, 0))}
+                                    disabled={isMesAtual}
+                                    className={`p-0.5 rounded transition-colors ${isMesAtual ? 'text-white/20 cursor-default' : 'hover:bg-white/20 text-white/50 hover:text-white'}`}
+                                >
+                                    <ChevronRight className="w-3.5 h-3.5" />
+                                </button>
                             </div>
                             <p className="text-3xl font-black text-green-300">{m3Mes.toFixed(2)}</p>
                             <p className="text-xs text-white/50 mt-1">m³ no mês</p>
