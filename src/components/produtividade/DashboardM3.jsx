@@ -150,6 +150,7 @@ export default function DashboardM3() {
 
     const materiaisSemana = extrairMateriais(folhasSemanaVis);
     const materiaisMes = extrairMateriais(folhasMes);
+    const materiaisHoje = extrairMateriais(folhasHoje);
 
     // --- Gráfico de barras: últimos 7 dias ---
     const todosOsDias = {};
@@ -218,6 +219,15 @@ export default function DashboardM3() {
                         <div className="flex-1 bg-white/10 rounded-xl p-2">
                             <p className="text-2xl font-black text-cyan-300">{pecasHoje.toLocaleString('pt-BR')}</p>
                             <p className="text-[10px] text-white/50">peças</p>
+                            {materiaisHoje.length > 0 && (
+                                <div className="flex flex-wrap gap-1 mt-2">
+                                    {materiaisHoje.map(m => (
+                                        <span key={`${m.esp}x${m.larg}x${m.comp}`} className="text-[11px] bg-white/15 text-white/90 rounded-md px-2 py-1 font-semibold">
+                                            {m.esp}mm {m.larg}×{m.comp}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
