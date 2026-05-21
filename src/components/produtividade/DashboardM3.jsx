@@ -118,6 +118,39 @@ export default function DashboardM3() {
     const pecasSemana = calcularPecas(folhasSemanaVis);
     const pecasMes = calcularPecas(folhasMes);
 
+    // Extrai materiais únicos produzidos em um conjunto de folhas
+    const extrairMateriais = (folhas) => {
+        const mats = new Map();
+        folhas.forEach(f => {
+            const equipesArray = f.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
+            equipesArray.forEach(eqNum => {
+                const config = f.equipes?.find(e => e.numero === eqNum);
+                if (!config?.espessura_mm || !config?.largura_mm || !config?.comprimento_mm) return;
+                const key = `${config.espessura_mm}x${config.largura_mm}x${config.comprimento_mm}`;
+                if (!mats.has(key)) {
+                    mats.set(key, { esp: config.espessura_mm, larg: config.largura_mm, comp: config.comprimento_mm });
+                }
+                // Mudanças de material
+                (f.producao || []).forEach(row => {
+                    if (row.mudancasEquipes?.[eqNum]) {
+                        const m = row.mudancasEquipes[eqNum];
+                        const dims = m.dimensao?.split('x') || [];
+                        const larg = parseInt(dims[1]) || 0;
+                        const comp = parseInt(dims[2]) || 0;
+                        if (m.espessura && larg && comp) {
+                            const k = `${m.espessura}x${larg}x${comp}`;
+                            if (!mats.has(k)) mats.set(k, { esp: m.espessura, larg, comp });
+                        }
+                    }
+                });
+            });
+        });
+        return Array.from(mats.values());
+    };
+
+    const materiaisSemana = extrairMateriais(folhasSemanaVis);
+    const materiaisMes = extrairMateriais(folhasMes);
+
     // --- Gráfico de barras: últimos 7 dias ---
     const todosOsDias = {};
     for (let i = 6; i >= 0; i--) {
@@ -231,11 +264,20 @@ export default function DashboardM3() {
                             </div>
                             <p className="text-3xl font-black text-green-300">{m3Semana.toFixed(2)}</p>
                             <p className="text-xs text-white/50 mt-1">m³ acumulados</p>
-                            <div className="flex gap-3 mt-3 pt-3 border-t border-white/10">
+                            <div className="mt-3 pt-3 border-t border-white/10 space-y-1.5">
                                 <div className="flex items-center gap-1.5">
                                     <Layers className="w-3 h-3 text-white/40" />
                                     <span className="text-xs text-white/70">{pecasSemana.toLocaleString('pt-BR')} peças</span>
                                 </div>
+                                {materiaisSemana.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 mt-1">
+                                        {materiaisSemana.map(m => (
+                                            <span key={`${m.esp}x${m.larg}x${m.comp}`} className="text-[9px] bg-white/10 text-white/70 rounded px-1.5 py-0.5 font-mono">
+                                                {m.esp}mm {m.larg}×{m.comp}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         </>
                     ) : (
@@ -261,11 +303,20 @@ export default function DashboardM3() {
                             </div>
                             <p className="text-3xl font-black text-green-300">{m3Mes.toFixed(2)}</p>
                             <p className="text-xs text-white/50 mt-1">m³ no mês</p>
-                            <div className="flex gap-3 mt-3 pt-3 border-t border-white/10">
+                            <div className="mt-3 pt-3 border-t border-white/10 space-y-1.5">
                                 <div className="flex items-center gap-1.5">
                                     <Layers className="w-3 h-3 text-white/40" />
                                     <span className="text-xs text-white/70">{pecasMes.toLocaleString('pt-BR')} peças</span>
                                 </div>
+                                {materiaisMes.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 mt-1">
+                                        {materiaisMes.map(m => (
+                                            <span key={`${m.esp}x${m.larg}x${m.comp}`} className="text-[9px] bg-white/10 text-white/70 rounded px-1.5 py-0.5 font-mono">
+                                                {m.esp}mm {m.larg}×{m.comp}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         </>
                     )}
