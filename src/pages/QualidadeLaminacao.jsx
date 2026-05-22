@@ -183,32 +183,26 @@ export default function QualidadeLaminacao() {
         const linhaAtualizada = { ...novaConferencia[idx], [campo]: valor };
         novaConferencia[idx] = linhaAtualizada;
 
-        // Recalcular esp_freq/esp_minima/esp_maxima no registro principal a partir das 20 lâminas
-        const hora = linhaAtualizada.hora;
-        let novosRegistros = folhaAtual.registros;
-        if (hora) {
-            const horaIdx = novosRegistros.findIndex(r => r.hora === hora);
-            if (horaIdx !== -1) {
-                const LAMINAS_KEYS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
-                const laminaVals = LAMINAS_KEYS.map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
+        // Recalcular esp_freq/esp_minima/esp_maxima no registro principal pelo mesmo índice
+        const LAMINAS_KEYS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
+        const laminaVals = LAMINAS_KEYS.map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
 
-                novosRegistros = [...novosRegistros];
-                const regAtual = { ...novosRegistros[horaIdx] };
-
-                if (laminaVals.length > 0) {
-                    const contagem = {};
-                    laminaVals.forEach(v => { const k = v.toFixed(4); contagem[k] = (contagem[k] || 0) + 1; });
-                    const freqVal = parseFloat(Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0]);
-                    regAtual.esp_freq = freqVal;
-                    regAtual.esp_minima = Math.min(...laminaVals);
-                    regAtual.esp_maxima = Math.max(...laminaVals);
-                } else {
-                    regAtual.esp_freq = 0;
-                    regAtual.esp_minima = 0;
-                    regAtual.esp_maxima = 0;
-                }
-                novosRegistros[horaIdx] = regAtual;
+        let novosRegistros = [...folhaAtual.registros];
+        if (idx < novosRegistros.length) {
+            const regAtual = { ...novosRegistros[idx] };
+            if (laminaVals.length > 0) {
+                const contagem = {};
+                laminaVals.forEach(v => { const k = v.toFixed(4); contagem[k] = (contagem[k] || 0) + 1; });
+                const freqVal = parseFloat(Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0]);
+                regAtual.esp_freq = freqVal;
+                regAtual.esp_minima = Math.min(...laminaVals);
+                regAtual.esp_maxima = Math.max(...laminaVals);
+            } else {
+                regAtual.esp_freq = 0;
+                regAtual.esp_minima = 0;
+                regAtual.esp_maxima = 0;
             }
+            novosRegistros[idx] = regAtual;
         }
 
         updateFolha({ conferencia_laminas: novaConferencia, registros: novosRegistros });
