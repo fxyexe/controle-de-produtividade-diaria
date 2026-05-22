@@ -183,41 +183,29 @@ export default function QualidadeLaminacao() {
         const linhaAtualizada = { ...novaConferencia[idx], [campo]: valor };
         novaConferencia[idx] = linhaAtualizada;
 
-        // Recalcular esp_freq/esp_minima/esp_maxima no registro da hora correspondente
+        // Recalcular esp_freq/esp_minima/esp_maxima no registro principal a partir das 20 lâminas
         const hora = linhaAtualizada.hora;
         let novosRegistros = folhaAtual.registros;
         if (hora) {
             const horaIdx = novosRegistros.findIndex(r => r.hora === hora);
             if (horaIdx !== -1) {
-                const calcFreqMinMax = (vals) => {
-                    const freq = {};
-                    vals.forEach(v => { freq[v] = (freq[v] || 0) + 1; });
-                    const freqVal = parseFloat(Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0]);
-                    return { freqVal, minVal: Math.min(...vals), maxVal: Math.max(...vals) };
-                };
-
-                // Cabeceira 1 (6 pontos) → esp_freq/min/max
-                const cab1Vals = ['cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6']
-                    .map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
-
-                // Largura 1 (8 pontos) → larg_freq/min/max
-                const larg1Vals = ['larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8']
-                    .map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
+                const LAMINAS_KEYS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
+                const laminaVals = LAMINAS_KEYS.map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
 
                 novosRegistros = [...novosRegistros];
                 const regAtual = { ...novosRegistros[horaIdx] };
 
-                if (cab1Vals.length > 0) {
-                    const { freqVal, minVal, maxVal } = calcFreqMinMax(cab1Vals);
+                if (laminaVals.length > 0) {
+                    const contagem = {};
+                    laminaVals.forEach(v => { const k = v.toFixed(4); contagem[k] = (contagem[k] || 0) + 1; });
+                    const freqVal = parseFloat(Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0]);
                     regAtual.esp_freq = freqVal;
-                    regAtual.esp_minima = minVal;
-                    regAtual.esp_maxima = maxVal;
-                }
-                if (larg1Vals.length > 0) {
-                    const { freqVal, minVal, maxVal } = calcFreqMinMax(larg1Vals);
-                    regAtual.larg_freq = freqVal;
-                    regAtual.larg_minima = minVal;
-                    regAtual.larg_maxima = maxVal;
+                    regAtual.esp_minima = Math.min(...laminaVals);
+                    regAtual.esp_maxima = Math.max(...laminaVals);
+                } else {
+                    regAtual.esp_freq = 0;
+                    regAtual.esp_minima = 0;
+                    regAtual.esp_maxima = 0;
                 }
                 novosRegistros[horaIdx] = regAtual;
             }
@@ -464,6 +452,7 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
         'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8',
     ];
 
+    const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
     const bgRow = idx % 2 === 0 ? 'bg-slate-800' : 'bg-slate-800/50';
 
     return (
@@ -471,12 +460,18 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
             <td className="px-2 py-1 text-center font-mono text-green-300 border border-slate-700 whitespace-nowrap font-semibold">{reg.hora}</td>
             <td className="px-2 py-1 text-center text-slate-400 border border-slate-700 whitespace-nowrap text-[10px]">{reg.data_registro}</td>
             {campos.map(campo => (
-                <td key={campo} className="border border-slate-700 p-0">
-                    <NumInput
-                        value={reg[campo]}
-                        onChange={v => onUpdate(idx, campo, v)}
-                        disabled={bloqueado}
-                    />
+                <td key={campo} className={`border border-slate-700 p-0 ${camposReadOnly.has(campo) ? 'bg-blue-900/30' : ''}`}>
+                    {camposReadOnly.has(campo) ? (
+                        <span className="block text-center text-blue-200 font-bold text-xs px-1 py-1">
+                            {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
+                        </span>
+                    ) : (
+                        <NumInput
+                            value={reg[campo]}
+                            onChange={v => onUpdate(idx, campo, v)}
+                            disabled={bloqueado}
+                        />
+                    )}
                 </td>
             ))}
             <td className="border border-slate-700 p-0">
