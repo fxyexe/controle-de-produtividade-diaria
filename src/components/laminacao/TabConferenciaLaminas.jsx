@@ -47,8 +47,8 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
         <div className="p-3">
             <div className="flex items-center justify-between mb-3">
                 <div>
-                    <h2 className="text-base font-bold text-green-400">Conferência de Variação da Lâmina</h2>
-                    <p className="text-xs text-slate-400">RQ-04 · Revisão: 05</p>
+                    <p className="text-[10px] text-slate-400">RQ - 04 · Revisão: 05</p>
+                    <h2 className="text-base font-bold text-green-400">CONFERÊNCIA DE VARIAÇÃO DA LÂMINA</h2>
                 </div>
                 {!bloqueado && (
                     <button onClick={onAddLinha} style={{ minHeight: 'unset', minWidth: 'unset' }}
@@ -58,48 +58,51 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                 )}
             </div>
             <div className="overflow-x-auto rounded-xl">
-                <table className="text-xs border-collapse w-full" style={{ minWidth: '1200px' }}>
+                <table className="text-xs border-collapse w-full" style={{ minWidth: '1400px' }}>
                     <thead>
-                        <tr className="bg-slate-700">
-                            <th rowSpan={2} className="px-2 py-2 text-center text-slate-300 border border-slate-600 sticky left-0 bg-slate-700 z-10 min-w-[70px]">HORA</th>
-                            <th rowSpan={2} className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[60px]">DATA</th>
-                            <th rowSpan={2} className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[90px]">CONTRATO</th>
-                            <th colSpan={20} className="px-2 py-1 text-center bg-blue-900/40 border border-slate-600 text-blue-200">ESPESSURA — 20 LÂMINAS</th>
-                            <th colSpan={3} className="px-2 py-1 text-center bg-purple-900/40 border border-slate-600 text-purple-200">ESPESSURA</th>
-                        </tr>
-                        <tr className="bg-slate-700/60 text-[10px]">
+                        <tr className="bg-slate-700 text-[10px]">
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[70px]">RESPONSÁVEL</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[90px]">MATERIAL</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[90px]">CONTRATO</th>
                             {LAMINAS.map((_, i) => (
-                                <th key={i} className="px-1 py-1 text-center border border-slate-600 text-blue-200 min-w-[46px]">
-                                    {String(i + 1).padStart(2, '0')}
+                                <th key={i} className="px-1 py-2 text-center border border-slate-600 text-blue-200 min-w-[44px] bg-blue-900/30">
+                                    LÂMINA {String(i + 1).padStart(2, '0')}
                                 </th>
                             ))}
-                            <th className="px-2 py-1 text-center bg-purple-900/20 border border-slate-600 text-purple-200 min-w-[52px]">FREQ</th>
-                            <th className="px-2 py-1 text-center bg-purple-900/20 border border-slate-600 text-purple-200 min-w-[52px]">MÍN</th>
-                            <th className="px-2 py-1 text-center bg-purple-900/20 border border-slate-600 text-purple-200 min-w-[52px]">MÁX</th>
+                            <th className="px-2 py-2 text-center bg-green-900/40 border border-slate-600 text-green-200 min-w-[52px]">Média</th>
                         </tr>
                     </thead>
                     <tbody>
                         {linhas.map((linha, idx) => {
-                            // ESPESSURA: calculado das 20 lâminas da própria linha (Conf. Lâminas)
                             const espVals = LAMINAS.map(k => parseFloat(linha[k]) || 0);
-                            const statsEsp = calcStats(espVals);
-
-                            // LARGURA: calculado dos 16 pontos de largura do Controle Principal
-                            const regHora = registros.find(r => r.hora === linha.hora) || {};
-                            const largVals = LARG_CAMPOS.map(k => parseFloat(regHora[k]) || 0);
-                            const statsLarg = calcStats(largVals);
+                            const pos = espVals.filter(v => v > 0);
+                            const media = pos.length > 0 ? (pos.reduce((a, b) => a + b, 0) / pos.length).toFixed(2) : '—';
                             return (
-                                <tr key={idx} className={`${idx % 2 === 0 ? 'bg-slate-800' : 'bg-slate-800/50'} hover:bg-slate-700/40`}>
-                                    <td className="border border-slate-700 px-2 py-1 text-center font-mono text-green-300 font-semibold sticky left-0 bg-inherit z-10 whitespace-nowrap">
-                                        {linha.hora || '—'}
-                                    </td>
-                                    <td className="border border-slate-700 px-2 py-1 text-center text-slate-400 text-[10px] whitespace-nowrap">
-                                        {linha.data_registro || '—'}
+                                <tr key={idx} className={`${idx % 2 === 0 ? 'bg-green-900/20' : 'bg-green-900/10'} hover:bg-slate-700/40`}>
+                                    <td className="border border-slate-700 p-0">
+                                        <input
+                                            type="text"
+                                            value={linha.responsavel || 'N/D'}
+                                            onChange={e => onUpdate(idx, 'responsavel', e.target.value)}
+                                            disabled={bloqueado}
+                                            className="w-full bg-transparent text-white text-xs px-2 py-1 focus:outline-none focus:bg-slate-700"
+                                            style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                        />
                                     </td>
                                     <td className="border border-slate-700 p-0">
                                         <input
                                             type="text"
-                                            value={linha.contrato || ''}
+                                            value={linha.material || 'N/D'}
+                                            onChange={e => onUpdate(idx, 'material', e.target.value)}
+                                            disabled={bloqueado}
+                                            className="w-full bg-transparent text-white text-xs px-2 py-1 focus:outline-none focus:bg-slate-700"
+                                            style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                        />
+                                    </td>
+                                    <td className="border border-slate-700 p-0">
+                                        <input
+                                            type="text"
+                                            value={linha.contrato || 'N/D'}
                                             onChange={e => onUpdate(idx, 'contrato', e.target.value)}
                                             disabled={bloqueado}
                                             className="w-full bg-transparent text-white text-xs px-2 py-1 focus:outline-none focus:bg-slate-700"
@@ -107,22 +110,18 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                                         />
                                     </td>
                                     {LAMINAS.map(campo => (
-                                        <td key={campo} className="border border-slate-700 p-0">
+                                        <td key={campo} className="border border-slate-700 p-0 bg-green-900/30">
                                             <NumCell value={linha[campo]} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} />
                                         </td>
                                     ))}
-                                    {/* ESPESSURA FREQ/MÍN/MÁX — das 20 lâminas da Conf. Lâminas */}
-                                    <td className="border border-slate-700 text-center font-bold text-purple-300 px-2">{statsEsp.freq}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-cyan-300 px-2">{statsEsp.min}</td>
-                                    <td className="border border-slate-700 text-center font-bold text-orange-300 px-2">{statsEsp.max}</td>
-
+                                    <td className="border border-slate-700 text-center font-bold text-green-300 px-2 bg-green-900/40">{media}</td>
                                 </tr>
                             );
                         })}
                     </tbody>
                 </table>
             </div>
-            <p className="text-xs text-slate-500 mt-2">* FREQ = valor mais frequente · MÍN e MÁX calculados automaticamente.</p>
+            <p className="text-xs text-slate-500 mt-2">* Média calculada automaticamente dos valores preenchidos.</p>
         </div>
     );
 }

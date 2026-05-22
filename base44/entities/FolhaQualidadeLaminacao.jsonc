@@ -43,6 +43,7 @@
       "description": "Registros por hora (0h-23h)",
       "items": {
         "type": "object",
+        "additionalProperties": true,
         "properties": {
           "hora": {
             "type": "string"
@@ -98,18 +99,6 @@
           "cab1_p6": {
             "type": "number"
           },
-          "cab1_p7": {
-            "type": "number"
-          },
-          "cab1_p8": {
-            "type": "number"
-          },
-          "cab1_p9": {
-            "type": "number"
-          },
-          "cab1_p10": {
-            "type": "number"
-          },
           "cab2_p1": {
             "type": "number"
           },
@@ -126,18 +115,6 @@
             "type": "number"
           },
           "cab2_p6": {
-            "type": "number"
-          },
-          "cab2_p7": {
-            "type": "number"
-          },
-          "cab2_p8": {
-            "type": "number"
-          },
-          "cab2_p9": {
-            "type": "number"
-          },
-          "cab2_p10": {
             "type": "number"
           },
           "larg1_p1": {
@@ -205,8 +182,21 @@
       "description": "Confer\u00eancia de varia\u00e7\u00e3o da l\u00e2mina (RQ-04)",
       "items": {
         "type": "object",
+        "additionalProperties": true,
         "properties": {
+          "responsavel": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
           "contrato": {
+            "type": "string"
+          },
+          "hora": {
+            "type": "string"
+          },
+          "data_registro": {
             "type": "string"
           },
           "lamina_01": {

@@ -28,7 +28,7 @@ function criarRegistroVazio(hora) {
 }
 
 function criarLinhaLamina(hora, data_registro) {
-    const obj = { contrato: 'N/D', hora: hora || '', data_registro: data_registro || '' };
+    const obj = { responsavel: 'N/D', material: 'N/D', contrato: 'N/D', hora: hora || '', data_registro: data_registro || '' };
     for (let i = 1; i <= 20; i++) obj[`lamina_${String(i).padStart(2, '0')}`] = 0;
     return obj;
 }
@@ -385,36 +385,49 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
 
             {/* Tabela de registros por hora */}
             <div className="overflow-x-auto rounded-xl">
-                <table className="w-full text-xs border-collapse" style={{ minWidth: '1400px' }}>
+                <table className="w-full text-xs border-collapse" style={{ minWidth: '2000px' }}>
                     <thead>
+                        {/* Linha 1: título geral */}
+                        <tr className="bg-slate-900 text-white text-center text-[10px] font-bold">
+                            <th colSpan={9} className="border border-slate-600"></th>
+                            <th colSpan={13} className="px-2 py-1 border border-slate-600 text-yellow-200 bg-yellow-900/30">CONTROLE DE QUALIDADE LAMINAÇÃO</th>
+                        </tr>
+                        {/* Linha 2: agrupamentos principais */}
                         <tr className="bg-slate-700">
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">HORA</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">DATA</th>
-                            {/* Espessura */}
-                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/40 border border-slate-600 text-blue-300">LARGURA</th>
+                            {/* Espessura (COLAGEM) */}
+                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border border-slate-600 text-blue-200 font-bold">COLAGEM</th>
                             {/* Comp */}
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">COMP</th>
-                            {/* Esquadro / Temp */}
+                            {/* Largura */}
+                            <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border border-slate-600 text-green-200 font-bold">Dimensões:</th>
+                            {/* Esquadro */}
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">ESQUADRO</th>
+                            {/* Temp */}
                             <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border border-slate-600 text-orange-300">TEMPERATURA</th>
                             {/* Cabeceira 1 */}
-                            <th colSpan={6} className="px-2 py-1 text-center bg-green-900/40 border border-slate-600 text-green-300">6 PONTOS CABECEIRA (1)</th>
+                            <th colSpan={6} className="px-2 py-1 text-center bg-green-900/40 border border-slate-600 text-green-300">(1ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
                             {/* Cabeceira 2 */}
-                            <th colSpan={6} className="px-2 py-1 text-center bg-teal-900/40 border border-slate-600 text-teal-300">6 PONTOS CABECEIRA (2)</th>
+                            <th colSpan={6} className="px-2 py-1 text-center bg-teal-900/40 border border-slate-600 text-teal-300">(2ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
                             {/* Largura 1 */}
-                            <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300">8 PONTOS LARGURA (1)</th>
+                            <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300">(1ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
                             {/* Largura 2 */}
-                            <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300">8 PONTOS LARGURA (2)</th>
+                            <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300">(2ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">RESPONSÁVEL</th>
                         </tr>
+                        {/* Linha 3: sub-cabeçalhos */}
                         <tr className="bg-slate-700/60 text-[10px]">
                             <th className="border border-slate-600"></th>
                             <th className="border border-slate-600"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200">FREQ</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200">MÍN</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200">MÁX</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. FREQUÊNCIA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. MÍNIMA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. MÁXIMA</th>
                             <th className="border border-slate-600"></th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG FREQUÊNCIA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG MÍNIMA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG MÁXIMA</th>
                             <th className="border border-slate-600"></th>
                             <th className="px-1 py-1 border border-slate-600 text-orange-200">MÍN</th>
                             <th className="px-1 py-1 border border-slate-600 text-orange-200">MÁX</th>
@@ -422,7 +435,6 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             {[...Array(6)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-teal-200">P{i+1}</th>)}
                             {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-yellow-200">P{i+1}</th>)}
                             {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-pink-200">P{i+1}</th>)}
-                            <th className="border border-slate-600"></th>
                             <th className="border border-slate-600"></th>
                             <th className="border border-slate-600"></th>
                         </tr>
@@ -439,9 +451,12 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
 }
 
 function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
+    // Ordem das colunas: COLAGEM (esp_freq/min/max), COMP, Dimensões (larg_freq/min/max), ESQUADRO, TEMPERATURA (min/max),
+    // 6 pts cabeceira 1, 6 pts cabeceira 2, 8 pts largura 1, 8 pts largura 2
     const campos = [
-        'larg_freq', 'larg_minima', 'larg_maxima',
+        'esp_freq', 'esp_minima', 'esp_maxima',
         'comp',
+        'larg_freq', 'larg_minima', 'larg_maxima',
         'esquadro', 'temp_minima', 'temp_maxima',
         'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
         'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
