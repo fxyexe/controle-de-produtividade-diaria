@@ -486,14 +486,16 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
 
 function NumInput({ value, onChange, disabled }) {
     const [local, setLocal] = useState(value ?? 0);
-    useEffect(() => { setLocal(value ?? 0); }, [value]);
+    const [focused, setFocused] = useState(false);
+    useEffect(() => { if (!focused) setLocal(value ?? 0); }, [value, focused]);
     return (
         <input
             type="number"
             step="0.01"
-            value={local}
-            onChange={e => setLocal(e.target.value)}
-            onBlur={e => { const v = parseFloat(e.target.value) || 0; onChange(v); }}
+            value={focused && local === 0 ? '' : local}
+            onChange={e => setLocal(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)}
+            onFocus={e => { setFocused(true); e.target.select(); }}
+            onBlur={e => { setFocused(false); const v = parseFloat(e.target.value) || 0; setLocal(v); onChange(v); }}
             disabled={disabled}
             className="w-full bg-transparent text-white text-center text-xs px-1 py-1 focus:outline-none focus:bg-slate-700 min-w-[44px]"
             style={{ minHeight: 'unset', minWidth: 'unset' }}
