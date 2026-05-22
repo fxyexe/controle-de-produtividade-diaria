@@ -335,8 +335,8 @@ export default function DashboardM3() {
 
             {/* Mini gráfico de barras */}
             <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-white">
-                <p className="text-xs text-white/50 font-medium uppercase tracking-wider mb-4">Últimos dias (m³)</p>
-                <div className="flex items-end gap-2 h-28">
+                <p className="text-sm text-white/60 font-semibold uppercase tracking-wider mb-4">Últimos dias (m³)</p>
+                <div className="flex items-end gap-2 h-36">
                     {Object.entries(diasMap).map(([data, val]) => {
                         const isHoje = data === hoje;
                         const altura = maxVal > 0 ? Math.max((val / maxVal) * 100, val > 0 ? 8 : 3) : 3;
@@ -344,16 +344,16 @@ export default function DashboardM3() {
                         const diaSemana = new Date(data + 'T12:00:00').getDay();
                         const nomeDia = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'][diaSemana];
                         return (
-                            <div key={data} className="flex-1 flex flex-col items-center gap-1">
-                                <span className="text-[10px] text-white/60 font-semibold">{val > 0 ? val.toFixed(1) : ''}</span>
+                            <div key={data} className="flex-1 flex flex-col items-center gap-1.5">
+                                <span className="text-sm text-white/80 font-bold">{val > 0 ? val.toFixed(1) : ''}</span>
                                 <div className="flex-1 w-full flex items-end">
                                     <div
                                         className={`w-full rounded-t transition-all duration-700 ${isHoje ? 'bg-blue-400' : 'bg-white/30'}`}
                                         style={{ height: val > 0 ? `${altura}%` : '3px' }}
                                     />
                                 </div>
-                                <span className={`text-[10px] ${isHoje ? 'text-blue-300 font-bold' : 'text-white/40'}`}>{label}</span>
-                                <span className={`text-[9px] font-bold ${isHoje ? 'text-blue-400' : 'text-blue-300/70'}`}>{nomeDia}</span>
+                                <span className={`text-xs font-semibold ${isHoje ? 'text-blue-300 font-bold' : 'text-white/60'}`}>{label}</span>
+                                <span className={`text-xs font-bold ${isHoje ? 'text-blue-400' : 'text-blue-300/70'}`}>{nomeDia}</span>
                             </div>
                         );
                     })}
