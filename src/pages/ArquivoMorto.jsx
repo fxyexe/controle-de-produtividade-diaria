@@ -520,7 +520,7 @@ export default function ArquivoMorto() {
 
             {/* Modal de visualização */}
             <Dialog open={!!folhaSelecionada} onOpenChange={() => setFolhaSelecionada(null)}>
-                <DialogContent className="max-w-[95vw] max-h-[90vh] overflow-y-auto">
+                <DialogContent className="max-w-[90vw] w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden" style={{ left: 'calc(50% + 128px)', transform: 'translate(-50%, -50%)' }}>
                     <DialogHeader className="print:hidden">
                         <DialogTitle className="flex items-center justify-between">
                             <span>
