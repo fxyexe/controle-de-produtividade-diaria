@@ -79,13 +79,7 @@ export default function QualidadeLaminacao() {
 
     useEffect(() => { carregarFolhas(); }, [carregarFolhas]);
 
-    // Atualização em tempo real via subscription
-    useEffect(() => {
-        const unsubscribe = base44.entities.FolhaQualidadeLaminacao.subscribe(() => {
-            carregarFolhas();
-        });
-        return () => unsubscribe();
-    }, [carregarFolhas]);
+    // Sem subscription automática para evitar recarregar enquanto usuário edita
 
     const abrirNovaFolha = async () => {
         const hoje = format(new Date(), 'yyyy-MM-dd');
