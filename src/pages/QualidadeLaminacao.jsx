@@ -289,7 +289,7 @@ export default function QualidadeLaminacao() {
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
                         {/* Botão + Nova Folha com dropdown de tornos */}
-                        {isAdmin && (
+                        {true && (
                             <div className="relative">
                                 <button
                                     onClick={() => setShowNovaFolha(v => !v)}
@@ -456,18 +456,14 @@ export default function QualidadeLaminacao() {
                 <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
                     <AlertCircle className="w-16 h-16 text-yellow-400" />
                     <p className="text-slate-300 text-lg font-medium">{tornoAtivo} — Sem folha aberta hoje</p>
-                    {isAdmin ? (
-                        <div className="flex gap-3">
-                            <button onClick={() => criarNovaFolha(tornoAtivo, 'dia')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-3 bg-yellow-600 hover:bg-yellow-700 rounded-xl text-sm font-bold">
-                                ☀️ Turno Dia (07:00–17:00)
-                            </button>
-                            <button onClick={() => criarNovaFolha(tornoAtivo, 'noite')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-3 bg-blue-700 hover:bg-blue-800 rounded-xl text-sm font-bold">
-                                🌙 Turno Noite (18:00–06:00)
-                            </button>
-                        </div>
-                    ) : (
-                        <p className="text-slate-500 text-sm">Aguarde o administrador abrir a folha.</p>
-                    )}
+                    <div className="flex gap-3">
+                        <button onClick={() => criarNovaFolha(tornoAtivo, 'dia')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-3 bg-yellow-600 hover:bg-yellow-700 rounded-xl text-sm font-bold">
+                            ☀️ Turno Dia (07:00–17:00)
+                        </button>
+                        <button onClick={() => criarNovaFolha(tornoAtivo, 'noite')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-3 bg-blue-700 hover:bg-blue-800 rounded-xl text-sm font-bold">
+                            🌙 Turno Noite (18:00–06:00)
+                        </button>
+                    </div>
                 </div>
             ) : aba === 'principal' && folhaAtual ? (
                 <TabelaPrincipal folha={folhaAtual} onUpdateRegistro={updateRegistro} onUpdateFolha={updateFolha} bloqueado={bloqueado} />
