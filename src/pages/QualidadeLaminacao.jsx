@@ -79,7 +79,8 @@ export default function QualidadeLaminacao() {
     const carregarFolhas = useCallback(async () => {
         setLoading(true);
         try {
-            const todas = await base44.entities.FolhaQualidadeLaminacao.list('-created_date', 200);
+            // Busca 1000 registros para garantir que o arquivo morto tenha histórico completo
+            const todas = await base44.entities.FolhaQualidadeLaminacao.list('-created_date', 1000);
             setFolhas(todas);
         } catch (e) {
             console.error(e);
@@ -279,6 +280,9 @@ export default function QualidadeLaminacao() {
     // Folhas de hoje abertas (em_andamento) — finalizadas somem da tela principal
     const folhasHoje = folhas.filter(f => f.data === hoje && f.status === 'em_andamento');
     const tornosComFolha = folhasHoje.map(f => f.torno);
+    
+    // Arquivo morto: TODAS as folhas (incluindo finalizadas de todos os dias)
+    const folhasArquivo = folhas.filter(f => f.status === 'finalizada' || f.data !== hoje);
 
     if (loading) return (
         <div className="flex items-center justify-center min-h-screen bg-slate-900">
@@ -493,7 +497,7 @@ export default function QualidadeLaminacao() {
                     bloqueado={bloqueado}
                 />
             ) : aba === 'arquivo' ? (
-                <ArquivoMortoLaminacao folhas={folhas} folhaAtualId={folhaAtual?.id} isAdmin={isAdmin} onExcluir={(id) => setFolhas(prev => prev.filter(f => f.id !== id))} />
+                <ArquivoMortoLaminacao folhas={folhasArquivo} folhaAtualId={folhaAtual?.id} isAdmin={isAdmin} onExcluir={(id) => setFolhas(prev => prev.filter(f => f.id !== id))} />
             ) : null}
         </div>
     );
