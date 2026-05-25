@@ -361,7 +361,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
 
             {/* Tabela de registros por hora */}
             <div className="overflow-x-auto rounded-xl">
-                <table className="w-full text-xs border-collapse" style={{ minWidth: '2000px', tableLayout: 'fixed' }}>
+                <table className="w-full text-xs border-collapse" style={{ minWidth: '2000px' }}>
                     <thead>
                         {/* Linha 1: título geral */}
                         <tr className="bg-slate-900 text-white text-center text-[10px] font-bold">
@@ -373,23 +373,23 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap" style={{ width: '54px' }}>HORA</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap" style={{ width: '54px' }}>DATA</th>
                             {/* Espessura (COLAGEM) */}
-                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border border-slate-600 text-blue-200 font-bold">COLAGEM</th>
+                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border border-slate-600 text-blue-200 font-bold whitespace-nowrap">COLAGEM</th>
                             {/* Comp */}
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '70px' }}>COMP</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap" style={{ width: '70px' }}>COMP</th>
                             {/* Largura */}
-                            <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border border-slate-600 text-green-200 font-bold">Dimensões:</th>
+                            <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border border-slate-600 text-green-200 font-bold whitespace-nowrap">Dimensões:</th>
                             {/* Esquadro */}
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '70px' }}>ESQUADRO</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap" style={{ width: '70px' }}>ESQUADRO</th>
                             {/* Temp */}
-                            <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border border-slate-600 text-orange-300">TEMPERATURA</th>
+                            <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border border-slate-600 text-orange-300 whitespace-nowrap">TEMPERATURA</th>
                             {/* Cabeceira 1 */}
-                            <th colSpan={6} className="px-2 py-1 text-center bg-green-900/40 border border-slate-600 text-green-300">(1ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
+                            <th colSpan={6} className="px-2 py-1 text-center bg-green-900/40 border border-slate-600 text-green-300 whitespace-nowrap">(1ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
                             {/* Cabeceira 2 */}
-                            <th colSpan={6} className="px-2 py-1 text-center bg-teal-900/40 border border-slate-600 text-teal-300">(2ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
+                            <th colSpan={6} className="px-2 py-1 text-center bg-teal-900/40 border border-slate-600 text-teal-300 whitespace-nowrap">(2ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
                             {/* Largura 1 */}
-                            <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300">(1ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
+                            <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300 whitespace-nowrap">(1ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
                             {/* Largura 2 */}
-                            <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300">(2ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
+                            <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300 whitespace-nowrap">(2ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '80px' }}>OBS</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '80px' }}>RESPONSÁVEL</th>
                         </tr>
