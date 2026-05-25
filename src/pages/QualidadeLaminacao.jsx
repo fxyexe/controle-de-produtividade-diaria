@@ -307,7 +307,7 @@ export default function QualidadeLaminacao() {
 /* ====== TABELA PRINCIPAL ====== */
 function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) {
     return (
-        <div className="p-3 overflow-x-hidden">
+        <div className="p-3" style={{ overflowX: 'clip' }}>
             {/* Cabeçalho da folha */}
             <div className="bg-slate-800 rounded-xl p-3 mb-4 flex flex-wrap gap-3 items-end">
                 <div className="min-w-[160px]">
