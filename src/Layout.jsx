@@ -239,7 +239,7 @@ export default function Layout({ children, currentPageName }) {
     };
 
     return (
-        <div className="min-h-screen bg-background select-none flex" style={{ overscrollBehavior: 'none', overflowX: 'hidden', touchAction: 'pan-x pan-y' }}>
+        <div className="min-h-screen bg-background select-none flex" style={{ overscrollBehavior: 'none', touchAction: 'pan-x pan-y' }}>
 
             {/* Sidebar Esquerda - Desktop */}
             <aside className={`${modoTablet ? 'flex' : 'hidden md:flex'} ${sidebarColapsada ? 'w-14' : 'w-64'} bg-card border-r border-border flex-col fixed z-[60] transition-all duration-200`} style={{ top: 0, bottom: 0, height: '100dvh' }}>
@@ -546,7 +546,7 @@ export default function Layout({ children, currentPageName }) {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -20 }}
                             transition={{ duration: 0.2 }}
-                            style={{ overflowX: 'hidden', width: '100%' }}
+                            style={{ width: '100%' }}
                         >
                             {children}
                         </motion.div>
