@@ -144,15 +144,11 @@ export default function QualidadeLaminacao() {
         const folhaDoTorno = folhas.find(f => f.data === hoje && f.torno === tornoAtivo && f.status === 'em_andamento');
         if (folhaDoTorno) {
             setFolhaAtual(prev => {
-                // Só recria se mudou algo relevante
+                // Se já tem uma folha do mesmo ID, NÃO recria (evita perda de foco durante digitação)
                 if (prev && prev.id === folhaDoTorno.id) {
-                    // Compara apenas campos críticos para evitar re-render desnecessário
-                    const prevRegs = prev.registros?.length || 0;
-                    const newRegs = folhaDoTorno.registros?.length || 0;
-                    if (prevRegs === newRegs && prev.nome_inspector === folhaDoTorno.nome_inspector) {
-                        return prev; // Mantém a mesma referência, evita re-render
-                    }
+                    return prev;
                 }
+                // Só cria nova folha se mudou o ID
                 return montarFolha(folhaDoTorno, folhaDoTorno.turno || 'dia');
             });
         } else {
@@ -188,16 +184,10 @@ export default function QualidadeLaminacao() {
         saveTimeout.current = setTimeout(async () => {
             setSalvando(true);
             try {
-                // Validação de consistência antes de salvar
-                const hasRegistros = Array.isArray(folhaAtualizada.registros) && folhaAtualizada.registros.length > 0;
-                const hasConferencia = Array.isArray(folhaAtualizada.conferencia_laminas) && folhaAtualizada.conferencia_laminas.length > 0;
-                
-                console.log('salvarAuto:', { 
+                console.log('💾 Salvando:', { 
                     id: folhaAtualizada.id, 
                     registros: folhaAtualizada.registros?.length || 0,
-                    conferencia: folhaAtualizada.conferencia_laminas?.length || 0,
-                    hasRegistros,
-                    hasConferencia
+                    conferencia: folhaAtualizada.conferencia_laminas?.length || 0
                 });
                 
                 await base44.entities.FolhaQualidadeLaminacao.update(folhaAtualizada.id, {
@@ -208,14 +198,14 @@ export default function QualidadeLaminacao() {
                     status: folhaAtualizada.status,
                     materiais_clientes: folhaAtualizada.materiais_clientes,
                 });
-                console.log('salvo com sucesso!');
+                console.log('✅ Salvo!');
                 setSalvoOk(true);
-                setTimeout(() => setSalvoOk(false), 2000);
+                setTimeout(() => setSalvoOk(false), 1500);
             } catch (e) { 
-                console.error('Erro ao salvar:', e);
+                console.error('❌ Erro ao salvar:', e);
             }
             setSalvando(false);
-        }, 800);
+        }, 400); // Reduzido para 400ms
     }, []);
 
     const updateFolha = (changes) => {
@@ -243,7 +233,13 @@ export default function QualidadeLaminacao() {
         if (!folhaAtual) return;
         const isAdmin = user?.tipo === 'admin';
         if (!isAdmin && folhaAtual.status === 'finalizada') return;
-        console.log('updateRegistro:', { horaIdx, campo, valor });
+        
+        console.log('✏️ Editando:', { 
+            hora: folhaAtual.registros[horaIdx]?.hora, 
+            campo, 
+            valor,
+            valorAntigo: folhaAtual.registros[horaIdx]?.[campo]
+        });
         
         const novosRegistros = [...folhaAtual.registros];
         // Preserva TODOS os campos do registro original
@@ -264,6 +260,7 @@ export default function QualidadeLaminacao() {
                 regAtualizado.larg_freq = freqVal;
                 regAtualizado.larg_minima = Math.min(...vals);
                 regAtualizado.larg_maxima = Math.max(...vals);
+                console.log('📊 Largura calculada:', { freqVal, min: regAtualizado.larg_minima, max: regAtualizado.larg_maxima });
             }
         }
 
@@ -278,10 +275,12 @@ export default function QualidadeLaminacao() {
                 regAtualizado.esp_freq = freqVal;
                 regAtualizado.esp_minima = Math.min(...vals);
                 regAtualizado.esp_maxima = Math.max(...vals);
+                console.log('📊 Espessura calculada:', { freqVal, min: regAtualizado.esp_minima, max: regAtualizado.esp_maxima });
             }
         }
 
         novosRegistros[horaIdx] = regAtualizado;
+        console.log('✅ Registro atualizado, chamando updateFolha...');
         updateFolha({ registros: novosRegistros });
     };
 
@@ -774,23 +773,29 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
 }
 
 function NumInput({ value, onChange, disabled }) {
-    const [local, setLocal] = useState(String(value ?? 0));
     const [focused, setFocused] = useState(false);
+    const [displayValue, setDisplayValue] = useState(value?.toString() ?? '0');
     
-    // Sincroniza com valor externo quando não está focado
+    // Sincroniza imediatamente quando value muda e não está focado
     useEffect(() => {
         if (!focused) {
-            setLocal(String(value ?? 0));
+            const val = value ?? 0;
+            setDisplayValue(val === 0 && !focused ? '' : val.toString());
         }
     }, [value, focused]);
     
+    const handleChange = (e) => {
+        const val = e.target.value;
+        setDisplayValue(val);
+    };
+    
     const handleBlur = () => {
         setFocused(false);
-        // Converte vírgula para ponto e parseia corretamente
-        const normalized = String(local).replace(',', '.');
+        const normalized = String(displayValue).replace(',', '.');
         const v = parseFloat(normalized);
         const finalValue = isNaN(v) ? 0 : v;
-        setLocal(String(finalValue));
+        setDisplayValue(finalValue.toString());
+        // Chama onChange IMEDIATAMENTE
         onChange(finalValue);
     };
     
@@ -798,18 +803,16 @@ function NumInput({ value, onChange, disabled }) {
         <input
             type="text"
             inputMode="decimal"
-            value={focused && local === '0' && value !== 0 ? '' : local}
-            onChange={e => {
-                const val = e.target.value;
-                // Permite digitar vírgula ou ponto para decimais, mantém como string
-                setLocal(val === '' ? '0' : val);
+            value={displayValue}
+            onChange={handleChange}
+            onFocus={() => { 
+                setFocused(true); 
+                setDisplayValue(value === 0 ? '' : (value?.toString() ?? ''));
             }}
-            onFocus={e => { setFocused(true); e.target.select(); }}
             onBlur={handleBlur}
             onKeyDown={e => {
-                // Permite vírgula e ponto
-                if (e.key === ',' || e.key === '.') {
-                    // Deixa passar
+                if (e.key === 'Enter') {
+                    e.target.blur();
                 }
             }}
             disabled={disabled}
