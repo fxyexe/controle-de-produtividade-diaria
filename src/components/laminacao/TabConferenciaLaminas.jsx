@@ -3,10 +3,7 @@ import { Plus } from 'lucide-react';
 
 const LAMINAS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
 
-const LARG_CAMPOS = [
-    'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
-    'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8',
-];
+
 
 function calcStats(vals) {
     const pos = vals.filter(v => v > 0);
@@ -44,16 +41,6 @@ function NumCell({ value, onChange, disabled }) {
     );
 }
 
-const LARG1_CAMPOS = ['larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8'];
-const LARG2_CAMPOS = ['larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8'];
-
-function calcLargStats(reg) {
-    if (!reg) return { freq: '—', min: '—', max: '—' };
-    const vals = [...LARG1_CAMPOS, ...LARG2_CAMPOS]
-        .map(k => parseFloat(reg[k]) || 0)
-        .filter(v => v > 0);
-    return calcStats(vals);
-}
 
 export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate, onAddLinha, bloqueado }) {
     return (
@@ -83,9 +70,9 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                                 </th>
                             ))}
                             <th className="px-2 py-2 text-center bg-green-900/40 border border-slate-600 text-green-200 min-w-[52px]">Média</th>
-                            <th className="px-2 py-2 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200 min-w-[70px]">LARG FREQ</th>
-                            <th className="px-2 py-2 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200 min-w-[70px]">LARG MÍN</th>
-                            <th className="px-2 py-2 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200 min-w-[70px]">LARG MÁX</th>
+                            <th className="px-2 py-2 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200 min-w-[70px]">ESP FREQ</th>
+                            <th className="px-2 py-2 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200 min-w-[70px]">ESP MÍN</th>
+                            <th className="px-2 py-2 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200 min-w-[70px]">ESP MÁX</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -93,7 +80,7 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                             const espVals = LAMINAS.map(k => parseFloat(linha[k]) || 0);
                             const pos = espVals.filter(v => v > 0);
                             const media = pos.length > 0 ? (pos.reduce((a, b) => a + b, 0) / pos.length).toFixed(2) : '—';
-                            const larg = calcLargStats(registros[idx]);
+                            const larg = calcStats(pos);
                             return (
                                 <tr key={idx} className={`${idx % 2 === 0 ? 'bg-green-900/20' : 'bg-green-900/10'} hover:bg-slate-700/40`}>
                                     <td className="border border-slate-700 p-0">
