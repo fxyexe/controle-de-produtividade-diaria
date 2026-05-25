@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
+import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 
 const LAMINAS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
 
@@ -83,24 +84,20 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                             const larg = calcStats(pos);
                             return (
                                 <tr key={idx} className={`${idx % 2 === 0 ? 'bg-green-900/20' : 'bg-green-900/10'} hover:bg-slate-700/40`}>
-                                    <td className="border border-slate-700 p-0">
-                                        <input
-                                            type="text"
-                                            value={linha.responsavel || 'N/D'}
-                                            onChange={e => onUpdate(idx, 'responsavel', e.target.value)}
+                                    <td className="border border-slate-700 p-0 relative overflow-visible">
+                                        <DropdownEditavel
+                                            value={linha.responsavel || ''}
+                                            onChange={v => onUpdate(idx, 'responsavel', v)}
                                             disabled={bloqueado}
-                                            className="w-full bg-transparent text-white text-xs px-2 py-1 focus:outline-none focus:bg-slate-700"
-                                            style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                            tipo="resp"
                                         />
                                     </td>
-                                    <td className="border border-slate-700 p-0">
-                                        <input
-                                            type="text"
-                                            value={linha.material || 'N/D'}
-                                            onChange={e => onUpdate(idx, 'material', e.target.value)}
+                                    <td className="border border-slate-700 p-0 relative overflow-visible">
+                                        <DropdownEditavel
+                                            value={linha.material || ''}
+                                            onChange={v => onUpdate(idx, 'material', v)}
                                             disabled={bloqueado}
-                                            className="w-full bg-transparent text-white text-xs px-2 py-1 focus:outline-none focus:bg-slate-700"
-                                            style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                            tipo="material"
                                         />
                                     </td>
                                     <td className="border border-slate-700 p-0">

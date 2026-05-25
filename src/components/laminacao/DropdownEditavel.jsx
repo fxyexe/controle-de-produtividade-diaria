@@ -3,6 +3,7 @@ import { Plus, ChevronDown } from 'lucide-react';
 
 const STORAGE_KEY_OBS = 'laminacao_obs_extras';
 const STORAGE_KEY_RESP = 'laminacao_resp_extras';
+const STORAGE_KEY_MATERIAL = 'laminacao_material_extras';
 
 const OBS_OPCOES_PADRAO = [
   "Acabou as toras cozidas",
@@ -220,6 +221,22 @@ const OBS_OPCOES_PADRAO = [
   "Variação no diâmetro das toras",
 ];
 
+const MATERIAL_OPCOES_PADRAO = [
+  "Capa COLAGEM",
+  "Capa PALM TRADE",
+  "Capa PLAY WOOD",
+  "Miolão COLAGEM",
+  "Miolo COLAGEM",
+  "CAPA JES PANELS",
+  "Miolo MERCADO INTERNO",
+  "Miolo PALM TRADE",
+  "Capa Mercado Interno",
+  "CAPA NATURAL TRADE",
+  "Capa LAMAZON",
+  "N/D",
+  "Capa ASIA PLY WOOD",
+];
+
 const RESP_OPCOES_PADRAO = [
   "CLAUDINEI",
   "GUILHOTINEIRA",
@@ -242,11 +259,11 @@ function setExtras(key, arr) {
   localStorage.setItem(key, JSON.stringify(arr));
 }
 
-export { OBS_OPCOES_PADRAO, RESP_OPCOES_PADRAO };
+export { OBS_OPCOES_PADRAO, RESP_OPCOES_PADRAO, MATERIAL_OPCOES_PADRAO };
 
 export default function DropdownEditavel({ value, onChange, disabled, tipo = 'obs' }) {
-  const storageKey = tipo === 'resp' ? STORAGE_KEY_RESP : STORAGE_KEY_OBS;
-  const opcoesPadrao = tipo === 'resp' ? RESP_OPCOES_PADRAO : OBS_OPCOES_PADRAO;
+  const storageKey = tipo === 'resp' ? STORAGE_KEY_RESP : tipo === 'material' ? STORAGE_KEY_MATERIAL : STORAGE_KEY_OBS;
+  const opcoesPadrao = tipo === 'resp' ? RESP_OPCOES_PADRAO : tipo === 'material' ? MATERIAL_OPCOES_PADRAO : OBS_OPCOES_PADRAO;
 
   const [aberto, setAberto] = useState(false);
   const [busca, setBusca] = useState('');
