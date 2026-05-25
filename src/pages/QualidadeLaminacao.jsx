@@ -578,13 +578,13 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-[50px] z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">DATA</th>
                             <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border border-slate-600 text-blue-200 font-bold whitespace-nowrap">VARIAÇÃO ESP</th>
                             <th colSpan={2} className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">COMP</th>
-                            <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border border-slate-600 text-green-200 font-bold whitespace-nowrap">Dimensões:</th>
+                            <th colSpan={3} className="px-2 py-1 text-center border border-slate-600 text-green-200 font-bold whitespace-nowrap bg-[#1e3a5f]">Dimensões:</th>
                             <th colSpan={2} className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">ESQUADRO</th>
-                            <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border border-slate-600 text-orange-300 leading-tight">TEMPERATURA</th>
+                            <th colSpan={2} className="px-2 py-1 text-center border border-slate-600 text-orange-300 leading-tight bg-[#0f172a]">TEMPERATURA</th>
                             <th colSpan={6} className="px-2 py-1 text-center bg-green-900/40 border border-slate-600 text-green-300 leading-tight">(1ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
-                            <th colSpan={6} className="px-2 py-1 text-center bg-teal-900/40 border border-slate-600 text-teal-300 leading-tight">(2ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
+                            <th colSpan={6} className="px-2 py-1 text-center border border-slate-600 text-teal-300 leading-tight bg-[#1e3a5f]">(2ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
                             <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300 leading-tight">(1ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
-                            <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300 leading-tight">(2ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
+                            <th colSpan={8} className="px-2 py-1 text-center border border-slate-600 text-pink-300 leading-tight bg-[#0f172a]">(2ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
                             <th colSpan={5} className="px-1 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
                         </tr>
                         <tr className="bg-slate-700/60 text-[10px]">
@@ -625,32 +625,43 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
         'esp_freq', 'esp_minima', 'esp_maxima',
         'comp', 'comp2',
         'larg_freq', 'larg_minima', 'larg_maxima',
-        'esquadro', 'esquadro2', 'temp_minima', 'temp_maxima',
+        'esquadro', 'esquadro2',
+        'temp_minima', 'temp_maxima',
         'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
         'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
         'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
         'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8',
     ];
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
+    // Índices das colunas xadrez específicas: TEMPERATURA (10,11), CAB2 (16-21), LARG2 (30-37)
+    const idxTemperatura = [10, 11];
+    const idxCab2 = [16,17,18,19,20,21];
+    const idxLarg2 = [30,31,32,33,34,35,36,37];
     const bgRow = idx % 2 === 0 ? 'bg-slate-800' : 'bg-slate-800/50';
 
     return (
         <tr className={`${bgRow} hover:bg-slate-700/40 transition-colors`}>
             <td className="px-2 py-1 text-center font-mono text-green-300 border border-slate-700 whitespace-nowrap font-semibold sticky left-0 z-10 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">{reg.hora}</td>
             <td className="px-2 py-1 text-center text-slate-400 border border-slate-700 whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">{reg.data_registro}</td>
-            {campos.map(campo => (
-                <td key={campo} className={`border border-slate-700 p-0 ${camposReadOnly.has(campo) ? 'bg-blue-900/30' : ''}`}>
-                    {camposReadOnly.has(campo) ? (
-                        <span className="block text-center text-blue-200 font-bold text-xs px-1 py-1">
-                            {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
-                        </span>
-                    ) : (
-                        <NumInput value={reg[campo]} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} />
-                    )}
-                </td>
-            ))}
-            {['obs','obs2','obs3','obs4','obs5'].map(campo => (
-                <td key={campo} className="border border-slate-700 p-0 relative overflow-visible">
+            {campos.map((campo, i) => {
+                let bgClass = camposReadOnly.has(campo) ? 'bg-blue-900/30' : '';
+                if (!camposReadOnly.has(campo)) {
+                    bgClass = i % 2 === 0 ? 'bg-[#1e3a5f]' : 'bg-[#0f172a]';
+                }
+                return (
+                    <td key={campo} className={`border border-slate-700 p-0 ${bgClass}`}>
+                        {camposReadOnly.has(campo) ? (
+                            <span className="block text-center text-blue-200 font-bold text-xs px-1 py-1">
+                                {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
+                            </span>
+                        ) : (
+                            <NumInput value={reg[campo]} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} />
+                        )}
+                    </td>
+                );
+            })}
+            {['obs','obs2','obs3','obs4','obs5'].map((campo, i) => (
+                <td key={campo} className={`border border-slate-700 p-0 relative overflow-visible ${i % 2 === 0 ? 'bg-[#1e3a5f]' : 'bg-[#0f172a]'}`}>
                     <DropdownEditavel value={reg[campo] || ''} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} tipo="obs" />
                 </td>
             ))}
