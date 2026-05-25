@@ -631,14 +631,19 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
     const bgRow = idx % 2 === 0 ? 'bg-slate-800' : 'bg-slate-800/50';
     const horaNum = parseInt(reg.hora?.split(':')[0] || '0', 10);
     const ate17h = horaNum <= 17;
-    const borderClass = ate17h ? 'border-2 border-blue-400' : 'border border-slate-700';
+    
+    const getBorderClass = (campo) => {
+        if (!ate17h) return 'border border-slate-700';
+        const colsEspecial = ['esp_freq','esp_minima','esp_maxima','larg_freq','larg_minima','larg_maxima','temp_minima','temp_maxima','cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6','larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6'];
+        return colsEspecial.includes(campo) ? 'border-2 border-blue-400' : 'border border-slate-700';
+    };
 
     return (
         <tr className={`${bgRow} hover:bg-slate-700/40 transition-colors`}>
-            <td className={`px-2 py-1 text-center font-mono text-green-300 ${borderClass} whitespace-nowrap font-semibold sticky left-0 z-10 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]`}>{reg.hora}</td>
-            <td className={`px-2 py-1 text-center text-slate-400 ${borderClass} whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]`}>{reg.data_registro}</td>
+            <td className="px-2 py-1 text-center font-mono text-green-300 border border-slate-700 whitespace-nowrap font-semibold sticky left-0 z-10 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">{reg.hora}</td>
+            <td className="px-2 py-1 text-center text-slate-400 border border-slate-700 whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">{reg.data_registro}</td>
             {campos.map(campo => (
-                <td key={campo} className={`${borderClass} p-0 ${camposReadOnly.has(campo) ? 'bg-blue-900/30' : ''}`}>
+                <td key={campo} className={`${getBorderClass(campo)} p-0 ${camposReadOnly.has(campo) ? 'bg-blue-900/30' : ''}`}>
                     {camposReadOnly.has(campo) ? (
                         <span className="block text-center text-blue-200 font-bold text-xs px-1 py-1">
                             {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
@@ -649,7 +654,7 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                 </td>
             ))}
             {['obs','obs2','obs3','obs4','obs5'].map(campo => (
-                <td key={campo} className={`${borderClass} p-0 relative overflow-visible`}>
+                <td key={campo} className="border border-slate-700 p-0 relative overflow-visible">
                     <DropdownEditavel value={reg[campo] || ''} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} tipo="obs" />
                 </td>
             ))}
