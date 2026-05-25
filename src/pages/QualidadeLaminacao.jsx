@@ -14,9 +14,9 @@ function criarRegistroVazio(hora) {
         hora,
         data_registro: format(new Date(), 'dd/MMM', { locale: ptBR }),
         esp_freq: 0, esp_minima: 0, esp_maxima: 0,
-        comp: 0,
+        comp: 0, comp2: 0,
         larg_freq: 0, larg_minima: 0, larg_maxima: 0,
-        esquadro: 0, temp_minima: 0, temp_maxima: 0,
+        esquadro: 0, esquadro2: 0, temp_minima: 0, temp_maxima: 0,
         cab1_p1: 0, cab1_p2: 0, cab1_p3: 0, cab1_p4: 0, cab1_p5: 0, cab1_p6: 0,
         cab2_p1: 0, cab2_p2: 0, cab2_p3: 0, cab2_p4: 0, cab2_p5: 0, cab2_p6: 0,
         larg1_p1: 0, larg1_p2: 0, larg1_p3: 0, larg1_p4: 0,
@@ -365,7 +365,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                     <thead>
                         {/* Linha 1: título geral */}
                         <tr className="bg-slate-900 text-white text-center text-[10px] font-bold">
-                            <th colSpan={9} className="border border-slate-600"></th>
+                            <th colSpan={11} className="border border-slate-600"></th>
                             <th colSpan={13} className="px-2 py-1 border border-slate-600 text-yellow-200 bg-yellow-900/30">CONTROLE DE QUALIDADE LAMINAÇÃO</th>
                         </tr>
                         {/* Linha 2: agrupamentos principais */}
@@ -375,11 +375,11 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             {/* Espessura (COLAGEM) */}
                             <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border border-slate-600 text-blue-200 font-bold whitespace-nowrap">COLAGEM</th>
                             {/* Comp */}
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap" style={{ width: '70px' }}>COMP</th>
+                            <th colSpan={2} className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">COMP</th>
                             {/* Largura */}
                             <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border border-slate-600 text-green-200 font-bold whitespace-nowrap">Dimensões:</th>
                             {/* Esquadro */}
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap" style={{ width: '70px' }}>ESQUADRO</th>
+                            <th colSpan={2} className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">ESQUADRO</th>
                             {/* Temp */}
                             <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border border-slate-600 text-orange-300 whitespace-nowrap">TEMPERATURA</th>
                             {/* Cabeceira 1 */}
@@ -400,11 +400,12 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. FREQUÊNCIA</th>
                             <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. MÍNIMA</th>
                             <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. MÁXIMA</th>
-                            <th className="border border-slate-600"></th>
+                            <th className="px-1 py-1 border border-slate-600 text-slate-300" style={{ width: '70px' }}></th>
                             <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG FREQUÊNCIA</th>
                             <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG MÍNIMA</th>
                             <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG MÁXIMA</th>
-                            <th className="border border-slate-600"></th>
+                            <th className="border border-slate-600" style={{ width: '70px' }}></th>
+                            <th className="border border-slate-600" style={{ width: '70px' }}></th>
                             <th className="px-1 py-1 border border-slate-600 text-orange-200" style={{ width: '70px' }}>MÍN</th>
                             <th className="px-1 py-1 border border-slate-600 text-orange-200" style={{ width: '70px' }}>MÁX</th>
                             {[...Array(6)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>P{i+1}</th>)}
@@ -431,9 +432,9 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
     // 6 pts cabeceira 1, 6 pts cabeceira 2, 8 pts largura 1, 8 pts largura 2
     const campos = [
         'esp_freq', 'esp_minima', 'esp_maxima',
-        'comp',
+        'comp', 'comp2',
         'larg_freq', 'larg_minima', 'larg_maxima',
-        'esquadro', 'temp_minima', 'temp_maxima',
+        'esquadro', 'esquadro2', 'temp_minima', 'temp_maxima',
         'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
         'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
         'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
