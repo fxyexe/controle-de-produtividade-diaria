@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Plus, FileText, AlertCircle, CheckCircle2, Loader2, BarChart2, ChevronDown, X } from 'lucide-react';
+import { Plus, FileText, AlertCircle, CheckCircle2, Loader2, BarChart2, ChevronDown, X, Trash2 } from 'lucide-react';
 import DashboardQualidade from '@/components/laminacao/DashboardQualidade.jsx';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -64,7 +64,8 @@ export default function QualidadeLaminacao() {
     const [salvoOk, setSalvoOk] = useState(false);
     const [aba, setAba] = useState('principal');
     const [showDashboard, setShowDashboard] = useState(false);
-    const [showNovaFolha, setShowNovaFolha] = useState(false);  // dropdown + nova folha
+    const [showNovaFolha, setShowNovaFolha] = useState(false);
+    const [confirmarExclusao, setConfirmarExclusao] = useState(false);
     const [user, setUser] = useState(null);
     const saveTimeout = useRef(null);
 
@@ -225,6 +226,14 @@ export default function QualidadeLaminacao() {
         updateFolha({ conferencia_laminas: [...folhaAtual.conferencia_laminas, criarLinhaLamina()] });
     };
 
+    const excluirFolha = async () => {
+        if (!folhaAtual?.id) return;
+        await base44.entities.FolhaQualidadeLaminacao.delete(folhaAtual.id);
+        setFolhas(prev => prev.filter(f => f.id !== folhaAtual.id));
+        setFolhaAtual(null);
+        setConfirmarExclusao(false);
+    };
+
     const isAdmin = user?.tipo === 'admin';
     const bloqueado = folhaAtual?.status === 'finalizada' && !isAdmin;
     const hoje = format(new Date(), 'yyyy-MM-dd');
@@ -323,6 +332,11 @@ export default function QualidadeLaminacao() {
                                 Reabrir
                             </button>
                         )}
+                        {folhaAtual && isAdmin && (
+                            <button onClick={() => setConfirmarExclusao(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-slate-700 hover:bg-red-900 border border-slate-600 hover:border-red-700 rounded-lg text-sm text-red-400 hover:text-red-300 transition-colors">
+                                <Trash2 className="w-4 h-4" />
+                            </button>
+                        )}
                         {folhaAtual && (
                             <button onClick={() => setShowDashboard(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-indigo-700 hover:bg-indigo-600 rounded-lg text-sm font-semibold">
                                 <BarChart2 className="w-4 h-4" /> Dashboard
@@ -386,6 +400,30 @@ export default function QualidadeLaminacao() {
             {/* Fechar dropdown ao clicar fora */}
             {showNovaFolha && (
                 <div className="fixed inset-0 z-40" onClick={() => setShowNovaFolha(false)} />
+            )}
+
+            {/* Modal confirmar exclusão */}
+            {confirmarExclusao && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+                    <div className="bg-slate-800 border border-slate-600 rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl">
+                        <div className="flex items-center gap-3 mb-3">
+                            <Trash2 className="w-6 h-6 text-red-400" />
+                            <h3 className="text-lg font-bold text-white">Excluir Folha?</h3>
+                        </div>
+                        <p className="text-slate-400 text-sm mb-1">
+                            <span className="text-green-400 font-semibold">{folhaAtual?.torno}</span> — {folhaAtual?.turno === 'noite' ? '🌙 Turno Noite' : '☀️ Turno Dia'}
+                        </p>
+                        <p className="text-slate-500 text-xs mb-5">Todos os dados desta folha serão excluídos permanentemente.</p>
+                        <div className="flex gap-3">
+                            <button onClick={() => setConfirmarExclusao(false)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex-1 px-4 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-sm font-semibold text-slate-300">
+                                Cancelar
+                            </button>
+                            <button onClick={excluirFolha} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2">
+                                <Trash2 className="w-4 h-4" /> Excluir
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
 
             {/* Conteúdo */}
