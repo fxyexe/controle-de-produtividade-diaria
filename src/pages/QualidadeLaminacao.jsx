@@ -365,8 +365,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                     <thead>
                         {/* Linha 1: título geral */}
                         <tr className="bg-slate-900 text-white text-center text-[10px] font-bold">
-                            <th colSpan={11} className="border border-slate-600"></th>
-                            <th colSpan={13} className="px-2 py-1 border border-slate-600 text-yellow-200 bg-yellow-900/30">CONTROLE DE QUALIDADE LAMINAÇÃO</th>
+                            <th colSpan={12} className="border border-slate-600"></th>
+                            <th colSpan={32} className="px-2 py-1 border border-slate-600 text-yellow-200 bg-yellow-900/30">CONTROLE DE QUALIDADE LAMINAÇÃO</th>
                         </tr>
                         {/* Linha 2: agrupamentos principais */}
                         <tr className="bg-slate-700">
@@ -393,26 +393,40 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '80px' }}>OBS</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '80px' }}>RESPONSÁVEL</th>
                         </tr>
-                        {/* Linha 3: sub-cabeçalhos */}
+                        {/* Linha 3: sub-cabeçalhos — total 44 colunas */}
                         <tr className="bg-slate-700/60 text-[10px]">
+                            {/* HORA */}
                             <th className="border border-slate-600"></th>
+                            {/* DATA */}
                             <th className="border border-slate-600"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. FREQUÊNCIA</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. MÍNIMA</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. MÁXIMA</th>
+                            {/* COLAGEM: 3 cols */}
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. FREQ.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. MÍN.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. MÁX.</th>
+                            {/* COMP: 2 cols */}
                             <th className="px-1 py-1 border border-slate-600 text-slate-300" style={{ width: '70px' }}></th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG FREQUÊNCIA</th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG MÍNIMA</th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG MÁXIMA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-slate-300" style={{ width: '70px' }}></th>
+                            {/* Dimensões: 3 cols */}
+                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG FREQ.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG MÍN.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG MÁX.</th>
+                            {/* ESQUADRO: 2 cols */}
                             <th className="border border-slate-600" style={{ width: '70px' }}></th>
                             <th className="border border-slate-600" style={{ width: '70px' }}></th>
+                            {/* TEMPERATURA: 2 cols */}
                             <th className="px-1 py-1 border border-slate-600 text-orange-200" style={{ width: '70px' }}>MÍN</th>
                             <th className="px-1 py-1 border border-slate-600 text-orange-200" style={{ width: '70px' }}>MÁX</th>
-                            {[...Array(6)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>P{i+1}</th>)}
-                            {[...Array(6)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-teal-200" style={{ width: '70px' }}>P{i+1}</th>)}
-                            {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-yellow-200" style={{ width: '70px' }}>P{i+1}</th>)}
-                            {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-pink-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {/* Cabeceira 1: 6 cols */}
+                            {[...Array(6)].map((_, i) => <th key={`c1${i}`} className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {/* Cabeceira 2: 6 cols */}
+                            {[...Array(6)].map((_, i) => <th key={`c2${i}`} className="px-1 py-1 border border-slate-600 text-teal-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {/* Largura 1: 8 cols */}
+                            {[...Array(8)].map((_, i) => <th key={`l1${i}`} className="px-1 py-1 border border-slate-600 text-yellow-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {/* Largura 2: 8 cols */}
+                            {[...Array(8)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border border-slate-600 text-pink-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {/* OBS */}
                             <th className="border border-slate-600"></th>
+                            {/* RESPONSÁVEL */}
                             <th className="border border-slate-600"></th>
                         </tr>
                     </thead>
