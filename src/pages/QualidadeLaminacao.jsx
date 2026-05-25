@@ -362,7 +362,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
 
             {/* Tabela de registros por hora */}
             <div style={{ overflowX: 'auto', overflowY: 'visible', width: '100%', maxWidth: '100%' }} className="rounded-xl">
-                <table className="text-xs border-collapse" style={{ minWidth: '2520px', tableLayout: 'fixed', width: '2520px' }}>
+                <table className="text-xs border-collapse" style={{ minWidth: '2440px', tableLayout: 'fixed', width: '2440px' }}>
                     <colgroup>
                         {/* HORA, DATA */}
                         <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
@@ -384,8 +384,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         {[...Array(8)].map((_, i) => <col key={`cl1${i}`} style={{ width: '50px' }} />)}
                         {/* Larg2 x8 */}
                         {[...Array(8)].map((_, i) => <col key={`cl2${i}`} style={{ width: '50px' }} />)}
-                        {/* OBS x5, RESP */}
-                        <col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} />
+                        {/* OBS x5 */}
+                        <col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} />
                     </colgroup>
                     <thead>
                         {/* Linha 1: título geral */}
@@ -416,7 +416,6 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             {/* Largura 2 */}
                             <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300 leading-tight">(2ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
                             <th colSpan={5} className="px-1 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
-                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">RESPONSÁVEL</th>
                         </tr>
                         {/* Linha 3: sub-cabeçalhos — total 44 colunas */}
                         <tr className="bg-slate-700/60 text-[10px]">
@@ -451,8 +450,6 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             {[...Array(8)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border border-slate-600 text-pink-200">P{i+1}</th>)}
                             {/* OBS x5 */}
                             {[1,2,3,4,5].map(n => <th key={`obs${n}`} className="border border-slate-600 text-slate-400 text-[10px] px-1">OBS {n}</th>)}
-                            {/* RESPONSÁVEL */}
-                            <th className="border border-slate-600"></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -512,14 +509,6 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                     />
                 </td>
             ))}
-            <td className="border border-slate-700 p-0 relative overflow-visible">
-                <DropdownEditavel
-                    value={reg.responsavel || ''}
-                    onChange={v => onUpdate(idx, 'responsavel', v)}
-                    disabled={bloqueado}
-                    tipo="resp"
-                />
-            </td>
         </tr>
     );
 }
