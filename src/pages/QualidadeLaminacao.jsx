@@ -6,6 +6,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas';
 import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
+import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 
 const TORNOS = ['TORNO 1', 'TORNO 2', 'TORNO 3', 'TORNO 4', 'TORNO 5', 'TORNO 6'];
 
@@ -66,6 +67,7 @@ export default function QualidadeLaminacao() {
     const [showDashboard, setShowDashboard] = useState(false);
     const [showNovaFolha, setShowNovaFolha] = useState(false);
     const [confirmarExclusao, setConfirmarExclusao] = useState(false);
+    const [showAssinatura, setShowAssinatura] = useState(false);
     const [user, setUser] = useState(null);
     const saveTimeout = useRef(null);
 
@@ -88,9 +90,10 @@ export default function QualidadeLaminacao() {
     useEffect(() => { carregarFolhas(); }, [carregarFolhas]);
 
     // Atualiza folhaAtual sempre que tornoAtivo ou folhas mudam
+    // Só mostra folha em_andamento — finalizadas somem da tela principal
     useEffect(() => {
         const hoje = format(new Date(), 'yyyy-MM-dd');
-        const folhaDoTorno = folhas.find(f => f.data === hoje && f.torno === tornoAtivo);
+        const folhaDoTorno = folhas.find(f => f.data === hoje && f.torno === tornoAtivo && f.status === 'em_andamento');
         if (folhaDoTorno) {
             setFolhaAtual(montarFolha(folhaDoTorno, folhaDoTorno.turno || 'dia'));
         } else {
@@ -234,12 +237,31 @@ export default function QualidadeLaminacao() {
         setConfirmarExclusao(false);
     };
 
+    const finalizarComAssinatura = async (assinaturaDataUrl) => {
+        if (!folhaAtual?.id) return;
+        // Faz upload da assinatura
+        let assinatura_url = '';
+        try {
+            const file = await fetch(assinaturaDataUrl).then(r => r.blob());
+            const fileObj = new File([file], 'assinatura_laminacao.png', { type: 'image/png' });
+            const { file_url } = await base44.integrations.Core.UploadFile({ file: fileObj });
+            assinatura_url = file_url;
+        } catch (e) { console.error(e); }
+
+        const atualizada = { ...folhaAtual, status: 'finalizada', assinatura_url };
+        await base44.entities.FolhaQualidadeLaminacao.update(folhaAtual.id, { status: 'finalizada', assinatura_url });
+        // Remove do estado local (some da tela principal)
+        setFolhas(prev => prev.map(f => f.id === atualizada.id ? atualizada : f));
+        setFolhaAtual(null);
+        setShowAssinatura(false);
+    };
+
     const isAdmin = user?.tipo === 'admin';
     const bloqueado = folhaAtual?.status === 'finalizada' && !isAdmin;
     const hoje = format(new Date(), 'yyyy-MM-dd');
 
-    // Folhas de hoje (para mostrar quais tornos têm folha)
-    const folhasHoje = folhas.filter(f => f.data === hoje);
+    // Folhas de hoje abertas (em_andamento) — finalizadas somem da tela principal
+    const folhasHoje = folhas.filter(f => f.data === hoje && f.status === 'em_andamento');
     const tornosComFolha = folhasHoje.map(f => f.torno);
 
     if (loading) return (
@@ -322,14 +344,9 @@ export default function QualidadeLaminacao() {
                                 )}
                             </div>
                         )}
-                        {folhaAtual && isAdmin && folhaAtual.status === 'em_andamento' && (
-                            <button onClick={() => updateFolha({ status: 'finalizada' })} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm font-semibold">
-                                Finalizar
-                            </button>
-                        )}
-                        {folhaAtual && isAdmin && folhaAtual.status === 'finalizada' && (
-                            <button onClick={() => updateFolha({ status: 'em_andamento' })} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-yellow-600 hover:bg-yellow-700 rounded-lg text-sm font-semibold">
-                                Reabrir
+                        {folhaAtual && folhaAtual.status === 'em_andamento' && (
+                            <button onClick={() => setShowAssinatura(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm font-semibold">
+                                ✓ Finalizar
                             </button>
                         )}
                         {folhaAtual && isAdmin && (
@@ -395,6 +412,14 @@ export default function QualidadeLaminacao() {
             {/* Dashboard Modal */}
             {showDashboard && folhaAtual && (
                 <DashboardQualidade folha={folhaAtual} onClose={() => setShowDashboard(false)} />
+            )}
+
+            {/* Modal de assinatura para finalizar */}
+            {showAssinatura && (
+                <AssinaturaModal
+                    onConfirmar={finalizarComAssinatura}
+                    onCancelar={() => setShowAssinatura(false)}
+                />
             )}
 
             {/* Fechar dropdown ao clicar fora */}
