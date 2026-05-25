@@ -239,7 +239,7 @@ export default function Layout({ children, currentPageName }) {
     };
 
     return (
-        <div className="min-h-screen bg-background select-none flex" style={{ overscrollBehavior: 'none' }}>
+        <div className="min-h-screen bg-background select-none flex" style={{ overscrollBehavior: 'none', overflowX: 'hidden' }}>
 
             {/* Sidebar Esquerda - Desktop */}
             <aside className={`${modoTablet ? 'flex' : 'hidden md:flex'} ${sidebarColapsada ? 'w-14' : 'w-64'} bg-card border-r border-border flex-col fixed z-[60] transition-all duration-200`} style={{ top: 0, bottom: 0, height: '100dvh' }}>
@@ -482,7 +482,7 @@ export default function Layout({ children, currentPageName }) {
             </aside>
 
             {/* Content Area */}
-            <div className={`flex-1 transition-all duration-200 ${modoTablet ? (sidebarColapsada ? 'ml-14' : 'ml-64') : (sidebarColapsada ? 'md:ml-14' : 'md:ml-64')}`}>
+            <div className={`flex-1 transition-all duration-200 overflow-x-hidden ${modoTablet ? (sidebarColapsada ? 'ml-14' : 'ml-64') : (sidebarColapsada ? 'md:ml-14' : 'md:ml-64')}`}>
                 {/* Mobile Header */}
                 <header className={`${modoTablet ? 'hidden' : 'md:hidden'} bg-card/80 backdrop-blur-md border-b border-border sticky top-0 z-30 shadow-sm`}>
                     <div className="px-4 py-3">
@@ -546,7 +546,7 @@ export default function Layout({ children, currentPageName }) {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -20 }}
                             transition={{ duration: 0.2 }}
-                            style={{ overflowX: 'hidden' }}
+                            style={{ overflowX: 'hidden', width: '100%' }}
                         >
                             {children}
                         </motion.div>
