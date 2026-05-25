@@ -571,7 +571,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         <tr className="bg-slate-700">
                             <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">HORA</th>
                             <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">DATA</th>
-                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border border-slate-600 text-blue-200 font-bold whitespace-nowrap">COLAGEM</th>
+                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border border-slate-600 text-blue-200 font-bold whitespace-nowrap">VARIAÇÃO ESP</th>
                             <th colSpan={2} className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">COMP</th>
                             <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border border-slate-600 text-green-200 font-bold whitespace-nowrap">Dimensões:</th>
                             <th colSpan={2} className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">ESQUADRO</th>
