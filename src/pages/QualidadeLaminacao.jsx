@@ -586,22 +586,22 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         <tr className="bg-slate-700/60 text-[10px]">
                             <th className="border border-slate-600 sticky left-0 z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]"></th>
                             <th className="border border-slate-600 sticky left-[50px] z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. FREQ.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. MÍN.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. MÁX.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-slate-300"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-slate-300"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG FREQ.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG MÍN.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG MÁX.</th>
-                            <th className="border border-slate-600"></th>
-                            <th className="border border-slate-600"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-orange-200">MÍN</th>
-                            <th className="px-1 py-1 border border-slate-600 text-orange-200">MÁX</th>
-                            {[...Array(6)].map((_, i) => <th key={`c1${i}`} className="px-1 py-1 border border-slate-600 text-green-200">P{i+1}</th>)}
-                            {[...Array(6)].map((_, i) => <th key={`c2${i}`} className="px-1 py-1 border border-slate-600 text-teal-200">P{i+1}</th>)}
-                            {[...Array(6)].map((_, i) => <th key={`l1${i}`} className="px-1 py-1 border border-slate-600 text-yellow-200">P{i+1}</th>)}
-                            {[...Array(6)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border border-slate-600 text-pink-200">P{i+1}</th>)}
+                            <th className="px-1 py-1 border-2 border-slate-400 text-blue-200">ESP. FREQ.</th>
+                            <th className="px-1 py-1 border-2 border-slate-400 text-blue-200">ESP. MÍN.</th>
+                            <th className="px-1 py-1 border-2 border-slate-400 text-blue-200">ESP. MÁX.</th>
+                            <th className="px-1 py-1 border-2 border-slate-400 text-slate-300"></th>
+                            <th className="px-1 py-1 border-2 border-slate-400 text-slate-300"></th>
+                            <th className="px-1 py-1 border-2 border-slate-400 text-green-200">LARG FREQ.</th>
+                            <th className="px-1 py-1 border-2 border-slate-400 text-green-200">LARG MÍN.</th>
+                            <th className="px-1 py-1 border-2 border-slate-400 text-green-200">LARG MÁX.</th>
+                            <th className="border-2 border-slate-400"></th>
+                            <th className="border-2 border-slate-400"></th>
+                            <th className="px-1 py-1 border-2 border-slate-400 text-orange-200">MÍN</th>
+                            <th className="px-1 py-1 border-2 border-slate-400 text-orange-200">MÁX</th>
+                            {[...Array(6)].map((_, i) => <th key={`c1${i}`} className="px-1 py-1 border-2 border-slate-400 text-green-200">P{i+1}</th>)}
+                            {[...Array(6)].map((_, i) => <th key={`c2${i}`} className="px-1 py-1 border-2 border-slate-400 text-teal-200">P{i+1}</th>)}
+                            {[...Array(6)].map((_, i) => <th key={`l1${i}`} className="px-1 py-1 border-2 border-slate-400 text-yellow-200">P{i+1}</th>)}
+                            {[...Array(6)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border-2 border-slate-400 text-pink-200">P{i+1}</th>)}
                             {[1,2,3,4,5].map(n => <th key={`obs${n}`} className="border border-slate-600 text-slate-400 text-[10px] px-1">OBS {n}</th>)}
                         </tr>
                     </thead>
