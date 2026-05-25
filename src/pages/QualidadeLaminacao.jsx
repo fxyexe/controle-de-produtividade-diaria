@@ -361,7 +361,31 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
 
             {/* Tabela de registros por hora */}
             <div className="overflow-x-auto rounded-xl">
-                <table className="w-full text-xs border-collapse" style={{ minWidth: '2000px' }}>
+                <table className="w-full text-xs border-collapse" style={{ minWidth: '2200px', tableLayout: 'fixed' }}>
+                    <colgroup>
+                        {/* HORA, DATA */}
+                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                        {/* COLAGEM x3 */}
+                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                        {/* COMP x2 */}
+                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                        {/* Dimensões x3 */}
+                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                        {/* ESQUADRO x2 */}
+                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                        {/* TEMP x2 */}
+                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                        {/* Cab1 x6 */}
+                        {[...Array(6)].map((_, i) => <col key={`cc1${i}`} style={{ width: '50px' }} />)}
+                        {/* Cab2 x6 */}
+                        {[...Array(6)].map((_, i) => <col key={`cc2${i}`} style={{ width: '50px' }} />)}
+                        {/* Larg1 x8 */}
+                        {[...Array(8)].map((_, i) => <col key={`cl1${i}`} style={{ width: '50px' }} />)}
+                        {/* Larg2 x8 */}
+                        {[...Array(8)].map((_, i) => <col key={`cl2${i}`} style={{ width: '50px' }} />)}
+                        {/* OBS, RESP */}
+                        <col style={{ width: '80px' }} /><col style={{ width: '80px' }} />
+                    </colgroup>
                     <thead>
                         {/* Linha 1: título geral */}
                         <tr className="bg-slate-900 text-white text-center text-[10px] font-bold">
@@ -370,16 +394,16 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         </tr>
                         {/* Linha 2: agrupamentos principais */}
                         <tr className="bg-slate-700">
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap" style={{ width: '54px' }}>HORA</th>
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap" style={{ width: '54px' }}>DATA</th>
+                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">HORA</th>
+                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">DATA</th>
                             {/* Espessura (COLAGEM) */}
                             <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border border-slate-600 text-blue-200 font-bold whitespace-nowrap">COLAGEM</th>
                             {/* Comp */}
-                            <th colSpan={2} className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">COMP</th>
+                            <th colSpan={2} className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">COMP</th>
                             {/* Largura */}
                             <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border border-slate-600 text-green-200 font-bold whitespace-nowrap">Dimensões:</th>
                             {/* Esquadro */}
-                            <th colSpan={2} className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">ESQUADRO</th>
+                            <th colSpan={2} className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">ESQUADRO</th>
                             {/* Temp */}
                             <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border border-slate-600 text-orange-300 whitespace-nowrap">TEMPERATURA</th>
                             {/* Cabeceira 1 */}
@@ -390,8 +414,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300 whitespace-nowrap">(1ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
                             {/* Largura 2 */}
                             <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300 whitespace-nowrap">(2ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '80px' }}>OBS</th>
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '80px' }}>RESPONSÁVEL</th>
+                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">OBS</th>
+                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">RESPONSÁVEL</th>
                         </tr>
                         {/* Linha 3: sub-cabeçalhos — total 44 colunas */}
                         <tr className="bg-slate-700/60 text-[10px]">
@@ -400,30 +424,30 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             {/* DATA */}
                             <th className="border border-slate-600"></th>
                             {/* COLAGEM: 3 cols */}
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. FREQ.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. MÍN.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. MÁX.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. FREQ.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. MÍN.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. MÁX.</th>
                             {/* COMP: 2 cols */}
-                            <th className="px-1 py-1 border border-slate-600 text-slate-300" style={{ width: '70px' }}></th>
-                            <th className="px-1 py-1 border border-slate-600 text-slate-300" style={{ width: '70px' }}></th>
+                            <th className="px-1 py-1 border border-slate-600 text-slate-300"></th>
+                            <th className="px-1 py-1 border border-slate-600 text-slate-300"></th>
                             {/* Dimensões: 3 cols */}
-                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG FREQ.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG MÍN.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG MÁX.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG FREQ.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG MÍN.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG MÁX.</th>
                             {/* ESQUADRO: 2 cols */}
-                            <th className="border border-slate-600" style={{ width: '70px' }}></th>
-                            <th className="border border-slate-600" style={{ width: '70px' }}></th>
+                            <th className="border border-slate-600"></th>
+                            <th className="border border-slate-600"></th>
                             {/* TEMPERATURA: 2 cols */}
-                            <th className="px-1 py-1 border border-slate-600 text-orange-200" style={{ width: '70px' }}>MÍN</th>
-                            <th className="px-1 py-1 border border-slate-600 text-orange-200" style={{ width: '70px' }}>MÁX</th>
+                            <th className="px-1 py-1 border border-slate-600 text-orange-200">MÍN</th>
+                            <th className="px-1 py-1 border border-slate-600 text-orange-200">MÁX</th>
                             {/* Cabeceira 1: 6 cols */}
-                            {[...Array(6)].map((_, i) => <th key={`c1${i}`} className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {[...Array(6)].map((_, i) => <th key={`c1${i}`} className="px-1 py-1 border border-slate-600 text-green-200">P{i+1}</th>)}
                             {/* Cabeceira 2: 6 cols */}
-                            {[...Array(6)].map((_, i) => <th key={`c2${i}`} className="px-1 py-1 border border-slate-600 text-teal-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {[...Array(6)].map((_, i) => <th key={`c2${i}`} className="px-1 py-1 border border-slate-600 text-teal-200">P{i+1}</th>)}
                             {/* Largura 1: 8 cols */}
-                            {[...Array(8)].map((_, i) => <th key={`l1${i}`} className="px-1 py-1 border border-slate-600 text-yellow-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {[...Array(8)].map((_, i) => <th key={`l1${i}`} className="px-1 py-1 border border-slate-600 text-yellow-200">P{i+1}</th>)}
                             {/* Largura 2: 8 cols */}
-                            {[...Array(8)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border border-slate-600 text-pink-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {[...Array(8)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border border-slate-600 text-pink-200">P{i+1}</th>)}
                             {/* OBS */}
                             <th className="border border-slate-600"></th>
                             {/* RESPONSÁVEL */}
@@ -483,16 +507,16 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                     value={reg.obs || ''}
                     onChange={e => onUpdate(idx, 'obs', e.target.value)}
                     disabled={bloqueado}
-                    className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700 min-w-[80px]"
-                />
-            </td>
-            <td className="border border-slate-700 p-0">
-                <input
+                    className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700"
+                    />
+                    </td>
+                    <td className="border border-slate-700 p-0">
+                    <input
                     type="text"
                     value={reg.responsavel || ''}
                     onChange={e => onUpdate(idx, 'responsavel', e.target.value)}
                     disabled={bloqueado}
-                    className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700 min-w-[80px]"
+                    className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700"
                 />
             </td>
         </tr>
@@ -512,7 +536,7 @@ function NumInput({ value, onChange, disabled }) {
             onFocus={e => { setFocused(true); e.target.select(); }}
             onBlur={e => { setFocused(false); const v = parseFloat(e.target.value) || 0; setLocal(v); onChange(v); }}
             disabled={disabled}
-            className="w-full bg-transparent text-white text-center text-xs px-1 py-1 focus:outline-none focus:bg-slate-700 min-w-[44px]"
+            className="w-full bg-transparent text-white text-center text-xs px-0 py-1 focus:outline-none focus:bg-slate-700"
             style={{ minHeight: 'unset', minWidth: 'unset' }}
         />
     );
