@@ -574,8 +574,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th colSpan={36} className="px-2 py-1 border border-slate-600 text-yellow-200 bg-yellow-900/30">CONTROLE DE QUALIDADE LAMINAÇÃO</th>
                         </tr>
                         <tr className="bg-slate-700">
-                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">HORA</th>
-                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">DATA</th>
+                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-0 z-20 bg-slate-700 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">HORA</th>
+                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-[50px] z-20 bg-slate-700 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">DATA</th>
                             <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border border-slate-600 text-blue-200 font-bold whitespace-nowrap">VARIAÇÃO ESP</th>
                             <th colSpan={2} className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">COMP</th>
                             <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border border-slate-600 text-green-200 font-bold whitespace-nowrap">Dimensões:</th>
@@ -588,8 +588,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th colSpan={5} className="px-1 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
                         </tr>
                         <tr className="bg-slate-700/60 text-[10px]">
-                            <th className="border border-slate-600"></th>
-                            <th className="border border-slate-600"></th>
+                            <th className="border border-slate-600 sticky left-0 z-20 bg-slate-700/60 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]"></th>
+                            <th className="border border-slate-600 sticky left-[50px] z-20 bg-slate-700/60 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]"></th>
                             <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. FREQ.</th>
                             <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. MÍN.</th>
                             <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. MÁX.</th>
@@ -636,8 +636,8 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
 
     return (
         <tr className={`${bgRow} hover:bg-slate-700/40 transition-colors`}>
-            <td className="px-2 py-1 text-center font-mono text-green-300 border border-slate-700 whitespace-nowrap font-semibold">{reg.hora}</td>
-            <td className="px-2 py-1 text-center text-slate-400 border border-slate-700 whitespace-nowrap text-[10px]">{reg.data_registro}</td>
+            <td className="px-2 py-1 text-center font-mono text-green-300 border border-slate-700 whitespace-nowrap font-semibold sticky left-0 z-10 bg-inherit shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">{reg.hora}</td>
+            <td className="px-2 py-1 text-center text-slate-400 border border-slate-700 whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-inherit shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">{reg.data_registro}</td>
             {campos.map(campo => (
                 <td key={campo} className={`border border-slate-700 p-0 ${camposReadOnly.has(campo) ? 'bg-blue-900/30' : ''}`}>
                     {camposReadOnly.has(campo) ? (
