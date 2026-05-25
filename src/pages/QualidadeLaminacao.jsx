@@ -590,23 +590,27 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         <tr className="bg-slate-700/60 text-[10px] sticky top-[56px] z-30">
                             <th className="border border-slate-600 sticky left-0 z-40 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]"></th>
                             <th className="border border-slate-600 sticky left-[50px] z-40 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200 bg-[#1e3a5f]">ESP. FREQ.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200 bg-[#1e3a5f]">ESP. MÍN.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200 bg-[#1e3a5f]">ESP. MÁX.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200 bg-[#1e3a5f]">ESP. FREQUÊNCIA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200 bg-[#1e3a5f]">ESP. MÍNIMA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200 bg-[#1e3a5f]">ESP. MÁXIMA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-slate-300 bg-[#0f172a]">COMP</th>
                             <th className="px-1 py-1 border border-slate-600 text-slate-300 bg-[#0f172a]"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-slate-300 bg-[#0f172a]"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200 bg-[#1e3a5f]">LARG FREQ.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200 bg-[#1e3a5f]">LARG MÍN.</th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200 bg-[#1e3a5f]">LARG MÁX.</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200 bg-[#1e3a5f]">LARG. FREQUÊNCIA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200 bg-[#1e3a5f]">LARG. MÍNIMA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200 bg-[#1e3a5f]">LARG. MÁXIMA</th>
+                            <th className="border border-slate-600 bg-[#0f172a]">ESQUADRO</th>
                             <th className="border border-slate-600 bg-[#0f172a]"></th>
-                            <th className="border border-slate-600 bg-[#0f172a]"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-orange-200 bg-[#1e3a5f]">MÍN</th>
-                            <th className="px-1 py-1 border border-slate-600 text-orange-200 bg-[#1e3a5f]">MÁX</th>
-                            {[...Array(6)].map((_, i) => <th key={`c1${i}`} className="px-1 py-1 border border-slate-600 text-green-200 bg-[#1e3a5f]">P{i+1}</th>)}
-                            {[...Array(6)].map((_, i) => <th key={`c2${i}`} className="px-1 py-1 border border-slate-600 text-teal-200 bg-[#0f172a]">P{i+1}</th>)}
-                            {[...Array(8)].map((_, i) => <th key={`l1${i}`} className="px-1 py-1 border border-slate-600 text-yellow-200 bg-[#1e3a5f]">P{i+1}</th>)}
-                            {[...Array(8)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border border-slate-600 text-pink-200 bg-[#0f172a]">P{i+1}</th>)}
-                            {[1,2,3,4,5].map((n, i) => <th key={`obs${n}`} className={`border border-slate-600 text-slate-400 text-[10px] px-1 ${i % 2 === 0 ? 'bg-[#1e3a5f]' : 'bg-[#0f172a]'}`}>OBS {n}</th>)}
+                            <th className="px-1 py-1 border border-slate-600 text-orange-200 bg-[#1e3a5f]">TEMP. MÍNIMA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-orange-200 bg-[#1e3a5f]">TEMP. MÁXIMA</th>
+                            <th colSpan={6} className="px-1 py-1 border border-slate-600 text-green-200 bg-[#1e3a5f]">(1°) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
+                            <th colSpan={6} className="px-1 py-1 border border-slate-600 text-teal-200 bg-[#0f172a]">(2°) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
+                            <th colSpan={8} className="px-1 py-1 border border-slate-600 text-yellow-200 bg-[#1e3a5f]">(1°) 6 PONTOS NA LARGURA DA LÂMINA</th>
+                            <th colSpan={8} className="px-1 py-1 border border-slate-600 text-pink-200 bg-[#0f172a]">(2°) 6 PONTOS NA LARGURA DA LÂMINA</th>
+                            <th className="border border-slate-600 text-slate-400 text-[10px] px-1 bg-[#1e3a5f]">OBS</th>
+                            <th className="border border-slate-600 text-slate-400 text-[10px] px-1 bg-[#0f172a]">OBS</th>
+                            <th className="border border-slate-600 text-slate-400 text-[10px] px-1 bg-[#1e3a5f]">OBS</th>
+                            <th className="border border-slate-600 text-slate-400 text-[10px] px-1 bg-[#0f172a]">OBS</th>
+                            <th className="border border-slate-600 text-slate-400 text-[10px] px-1 bg-[#1e3a5f]">OBS</th>
                         </tr>
                     </thead>
                     <tbody>
