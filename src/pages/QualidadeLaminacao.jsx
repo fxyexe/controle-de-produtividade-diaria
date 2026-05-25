@@ -638,8 +638,7 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
     const bgRow = idx % 2 === 0 ? 'bg-slate-800' : 'bg-slate-800/50';
     
-    // Grupo Azul: ESP(0,1,2), LARG(5,6,7), TEMP(10,11), CAB1(12-17), LARG1(20-27)
-    const grupoAzul = new Set([0,1,2, 5,6,7, 10,11, 12,13,14,15,16,17, 20,21,22,23,24,25,26,27]);
+    const grupoAzul = new Set([0,1,2, 5,6,7, 10,11, 12,13,14,15,16,17, 24,25,26,27,28,29,30,31]);
     const campoIndex = new Map(campos.map((c, i) => [c, i]));
 
     return (
