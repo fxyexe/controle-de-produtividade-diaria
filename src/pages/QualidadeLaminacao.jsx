@@ -70,6 +70,7 @@ export default function QualidadeLaminacao() {
     const [showAssinatura, setShowAssinatura] = useState(false);
     const [user, setUser] = useState(null);
     const saveTimeout = useRef(null);
+    const isEditingRef = useRef(false);  // Flag para evitar sobrescrita durante edição
 
     useEffect(() => {
         const u = localStorage.getItem('usuarioLogado');
@@ -93,7 +94,14 @@ export default function QualidadeLaminacao() {
     // Assinatura em tempo real para atualizações automáticas
     useEffect(() => {
         const unsubscribe = base44.entities.FolhaQualidadeLaminacao.subscribe((event) => {
-            console.log('Evento em tempo real:', event.type, event.data?.id);
+            console.log('📡 Evento em tempo real:', event.type, event.data?.id);
+            
+            // IGNORA evento se estiver editando atualmente (evita sobrescrita)
+            if (isEditingRef.current && event.type === 'update') {
+                console.log('⏸️ Ignorando evento durante edição');
+                return;
+            }
+            
             // Atualiza apenas a folha específica sem recarregar tudo
             if (event.type === 'update' && event.data) {
                 setFolhas(prev => {
@@ -198,9 +206,11 @@ export default function QualidadeLaminacao() {
                     status: folhaAtualizada.status,
                     materiais_clientes: folhaAtualizada.materiais_clientes,
                 });
-                console.log('✅ Salvo!');
+                console.log('✅ Salvo com sucesso!');
                 setSalvoOk(true);
                 setTimeout(() => setSalvoOk(false), 1500);
+                // Libera a flag após salvar
+                isEditingRef.current = false;
             } catch (e) { 
                 console.error('❌ Erro ao salvar:', e);
             }
@@ -759,7 +769,12 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                             {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
                         </span>
                     ) : (
-                        <NumInput value={reg[campo]} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} />
+                        <NumInput 
+                            value={reg[campo]} 
+                            onChange={v => onUpdate(idx, campo, v)} 
+                            disabled={bloqueado}
+                            onEditingChange={(isEditing) => { isEditingRef.current = isEditing; }}
+                        />
                     )}
                 </td>
             ))}
@@ -772,7 +787,7 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
     );
 }
 
-function NumInput({ value, onChange, disabled }) {
+function NumInput({ value, onChange, disabled, onEditingChange }) {
     const [focused, setFocused] = useState(false);
     const [displayValue, setDisplayValue] = useState(value?.toString() ?? '0');
     
@@ -787,6 +802,8 @@ function NumInput({ value, onChange, disabled }) {
     const handleChange = (e) => {
         const val = e.target.value;
         setDisplayValue(val);
+        // Marca que está editando
+        if (onEditingChange) onEditingChange(true);
     };
     
     const handleBlur = () => {
@@ -795,6 +812,8 @@ function NumInput({ value, onChange, disabled }) {
         const v = parseFloat(normalized);
         const finalValue = isNaN(v) ? 0 : v;
         setDisplayValue(finalValue.toString());
+        // Libera a flag após salvar
+        if (onEditingChange) onEditingChange(false);
         // Chama onChange IMEDIATAMENTE
         onChange(finalValue);
     };
@@ -808,6 +827,7 @@ function NumInput({ value, onChange, disabled }) {
             onFocus={() => { 
                 setFocused(true); 
                 setDisplayValue(value === 0 ? '' : (value?.toString() ?? ''));
+                if (onEditingChange) onEditingChange(true);  // Marca início da edição
             }}
             onBlur={handleBlur}
             onKeyDown={e => {
