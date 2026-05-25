@@ -710,7 +710,7 @@ function NumInput({ value, onChange, disabled }) {
                 }
             }}
             disabled={disabled}
-            className="w-full bg-transparent text-white text-xs px-0 py-1 focus:outline-none focus:bg-slate-700"
+            className="w-full bg-transparent text-white text-center text-xs px-0 py-1 focus:outline-none focus:bg-slate-700"
             style={{ minHeight: 'unset', minWidth: 'unset' }}
         />
     );
