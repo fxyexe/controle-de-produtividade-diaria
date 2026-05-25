@@ -361,7 +361,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
 
             {/* Tabela de registros por hora */}
             <div className="overflow-x-auto rounded-xl">
-                <table className="w-full text-xs border-collapse" style={{ minWidth: '2000px' }}>
+                <table className="w-full text-xs border-collapse" style={{ minWidth: '2000px', tableLayout: 'fixed' }}>
                     <thead>
                         {/* Linha 1: título geral */}
                         <tr className="bg-slate-900 text-white text-center text-[10px] font-bold">
@@ -370,16 +370,16 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         </tr>
                         {/* Linha 2: agrupamentos principais */}
                         <tr className="bg-slate-700">
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">HORA</th>
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">DATA</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap" style={{ width: '54px' }}>HORA</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap" style={{ width: '54px' }}>DATA</th>
                             {/* Espessura (COLAGEM) */}
                             <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border border-slate-600 text-blue-200 font-bold">COLAGEM</th>
                             {/* Comp */}
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">COMP</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '70px' }}>COMP</th>
                             {/* Largura */}
                             <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border border-slate-600 text-green-200 font-bold">Dimensões:</th>
                             {/* Esquadro */}
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">ESQUADRO</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '70px' }}>ESQUADRO</th>
                             {/* Temp */}
                             <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border border-slate-600 text-orange-300">TEMPERATURA</th>
                             {/* Cabeceira 1 */}
@@ -390,27 +390,27 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300">(1ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
                             {/* Largura 2 */}
                             <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300">(2ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600">RESPONSÁVEL</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '80px' }}>OBS</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600" style={{ width: '80px' }}>RESPONSÁVEL</th>
                         </tr>
                         {/* Linha 3: sub-cabeçalhos */}
                         <tr className="bg-slate-700/60 text-[10px]">
                             <th className="border border-slate-600"></th>
                             <th className="border border-slate-600"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. FREQUÊNCIA</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. MÍNIMA</th>
-                            <th className="px-1 py-1 border border-slate-600 text-blue-200">ESP. MÁXIMA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. FREQUÊNCIA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. MÍNIMA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-blue-200" style={{ width: '70px' }}>ESP. MÁXIMA</th>
                             <th className="border border-slate-600"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG FREQUÊNCIA</th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG MÍNIMA</th>
-                            <th className="px-1 py-1 border border-slate-600 text-green-200">LARG MÁXIMA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG FREQUÊNCIA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG MÍNIMA</th>
+                            <th className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>LARG MÁXIMA</th>
                             <th className="border border-slate-600"></th>
-                            <th className="px-1 py-1 border border-slate-600 text-orange-200">MÍN</th>
-                            <th className="px-1 py-1 border border-slate-600 text-orange-200">MÁX</th>
-                            {[...Array(6)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-green-200">P{i+1}</th>)}
-                            {[...Array(6)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-teal-200">P{i+1}</th>)}
-                            {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-yellow-200">P{i+1}</th>)}
-                            {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-pink-200">P{i+1}</th>)}
+                            <th className="px-1 py-1 border border-slate-600 text-orange-200" style={{ width: '70px' }}>MÍN</th>
+                            <th className="px-1 py-1 border border-slate-600 text-orange-200" style={{ width: '70px' }}>MÁX</th>
+                            {[...Array(6)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-green-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {[...Array(6)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-teal-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-yellow-200" style={{ width: '70px' }}>P{i+1}</th>)}
+                            {[...Array(8)].map((_, i) => <th key={i} className="px-1 py-1 border border-slate-600 text-pink-200" style={{ width: '70px' }}>P{i+1}</th>)}
                             <th className="border border-slate-600"></th>
                             <th className="border border-slate-600"></th>
                         </tr>
