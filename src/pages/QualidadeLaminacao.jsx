@@ -5,6 +5,7 @@ import DashboardQualidade from '@/components/laminacao/DashboardQualidade.jsx';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas';
+import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 
 const HORAS = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
 const LAMINAS_COUNT = 20;
@@ -502,24 +503,21 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                 </td>
             ))}
             {['obs','obs2','obs3','obs4','obs5'].map(campo => (
-                <td key={campo} className="border border-slate-700 p-0">
-                    <input
-                        type="text"
+                <td key={campo} className="border border-slate-700 p-0 relative overflow-visible">
+                    <DropdownEditavel
                         value={reg[campo] || ''}
-                        onChange={e => onUpdate(idx, campo, e.target.value)}
+                        onChange={v => onUpdate(idx, campo, v)}
                         disabled={bloqueado}
-                        className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700"
-                        style={{ minHeight: 'unset', minWidth: 'unset' }}
+                        tipo="obs"
                     />
                 </td>
             ))}
-                    <td className="border border-slate-700 p-0">
-                    <input
-                    type="text"
+            <td className="border border-slate-700 p-0 relative overflow-visible">
+                <DropdownEditavel
                     value={reg.responsavel || ''}
-                    onChange={e => onUpdate(idx, 'responsavel', e.target.value)}
+                    onChange={v => onUpdate(idx, 'responsavel', v)}
                     disabled={bloqueado}
-                    className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700"
+                    tipo="resp"
                 />
             </td>
         </tr>
