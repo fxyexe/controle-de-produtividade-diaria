@@ -44,6 +44,17 @@ function NumCell({ value, onChange, disabled }) {
     );
 }
 
+const LARG1_CAMPOS = ['larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8'];
+const LARG2_CAMPOS = ['larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8'];
+
+function calcLargStats(reg) {
+    if (!reg) return { freq: '—', min: '—', max: '—' };
+    const vals = [...LARG1_CAMPOS, ...LARG2_CAMPOS]
+        .map(k => parseFloat(reg[k]) || 0)
+        .filter(v => v > 0);
+    return calcStats(vals);
+}
+
 export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate, onAddLinha, bloqueado }) {
     return (
         <div className="p-3">
@@ -60,7 +71,7 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                 )}
             </div>
             <div className="overflow-x-auto rounded-xl">
-                <table className="text-xs border-collapse w-full" style={{ minWidth: '1400px' }}>
+                <table className="text-xs border-collapse w-full" style={{ minWidth: '1600px' }}>
                     <thead>
                         <tr className="bg-slate-700 text-[10px]">
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[70px]">RESPONSÁVEL</th>
@@ -72,6 +83,9 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                                 </th>
                             ))}
                             <th className="px-2 py-2 text-center bg-green-900/40 border border-slate-600 text-green-200 min-w-[52px]">Média</th>
+                            <th className="px-2 py-2 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200 min-w-[70px]">LARG FREQ</th>
+                            <th className="px-2 py-2 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200 min-w-[70px]">LARG MÍN</th>
+                            <th className="px-2 py-2 text-center bg-yellow-900/40 border border-slate-600 text-yellow-200 min-w-[70px]">LARG MÁX</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -79,6 +93,7 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                             const espVals = LAMINAS.map(k => parseFloat(linha[k]) || 0);
                             const pos = espVals.filter(v => v > 0);
                             const media = pos.length > 0 ? (pos.reduce((a, b) => a + b, 0) / pos.length).toFixed(2) : '—';
+                            const larg = calcLargStats(registros[idx]);
                             return (
                                 <tr key={idx} className={`${idx % 2 === 0 ? 'bg-green-900/20' : 'bg-green-900/10'} hover:bg-slate-700/40`}>
                                     <td className="border border-slate-700 p-0">
@@ -117,13 +132,16 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                                         </td>
                                     ))}
                                     <td className="border border-slate-700 text-center font-bold text-green-300 px-2 bg-green-900/40">{media}</td>
+                                    <td className="border border-slate-700 text-center font-bold text-yellow-300 px-2 bg-yellow-900/30">{larg.freq}</td>
+                                    <td className="border border-slate-700 text-center font-bold text-yellow-300 px-2 bg-yellow-900/30">{larg.min}</td>
+                                    <td className="border border-slate-700 text-center font-bold text-yellow-300 px-2 bg-yellow-900/30">{larg.max}</td>
                                 </tr>
                             );
                         })}
                     </tbody>
                 </table>
             </div>
-            <p className="text-xs text-slate-500 mt-2">* Média calculada automaticamente dos valores preenchidos.</p>
+            <p className="text-xs text-slate-500 mt-2">* Média calculada automaticamente dos valores preenchidos. LARG FREQ/MÍN/MÁX calculados dos pontos da aba principal.</p>
         </div>
     );
 }
