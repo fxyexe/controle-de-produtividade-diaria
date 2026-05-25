@@ -129,6 +129,7 @@ export default function QualidadeLaminacao() {
         saveTimeout.current = setTimeout(async () => {
             setSalvando(true);
             try {
+                console.log('salvarAuto:', { id: folhaAtualizada.id, registros: folhaAtualizada.registros.length });
                 await base44.entities.FolhaQualidadeLaminacao.update(folhaAtualizada.id, {
                     nome_inspector: folhaAtualizada.nome_inspector,
                     cliente: folhaAtualizada.cliente,
@@ -137,9 +138,12 @@ export default function QualidadeLaminacao() {
                     status: folhaAtualizada.status,
                     materiais_clientes: folhaAtualizada.materiais_clientes,
                 });
+                console.log('salvo com sucesso!');
                 setSalvoOk(true);
                 setTimeout(() => setSalvoOk(false), 2000);
-            } catch (e) { console.error(e); }
+            } catch (e) { 
+                console.error('Erro ao salvar:', e);
+            }
             setSalvando(false);
         }, 800);
     }, []);
@@ -159,6 +163,7 @@ export default function QualidadeLaminacao() {
         if (!folhaAtual) return;
         const isAdmin = user?.tipo === 'admin';
         if (!isAdmin && folhaAtual.status === 'finalizada') return;
+        console.log('updateRegistro:', { horaIdx, campo, valor });
         const novosRegistros = [...folhaAtual.registros];
         const regAtualizado = { ...novosRegistros[horaIdx], [campo]: valor };
 
@@ -666,6 +671,7 @@ function NumInput({ value, onChange, disabled }) {
         const finalValue = isNaN(v) ? 0 : v;
         setLocal(finalValue);
         onChange(finalValue);
+        console.log('NumInput blur:', { value, finalValue, campo: 'esquadro' });
     };
     
     return (
