@@ -97,6 +97,19 @@ export default function QualidadeLaminacao() {
             // Atualiza apenas a folha específica sem recarregar tudo
             if (event.type === 'update' && event.data) {
                 setFolhas(prev => {
+                    const folhaExistente = prev.find(f => f.id === event.data.id);
+                    // Evita atualização se os dados principais são iguais
+                    if (folhaExistente) {
+                        const mudouRegistros = JSON.stringify(folhaExistente.registros) !== JSON.stringify(event.data.registros);
+                        const mudouConferencia = JSON.stringify(folhaExistente.conferencia_laminas) !== JSON.stringify(event.data.conferencia_laminas);
+                        const mudouInspector = folhaExistente.nome_inspector !== event.data.nome_inspector;
+                        const mudouStatus = folhaExistente.status !== event.data.status;
+                        
+                        if (!mudouRegistros && !mudouConferencia && !mudouInspector && !mudouStatus) {
+                            return prev; // Sem mudança real, não atualiza
+                        }
+                    }
+                    
                     const exists = prev.some(f => f.id === event.data.id);
                     if (exists) {
                         return prev.map(f => f.id === event.data.id ? { ...f, ...event.data } : f);
@@ -120,7 +133,18 @@ export default function QualidadeLaminacao() {
         const hoje = format(new Date(), 'yyyy-MM-dd');
         const folhaDoTorno = folhas.find(f => f.data === hoje && f.torno === tornoAtivo && f.status === 'em_andamento');
         if (folhaDoTorno) {
-            setFolhaAtual(montarFolha(folhaDoTorno, folhaDoTorno.turno || 'dia'));
+            setFolhaAtual(prev => {
+                // Só recria se mudou algo relevante
+                if (prev && prev.id === folhaDoTorno.id) {
+                    // Compara apenas campos críticos para evitar re-render desnecessário
+                    const prevRegs = prev.registros?.length || 0;
+                    const newRegs = folhaDoTorno.registros?.length || 0;
+                    if (prevRegs === newRegs && prev.nome_inspector === folhaDoTorno.nome_inspector) {
+                        return prev; // Mantém a mesma referência, evita re-render
+                    }
+                }
+                return montarFolha(folhaDoTorno, folhaDoTorno.turno || 'dia');
+            });
         } else {
             setFolhaAtual(null);
         }
