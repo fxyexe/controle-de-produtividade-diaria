@@ -117,14 +117,14 @@ export default function AssinaturaModal({ onConfirmar, onCancelar }) {
       {etapa === 'carregando' && (
         <div className="flex flex-col items-center gap-4">
           <div className="w-16 h-16 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
-          <p className="text-slate-600 font-medium">Finalizando folhas...</p>
+          <p className="text-slate-600 font-medium">Finalizando folha...</p>
         </div>
       )}
 
       {etapa === 'sucesso' && (
         <div className="flex flex-col items-center gap-4 animate-in fade-in zoom-in duration-300">
           <CheckCircle className="w-24 h-24 text-green-500" />
-          <p className="text-xl font-semibold text-green-600">Folhas Finalizadas!</p>
+          <p className="text-xl font-semibold text-green-600">Folha Finalizada!</p>
         </div>
       )}
     </div>
