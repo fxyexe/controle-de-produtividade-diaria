@@ -572,15 +572,15 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         <tr className="bg-slate-700">
                             <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-0 z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">HORA</th>
                             <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-[50px] z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">DATA</th>
-                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border border-slate-600 text-blue-200 font-bold whitespace-nowrap">VARIAÇÃO ESP</th>
+                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border-2 border-blue-400 text-blue-200 font-bold whitespace-nowrap">VARIAÇÃO ESP</th>
                             <th colSpan={2} className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">COMP</th>
-                            <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border border-slate-600 text-green-200 font-bold whitespace-nowrap">Dimensões:</th>
+                            <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border-2 border-green-400 text-green-200 font-bold whitespace-nowrap">Dimensões:</th>
                             <th colSpan={2} className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap">ESQUADRO</th>
-                            <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border border-slate-600 text-orange-300 leading-tight">TEMPERATURA</th>
+                            <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border-2 border-orange-400 text-orange-300 leading-tight">TEMPERATURA</th>
                             <th colSpan={6} className="px-2 py-1 text-center bg-green-900/40 border border-slate-600 text-green-300 leading-tight">(1ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
-                            <th colSpan={6} className="px-2 py-1 text-center bg-teal-900/40 border border-slate-600 text-teal-300 leading-tight">(2ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
+                            <th colSpan={6} className="px-2 py-1 text-center bg-teal-900/40 border-2 border-teal-400 text-teal-300 leading-tight">(2ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
                             <th colSpan={6} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300 leading-tight">(1ª) 6 PONTOS NA LARGURA DA LÂMINA</th>
-                            <th colSpan={6} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300 leading-tight">(2ª) 6 PONTOS NA LARGURA DA LÂMINA</th>
+                            <th colSpan={6} className="px-2 py-1 text-center bg-pink-900/40 border-2 border-pink-400 text-pink-300 leading-tight">(2ª) 6 PONTOS NA LARGURA DA LÂMINA</th>
                             <th colSpan={5} className="px-1 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
                         </tr>
                         <tr className="bg-slate-700/60 text-[10px]">
