@@ -657,13 +657,34 @@ function NumInput({ value, onChange, disabled }) {
     const [local, setLocal] = useState(value ?? 0);
     const [focused, setFocused] = useState(false);
     useEffect(() => { if (!focused) setLocal(value ?? 0); }, [value, focused]);
+    
+    const handleBlur = () => {
+        setFocused(false);
+        // Converte vírgula para ponto e parseia corretamente
+        const normalized = String(local).replace(',', '.');
+        const v = parseFloat(normalized);
+        const finalValue = isNaN(v) ? 0 : v;
+        setLocal(finalValue);
+        onChange(finalValue);
+    };
+    
     return (
         <input
             type="number" step="0.01"
-            value={focused && local === 0 ? '' : local}
-            onChange={e => setLocal(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)}
+            value={focused && local === 0 && value !== 0 ? '' : local}
+            onChange={e => {
+                const val = e.target.value;
+                // Permite digitar vírgula ou ponto para decimais
+                setLocal(val === '' ? 0 : val);
+            }}
             onFocus={e => { setFocused(true); e.target.select(); }}
-            onBlur={e => { setFocused(false); const v = parseFloat(e.target.value) || 0; setLocal(v); onChange(v); }}
+            onBlur={handleBlur}
+            onKeyDown={e => {
+                // Permite vírgula e ponto
+                if (e.key === ',' || e.key === '.') {
+                    // Deixa passar
+                }
+            }}
             disabled={disabled}
             className="w-full bg-transparent text-white text-center text-xs px-0 py-1 focus:outline-none focus:bg-slate-700"
             style={{ minHeight: 'unset', minWidth: 'unset' }}
