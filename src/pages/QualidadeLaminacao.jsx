@@ -490,66 +490,83 @@ export default function QualidadeLaminacao() {
 
 /* ====== TABELA PRINCIPAL ====== */
 function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) {
+    const [cabecalhoExpandido, setCabecalhoExpandido] = React.useState(true);
+    
     return (
         <div className="p-3" style={{ touchAction: 'pan-x pan-y', overflowX: 'hidden' }}>
-            {/* Cabeçalho da folha - Compacto para Tablet */}
-            <div className="bg-slate-800 rounded-xl p-2 mb-3 flex flex-wrap gap-2 items-end text-xs">
-                <div>
-                    <label className="text-[10px] text-slate-400 block mb-0.5">Torno/Turno</label>
-                    <div className="flex items-center gap-1">
+            {/* Cabeçalho da folha - Colapsável */}
+            <div className="bg-slate-800 rounded-xl mb-3">
+                <button
+                    onClick={() => setCabecalhoExpandido(!cabecalhoExpandido)}
+                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                    className="w-full flex items-center justify-between px-3 py-2 hover:bg-slate-700/50 rounded-xl transition-colors"
+                >
+                    <div className="flex items-center gap-2 text-xs">
                         <span className="px-2 py-1 bg-green-700 rounded text-xs font-bold text-white">{folha.torno}</span>
                         <span className={`px-2 py-1 rounded text-xs font-bold ${folha.turno === 'noite' ? 'bg-blue-800 text-blue-200' : 'bg-yellow-700 text-yellow-200'}`}>
                             {folha.turno === 'noite' ? '🌙' : '☀️'}
                         </span>
+                        {folha.nome_inspector && (
+                            <span className="text-slate-300 text-xs">📋 {folha.nome_inspector}</span>
+                        )}
+                        <span className="text-slate-500 text-xs">
+                            {folha.materiais_clientes?.filter(m => m?.material).length || 0} material(is)
+                        </span>
                     </div>
-                </div>
-                <div className="min-w-[120px]">
-                    <label className="text-[10px] text-slate-400 block mb-0.5">Inspetor</label>
-                    <input
-                        className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-green-500"
-                        value={folha.nome_inspector || ''}
-                        onChange={e => onUpdateFolha({ nome_inspector: e.target.value })}
-                        disabled={bloqueado}
-                        placeholder="Nome..."
-                    />
-                </div>
-                {[0, 1, 2].map(i => {
-                    const mc = (folha.materiais_clientes || [])[i] || { material: '', cliente: '' };
-                    return (
-                        <div key={i} className="flex items-end gap-1 bg-slate-700/50 rounded px-2 py-1 border border-slate-600">
-                            <div>
-                                <label className="text-[10px] text-slate-400 block mb-0.5">Mat {i + 1}</label>
-                                <input
-                                    className="w-20 bg-slate-700 border border-slate-600 rounded px-1.5 py-1 text-xs text-white focus:outline-none focus:border-green-500"
-                                    value={mc.material}
-                                    onChange={e => {
-                                        const arr = [...(folha.materiais_clientes || [{},{},{}])];
-                                        while (arr.length <= i) arr.push({});
-                                        arr[i] = { ...arr[i], material: e.target.value };
-                                        onUpdateFolha({ materiais_clientes: arr });
-                                    }}
-                                    disabled={bloqueado}
-                                    placeholder="Mat..."
-                                />
-                            </div>
-                            <div>
-                                <label className="text-[10px] text-slate-400 block mb-0.5">Cli {i + 1}</label>
-                                <input
-                                    className="w-20 bg-slate-700 border border-slate-600 rounded px-1.5 py-1 text-xs text-white focus:outline-none focus:border-green-500"
-                                    value={mc.cliente}
-                                    onChange={e => {
-                                        const arr = [...(folha.materiais_clientes || [{},{},{}])];
-                                        while (arr.length <= i) arr.push({});
-                                        arr[i] = { ...arr[i], cliente: e.target.value };
-                                        onUpdateFolha({ materiais_clientes: arr });
-                                    }}
-                                    disabled={bloqueado}
-                                    placeholder="Cli..."
-                                />
-                            </div>
+                    <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${cabecalhoExpandido ? 'rotate-180' : ''}`} />
+                </button>
+                
+                {cabecalhoExpandido && (
+                    <div className="border-t border-slate-700 p-2 flex flex-wrap gap-2 items-end text-xs">
+                        <div className="min-w-[120px]">
+                            <label className="text-[10px] text-slate-400 block mb-0.5">Inspetor</label>
+                            <input
+                                className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-green-500"
+                                value={folha.nome_inspector || ''}
+                                onChange={e => onUpdateFolha({ nome_inspector: e.target.value })}
+                                disabled={bloqueado}
+                                placeholder="Nome..."
+                            />
                         </div>
-                    );
-                })}
+                        {[0, 1, 2].map(i => {
+                            const mc = (folha.materiais_clientes || [])[i] || { material: '', cliente: '' };
+                            return (
+                                <div key={i} className="flex items-end gap-1 bg-slate-700/50 rounded px-2 py-1 border border-slate-600">
+                                    <div>
+                                        <label className="text-[10px] text-slate-400 block mb-0.5">Mat {i + 1}</label>
+                                        <input
+                                            className="w-20 bg-slate-700 border border-slate-600 rounded px-1.5 py-1 text-xs text-white focus:outline-none focus:border-green-500"
+                                            value={mc.material}
+                                            onChange={e => {
+                                                const arr = [...(folha.materiais_clientes || [{},{},{}])];
+                                                while (arr.length <= i) arr.push({});
+                                                arr[i] = { ...arr[i], material: e.target.value };
+                                                onUpdateFolha({ materiais_clientes: arr });
+                                            }}
+                                            disabled={bloqueado}
+                                            placeholder="Mat..."
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] text-slate-400 block mb-0.5">Cli {i + 1}</label>
+                                        <input
+                                            className="w-20 bg-slate-700 border border-slate-600 rounded px-1.5 py-1 text-xs text-white focus:outline-none focus:border-green-500"
+                                            value={mc.cliente}
+                                            onChange={e => {
+                                                const arr = [...(folha.materiais_clientes || [{},{},{}])];
+                                                while (arr.length <= i) arr.push({});
+                                                arr[i] = { ...arr[i], cliente: e.target.value };
+                                                onUpdateFolha({ materiais_clientes: arr });
+                                            }}
+                                            disabled={bloqueado}
+                                            placeholder="Cli..."
+                                        />
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
 
             {/* Tabela de registros por hora */}
