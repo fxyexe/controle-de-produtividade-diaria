@@ -510,22 +510,22 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
     return (
         <div className="p-3" style={{ touchAction: 'pan-x pan-y', overflowX: 'hidden' }}>
             {/* Cabeçalho da folha - Colapsável */}
-            <div className="bg-slate-800 rounded-xl mb-4 sticky top-0 z-30">
+            <div className={`bg-slate-800 rounded-xl mb-2 sticky top-0 z-30 transition-all ${cabecalhoExpandido ? '' : 'scale-95 origin-top'}`}>
                 <button
                     onClick={() => setCabecalhoExpandido(!cabecalhoExpandido)}
                     style={{ minHeight: 'unset', minWidth: 'unset' }}
-                    className="w-full flex items-center justify-between px-3 py-2 hover:bg-slate-700/50 rounded-xl transition-colors"
+                    className={`w-full flex items-center justify-between rounded-xl transition-colors ${cabecalhoExpandido ? 'px-3 py-2 hover:bg-slate-700/50' : 'px-2 py-1.5 hover:bg-slate-700/30'}`}
                 >
-                    <div className="flex items-center gap-3">
-                        <span className="px-3 py-2 bg-green-700 rounded-lg text-sm font-bold text-white">{folha.torno}</span>
-                        <span className={`px-3 py-2 rounded-lg text-sm font-bold ${folha.turno === 'noite' ? 'bg-blue-800 text-blue-200' : 'bg-yellow-700 text-yellow-200'}`}>
-                            {folha.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2 py-1.5 bg-green-700 rounded-lg text-xs font-bold text-white whitespace-nowrap">{folha.torno}</span>
+                        <span className={`px-2 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${folha.turno === 'noite' ? 'bg-blue-800 text-blue-200' : 'bg-yellow-700 text-yellow-200'}`}>
+                            {folha.turno === 'noite' ? '🌙' : '☀️'} {folha.turno === 'noite' ? 'Noite' : 'Dia'}
                         </span>
                         {folha.nome_inspector && (
-                            <span className="text-slate-300 text-sm">📋 {folha.nome_inspector}</span>
+                            <span className="text-slate-300 text-xs truncate max-w-[150px]">📋 {folha.nome_inspector}</span>
                         )}
                     </div>
-                    <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform ${cabecalhoExpandido ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform flex-shrink-0 ${cabecalhoExpandido ? 'rotate-180' : ''}`} />
                 </button>
                 
                 {cabecalhoExpandido && (
@@ -582,7 +582,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
             </div>
 
             {/* Tabela de registros por hora */}
-            <div style={{ overflowX: 'scroll', overflowY: 'auto', width: '100%', maxHeight: 'calc(100vh - 280px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }} className="rounded-xl">
+            <div style={{ overflowX: 'scroll', overflowY: 'auto', width: '100%', maxHeight: cabecalhoExpandido ? 'calc(100vh - 320px)' : 'calc(100vh - 200px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }} className="rounded-xl">
                 <table className="text-xs border-collapse" style={{ minWidth: '2440px', tableLayout: 'fixed', width: '2440px' }}>
                     <colgroup>
                         <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
