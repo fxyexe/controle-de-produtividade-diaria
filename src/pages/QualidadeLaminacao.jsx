@@ -495,33 +495,30 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
     return (
         <div className="p-3" style={{ touchAction: 'pan-x pan-y', overflowX: 'hidden' }}>
             {/* Cabeçalho da folha - Colapsável */}
-            <div className="bg-slate-800 rounded-xl mb-3">
+            <div className="bg-slate-800 rounded-xl mb-4">
                 <button
                     onClick={() => setCabecalhoExpandido(!cabecalhoExpandido)}
                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                     className="w-full flex items-center justify-between px-3 py-2 hover:bg-slate-700/50 rounded-xl transition-colors"
                 >
-                    <div className="flex items-center gap-2 text-xs">
-                        <span className="px-2 py-1 bg-green-700 rounded text-xs font-bold text-white">{folha.torno}</span>
-                        <span className={`px-2 py-1 rounded text-xs font-bold ${folha.turno === 'noite' ? 'bg-blue-800 text-blue-200' : 'bg-yellow-700 text-yellow-200'}`}>
-                            {folha.turno === 'noite' ? '🌙' : '☀️'}
+                    <div className="flex items-center gap-3">
+                        <span className="px-3 py-2 bg-green-700 rounded-lg text-sm font-bold text-white">{folha.torno}</span>
+                        <span className={`px-3 py-2 rounded-lg text-sm font-bold ${folha.turno === 'noite' ? 'bg-blue-800 text-blue-200' : 'bg-yellow-700 text-yellow-200'}`}>
+                            {folha.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
                         </span>
                         {folha.nome_inspector && (
-                            <span className="text-slate-300 text-xs">📋 {folha.nome_inspector}</span>
+                            <span className="text-slate-300 text-sm">📋 {folha.nome_inspector}</span>
                         )}
-                        <span className="text-slate-500 text-xs">
-                            {folha.materiais_clientes?.filter(m => m?.material).length || 0} material(is)
-                        </span>
                     </div>
-                    <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${cabecalhoExpandido ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform ${cabecalhoExpandido ? 'rotate-180' : ''}`} />
                 </button>
                 
                 {cabecalhoExpandido && (
-                    <div className="border-t border-slate-700 p-2 flex flex-wrap gap-2 items-end text-xs">
-                        <div className="min-w-[120px]">
-                            <label className="text-[10px] text-slate-400 block mb-0.5">Inspetor</label>
+                    <div className="border-t border-slate-700 p-3 flex flex-wrap gap-3 items-end">
+                        <div className="min-w-[160px]">
+                            <label className="text-xs text-slate-400 block mb-1">Nome do Inspetor</label>
                             <input
-                                className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-green-500"
+                                className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-green-500"
                                 value={folha.nome_inspector || ''}
                                 onChange={e => onUpdateFolha({ nome_inspector: e.target.value })}
                                 disabled={bloqueado}
@@ -531,11 +528,11 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         {[0, 1, 2].map(i => {
                             const mc = (folha.materiais_clientes || [])[i] || { material: '', cliente: '' };
                             return (
-                                <div key={i} className="flex items-end gap-1 bg-slate-700/50 rounded px-2 py-1 border border-slate-600">
+                                <div key={i} className="flex items-end gap-2 bg-slate-700/50 rounded-lg px-3 py-2 border border-slate-600">
                                     <div>
-                                        <label className="text-[10px] text-slate-400 block mb-0.5">Mat {i + 1}</label>
+                                        <label className="text-xs text-slate-400 block mb-1">Material {i + 1}</label>
                                         <input
-                                            className="w-20 bg-slate-700 border border-slate-600 rounded px-1.5 py-1 text-xs text-white focus:outline-none focus:border-green-500"
+                                            className="w-28 bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-white focus:outline-none focus:border-green-500"
                                             value={mc.material}
                                             onChange={e => {
                                                 const arr = [...(folha.materiais_clientes || [{},{},{}])];
@@ -544,13 +541,13 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                                                 onUpdateFolha({ materiais_clientes: arr });
                                             }}
                                             disabled={bloqueado}
-                                            placeholder="Mat..."
+                                            placeholder="Material..."
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-[10px] text-slate-400 block mb-0.5">Cli {i + 1}</label>
+                                        <label className="text-xs text-slate-400 block mb-1">Cliente {i + 1}</label>
                                         <input
-                                            className="w-20 bg-slate-700 border border-slate-600 rounded px-1.5 py-1 text-xs text-white focus:outline-none focus:border-green-500"
+                                            className="w-28 bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-white focus:outline-none focus:border-green-500"
                                             value={mc.cliente}
                                             onChange={e => {
                                                 const arr = [...(folha.materiais_clientes || [{},{},{}])];
@@ -559,7 +556,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                                                 onUpdateFolha({ materiais_clientes: arr });
                                             }}
                                             disabled={bloqueado}
-                                            placeholder="Cli..."
+                                            placeholder="Cliente..."
                                         />
                                     </div>
                                 </div>
