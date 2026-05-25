@@ -806,7 +806,8 @@ function NumInput({ value, onChange, disabled }) {
     useEffect(() => {
         if (!focused) {
             const val = value ?? 0;
-            setDisplayValue(val === 0 ? '' : val.toString());
+            // Zero agora é exibido como '0', não como string vazia
+            setDisplayValue(val.toString());
         }
     }, [value, focused]);
     
@@ -818,7 +819,8 @@ function NumInput({ value, onChange, disabled }) {
         setFocused(false);
         const normalized = String(displayValue).replace(',', '.');
         const v = parseFloat(normalized);
-        const finalValue = isNaN(v) ? 0 : v;
+        // Se estiver vazio ou for inválido, salva como 0
+        const finalValue = displayValue === '' || isNaN(v) ? 0 : v;
         setDisplayValue(finalValue.toString());
         onChange(finalValue);
     };
@@ -831,6 +833,7 @@ function NumInput({ value, onChange, disabled }) {
             onChange={handleChange}
             onFocus={() => { 
                 setFocused(true); 
+                // Limpa o campo ao focar se for 0
                 setDisplayValue(value === 0 ? '' : (value?.toString() ?? ''));
             }}
             onBlur={handleBlur}
