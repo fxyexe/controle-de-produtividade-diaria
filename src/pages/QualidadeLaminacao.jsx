@@ -480,7 +480,7 @@ export default function QualidadeLaminacao() {
                     bloqueado={bloqueado}
                 />
             ) : aba === 'arquivo' ? (
-                <ArquivoMortoLaminacao folhas={folhas} folhaAtualId={folhaAtual?.id} isAdmin={isAdmin} onRecarregar={carregarFolhas} />
+                <ArquivoMortoLaminacao folhas={folhas} folhaAtualId={folhaAtual?.id} isAdmin={isAdmin} onExcluir={(id) => setFolhas(prev => prev.filter(f => f.id !== id))} />
             ) : null}
         </div>
     );
@@ -675,18 +675,26 @@ function NumInput({ value, onChange, disabled }) {
 }
 
 /* ====== ARQUIVO MORTO ====== */
-function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin }) {
+function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
     const [tornoAberto, setTornoAberto] = useState(null);
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
     const [abaDetalhe, setAbaDetalhe] = useState('principal');
+    const [confirmarExclusao, setConfirmarExclusao] = useState(null); // folha a excluir
 
     // Visualização de uma folha específica
     if (folhaSelecionada) {
         return (
             <div className="p-3">
-                <button onClick={() => setFolhaSelecionada(null)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="mb-3 flex items-center gap-1 text-green-400 hover:text-green-300 text-sm">
-                    ← Voltar
-                </button>
+                <div className="flex items-center justify-between mb-3">
+                    <button onClick={() => setFolhaSelecionada(null)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1 text-green-400 hover:text-green-300 text-sm">
+                        ← Voltar
+                    </button>
+                    {isAdmin && (
+                        <button onClick={() => setConfirmarExclusao(folhaSelecionada)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700 hover:bg-red-900 border border-slate-600 hover:border-red-700 rounded-lg text-xs text-red-400 hover:text-red-300 transition-colors">
+                            <Trash2 className="w-3.5 h-3.5" /> Excluir folha
+                        </button>
+                    )}
+                </div>
 
                 {/* Aviso somente leitura */}
                 <div className="mb-4 flex items-start gap-3 bg-yellow-900/30 border border-yellow-700/50 rounded-xl px-4 py-3">
@@ -726,6 +734,14 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin }) {
         );
     }
 
+    const excluirFolhaArquivo = async () => {
+        if (!confirmarExclusao?.id) return;
+        await base44.entities.FolhaQualidadeLaminacao.delete(confirmarExclusao.id);
+        onExcluir(confirmarExclusao.id);
+        setConfirmarExclusao(null);
+        setFolhaSelecionada(null);
+    };
+
     // Agrupa folhas por torno
     const porTorno = TORNOS.reduce((acc, t) => {
         acc[t] = folhas.filter(f => f.torno === t).sort((a, b) => b.data.localeCompare(a.data));
@@ -735,6 +751,30 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin }) {
     return (
         <div className="p-4">
             <h2 className="text-lg font-bold text-green-400 mb-4">📁 Arquivo Morto — Laminação</h2>
+
+            {/* Modal confirmar exclusão do arquivo */}
+            {confirmarExclusao && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+                    <div className="bg-slate-800 border border-slate-600 rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl">
+                        <div className="flex items-center gap-3 mb-3">
+                            <Trash2 className="w-6 h-6 text-red-400" />
+                            <h3 className="text-lg font-bold text-white">Excluir Folha?</h3>
+                        </div>
+                        <p className="text-slate-400 text-sm mb-1">
+                            <span className="text-green-400 font-semibold">{confirmarExclusao.torno}</span> — {confirmarExclusao.turno === 'noite' ? '🌙 Turno Noite' : '☀️ Turno Dia'} · {format(new Date(confirmarExclusao.data + 'T12:00:00'), 'dd/MM/yyyy')}
+                        </p>
+                        <p className="text-slate-500 text-xs mb-5">Todos os dados desta folha serão excluídos permanentemente.</p>
+                        <div className="flex gap-3">
+                            <button onClick={() => setConfirmarExclusao(null)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex-1 px-4 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-sm font-semibold text-slate-300">
+                                Cancelar
+                            </button>
+                            <button onClick={excluirFolhaArquivo} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2">
+                                <Trash2 className="w-4 h-4" /> Excluir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
             {folhas.length === 0 ? (
                 <p className="text-slate-500 text-center py-12">Nenhuma folha registrada.</p>
             ) : (
