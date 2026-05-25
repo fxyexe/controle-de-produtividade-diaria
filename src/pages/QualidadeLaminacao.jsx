@@ -360,7 +360,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
             </div>
 
             {/* Tabela de registros por hora */}
-            <div style={{ overflowX: 'scroll', overflowY: 'visible', width: '100%', maxWidth: '100%' }} className="rounded-xl">
+            <div style={{ overflowX: 'auto', width: '100%' }} className="rounded-xl">
                 <table className="w-full text-xs border-collapse" style={{ minWidth: '2520px', tableLayout: 'fixed' }}>
                     <colgroup>
                         {/* HORA, DATA */}
