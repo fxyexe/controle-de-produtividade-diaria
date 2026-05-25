@@ -538,7 +538,7 @@ export default function Layout({ children, currentPageName }) {
                 </header>
 
                 {/* Main Content */}
-                <main className={`min-h-[calc(100vh-4rem)] ${modoTablet ? 'pb-0' : 'pb-20 md:pb-0'} select-text`}>
+                <main className={`min-h-[calc(100vh-4rem)] ${modoTablet ? 'pb-0' : 'pb-20 md:pb-0'} select-text overflow-x-hidden`}>
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={location.pathname}
