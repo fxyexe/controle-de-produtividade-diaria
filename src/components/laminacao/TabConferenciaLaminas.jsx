@@ -105,6 +105,7 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                                             type="text"
                                             value={linha.contrato || 'N/D'}
                                             onChange={e => onUpdate(idx, 'contrato', e.target.value)}
+                                            onFocus={e => { if (e.target.value === 'N/D') { onUpdate(idx, 'contrato', ''); e.target.value = ''; } e.target.select(); }}
                                             disabled={bloqueado}
                                             className="w-full bg-transparent text-white text-xs px-2 py-1 focus:outline-none focus:bg-slate-700"
                                             style={{ minHeight: 'unset', minWidth: 'unset' }}
