@@ -168,6 +168,18 @@
           "obs": {
             "type": "string"
           },
+          "obs2": {
+            "type": "string"
+          },
+          "obs3": {
+            "type": "string"
+          },
+          "obs4": {
+            "type": "string"
+          },
+          "obs5": {
+            "type": "string"
+          },
           "responsavel": {
             "type": "string"
           },
