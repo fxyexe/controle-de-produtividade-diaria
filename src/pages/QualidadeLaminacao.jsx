@@ -307,7 +307,7 @@ export default function QualidadeLaminacao() {
 /* ====== TABELA PRINCIPAL ====== */
 function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) {
     return (
-        <div className="p-3" style={{ overflowX: 'clip' }}>
+        <div className="p-3">
             {/* Cabeçalho da folha */}
             <div className="bg-slate-800 rounded-xl p-3 mb-4 flex flex-wrap gap-3 items-end">
                 <div className="min-w-[160px]">
@@ -360,8 +360,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
             </div>
 
             {/* Tabela de registros por hora */}
-            <div style={{ overflowX: 'auto', width: '100%' }} className="rounded-xl">
-                <table className="w-full text-xs border-collapse" style={{ minWidth: '2520px', tableLayout: 'fixed' }}>
+            <div style={{ overflowX: 'auto', overflowY: 'visible', width: '100%', maxWidth: '100%' }} className="rounded-xl">
+                <table className="text-xs border-collapse" style={{ minWidth: '2520px', tableLayout: 'fixed', width: '2520px' }}>
                     <colgroup>
                         {/* HORA, DATA */}
                         <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />

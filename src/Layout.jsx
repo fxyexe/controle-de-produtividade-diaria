@@ -538,7 +538,7 @@ export default function Layout({ children, currentPageName }) {
                 </header>
 
                 {/* Main Content */}
-                <main className={`min-h-[calc(100vh-4rem)] ${modoTablet ? 'pb-0' : 'pb-20 md:pb-0'} select-text overflow-x-hidden`}>
+                <main className={`min-h-[calc(100vh-4rem)] ${modoTablet ? 'pb-0' : 'pb-20 md:pb-0'} select-text`}>
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={location.pathname}
@@ -546,7 +546,7 @@ export default function Layout({ children, currentPageName }) {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -20 }}
                             transition={{ duration: 0.2 }}
-                            style={{ overflowX: 'clip' }}
+                            style={{ overflowX: 'hidden' }}
                         >
                             {children}
                         </motion.div>
