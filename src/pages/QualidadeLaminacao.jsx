@@ -93,13 +93,26 @@ export default function QualidadeLaminacao() {
     // Assinatura em tempo real para atualizações automáticas
     useEffect(() => {
         const unsubscribe = base44.entities.FolhaQualidadeLaminacao.subscribe((event) => {
-            console.log('Evento em tempo real:', event.type, event.data);
-            // Recarrega as folhas quando há qualquer mudança
-            carregarFolhas();
+            console.log('Evento em tempo real:', event.type, event.data?.id);
+            // Atualiza apenas a folha específica sem recarregar tudo
+            if (event.type === 'update' && event.data) {
+                setFolhas(prev => {
+                    const exists = prev.some(f => f.id === event.data.id);
+                    if (exists) {
+                        return prev.map(f => f.id === event.data.id ? { ...f, ...event.data } : f);
+                    } else {
+                        return [event.data, ...prev];
+                    }
+                });
+            } else if (event.type === 'create' && event.data) {
+                setFolhas(prev => [event.data, ...prev]);
+            } else if (event.type === 'delete' && event.data?.id) {
+                setFolhas(prev => prev.filter(f => f.id !== event.data.id));
+            }
         });
         
         return unsubscribe;
-    }, [carregarFolhas]);
+    }, []);
 
     // Atualiza folhaAtual sempre que tornoAtivo ou folhas mudam
     // Só mostra folha em_andamento — finalizadas somem da tela principal
