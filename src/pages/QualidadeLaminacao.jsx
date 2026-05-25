@@ -271,7 +271,7 @@ export default function QualidadeLaminacao() {
     );
 
     return (
-        <div className="min-h-screen bg-slate-900 text-white" style={{ touchAction: 'pan-x pan-y', overscrollBehavior: 'auto' }}>
+        <div className="min-h-screen bg-slate-900 text-white" style={{ touchAction: 'pan-x pan-y', overscrollBehavior: 'auto', overflowY: 'auto' }}>
             {/* Header */}
             <div className="bg-slate-800 border-b border-slate-700 px-4 py-3 sticky top-0 z-20">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -548,7 +548,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
             </div>
 
             {/* Tabela de registros por hora */}
-            <div style={{ overflowX: 'scroll', overflowY: 'visible', width: '100%', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }} className="rounded-xl">
+            <div style={{ overflowX: 'scroll', overflowY: 'auto', width: '100%', maxHeight: 'calc(100vh - 280px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }} className="rounded-xl">
                 <table className="text-xs border-collapse" style={{ minWidth: '2440px', tableLayout: 'fixed', width: '2440px' }}>
                     <colgroup>
                         <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
