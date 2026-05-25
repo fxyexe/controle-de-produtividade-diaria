@@ -59,10 +59,24 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                 )}
             </div>
             <div className="overflow-x-auto rounded-xl">
-                <table className="text-xs border-collapse w-full" style={{ minWidth: '1600px' }}>
+                <table className="text-xs border-collapse w-full" style={{ minWidth: '1750px' }}>
+                    <colgroup>
+                        <col style={{ width: '50px' }} />
+                        <col style={{ width: '80px' }} />
+                        <col style={{ width: '70px' }} />
+                        <col style={{ width: '90px' }} />
+                        <col style={{ width: '90px' }} />
+                        {LAMINAS.map((_, i) => <col key={i} style={{ width: '44px' }} />)}
+                        <col style={{ width: '52px' }} />
+                        <col style={{ width: '70px' }} />
+                        <col style={{ width: '70px' }} />
+                        <col style={{ width: '70px' }} />
+                    </colgroup>
                     <thead>
                         <tr className="bg-slate-700 text-[10px]">
-                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[70px]">RESPONSÁVEL</th>
+                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-0 z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">HORA</th>
+                            <th className="px-2 py-2 text-center text-slate-400 border border-slate-600 whitespace-nowrap text-[10px] sticky left-[50px] z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">DATA</th>
+                            <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[70px] sticky left-[130px] z-20 bg-slate-900">RESPONSÁVEL</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[90px]">MATERIAL</th>
                             <th className="px-2 py-2 text-center text-slate-300 border border-slate-600 min-w-[90px]">CONTRATO</th>
                             {LAMINAS.map((_, i) => (
@@ -82,9 +96,13 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                             const pos = espVals.filter(v => v > 0);
                             const media = pos.length > 0 ? (pos.reduce((a, b) => a + b, 0) / pos.length).toFixed(2) : '—';
                             const larg = calcStats(pos);
+                            const horaRegistro = linha.hora || (registros[idx]?.hora) || '—';
+                            const dataRegistro = linha.data_registro || (registros[idx]?.data_registro) || '—';
                             return (
                                 <tr key={idx} className={`${idx % 2 === 0 ? 'bg-green-900/20' : 'bg-green-900/10'} hover:bg-slate-700/40`}>
-                                    <td className="border border-slate-700 p-0 relative overflow-visible">
+                                    <td className="px-1 py-1 text-center font-mono text-green-300 border border-slate-700 whitespace-nowrap font-semibold sticky left-0 z-10 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">{horaRegistro}</td>
+                                    <td className="px-2 py-1 text-center text-slate-400 border border-slate-700 whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">{dataRegistro}</td>
+                                    <td className="border border-slate-700 p-0 relative overflow-visible sticky left-[130px] z-10 bg-slate-900">
                                         <DropdownEditavel
                                             value={linha.responsavel || ''}
                                             onChange={v => onUpdate(idx, 'responsavel', v)}
