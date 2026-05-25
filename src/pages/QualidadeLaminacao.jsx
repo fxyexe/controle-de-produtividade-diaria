@@ -680,6 +680,8 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
     const [abaDetalhe, setAbaDetalhe] = useState('principal');
     const [confirmarExclusao, setConfirmarExclusao] = useState(null);
+    const [modoEdicao, setModoEdicao] = useState(false);
+    const [salvandoEdicao, setSalvandoEdicao] = useState(false);
 
     const excluirFolhaArquivo = async () => {
         if (!confirmarExclusao?.id) return;
@@ -687,6 +689,31 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
         onExcluir(confirmarExclusao.id);
         setConfirmarExclusao(null);
         setFolhaSelecionada(null);
+    };
+
+    const salvarEdicaoArquivo = async () => {
+        if (!folhaSelecionada?.id) return;
+        setSalvandoEdicao(true);
+        await base44.entities.FolhaQualidadeLaminacao.update(folhaSelecionada.id, {
+            registros: folhaSelecionada.registros,
+            conferencia_laminas: folhaSelecionada.conferencia_laminas,
+            nome_inspector: folhaSelecionada.nome_inspector,
+            materiais_clientes: folhaSelecionada.materiais_clientes,
+        });
+        setSalvandoEdicao(false);
+        setModoEdicao(false);
+    };
+
+    const updateFolhaSelecionada = (changes) => {
+        setFolhaSelecionada(prev => ({ ...prev, ...changes }));
+    };
+
+    const updateRegistroArquivo = (horaIdx, campo, valor) => {
+        setFolhaSelecionada(prev => {
+            const novosRegistros = [...prev.registros];
+            novosRegistros[horaIdx] = { ...novosRegistros[horaIdx], [campo]: valor };
+            return { ...prev, registros: novosRegistros };
+        });
     };
 
     // Agrupa folhas por torno
@@ -723,24 +750,51 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
 
             {folhaSelecionada ? (
                 <div>
-                    <div className="flex items-center justify-between mb-3">
-                        <button onClick={() => setFolhaSelecionada(null)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1 text-green-400 hover:text-green-300 text-sm">
+                    <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+                        <button onClick={() => { setFolhaSelecionada(null); setModoEdicao(false); }} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1 text-green-400 hover:text-green-300 text-sm">
                             ← Voltar
                         </button>
-                        {isAdmin && (
-                            <button onClick={() => setConfirmarExclusao(folhaSelecionada)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700 hover:bg-red-900 border border-slate-600 hover:border-red-700 rounded-lg text-xs text-red-400 hover:text-red-300 transition-colors">
-                                <Trash2 className="w-3.5 h-3.5" /> Excluir folha
-                            </button>
-                        )}
-                    </div>
-
-                    <div className="mb-4 flex items-start gap-3 bg-yellow-900/30 border border-yellow-700/50 rounded-xl px-4 py-3">
-                        <span className="text-xl">🔒</span>
-                        <div>
-                            <p className="text-yellow-300 text-sm font-semibold">Modo somente leitura</p>
-                            <p className="text-yellow-200/70 text-xs mt-0.5">Para editar esta folha, solicite permissão a um administrador.</p>
+                        <div className="flex items-center gap-2">
+                            {isAdmin && !modoEdicao && (
+                                <button onClick={() => setModoEdicao(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-700 hover:bg-blue-600 border border-blue-600 rounded-lg text-xs text-white font-semibold transition-colors">
+                                    ✏️ Editar
+                                </button>
+                            )}
+                            {isAdmin && modoEdicao && (
+                                <button onClick={salvarEdicaoArquivo} disabled={salvandoEdicao} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 hover:bg-green-500 border border-green-500 rounded-lg text-xs text-white font-semibold transition-colors">
+                                    {salvandoEdicao ? '...' : '💾 Salvar'}
+                                </button>
+                            )}
+                            {isAdmin && modoEdicao && (
+                                <button onClick={() => setModoEdicao(false)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-600 hover:bg-slate-500 border border-slate-500 rounded-lg text-xs text-slate-200 transition-colors">
+                                    Cancelar
+                                </button>
+                            )}
+                            {isAdmin && (
+                                <button onClick={() => setConfirmarExclusao(folhaSelecionada)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700 hover:bg-red-900 border border-slate-600 hover:border-red-700 rounded-lg text-xs text-red-400 hover:text-red-300 transition-colors">
+                                    <Trash2 className="w-3.5 h-3.5" /> Excluir
+                                </button>
+                            )}
                         </div>
                     </div>
+
+                    {!isAdmin || !modoEdicao ? (
+                        <div className="mb-4 flex items-start gap-3 bg-yellow-900/30 border border-yellow-700/50 rounded-xl px-4 py-3">
+                            <span className="text-xl">🔒</span>
+                            <div>
+                                <p className="text-yellow-300 text-sm font-semibold">Modo somente leitura</p>
+                                <p className="text-yellow-200/70 text-xs mt-0.5">Para editar esta folha, solicite permissão a um administrador.</p>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="mb-4 flex items-start gap-3 bg-blue-900/30 border border-blue-700/50 rounded-xl px-4 py-3">
+                            <span className="text-xl">✏️</span>
+                            <div>
+                                <p className="text-blue-300 text-sm font-semibold">Modo de edição (Admin)</p>
+                                <p className="text-blue-200/70 text-xs mt-0.5">Você pode editar os dados desta folha. Clique em Salvar ao terminar.</p>
+                            </div>
+                        </div>
+                    )}
 
                     <div className="flex items-center gap-2 mb-3 flex-wrap">
                         <span className="text-xs bg-green-800 text-green-300 px-2 py-0.5 rounded-full font-bold">{folhaSelecionada.torno}</span>
@@ -763,9 +817,17 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
                     </div>
 
                     {abaDetalhe === 'principal' ? (
-                        <TabelaPrincipal folha={montarFolha(folhaSelecionada, folhaSelecionada.turno || 'dia')} onUpdateRegistro={() => {}} onUpdateFolha={() => {}} bloqueado={true} />
+                        <TabelaPrincipal folha={montarFolha(folhaSelecionada, folhaSelecionada.turno || 'dia')} onUpdateRegistro={modoEdicao ? updateRegistroArquivo : () => {}} onUpdateFolha={modoEdicao ? updateFolhaSelecionada : () => {}} bloqueado={!modoEdicao} />
                     ) : (
-                        <TabConferenciaLaminas linhas={folhaSelecionada.conferencia_laminas || []} registros={folhaSelecionada.registros || []} onUpdate={() => {}} onAddLinha={() => {}} bloqueado={true} />
+                        <TabConferenciaLaminas linhas={folhaSelecionada.conferencia_laminas || []} registros={folhaSelecionada.registros || []} onUpdate={modoEdicao ? (idx, campo, valor) => {
+                            setFolhaSelecionada(prev => {
+                                const novaConf = [...prev.conferencia_laminas];
+                                novaConf[idx] = { ...novaConf[idx], [campo]: valor };
+                                return { ...prev, conferencia_laminas: novaConf };
+                            });
+                        } : () => {}} onAddLinha={modoEdicao ? () => {
+                            setFolhaSelecionada(prev => ({ ...prev, conferencia_laminas: [...(prev.conferencia_laminas || []), criarLinhaLamina()] }));
+                        } : () => {}} bloqueado={!modoEdicao} />
                     )}
                 </div>
             ) : (
