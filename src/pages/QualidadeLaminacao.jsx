@@ -185,74 +185,92 @@ export default function QualidadeLaminacao() {
         // Cancela salvamento anterior pendente
         if (saveTimeout.current) clearTimeout(saveTimeout.current);
         
-        // Salva IMEDIATAMENTE após 300ms
+        // Salva após 500ms
         saveTimeout.current = setTimeout(async () => {
             setSalvando(true);
             try {
-                console.log('💾 Salvando:', { 
-                    id: folhaAtualizada.id, 
-                    registros: folhaAtualizada.registros?.length || 0,
-                    conferencia: folhaAtualizada.conferencia_laminas?.length || 0
-                });
-                
-                const resultado = await base44.entities.FolhaQualidadeLaminacao.update(folhaAtualizada.id, {
+                const dadosParaSalvar = {
                     nome_inspector: folhaAtualizada.nome_inspector,
                     cliente: folhaAtualizada.cliente,
                     registros: folhaAtualizada.registros,
                     conferencia_laminas: folhaAtualizada.conferencia_laminas,
                     status: folhaAtualizada.status,
                     materiais_clientes: folhaAtualizada.materiais_clientes,
-                });
+                };
+                
+                console.log('💾 Salvando folha:', folhaAtualizada.id);
+                console.log('📋 Dados:', JSON.stringify(dadosParaSalvar, null, 2));
+                
+                const resultado = await base44.entities.FolhaQualidadeLaminacao.update(folhaAtualizada.id, dadosParaSalvar);
+                
                 console.log('✅ Salvo com sucesso!', resultado);
                 setSalvoOk(true);
-                setTimeout(() => setSalvoOk(false), 1500);
+                setTimeout(() => setSalvoOk(false), 2000);
             } catch (e) { 
                 console.error('❌ Erro ao salvar:', e);
-                alert('Erro ao salvar: ' + e.message);
+                console.error('Stack:', e.stack);
             }
             setSalvando(false);
-        }, 300);
+        }, 500);
     }, []);
 
     const updateFolha = (changes) => {
-        if (!folhaAtual) return;
+        if (!folhaAtual) {
+            console.error('❌ updateFolha: folhaAtual é null!');
+            return;
+        }
         const isAdmin = user?.tipo === 'admin';
-        if (!isAdmin && folhaAtual.status === 'finalizada') return;
+        if (!isAdmin && folhaAtual.status === 'finalizada') {
+            console.log('🔒 updateFolha: folha finalizada');
+            return;
+        }
         
-        // Preserva TODOS os campos existentes, atualizando apenas os modificados
+        console.log('📝 updateFolha chamado com changes:', Object.keys(changes));
+        
         const nova = {
             ...folhaAtual,
             ...changes,
-            // Garante que registros e conferencia_laminas sejam preservados
             registros: changes.registros || folhaAtual.registros,
             conferencia_laminas: changes.conferencia_laminas || folhaAtual.conferencia_laminas,
             materiais_clientes: changes.materiais_clientes || folhaAtual.materiais_clientes,
         };
         
+        console.log('🔄 Atualizando folhaAtual e folhas array...');
         setFolhaAtual(nova);
-        // Atualizar também no array de folhas
-        setFolhas(prev => prev.map(f => f.id === nova.id ? nova : f));
+        setFolhas(prev => {
+            const novas = prev.map(f => f.id === nova.id ? nova : f);
+            console.log('📦 Folhas atualizadas, total:', novas.length);
+            return novas;
+        });
+        
+        console.log('💾 Chamando salvarAuto...');
         salvarAuto(nova);
     };
 
     const updateRegistro = (horaIdx, campo, valor) => {
-        if (!folhaAtual) return;
+        if (!folhaAtual) {
+            console.error('❌ Erro: folhaAtual é null!');
+            return;
+        }
         const isAdmin = user?.tipo === 'admin';
-        if (!isAdmin && folhaAtual.status === 'finalizada') return;
+        if (!isAdmin && folhaAtual.status === 'finalizada') {
+            console.log('🔒 Folha finalizada, edição bloqueada');
+            return;
+        }
         
         console.log('✏️ Editando:', { 
             hora: folhaAtual.registros[horaIdx]?.hora, 
             campo, 
             valor,
-            valorAntigo: folhaAtual.registros[horaIdx]?.[campo]
+            valorAntigo: folhaAtual.registros[horaIdx]?.[campo],
+            idFolha: folhaAtual.id
         });
         
         const novosRegistros = [...folhaAtual.registros];
-        // Preserva TODOS os campos do registro original
         const registroOriginal = novosRegistros[horaIdx];
         const regAtualizado = { 
-            ...registroOriginal,  // Mantém TODOS os campos existentes
-            [campo]: valor        // Atualiza apenas o campo modificado
+            ...registroOriginal,
+            [campo]: valor
         };
 
         const largCampos = ['larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
@@ -266,7 +284,6 @@ export default function QualidadeLaminacao() {
                 regAtualizado.larg_freq = freqVal;
                 regAtualizado.larg_minima = Math.min(...vals);
                 regAtualizado.larg_maxima = Math.max(...vals);
-                console.log('📊 Largura calculada:', { freqVal, min: regAtualizado.larg_minima, max: regAtualizado.larg_maxima });
             }
         }
 
@@ -281,12 +298,11 @@ export default function QualidadeLaminacao() {
                 regAtualizado.esp_freq = freqVal;
                 regAtualizado.esp_minima = Math.min(...vals);
                 regAtualizado.esp_maxima = Math.max(...vals);
-                console.log('📊 Espessura calculada:', { freqVal, min: regAtualizado.esp_minima, max: regAtualizado.esp_maxima });
             }
         }
 
         novosRegistros[horaIdx] = regAtualizado;
-        console.log('✅ Registro atualizado, chamando updateFolha...');
+        console.log('✅ Registro atualizado, novosRegistros.length:', novosRegistros.length);
         updateFolha({ registros: novosRegistros });
     };
 
