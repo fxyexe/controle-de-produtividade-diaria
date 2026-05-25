@@ -569,10 +569,6 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         <col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} />
                     </colgroup>
                     <thead>
-                        <tr className="bg-slate-900 text-white text-center text-[10px] font-bold">
-                            <th colSpan={12} className="border border-slate-600"></th>
-                            <th colSpan={43} className="px-2 py-1 border border-slate-600 text-yellow-200 bg-yellow-900/30">CONTROLE DE QUALIDADE LAMINAÇÃO</th>
-                        </tr>
                         <tr className="bg-slate-700">
                             <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-0 z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">HORA</th>
                             <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-[50px] z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">DATA</th>
