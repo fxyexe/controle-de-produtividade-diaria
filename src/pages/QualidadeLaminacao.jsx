@@ -100,19 +100,29 @@ export default function QualidadeLaminacao() {
                     const folhaExistente = prev.find(f => f.id === event.data.id);
                     // Evita atualização se os dados principais são iguais
                     if (folhaExistente) {
-                        const mudouRegistros = JSON.stringify(folhaExistente.registros) !== JSON.stringify(event.data.registros);
-                        const mudouConferencia = JSON.stringify(folhaExistente.conferencia_laminas) !== JSON.stringify(event.data.conferencia_laminas);
-                        const mudouInspector = folhaExistente.nome_inspector !== event.data.nome_inspector;
-                        const mudouStatus = folhaExistente.status !== event.data.status;
+                        // Verifica se há mudanças reais nos arrays
+                        const prevRegs = JSON.stringify(folhaExistente.registros || []);
+                        const newRegs = JSON.stringify(event.data.registros || []);
+                        const prevConf = JSON.stringify(folhaExistente.conferencia_laminas || []);
+                        const newConf = JSON.stringify(event.data.conferencia_laminas || []);
                         
-                        if (!mudouRegistros && !mudouConferencia && !mudouInspector && !mudouStatus) {
+                        if (prevRegs === newRegs && prevConf === newConf && 
+                            folhaExistente.nome_inspector === event.data.nome_inspector &&
+                            folhaExistente.status === event.data.status) {
                             return prev; // Sem mudança real, não atualiza
                         }
                     }
                     
                     const exists = prev.some(f => f.id === event.data.id);
                     if (exists) {
-                        return prev.map(f => f.id === event.data.id ? { ...f, ...event.data } : f);
+                        // Preserva estrutura completa da folha
+                        return prev.map(f => f.id === event.data.id ? { 
+                            ...f, 
+                            ...event.data,
+                            registros: event.data.registros || f.registros,
+                            conferencia_laminas: event.data.conferencia_laminas || f.conferencia_laminas,
+                            materiais_clientes: event.data.materiais_clientes || f.materiais_clientes
+                        } : f);
                     } else {
                         return [event.data, ...prev];
                     }
@@ -178,7 +188,18 @@ export default function QualidadeLaminacao() {
         saveTimeout.current = setTimeout(async () => {
             setSalvando(true);
             try {
-                console.log('salvarAuto:', { id: folhaAtualizada.id, registros: folhaAtualizada.registros.length });
+                // Validação de consistência antes de salvar
+                const hasRegistros = Array.isArray(folhaAtualizada.registros) && folhaAtualizada.registros.length > 0;
+                const hasConferencia = Array.isArray(folhaAtualizada.conferencia_laminas) && folhaAtualizada.conferencia_laminas.length > 0;
+                
+                console.log('salvarAuto:', { 
+                    id: folhaAtualizada.id, 
+                    registros: folhaAtualizada.registros?.length || 0,
+                    conferencia: folhaAtualizada.conferencia_laminas?.length || 0,
+                    hasRegistros,
+                    hasConferencia
+                });
+                
                 await base44.entities.FolhaQualidadeLaminacao.update(folhaAtualizada.id, {
                     nome_inspector: folhaAtualizada.nome_inspector,
                     cliente: folhaAtualizada.cliente,
@@ -201,7 +222,17 @@ export default function QualidadeLaminacao() {
         if (!folhaAtual) return;
         const isAdmin = user?.tipo === 'admin';
         if (!isAdmin && folhaAtual.status === 'finalizada') return;
-        const nova = { ...folhaAtual, ...changes };
+        
+        // Preserva TODOS os campos existentes, atualizando apenas os modificados
+        const nova = {
+            ...folhaAtual,
+            ...changes,
+            // Garante que registros e conferencia_laminas sejam preservados
+            registros: changes.registros || folhaAtual.registros,
+            conferencia_laminas: changes.conferencia_laminas || folhaAtual.conferencia_laminas,
+            materiais_clientes: changes.materiais_clientes || folhaAtual.materiais_clientes,
+        };
+        
         setFolhaAtual(nova);
         // Atualizar também no array de folhas
         setFolhas(prev => prev.map(f => f.id === nova.id ? nova : f));
@@ -213,13 +244,19 @@ export default function QualidadeLaminacao() {
         const isAdmin = user?.tipo === 'admin';
         if (!isAdmin && folhaAtual.status === 'finalizada') return;
         console.log('updateRegistro:', { horaIdx, campo, valor });
+        
         const novosRegistros = [...folhaAtual.registros];
-        const regAtualizado = { ...novosRegistros[horaIdx], [campo]: valor };
+        // Preserva TODOS os campos do registro original
+        const registroOriginal = novosRegistros[horaIdx];
+        const regAtualizado = { 
+            ...registroOriginal,  // Mantém TODOS os campos existentes
+            [campo]: valor        // Atualiza apenas o campo modificado
+        };
 
         const largCampos = ['larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
                             'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8'];
         if (largCampos.includes(campo)) {
-            const vals = largCampos.map(k => parseFloat(regAtualizado[k]) || 0).filter(v => v > 0);
+            const vals = largCampos.map(k => parseFloat(regAtualizado[k] ?? 0)).filter(v => v > 0);
             if (vals.length > 0) {
                 const contagem = {};
                 vals.forEach(v => { contagem[v] = (contagem[v] || 0) + 1; });
@@ -233,7 +270,7 @@ export default function QualidadeLaminacao() {
         const cabCampos = ['cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
                            'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6'];
         if (cabCampos.includes(campo)) {
-            const vals = cabCampos.map(k => parseFloat(regAtualizado[k]) || 0).filter(v => v > 0);
+            const vals = cabCampos.map(k => parseFloat(regAtualizado[k] ?? 0)).filter(v => v > 0);
             if (vals.length > 0) {
                 const contagem = {};
                 vals.forEach(v => { contagem[v] = (contagem[v] || 0) + 1; });
@@ -252,16 +289,24 @@ export default function QualidadeLaminacao() {
         if (!folhaAtual) return;
         const isAdmin = user?.tipo === 'admin';
         if (!isAdmin && folhaAtual.status === 'finalizada') return;
+        
         const novaConferencia = [...folhaAtual.conferencia_laminas];
-        const linhaAtualizada = { ...novaConferencia[idx], [campo]: valor };
+        // Preserva TODOS os campos da linha original
+        const linhaOriginal = novaConferencia[idx];
+        const linhaAtualizada = { 
+            ...linhaOriginal,  // Mantém TODOS os campos existentes
+            [campo]: valor     // Atualiza apenas o campo modificado
+        };
         novaConferencia[idx] = linhaAtualizada;
 
         const LAMINAS_KEYS = Array.from({ length: 20 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
-        const laminaVals = LAMINAS_KEYS.map(k => parseFloat(linhaAtualizada[k]) || 0).filter(v => v > 0);
+        const laminaVals = LAMINAS_KEYS.map(k => parseFloat(linhaAtualizada[k] ?? 0)).filter(v => v > 0);
 
         let novosRegistros = [...folhaAtual.registros];
         if (idx < novosRegistros.length) {
-            const regAtual = { ...novosRegistros[idx] };
+            // Preserva TODOS os campos do registro original
+            const regOriginal = novosRegistros[idx];
+            const regAtual = { ...regOriginal };
             if (laminaVals.length > 0) {
                 const contagem = {};
                 laminaVals.forEach(v => { const k = v.toFixed(4); contagem[k] = (contagem[k] || 0) + 1; });
@@ -729,9 +774,15 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
 }
 
 function NumInput({ value, onChange, disabled }) {
-    const [local, setLocal] = useState(value ?? 0);
+    const [local, setLocal] = useState(String(value ?? 0));
     const [focused, setFocused] = useState(false);
-    useEffect(() => { if (!focused) setLocal(value ?? 0); }, [value, focused]);
+    
+    // Sincroniza com valor externo quando não está focado
+    useEffect(() => {
+        if (!focused) {
+            setLocal(String(value ?? 0));
+        }
+    }, [value, focused]);
     
     const handleBlur = () => {
         setFocused(false);
@@ -739,19 +790,19 @@ function NumInput({ value, onChange, disabled }) {
         const normalized = String(local).replace(',', '.');
         const v = parseFloat(normalized);
         const finalValue = isNaN(v) ? 0 : v;
-        setLocal(finalValue);
+        setLocal(String(finalValue));
         onChange(finalValue);
-        console.log('NumInput blur:', { value, finalValue, campo: 'esquadro' });
     };
     
     return (
         <input
-            type="number" step="0.01"
-            value={focused && local === 0 && value !== 0 ? '' : local}
+            type="text"
+            inputMode="decimal"
+            value={focused && local === '0' && value !== 0 ? '' : local}
             onChange={e => {
                 const val = e.target.value;
-                // Permite digitar vírgula ou ponto para decimais
-                setLocal(val === '' ? 0 : val);
+                // Permite digitar vírgula ou ponto para decimais, mantém como string
+                setLocal(val === '' ? '0' : val);
             }}
             onFocus={e => { setFocused(true); e.target.select(); }}
             onBlur={handleBlur}
