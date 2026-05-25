@@ -633,9 +633,9 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
     const ate17h = horaNum <= 17;
     
     const getBorderClass = (campo) => {
-        if (!ate17h) return 'border border-slate-700';
+        if (!ate17h) return 'border-2 border-slate-400';
         const colsEspecial = ['esp_freq','esp_minima','esp_maxima','larg_freq','larg_minima','larg_maxima','temp_minima','temp_maxima','cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6','larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6'];
-        return colsEspecial.includes(campo) ? 'border-2 border-blue-400' : 'border border-slate-700';
+        return colsEspecial.includes(campo) ? 'border-2 border-blue-400' : 'border-2 border-slate-400';
     };
 
     return (
