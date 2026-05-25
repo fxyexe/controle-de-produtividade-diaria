@@ -650,16 +650,39 @@ function NumInput({ value, onChange, disabled }) {
 }
 
 /* ====== ARQUIVO MORTO ====== */
-function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onRecarregar }) {
+function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin }) {
+    const [tornoAberto, setTornoAberto] = useState(null);
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
     const [abaDetalhe, setAbaDetalhe] = useState('principal');
 
+    // Visualização de uma folha específica
     if (folhaSelecionada) {
         return (
             <div className="p-3">
                 <button onClick={() => setFolhaSelecionada(null)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="mb-3 flex items-center gap-1 text-green-400 hover:text-green-300 text-sm">
-                    ← Voltar ao arquivo
+                    ← Voltar
                 </button>
+
+                {/* Aviso somente leitura */}
+                <div className="mb-4 flex items-start gap-3 bg-yellow-900/30 border border-yellow-700/50 rounded-xl px-4 py-3">
+                    <span className="text-xl">🔒</span>
+                    <div>
+                        <p className="text-yellow-300 text-sm font-semibold">Modo somente leitura</p>
+                        <p className="text-yellow-200/70 text-xs mt-0.5">Para editar esta folha, solicite permissão a um administrador.</p>
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-2 mb-3 flex-wrap">
+                    <span className="text-xs bg-green-800 text-green-300 px-2 py-0.5 rounded-full font-bold">{folhaSelecionada.torno}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${folhaSelecionada.turno === 'noite' ? 'bg-blue-900 text-blue-300' : 'bg-yellow-900 text-yellow-300'}`}>
+                        {folhaSelecionada.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
+                    </span>
+                    <span className="text-slate-400 text-xs">{format(new Date(folhaSelecionada.data + 'T12:00:00'), 'dd/MM/yyyy')}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${folhaSelecionada.status === 'finalizada' ? 'bg-red-900/60 text-red-300' : 'bg-green-900/60 text-green-300'}`}>
+                        {folhaSelecionada.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}
+                    </span>
+                </div>
+
                 <div className="flex gap-2 mb-4">
                     {['principal', 'laminas'].map(a => (
                         <button key={a} onClick={() => setAbaDetalhe(a)} style={{ minHeight: 'unset', minWidth: 'unset' }}
@@ -668,13 +691,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onRecarregar }) 
                         </button>
                     ))}
                 </div>
-                <div className="text-slate-400 text-xs mb-2">
-                    {folhaSelecionada.torno && <span className="text-green-400 font-semibold mr-2">{folhaSelecionada.torno}</span>}
-                    Folha de {format(new Date(folhaSelecionada.data + 'T12:00:00'), 'dd/MM/yyyy')} —
-                    <span className={`ml-1 font-semibold ${folhaSelecionada.status === 'finalizada' ? 'text-red-400' : 'text-green-400'}`}>
-                        {folhaSelecionada.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}
-                    </span>
-                </div>
+
                 {abaDetalhe === 'principal' ? (
                     <TabelaPrincipal folha={montarFolha(folhaSelecionada, folhaSelecionada.turno || 'dia')} onUpdateRegistro={() => {}} onUpdateFolha={() => {}} bloqueado={true} />
                 ) : (
@@ -684,6 +701,12 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onRecarregar }) 
         );
     }
 
+    // Agrupa folhas por torno
+    const porTorno = TORNOS.reduce((acc, t) => {
+        acc[t] = folhas.filter(f => f.torno === t).sort((a, b) => b.data.localeCompare(a.data));
+        return acc;
+    }, {});
+
     return (
         <div className="p-4">
             <h2 className="text-lg font-bold text-green-400 mb-4">📁 Arquivo Morto — Laminação</h2>
@@ -691,28 +714,56 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onRecarregar }) 
                 <p className="text-slate-500 text-center py-12">Nenhuma folha registrada.</p>
             ) : (
                 <div className="grid gap-3">
-                    {folhas.map(f => (
-                        <div key={f.id} onClick={() => setFolhaSelecionada(f)}
-                            className={`bg-slate-800 hover:bg-slate-700 rounded-xl p-4 cursor-pointer border transition-colors ${f.id === folhaAtualId ? 'border-green-500' : 'border-slate-700'}`}>
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <p className="font-semibold text-white">{format(new Date(f.data + 'T12:00:00'), 'dd/MM/yyyy')}</p>
-                                        {f.torno && <span className="text-xs bg-green-800 text-green-300 px-2 py-0.5 rounded-full font-bold">{f.torno}</span>}
-                                        {f.turno && <span className={`text-xs px-2 py-0.5 rounded-full ${f.turno === 'noite' ? 'bg-blue-900 text-blue-300' : 'bg-yellow-900 text-yellow-300'}`}>{f.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}</span>}
+                    {TORNOS.map(torno => {
+                        const lista = porTorno[torno];
+                        if (lista.length === 0) return null;
+                        const aberto = tornoAberto === torno;
+                        return (
+                            <div key={torno} className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden">
+                                {/* Cabeçalho do grupo */}
+                                <button
+                                    onClick={() => setTornoAberto(aberto ? null : torno)}
+                                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-700 transition-colors"
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-sm font-bold text-white">{torno}</span>
+                                        <span className="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full">{lista.length} folha{lista.length > 1 ? 's' : ''}</span>
                                     </div>
-                                    {f.nome_inspector && <p className="text-xs text-slate-400 mt-0.5">Inspetor: {f.nome_inspector}</p>}
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    {f.id === folhaAtualId && <span className="text-xs bg-green-600 px-2 py-0.5 rounded-full">Hoje</span>}
-                                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${f.status === 'finalizada' ? 'bg-red-900/60 text-red-300' : 'bg-green-900/60 text-green-300'}`}>
-                                        {f.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}
-                                    </span>
-                                    <FileText className="w-4 h-4 text-slate-400" />
-                                </div>
+                                    <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${aberto ? 'rotate-180' : ''}`} />
+                                </button>
+
+                                {/* Lista de folhas */}
+                                {aberto && (
+                                    <div className="border-t border-slate-700 divide-y divide-slate-700/50">
+                                        {lista.map(f => (
+                                            <button
+                                                key={f.id}
+                                                onClick={() => { setFolhaSelecionada(f); setAbaDetalhe('principal'); }}
+                                                style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                                className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-700/60 transition-colors text-left"
+                                            >
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    <span className="text-sm font-medium text-white">{format(new Date(f.data + 'T12:00:00'), 'dd/MM/yyyy')}</span>
+                                                    <span className={`text-xs px-2 py-0.5 rounded-full ${f.turno === 'noite' ? 'bg-blue-900 text-blue-300' : 'bg-yellow-900 text-yellow-300'}`}>
+                                                        {f.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
+                                                    </span>
+                                                    {f.id === folhaAtualId && <span className="text-xs bg-green-700 text-green-200 px-2 py-0.5 rounded-full">Hoje</span>}
+                                                    {f.nome_inspector && <span className="text-xs text-slate-400">{f.nome_inspector}</span>}
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <span className={`text-xs px-2 py-0.5 rounded-full ${f.status === 'finalizada' ? 'bg-red-900/60 text-red-300' : 'bg-green-900/60 text-green-300'}`}>
+                                                        {f.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}
+                                                    </span>
+                                                    <FileText className="w-4 h-4 text-slate-400" />
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
         </div>
