@@ -70,7 +70,6 @@ export default function QualidadeLaminacao() {
     const [showAssinatura, setShowAssinatura] = useState(false);
     const [user, setUser] = useState(null);
     const saveTimeout = useRef(null);
-    const isEditingRef = useRef(false);  // Flag para evitar sobrescrita durante edição
 
     useEffect(() => {
         const u = localStorage.getItem('usuarioLogado');
@@ -96,19 +95,13 @@ export default function QualidadeLaminacao() {
         const unsubscribe = base44.entities.FolhaQualidadeLaminacao.subscribe((event) => {
             console.log('📡 Evento em tempo real:', event.type, event.data?.id);
             
-            // IGNORA evento se estiver editando atualmente (evita sobrescrita)
-            if (isEditingRef.current && event.type === 'update') {
-                console.log('⏸️ Ignorando evento durante edição');
-                return;
-            }
-            
             // Atualiza apenas a folha específica sem recarregar tudo
             if (event.type === 'update' && event.data) {
                 setFolhas(prev => {
                     const folhaExistente = prev.find(f => f.id === event.data.id);
-                    // Evita atualização se os dados principais são iguais
+                    
+                    // Evita re-renderização se os dados são iguais
                     if (folhaExistente) {
-                        // Verifica se há mudanças reais nos arrays
                         const prevRegs = JSON.stringify(folhaExistente.registros || []);
                         const newRegs = JSON.stringify(event.data.registros || []);
                         const prevConf = JSON.stringify(folhaExistente.conferencia_laminas || []);
@@ -117,13 +110,13 @@ export default function QualidadeLaminacao() {
                         if (prevRegs === newRegs && prevConf === newConf && 
                             folhaExistente.nome_inspector === event.data.nome_inspector &&
                             folhaExistente.status === event.data.status) {
-                            return prev; // Sem mudança real, não atualiza
+                            return prev; // Sem mudança real
                         }
                     }
                     
                     const exists = prev.some(f => f.id === event.data.id);
                     if (exists) {
-                        // Preserva estrutura completa da folha
+                        // Atualiza preservando TODOS os campos
                         return prev.map(f => f.id === event.data.id ? { 
                             ...f, 
                             ...event.data,
@@ -188,7 +181,11 @@ export default function QualidadeLaminacao() {
 
     const salvarAuto = useCallback(async (folhaAtualizada) => {
         if (!folhaAtualizada?.id) return;
+        
+        // Cancela salvamento anterior pendente
         if (saveTimeout.current) clearTimeout(saveTimeout.current);
+        
+        // Salva IMEDIATAMENTE após 300ms
         saveTimeout.current = setTimeout(async () => {
             setSalvando(true);
             try {
@@ -198,7 +195,7 @@ export default function QualidadeLaminacao() {
                     conferencia: folhaAtualizada.conferencia_laminas?.length || 0
                 });
                 
-                await base44.entities.FolhaQualidadeLaminacao.update(folhaAtualizada.id, {
+                const resultado = await base44.entities.FolhaQualidadeLaminacao.update(folhaAtualizada.id, {
                     nome_inspector: folhaAtualizada.nome_inspector,
                     cliente: folhaAtualizada.cliente,
                     registros: folhaAtualizada.registros,
@@ -206,16 +203,15 @@ export default function QualidadeLaminacao() {
                     status: folhaAtualizada.status,
                     materiais_clientes: folhaAtualizada.materiais_clientes,
                 });
-                console.log('✅ Salvo com sucesso!');
+                console.log('✅ Salvo com sucesso!', resultado);
                 setSalvoOk(true);
                 setTimeout(() => setSalvoOk(false), 1500);
-                // Libera a flag após salvar
-                isEditingRef.current = false;
             } catch (e) { 
                 console.error('❌ Erro ao salvar:', e);
+                alert('Erro ao salvar: ' + e.message);
             }
             setSalvando(false);
-        }, 400); // Reduzido para 400ms
+        }, 300);
     }, []);
 
     const updateFolha = (changes) => {
@@ -773,7 +769,6 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                             value={reg[campo]} 
                             onChange={v => onUpdate(idx, campo, v)} 
                             disabled={bloqueado}
-                            onEditingChange={(isEditing) => { isEditingRef.current = isEditing; }}
                         />
                     )}
                 </td>
@@ -787,7 +782,7 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
     );
 }
 
-function NumInput({ value, onChange, disabled, onEditingChange }) {
+function NumInput({ value, onChange, disabled }) {
     const [focused, setFocused] = useState(false);
     const [displayValue, setDisplayValue] = useState(value?.toString() ?? '0');
     
@@ -795,15 +790,12 @@ function NumInput({ value, onChange, disabled, onEditingChange }) {
     useEffect(() => {
         if (!focused) {
             const val = value ?? 0;
-            setDisplayValue(val === 0 && !focused ? '' : val.toString());
+            setDisplayValue(val === 0 ? '' : val.toString());
         }
     }, [value, focused]);
     
     const handleChange = (e) => {
-        const val = e.target.value;
-        setDisplayValue(val);
-        // Marca que está editando
-        if (onEditingChange) onEditingChange(true);
+        setDisplayValue(e.target.value);
     };
     
     const handleBlur = () => {
@@ -812,9 +804,6 @@ function NumInput({ value, onChange, disabled, onEditingChange }) {
         const v = parseFloat(normalized);
         const finalValue = isNaN(v) ? 0 : v;
         setDisplayValue(finalValue.toString());
-        // Libera a flag após salvar
-        if (onEditingChange) onEditingChange(false);
-        // Chama onChange IMEDIATAMENTE
         onChange(finalValue);
     };
     
@@ -827,7 +816,6 @@ function NumInput({ value, onChange, disabled, onEditingChange }) {
             onFocus={() => { 
                 setFocused(true); 
                 setDisplayValue(value === 0 ? '' : (value?.toString() ?? ''));
-                if (onEditingChange) onEditingChange(true);  // Marca início da edição
             }}
             onBlur={handleBlur}
             onKeyDown={e => {
