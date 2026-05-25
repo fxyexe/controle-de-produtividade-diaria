@@ -564,8 +564,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
                         {[...Array(6)].map((_, i) => <col key={`cc1${i}`} style={{ width: '50px' }} />)}
                         {[...Array(6)].map((_, i) => <col key={`cc2${i}`} style={{ width: '50px' }} />)}
-                        {[...Array(8)].map((_, i) => <col key={`cl1${i}`} style={{ width: '50px' }} />)}
-                        {[...Array(8)].map((_, i) => <col key={`cl2${i}`} style={{ width: '50px' }} />)}
+                        {[...Array(6)].map((_, i) => <col key={`cl1${i}`} style={{ width: '50px' }} />)}
+                        {[...Array(6)].map((_, i) => <col key={`cl2${i}`} style={{ width: '50px' }} />)}
                         <col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} />
                     </colgroup>
                     <thead>
@@ -583,8 +583,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border border-slate-600 text-orange-300 leading-tight">TEMPERATURA</th>
                             <th colSpan={6} className="px-2 py-1 text-center bg-green-900/40 border border-slate-600 text-green-300 leading-tight">(1ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
                             <th colSpan={6} className="px-2 py-1 text-center bg-teal-900/40 border border-slate-600 text-teal-300 leading-tight">(2ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
-                            <th colSpan={8} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300 leading-tight">(1ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
-                            <th colSpan={8} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300 leading-tight">(2ª) 8 PONTOS NA LARGURA DA LÂMINA</th>
+                            <th colSpan={6} className="px-2 py-1 text-center bg-yellow-900/40 border border-slate-600 text-yellow-300 leading-tight">(1ª) 6 PONTOS NA LARGURA DA LÂMINA</th>
+                            <th colSpan={6} className="px-2 py-1 text-center bg-pink-900/40 border border-slate-600 text-pink-300 leading-tight">(2ª) 6 PONTOS NA LARGURA DA LÂMINA</th>
                             <th colSpan={5} className="px-1 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
                         </tr>
                         <tr className="bg-slate-700/60 text-[10px]">
@@ -604,8 +604,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <th className="px-1 py-1 border border-slate-600 text-orange-200">MÁX</th>
                             {[...Array(6)].map((_, i) => <th key={`c1${i}`} className="px-1 py-1 border border-slate-600 text-green-200">P{i+1}</th>)}
                             {[...Array(6)].map((_, i) => <th key={`c2${i}`} className="px-1 py-1 border border-slate-600 text-teal-200">P{i+1}</th>)}
-                            {[...Array(8)].map((_, i) => <th key={`l1${i}`} className="px-1 py-1 border border-slate-600 text-yellow-200">P{i+1}</th>)}
-                            {[...Array(8)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border border-slate-600 text-pink-200">P{i+1}</th>)}
+                            {[...Array(6)].map((_, i) => <th key={`l1${i}`} className="px-1 py-1 border border-slate-600 text-yellow-200">P{i+1}</th>)}
+                            {[...Array(6)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border border-slate-600 text-pink-200">P{i+1}</th>)}
                             {[1,2,3,4,5].map(n => <th key={`obs${n}`} className="border border-slate-600 text-slate-400 text-[10px] px-1">OBS {n}</th>)}
                         </tr>
                     </thead>
@@ -628,8 +628,8 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
         'esquadro', 'esquadro2', 'temp_minima', 'temp_maxima',
         'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
         'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
-        'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
-        'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8',
+        'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6',
+        'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6',
     ];
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
     const bgRow = idx % 2 === 0 ? 'bg-slate-800' : 'bg-slate-800/50';
