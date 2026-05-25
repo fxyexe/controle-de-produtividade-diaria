@@ -289,6 +289,7 @@ export default function QualidadeLaminacao() {
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
                         {/* Botão + Nova Folha com dropdown de tornos */}
+                        {/* qualquer usuario pode criar folha */}
                         {true && (
                             <div className="relative">
                                 <button
