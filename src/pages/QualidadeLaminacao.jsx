@@ -495,7 +495,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
     return (
         <div className="p-3" style={{ touchAction: 'pan-x pan-y', overflowX: 'hidden' }}>
             {/* Cabeçalho da folha - Colapsável */}
-            <div className="bg-slate-800 rounded-xl mb-4">
+            <div className="bg-slate-800 rounded-xl mb-4 sticky top-0 z-30">
                 <button
                     onClick={() => setCabecalhoExpandido(!cabecalhoExpandido)}
                     style={{ minHeight: 'unset', minWidth: 'unset' }}
