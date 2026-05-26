@@ -262,16 +262,34 @@ function setExtras(key, arr) {
 export { OBS_OPCOES_PADRAO, RESP_OPCOES_PADRAO, MATERIAL_OPCOES_PADRAO };
 
 export default function DropdownEditavel({ value, onChange, disabled, tipo = 'obs' }) {
-  const storageKey = tipo === 'resp' ? STORAGE_KEY_RESP : tipo === 'material' ? STORAGE_KEY_MATERIAL : STORAGE_KEY_OBS;
-  const opcoesPadrao = tipo === 'resp' ? RESP_OPCOES_PADRAO : tipo === 'material' ? MATERIAL_OPCOES_PADRAO : OBS_OPCOES_PADRAO;
+
+  // RESPONSAVEL vira texto livre
+  if (tipo === 'resp') {
+    return (
+      <input
+        type="text"
+        value={value || ''}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700"
+        style={{ minHeight: 'unset', minWidth: 'unset' }}
+      />
+    );
+  }
+
+  const storageKey = tipo === 'resp'
+    ? STORAGE_KEY_RESP
+    : tipo === 'material'
+    ? STORAGE_KEY_MATERIAL
+    : STORAGE_KEY_OBS;
+
+  const opcoesPadrao = tipo === 'resp'
+    ? RESP_OPCOES_PADRAO
+    : tipo === 'material'
+    ? MATERIAL_OPCOES_PADRAO
+    : OBS_OPCOES_PADRAO;
 
   const [aberto, setAberto] = useState(false);
-  const [busca, setBusca] = useState('');
-  const [extras, setExtrasState] = useState(() => getExtras(storageKey));
-  const [novaOpcao, setNovaOpcao] = useState('');
-  const [adicionando, setAdicionando] = useState(false);
-  const ref = useRef(null);
-  const inputRef = useRef(null);
 
   useEffect(() => {
     if (!aberto) return;
