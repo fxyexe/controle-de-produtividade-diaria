@@ -7,6 +7,27 @@
       "format": "date",
       "description": "Data da folha"
     },
+    "torno": {
+      "type": "string",
+      "enum": [
+        "BENECK 01",
+        "BENECK 02",
+        "PET 01",
+        "PET 02",
+        "PET 05",
+        "TORNO 6"
+      ],
+      "description": "Torno da folha"
+    },
+    "turno": {
+      "type": "string",
+      "enum": [
+        "dia",
+        "noite"
+      ],
+      "default": "dia",
+      "description": "Turno: dia (07:00-17:00) ou noite (18:00-06:00)"
+    },
     "nome_inspector": {
       "type": "string",
       "description": "Nome do inspetor"
@@ -40,7 +61,7 @@
     },
     "registros": {
       "type": "array",
-      "description": "Registros por hora (0h-23h)",
+      "description": "Registros por hora do turno",
       "items": {
         "type": "object",
         "additionalProperties": true,
