@@ -70,6 +70,8 @@ export default function QualidadeLaminacao() {
     const [showAssinatura, setShowAssinatura] = useState(false);
     const [user, setUser] = useState(null);
     const saveTimeout = useRef(null);
+    // Ref para sempre ter acesso à folhaAtual mais recente dentro do debounce
+    const folhaAtualRef = useRef(null);
 
     useEffect(() => {
         const u = localStorage.getItem('usuarioLogado');
@@ -90,72 +92,48 @@ export default function QualidadeLaminacao() {
 
     useEffect(() => { carregarFolhas(); }, [carregarFolhas]);
 
-    // Assinatura em tempo real para atualizações automáticas
+    // Assinatura em tempo real — NÃO sobrescreve folhaAtual enquanto há edições pendentes
     useEffect(() => {
         const unsubscribe = base44.entities.FolhaQualidadeLaminacao.subscribe((event) => {
-            console.log('📡 Evento em tempo real:', event.type, event.data?.id);
-            
-            // Atualiza apenas a folha específica sem recarregar tudo
             if (event.type === 'update' && event.data) {
-                setFolhas(prev => {
-                    const folhaExistente = prev.find(f => f.id === event.data.id);
-                    
-                    // Evita re-renderização se os dados são iguais
-                    if (folhaExistente) {
-                        const prevRegs = JSON.stringify(folhaExistente.registros || []);
-                        const newRegs = JSON.stringify(event.data.registros || []);
-                        const prevConf = JSON.stringify(folhaExistente.conferencia_laminas || []);
-                        const newConf = JSON.stringify(event.data.conferencia_laminas || []);
-                        
-                        if (prevRegs === newRegs && prevConf === newConf && 
-                            folhaExistente.nome_inspector === event.data.nome_inspector &&
-                            folhaExistente.status === event.data.status) {
-                            return prev; // Sem mudança real
-                        }
-                    }
-                    
-                    const exists = prev.some(f => f.id === event.data.id);
-                    if (exists) {
-                        // Atualiza preservando TODOS os campos
-                        return prev.map(f => f.id === event.data.id ? { 
-                            ...f, 
-                            ...event.data,
-                            registros: event.data.registros || f.registros,
-                            conferencia_laminas: event.data.conferencia_laminas || f.conferencia_laminas,
-                            materiais_clientes: event.data.materiais_clientes || f.materiais_clientes
-                        } : f);
-                    } else {
-                        return [event.data, ...prev];
-                    }
-                });
+                // Se o update é da folha que o usuário está editando agora, ignora
+                // (nosso próprio save vai atualizar via setFolhaAtual diretamente)
+                const ehFolhaAtual = folhaAtualRef.current?.id === event.data.id;
+                if (ehFolhaAtual) return;
+
+                setFolhas(prev => prev.map(f => f.id === event.data.id ? { ...f, ...event.data } : f));
             } else if (event.type === 'create' && event.data) {
-                setFolhas(prev => [event.data, ...prev]);
+                setFolhas(prev => {
+                    if (prev.some(f => f.id === event.data.id)) return prev;
+                    return [event.data, ...prev];
+                });
             } else if (event.type === 'delete' && event.data?.id) {
                 setFolhas(prev => prev.filter(f => f.id !== event.data.id));
             }
         });
-        
         return unsubscribe;
     }, []);
 
-    // Atualiza folhaAtual sempre que tornoAtivo ou folhas mudam
-    // Só mostra folha em_andamento — finalizadas somem da tela principal
+    // Mantém a ref sempre sincronizada com o estado mais recente
+    useEffect(() => {
+        folhaAtualRef.current = folhaAtual;
+    }, [folhaAtual]);
+
+    // Atualiza folhaAtual apenas quando muda o TORNO ativo (não a cada mudança em folhas)
     useEffect(() => {
         const hoje = format(new Date(), 'yyyy-MM-dd');
         const folhaDoTorno = folhas.find(f => f.data === hoje && f.torno === tornoAtivo && f.status === 'em_andamento');
         if (folhaDoTorno) {
             setFolhaAtual(prev => {
-                // Se já tem uma folha do mesmo ID, NÃO recria (evita perda de foco durante digitação)
-                if (prev && prev.id === folhaDoTorno.id) {
-                    return prev;
-                }
-                // Só cria nova folha se mudou o ID
+                // Se já está editando essa folha, NÃO substitui (preserva edições locais)
+                if (prev && prev.id === folhaDoTorno.id) return prev;
                 return montarFolha(folhaDoTorno, folhaDoTorno.turno || 'dia');
             });
         } else {
             setFolhaAtual(null);
         }
-    }, [tornoAtivo, folhas]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [tornoAtivo]);
 
     const criarNovaFolha = async (torno, turno) => {
         const hoje = format(new Date(), 'yyyy-MM-dd');
@@ -179,54 +157,40 @@ export default function QualidadeLaminacao() {
         setAba('principal');
     };
 
-    const salvarAuto = useCallback(async (folhaAtualizada) => {
-        if (!folhaAtualizada?.id) return;
-        
-        // Cancela salvamento anterior pendente
+    const salvarAuto = useCallback((folhaParaSalvar) => {
+        if (!folhaParaSalvar?.id) return;
         if (saveTimeout.current) clearTimeout(saveTimeout.current);
-        
-        // Salva após 500ms
+
         saveTimeout.current = setTimeout(async () => {
+            // Usa a ref para pegar a versão mais atualizada caso o usuário tenha continuado digitando
+            const folha = folhaAtualRef.current?.id === folhaParaSalvar.id
+                ? folhaAtualRef.current
+                : folhaParaSalvar;
+
             setSalvando(true);
             try {
-                const dadosParaSalvar = {
-                    nome_inspector: folhaAtualizada.nome_inspector,
-                    cliente: folhaAtualizada.cliente,
-                    registros: folhaAtualizada.registros,
-                    conferencia_laminas: folhaAtualizada.conferencia_laminas,
-                    status: folhaAtualizada.status,
-                    materiais_clientes: folhaAtualizada.materiais_clientes,
-                };
-                
-                console.log('💾 Salvando folha:', folhaAtualizada.id);
-                console.log('📋 Dados:', JSON.stringify(dadosParaSalvar, null, 2));
-                
-                const resultado = await base44.entities.FolhaQualidadeLaminacao.update(folhaAtualizada.id, dadosParaSalvar);
-                
-                console.log('✅ Salvo com sucesso!', resultado);
+                await base44.entities.FolhaQualidadeLaminacao.update(folha.id, {
+                    nome_inspector: folha.nome_inspector,
+                    cliente: folha.cliente,
+                    registros: folha.registros,
+                    conferencia_laminas: folha.conferencia_laminas,
+                    status: folha.status,
+                    materiais_clientes: folha.materiais_clientes,
+                });
                 setSalvoOk(true);
                 setTimeout(() => setSalvoOk(false), 2000);
-            } catch (e) { 
-                console.error('❌ Erro ao salvar:', e);
-                console.error('Stack:', e.stack);
+            } catch (e) {
+                console.error('Erro ao salvar:', e);
             }
             setSalvando(false);
-        }, 500);
+        }, 800);
     }, []);
 
     const updateFolha = (changes) => {
-        if (!folhaAtual) {
-            console.error('❌ updateFolha: folhaAtual é null!');
-            return;
-        }
+        if (!folhaAtual) return;
         const isAdmin = user?.tipo === 'admin';
-        if (!isAdmin && folhaAtual.status === 'finalizada') {
-            console.log('🔒 updateFolha: folha finalizada');
-            return;
-        }
-        
-        console.log('📝 updateFolha chamado com changes:', Object.keys(changes));
-        
+        if (!isAdmin && folhaAtual.status === 'finalizada') return;
+
         const nova = {
             ...folhaAtual,
             ...changes,
@@ -234,16 +198,8 @@ export default function QualidadeLaminacao() {
             conferencia_laminas: changes.conferencia_laminas || folhaAtual.conferencia_laminas,
             materiais_clientes: changes.materiais_clientes || folhaAtual.materiais_clientes,
         };
-        
-        console.log('🔄 Atualizando folhaAtual e folhas array...');
         setFolhaAtual(nova);
-        setFolhas(prev => {
-            const novas = prev.map(f => f.id === nova.id ? nova : f);
-            console.log('📦 Folhas atualizadas, total:', novas.length);
-            return novas;
-        });
-        
-        console.log('💾 Chamando salvarAuto...');
+        setFolhas(prev => prev.map(f => f.id === nova.id ? nova : f));
         salvarAuto(nova);
     };
 
@@ -253,19 +209,8 @@ export default function QualidadeLaminacao() {
             return;
         }
         const isAdmin = user?.tipo === 'admin';
-        if (!isAdmin && folhaAtual.status === 'finalizada') {
-            console.log('🔒 Folha finalizada, edição bloqueada');
-            return;
-        }
-        
-        console.log('✏️ Editando:', { 
-            hora: folhaAtual.registros[horaIdx]?.hora, 
-            campo, 
-            valor,
-            valorAntigo: folhaAtual.registros[horaIdx]?.[campo],
-            idFolha: folhaAtual.id
-        });
-        
+        if (!isAdmin && folhaAtual.status === 'finalizada') return;
+
         const novosRegistros = [...folhaAtual.registros];
         const registroOriginal = novosRegistros[horaIdx];
         const regAtualizado = { 
@@ -302,7 +247,6 @@ export default function QualidadeLaminacao() {
         }
 
         novosRegistros[horaIdx] = regAtualizado;
-        console.log('✅ Registro atualizado, novosRegistros.length:', novosRegistros.length);
         updateFolha({ registros: novosRegistros });
     };
 
@@ -799,46 +743,51 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
 }
 
 function NumInput({ value, onChange, disabled }) {
-    const [focused, setFocused] = useState(false);
-    const [displayValue, setDisplayValue] = useState(value?.toString() ?? '0');
-    
-    // Sincroniza imediatamente quando value muda e não está focado
+    // displayValue é SEMPRE a string exibida. Só sincroniza com prop quando não está focado.
+    const [localValue, setLocalValue] = useState(() => {
+        const v = value ?? 0;
+        return v === 0 ? '' : String(v);
+    });
+    const focusedRef = useRef(false);
+
+    // Sincroniza com prop externo APENAS quando não está focado
     useEffect(() => {
-        if (!focused) {
-            const val = value ?? 0;
-            setDisplayValue(val === 0 ? '' : val.toString());
+        if (!focusedRef.current) {
+            const v = value ?? 0;
+            setLocalValue(v === 0 ? '' : String(v));
         }
-    }, [value, focused]);
-    
-    const handleChange = (e) => {
-        setDisplayValue(e.target.value);
+    }, [value]);
+
+    const handleFocus = (e) => {
+        focusedRef.current = true;
+        // Seleciona todo o texto ao focar para facilitar substituição
+        e.target.select();
     };
-    
+
+    const handleChange = (e) => {
+        // Aceita qualquer digitação enquanto está focado, incluindo "0,5", "0.5", "."
+        setLocalValue(e.target.value);
+    };
+
     const handleBlur = () => {
-        setFocused(false);
-        const normalized = String(displayValue).replace(',', '.');
-        const v = parseFloat(normalized);
-        const finalValue = isNaN(v) ? 0 : v;
-        setDisplayValue(finalValue.toString());
+        focusedRef.current = false;
+        const raw = String(localValue).trim().replace(',', '.');
+        const parsed = parseFloat(raw);
+        const finalValue = isNaN(parsed) ? 0 : parsed;
+        // Atualiza display e propaga para cima
+        setLocalValue(finalValue === 0 ? '' : String(finalValue));
         onChange(finalValue);
     };
-    
+
     return (
         <input
             type="text"
             inputMode="decimal"
-            value={displayValue}
+            value={localValue}
             onChange={handleChange}
-            onFocus={() => { 
-                setFocused(true); 
-                setDisplayValue(value === 0 ? '' : (value?.toString() ?? ''));
-            }}
+            onFocus={handleFocus}
             onBlur={handleBlur}
-            onKeyDown={e => {
-                if (e.key === 'Enter') {
-                    e.target.blur();
-                }
-            }}
+            onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); }}
             disabled={disabled}
             className="w-full bg-transparent text-white text-center text-xs px-0 py-1 focus:outline-none focus:bg-slate-700"
             style={{ minHeight: 'unset', minWidth: 'unset' }}
