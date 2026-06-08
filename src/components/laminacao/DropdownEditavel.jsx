@@ -229,11 +229,14 @@ export default function DropdownEditavel({
 
   const ref = useRef(null);
   const inputRef = useRef(null);
+  const portalRef = useRef(null);
 
   useEffect(() => {
     if (!aberto) return;
     const handler = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) {
+      const dentroTrigger = ref.current && ref.current.contains(e.target);
+      const dentroPortal = portalRef.current && portalRef.current.contains(e.target);
+      if (!dentroTrigger && !dentroPortal) {
         setAberto(false);
       }
     };
@@ -331,6 +334,7 @@ export default function DropdownEditavel({
       {/* DROPDOWN via portal — sempre por cima de sticky/tabela */}
       {aberto && createPortal(
         <div
+          ref={portalRef}
           className="bg-slate-800 border border-slate-600 rounded-lg shadow-2xl"
           style={{
             position: 'absolute',
