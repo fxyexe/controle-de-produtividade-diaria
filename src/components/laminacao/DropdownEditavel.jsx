@@ -176,14 +176,14 @@ const RESP_OPCOES_PADRAO = [
   "GUILHOTINEIRA",
   "JOÃO",
   "JOAO GRAVI",
-  "JOÃO/ CLAUDINEI",
   "JUVENAL",
-  "NAARA",
+  "JUVENAL/JOÃO",
+  "MOISES",
+  "MOISES/ CLAUDINEI",
+  "MOISES/TORNEIRO",
   "TORNEIRO",
-  "JoãoGr/Torneiro",
-  "GUILHOTINEIRA/TORNEIRO",
-  "GUILHOTINEIRA/CLAUDINEI",
-  "CLAUDINEI/MOISES",
+  "TORNEIRO/ JOÃO",
+  "Torneiro/João Gravi",
 ];
 
 function getExtras(key) {
@@ -212,53 +212,41 @@ export default function DropdownEditavel({
 }) {
   // Todos os hooks DEVEM vir antes de qualquer return condicional
   const storageKey =
-    tipo === 'material' ? STORAGE_KEY_MATERIAL : STORAGE_KEY_OBS;
+    tipo === 'material' ? STORAGE_KEY_MATERIAL :
+    tipo === 'resp' ? STORAGE_KEY_RESP : STORAGE_KEY_OBS;
 
   const opcoesPadrao =
-    tipo === 'material' ? MATERIAL_OPCOES_PADRAO : OBS_OPCOES_PADRAO;
+    tipo === 'material' ? MATERIAL_OPCOES_PADRAO :
+    tipo === 'resp' ? RESP_OPCOES_PADRAO : OBS_OPCOES_PADRAO;
 
   const [aberto, setAberto] = useState(false);
   const [busca, setBusca] = useState('');
-  const [extras, setExtrasState] = useState(() =>
-    tipo !== 'resp' ? getExtras(storageKey) : []
-  );
+  const [extras, setExtrasState] = useState(() => getExtras(storageKey));
   const [novaOpcao, setNovaOpcao] = useState('');
   const [adicionando, setAdicionando] = useState(false);
+  const [alinharDireita, setAlinharDireita] = useState(false);
 
   const ref = useRef(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    if (tipo === 'resp' || !aberto) return;
-
+    if (!aberto) return;
     const handler = (e) => {
       if (ref.current && !ref.current.contains(e.target)) {
         setAberto(false);
       }
     };
-
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
-  }, [aberto, tipo]);
+  }, [aberto]);
 
-  // Não foca automaticamente ao abrir — evita teclado no tablet
-  // O foco só ocorre quando o usuário clica no campo de busca manualmente
-
-  // =========================
-  // RESPONSAVEL = INPUT NORMAL
-  // =========================
-  if (tipo === 'resp') {
-    return (
-      <input
-        type="text"
-        value={value || ''}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={disabled}
-        className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700"
-        style={{ minHeight: 'unset', minWidth: 'unset' }}
-      />
-    );
-  }
+  // Calcula se deve abrir para a esquerda para não sair da tela
+  useEffect(() => {
+    if (!aberto || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const dropWidth = 260;
+    setAlinharDireita(rect.left + dropWidth > window.innerWidth - 8);
+  }, [aberto]);
 
   const todasOpcoes = [...opcoesPadrao, ...extras];
 
@@ -342,9 +330,8 @@ export default function DropdownEditavel({
           className="absolute z-[9999] bg-slate-800 border border-slate-600 rounded-lg shadow-2xl"
           style={{
             top: '100%',
-            left: 0,
-            minWidth: '220px',
-            maxWidth: '320px',
+            ...(alinharDireita ? { right: 0 } : { left: 0 }),
+            width: '260px',
             maxHeight: '280px',
             display: 'flex',
             flexDirection: 'column'
