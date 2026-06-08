@@ -733,11 +733,31 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                     )}
                 </td>
             ))}
-            {['obs','obs2','obs3','obs4','obs5'].map(campo => (
-                <td key={campo} className="border border-slate-700 p-0 relative overflow-visible">
-                    <DropdownEditavel value={reg[campo] || ''} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} tipo="obs" />
-                </td>
-            ))}
+            {['obs','obs2','obs3','obs4','obs5'].map((campo, oi) => {
+                const statusKey = oi === 0 ? 'obs_status' : `obs_status_${oi + 1}`;
+                const temValor = !!(reg[campo] || '').trim();
+                const status = reg[statusKey] || 'nao_resolvido';
+                return (
+                    <td key={campo} className="border border-slate-700 p-0 relative overflow-visible">
+                        <div className="flex flex-col">
+                            <DropdownEditavel value={reg[campo] || ''} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} tipo="obs" />
+                            {temValor && (
+                                <button
+                                    onClick={() => !bloqueado && onUpdate(idx, statusKey, status === 'resolvido' ? 'nao_resolvido' : 'resolvido')}
+                                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                    className={`w-full text-center text-[9px] font-bold px-1 py-0.5 leading-tight transition-colors ${
+                                        status === 'resolvido'
+                                            ? 'bg-green-800/80 text-green-300 hover:bg-green-700'
+                                            : 'bg-red-900/70 text-red-300 hover:bg-red-800'
+                                    } ${bloqueado ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
+                                >
+                                    {status === 'resolvido' ? '✅ Resolvido' : '🔴 N. Resolvido'}
+                                </button>
+                            )}
+                        </div>
+                    </td>
+                );
+            })}
         </tr>
     );
 }
