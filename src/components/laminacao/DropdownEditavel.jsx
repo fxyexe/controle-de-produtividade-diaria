@@ -64,6 +64,23 @@ export default function DropdownEditavel({
   disabled,
   tipo = 'obs'
 }) {
+  // Todos os hooks DEVEM vir antes de qualquer return condicional
+  const storageKey =
+    tipo === 'material' ? STORAGE_KEY_MATERIAL : STORAGE_KEY_OBS;
+
+  const opcoesPadrao =
+    tipo === 'material' ? MATERIAL_OPCOES_PADRAO : OBS_OPCOES_PADRAO;
+
+  const [aberto, setAberto] = useState(false);
+  const [busca, setBusca] = useState('');
+  const [extras, setExtrasState] = useState(() =>
+    tipo !== 'resp' ? getExtras(storageKey) : []
+  );
+  const [novaOpcao, setNovaOpcao] = useState('');
+  const [adicionando, setAdicionando] = useState(false);
+
+  const ref = useRef(null);
+  const inputRef = useRef(null);
 
   // =========================
   // RESPONSAVEL = INPUT NORMAL
@@ -76,39 +93,10 @@ export default function DropdownEditavel({
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         className="w-full bg-transparent text-white text-xs px-1 py-1 focus:outline-none focus:bg-slate-700"
-        style={{
-          minHeight: 'unset',
-          minWidth: 'unset'
-        }}
+        style={{ minHeight: 'unset', minWidth: 'unset' }}
       />
     );
   }
-
-  // =========================
-  // RESTO CONTINUA DROPDOWN
-  // =========================
-
-  const storageKey =
-    tipo === 'material'
-      ? STORAGE_KEY_MATERIAL
-      : STORAGE_KEY_OBS;
-
-  const opcoesPadrao =
-    tipo === 'material'
-      ? MATERIAL_OPCOES_PADRAO
-      : OBS_OPCOES_PADRAO;
-
-  const [aberto, setAberto] = useState(false);
-  const [busca, setBusca] = useState('');
-  const [extras, setExtrasState] = useState(() =>
-    getExtras(storageKey)
-  );
-
-  const [novaOpcao, setNovaOpcao] = useState('');
-  const [adicionando, setAdicionando] = useState(false);
-
-  const ref = useRef(null);
-  const inputRef = useRef(null);
 
   useEffect(() => {
     if (!aberto) return;
