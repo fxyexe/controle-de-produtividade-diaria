@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Plus, ChevronDown } from 'lucide-react';
 
 const STORAGE_KEY_OBS = 'laminacao_obs_extras';
@@ -224,7 +225,7 @@ export default function DropdownEditavel({
   const [extras, setExtrasState] = useState(() => getExtras(storageKey));
   const [novaOpcao, setNovaOpcao] = useState('');
   const [adicionando, setAdicionando] = useState(false);
-  const [alinharDireita, setAlinharDireita] = useState(false);
+  const [dropPos, setDropPos] = useState({ top: 0, left: 0 });
 
   const ref = useRef(null);
   const inputRef = useRef(null);
@@ -240,12 +241,15 @@ export default function DropdownEditavel({
     return () => document.removeEventListener('mousedown', handler);
   }, [aberto]);
 
-  // Calcula se deve abrir para a esquerda para não sair da tela
+  // Calcula posição do dropdown usando getBoundingClientRect (portal)
   useEffect(() => {
     if (!aberto || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const dropWidth = 260;
-    setAlinharDireita(rect.left + dropWidth > window.innerWidth - 8);
+    const left = rect.left + dropWidth > window.innerWidth - 8
+      ? rect.right - dropWidth
+      : rect.left;
+    setDropPos({ top: rect.bottom + window.scrollY, left: left + window.scrollX });
   }, [aberto]);
 
   const todasOpcoes = [...opcoesPadrao, ...extras];
@@ -324,17 +328,19 @@ export default function DropdownEditavel({
         />
       </div>
 
-      {/* DROPDOWN */}
-      {aberto && (
+      {/* DROPDOWN via portal — sempre por cima de sticky/tabela */}
+      {aberto && createPortal(
         <div
-          className="absolute z-[9999] bg-slate-800 border border-slate-600 rounded-lg shadow-2xl"
+          className="bg-slate-800 border border-slate-600 rounded-lg shadow-2xl"
           style={{
-            top: '100%',
-            ...(alinharDireita ? { right: 0 } : { left: 0 }),
+            position: 'absolute',
+            top: dropPos.top,
+            left: dropPos.left,
             width: '260px',
             maxHeight: '280px',
             display: 'flex',
-            flexDirection: 'column'
+            flexDirection: 'column',
+            zIndex: 99999,
           }}
         >
 
@@ -459,7 +465,8 @@ export default function DropdownEditavel({
 
           </div>
 
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>
