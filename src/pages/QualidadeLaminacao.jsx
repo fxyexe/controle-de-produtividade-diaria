@@ -700,7 +700,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         {[...Array(6)].map((_, i) => <col key={`cl2${i}`} style={{ width: '50px' }} />)}
                         <col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} />
                     </colgroup>
-                    <thead>
+                    <thead style={{ position: 'sticky', top: 0, zIndex: 30 }}>
                         <tr className="bg-slate-700">
                             <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-0 z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">HORA</th>
                             <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-[50px] z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">DATA</th>

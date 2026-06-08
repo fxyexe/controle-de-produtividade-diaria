@@ -95,12 +95,8 @@ export default function DropdownEditavel({
     return () => document.removeEventListener('mousedown', handler);
   }, [aberto, tipo]);
 
-  useEffect(() => {
-    if (tipo === 'resp') return;
-    if (aberto && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [aberto, tipo]);
+  // Não foca automaticamente ao abrir — evita teclado no tablet
+  // O foco só ocorre quando o usuário clica no campo de busca manualmente
 
   // =========================
   // RESPONSAVEL = INPUT NORMAL
@@ -209,24 +205,26 @@ export default function DropdownEditavel({
           }}
         >
 
-          {/* BUSCA */}
+          {/* BUSCA — readOnly impede teclado virtual no tablet ao abrir */}
           <div className="p-1.5 border-b border-slate-700">
             <input
               ref={inputRef}
               type="text"
               value={busca}
-              onChange={(e) =>
-                setBusca(e.target.value)
-              }
+              onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar..."
-              className="w-full bg-slate-700 text-white text-xs px-2 py-1 rounded focus:outline-none focus:ring-1 focus:ring-green-500"
-              style={{
-                minHeight: 'unset',
-                minWidth: 'unset'
+              readOnly={busca === '' && !adicionando}
+              onTouchStart={(e) => {
+                // Ao tocar no campo de busca, remove readOnly para permitir digitação
+                e.currentTarget.removeAttribute('readonly');
+                e.currentTarget.focus();
               }}
-              onClick={(e) =>
-                e.stopPropagation()
-              }
+              className="w-full bg-slate-700 text-white text-xs px-2 py-1 rounded focus:outline-none focus:ring-1 focus:ring-green-500"
+              style={{ minHeight: 'unset', minWidth: 'unset' }}
+              onClick={(e) => {
+                e.stopPropagation();
+                e.currentTarget.removeAttribute('readonly');
+              }}
             />
           </div>
 
