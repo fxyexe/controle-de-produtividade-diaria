@@ -82,6 +82,26 @@ export default function DropdownEditavel({
   const ref = useRef(null);
   const inputRef = useRef(null);
 
+  useEffect(() => {
+    if (tipo === 'resp' || !aberto) return;
+
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) {
+        setAberto(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [aberto, tipo]);
+
+  useEffect(() => {
+    if (tipo === 'resp') return;
+    if (aberto && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [aberto, tipo]);
+
   // =========================
   // RESPONSAVEL = INPUT NORMAL
   // =========================
@@ -97,28 +117,6 @@ export default function DropdownEditavel({
       />
     );
   }
-
-  useEffect(() => {
-    if (!aberto) return;
-
-    const handler = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) {
-        setAberto(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handler);
-
-    return () => {
-      document.removeEventListener('mousedown', handler);
-    };
-  }, [aberto]);
-
-  useEffect(() => {
-    if (aberto && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [aberto]);
 
   const todasOpcoes = [...opcoesPadrao, ...extras];
 

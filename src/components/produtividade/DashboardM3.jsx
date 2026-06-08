@@ -9,6 +9,45 @@ import { TrendingUp, BarChart2, Sun, Moon, Layers, ChevronLeft, ChevronRight, Ca
 const EQUIPES_DIA = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')).filter(eq => eq !== '13');
 const EQUIPES_NOITE = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '00')).filter(eq => !['23', '24'].includes(eq));
 
+/**
+ * Retorna a "data de produção" de uma folha com base no horário de criação (horário de Brasília).
+ * - 07:00–16:59 → dia atual da criação (turno dia)
+ * - 17:00–03:59 → dia em que o turno noite começou (ou seja, o mesmo dia das 17h)
+ *   ex: criada às 23h do dia 08 → data de produção = 08
+ *       criada às 02h do dia 09 → data de produção = 08 (noite do 08)
+ * - 04:00–06:59 → período de transição, conta como dia anterior (noite anterior)
+ */
+function getDataProducao(folha) {
+    if (!folha.created_date) return folha.data;
+    // Converter para horário de Brasília (UTC-3)
+    const dt = new Date(folha.created_date);
+    const brasiliaOffset = -3 * 60; // minutos
+    const utcMinutes = dt.getTime() / 60000 + dt.getTimezoneOffset();
+    const brasiliaDate = new Date((utcMinutes + brasiliaOffset) * 60000);
+
+    const hora = brasiliaDate.getHours();
+    const ano = brasiliaDate.getFullYear();
+    const mes = String(brasiliaDate.getMonth() + 1).padStart(2, '0');
+    const dia = String(brasiliaDate.getDate()).padStart(2, '0');
+    const dataHoje = `${ano}-${mes}-${dia}`;
+
+    if (hora >= 7 && hora < 17) {
+        // Turno dia: 07:00–16:59 → data do próprio dia
+        return dataHoje;
+    } else if (hora >= 17) {
+        // Turno noite iniciando: 17:00–23:59 → data do próprio dia
+        return dataHoje;
+    } else {
+        // 00:00–06:59 → é continuação da noite anterior, volta 1 dia
+        const ontem = new Date(brasiliaDate);
+        ontem.setDate(ontem.getDate() - 1);
+        const aAno = ontem.getFullYear();
+        const aMes = String(ontem.getMonth() + 1).padStart(2, '0');
+        const aDia = String(ontem.getDate()).padStart(2, '0');
+        return `${aAno}-${aMes}-${aDia}`;
+    }
+}
+
 function calcularM3Folha(folha) {
     if (folha.totalM3Mesclado?.total) return folha.totalM3Mesclado.total;
     if (!folha.producao || !folha.equipes) return 0;
@@ -39,7 +78,23 @@ function calcularM3Folha(folha) {
 }
 
 export default function DashboardM3() {
-    const hoje = format(new Date(), 'yyyy-MM-dd');
+    // Data de produção "hoje" em horário de Brasília
+    const agoraBrasilia = (() => {
+        const dt = new Date();
+        const brasiliaOffset = -3 * 60;
+        const utcMinutes = dt.getTime() / 60000 + dt.getTimezoneOffset();
+        return new Date((utcMinutes + brasiliaOffset) * 60000);
+    })();
+    const horaAtual = agoraBrasilia.getHours();
+    // Se for entre 00:00–06:59, o "hoje de produção" é ontem
+    const dataProducaoHoje = (() => {
+        const base = horaAtual < 7 ? new Date(agoraBrasilia.getTime() - 86400000) : agoraBrasilia;
+        const a = base.getFullYear();
+        const m = String(base.getMonth() + 1).padStart(2, '0');
+        const d = String(base.getDate()).padStart(2, '0');
+        return `${a}-${m}-${d}`;
+    })();
+    const hoje = dataProducaoHoje;
     const [semanaOffset, setSemanaOffset] = useState(0); // 0 = semana atual, -1 = semana passada, etc.
     const [modoVisualizacao, setModoVisualizacao] = useState('semana'); // 'semana' | 'mes'
     const [mesOffset, setMesOffset] = useState(0); // 0 = mês atual, -1 = mês passado, etc.
@@ -63,11 +118,20 @@ export default function DashboardM3() {
     const isMesAtual = mesOffset === 0;
 
     // --- Queries ---
-    const { data: folhasHoje = [] } = useQuery({
+    const { data: folhasHojeRaw = [] } = useQuery({
         queryKey: ['dash-hoje', hoje],
-        queryFn: () => base44.entities.FolhaProdutividade.filter({ data: hoje }, 'numero_folha'),
+        queryFn: async () => {
+            // Busca folhas do dia atual E do dia seguinte (para pegar as noturnas que cruzam meia-noite)
+            const [diaAtual, diaSeguinte] = await Promise.all([
+                base44.entities.FolhaProdutividade.filter({ data: hoje }, 'numero_folha'),
+                base44.entities.FolhaProdutividade.filter({ data: format(new Date(hoje + 'T12:00:00').setDate(new Date(hoje + 'T12:00:00').getDate() + 1), 'yyyy-MM-dd') }, 'numero_folha').catch(() => []),
+            ]);
+            return [...diaAtual, ...diaSeguinte];
+        },
         refetchInterval: 30000,
     });
+    // Filtrar pelo horário real de criação
+    const folhasHoje = folhasHojeRaw.filter(f => getDataProducao(f) === hoje);
 
     // Buscar folhas para a semana navegada (pega mais para cobrir qualquer semana)
     const { data: folhasPool = [] } = useQuery({
@@ -76,16 +140,28 @@ export default function DashboardM3() {
         refetchInterval: 60000,
     });
 
-    // Folhas da semana visualizada
+    // Folhas da semana visualizada (usando data de produção real)
     const folhasSemanaVis = [
-        ...folhasPool.filter(f => f.data >= inicioSemanaVis && f.data <= fimSemanaVis),
-        ...(isSemanaAtual ? folhasHoje : []),
+        ...folhasPool.filter(f => {
+            const dp = getDataProducao(f);
+            return dp >= inicioSemanaVis && dp <= fimSemanaVis;
+        }),
+        ...(isSemanaAtual ? folhasHoje.filter(f => {
+            const dp = getDataProducao(f);
+            return dp >= inicioSemanaVis && dp <= fimSemanaVis;
+        }) : []),
     ];
 
     // Folhas do mês atual
     const folhasMes = [
-        ...folhasPool.filter(f => f.data >= inicioMes && f.data <= fimMes),
-        ...folhasHoje,
+        ...folhasPool.filter(f => {
+            const dp = getDataProducao(f);
+            return dp >= inicioMes && dp <= fimMes;
+        }),
+        ...folhasHoje.filter(f => {
+            const dp = getDataProducao(f);
+            return dp >= inicioMes && dp <= fimMes;
+        }),
     ];
 
     // --- Cálculos ---
@@ -99,7 +175,7 @@ export default function DashboardM3() {
 
     const m3Mes = folhasMes.reduce((acc, f) => acc + calcularM3Folha(f), 0);
     // Dias úteis do mês com produção
-    const diasComProducaoMes = new Set(folhasMes.map(f => f.data)).size;
+    const diasComProducaoMes = new Set(folhasMes.map(f => getDataProducao(f))).size;
     const mediaDiaMes = diasComProducaoMes > 0 ? m3Mes / diasComProducaoMes : 0;
 
     const calcularPecas = (folhas) => folhas.reduce((acc, f) => {
@@ -155,17 +231,19 @@ export default function DashboardM3() {
     // --- Gráfico de barras: últimos 7 dias ---
     const todosOsDias = {};
     for (let i = 6; i >= 0; i--) {
-        const d = format(subDays(new Date(), i), 'yyyy-MM-dd');
+        const d = format(subDays(agoraBrasilia, i), 'yyyy-MM-dd');
         todosOsDias[d] = 0;
     }
     folhasPool.forEach(f => {
-        if (todosOsDias.hasOwnProperty(f.data)) {
-            todosOsDias[f.data] += calcularM3Folha(f);
+        const dp = getDataProducao(f);
+        if (todosOsDias.hasOwnProperty(dp)) {
+            todosOsDias[dp] += calcularM3Folha(f);
         }
     });
     folhasHoje.forEach(f => {
-        if (todosOsDias.hasOwnProperty(f.data)) {
-            todosOsDias[f.data] = (todosOsDias[f.data] || 0) + calcularM3Folha(f);
+        const dp = getDataProducao(f);
+        if (todosOsDias.hasOwnProperty(dp)) {
+            todosOsDias[dp] = (todosOsDias[dp] || 0) + calcularM3Folha(f);
         }
     });
 
