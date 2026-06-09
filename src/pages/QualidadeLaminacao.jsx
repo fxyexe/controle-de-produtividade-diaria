@@ -176,6 +176,7 @@ export default function QualidadeLaminacao() {
                     conferencia_laminas: folha.conferencia_laminas,
                     status: folha.status,
                     materiais_clientes: folha.materiais_clientes,
+                    obs_geral: folha.obs_geral,
                 });
                 setSalvoOk(true);
                 setTimeout(() => setSalvoOk(false), 2000);
@@ -629,7 +630,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
             </div>
 
             {/* Tabela de registros por hora */}
-            <div style={{ overflowX: 'scroll', overflowY: 'auto', width: '100%', maxHeight: cabecalhoExpandido ? 'calc(100vh - 320px)' : 'calc(100vh - 200px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }} className="rounded-xl">
+            <div style={{ overflowX: 'scroll', overflowY: 'auto', width: '100%', maxHeight: cabecalhoExpandido ? 'calc(100vh - 380px)' : 'calc(100vh - 260px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }} className="rounded-xl">
                 <table className="text-xs border-collapse" style={{ minWidth: '2440px', tableLayout: 'fixed', width: '2440px' }}>
                     <colgroup>
                         <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
@@ -687,6 +688,20 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         ))}
                     </tbody>
                 </table>
+            </div>
+
+            {/* Campo de Observação Geral */}
+            <div className="mt-3 bg-slate-800 border border-slate-700 rounded-xl p-3">
+                <label className="text-xs text-slate-400 font-semibold block mb-1.5">OBS:</label>
+                <textarea
+                    value={folha.obs_geral || ''}
+                    onChange={e => onUpdateFolha({ obs_geral: e.target.value })}
+                    disabled={bloqueado}
+                    placeholder="Observações..."
+                    rows={3}
+                    className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-green-500 resize-none placeholder-slate-500"
+                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                />
             </div>
         </div>
     );
