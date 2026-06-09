@@ -735,6 +735,8 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
             ))}
             {['obs','obs2','obs3','obs4','obs5'].map((campo, oi) => {
                 const statusKey = oi === 0 ? 'obs_status' : `obs_status_${oi + 1}`;
+                const inicioKey = oi === 0 ? 'obs_inicio' : `obs_inicio_${oi + 1}`;
+                const fimKey    = oi === 0 ? 'obs_fim'    : `obs_fim_${oi + 1}`;
                 const temValor = !!(reg[campo] || '').trim();
                 const status = reg[statusKey] || 'nao_resolvido';
                 return (
@@ -742,17 +744,43 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                         <div className="flex flex-col">
                             <DropdownEditavel value={reg[campo] || ''} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} tipo="obs" />
                             {temValor && (
-                                <button
-                                    onClick={() => !bloqueado && onUpdate(idx, statusKey, status === 'resolvido' ? 'nao_resolvido' : 'resolvido')}
-                                    style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                    className={`w-full text-center text-[9px] font-bold px-1 py-0.5 leading-tight transition-colors ${
-                                        status === 'resolvido'
-                                            ? 'bg-green-800/80 text-green-300 hover:bg-green-700'
-                                            : 'bg-red-900/70 text-red-300 hover:bg-red-800'
-                                    } ${bloqueado ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
-                                >
-                                    {status === 'resolvido' ? '✅ Resolvido' : '🔴 N. Resolvido'}
-                                </button>
+                                <>
+                                    {/* Horários início/fim */}
+                                    <div className="flex items-center gap-0.5 px-1 py-0.5 bg-slate-900/60 border-t border-slate-700">
+                                        <span className="text-[8px] text-slate-500 shrink-0">▶</span>
+                                        <input
+                                            type="text"
+                                            value={reg[inicioKey] || ''}
+                                            onChange={e => !bloqueado && onUpdate(idx, inicioKey, e.target.value)}
+                                            placeholder="00:00"
+                                            disabled={bloqueado}
+                                            className="w-[30px] bg-transparent text-yellow-300 text-[9px] text-center focus:outline-none focus:bg-slate-700 rounded"
+                                            style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                        />
+                                        <span className="text-[8px] text-slate-500 shrink-0">■</span>
+                                        <input
+                                            type="text"
+                                            value={reg[fimKey] || ''}
+                                            onChange={e => !bloqueado && onUpdate(idx, fimKey, e.target.value)}
+                                            placeholder="00:00"
+                                            disabled={bloqueado}
+                                            className="w-[30px] bg-transparent text-green-300 text-[9px] text-center focus:outline-none focus:bg-slate-700 rounded"
+                                            style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                        />
+                                    </div>
+                                    {/* Status resolvido */}
+                                    <button
+                                        onClick={() => !bloqueado && onUpdate(idx, statusKey, status === 'resolvido' ? 'nao_resolvido' : 'resolvido')}
+                                        style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                        className={`w-full text-center text-[9px] font-bold px-1 py-0.5 leading-tight transition-colors ${
+                                            status === 'resolvido'
+                                                ? 'bg-green-800/80 text-green-300 hover:bg-green-700'
+                                                : 'bg-red-900/70 text-red-300 hover:bg-red-800'
+                                        } ${bloqueado ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
+                                    >
+                                        {status === 'resolvido' ? '✅ Resolvido' : '🔴 N. Resolvido'}
+                                    </button>
+                                </>
                             )}
                         </div>
                     </td>
