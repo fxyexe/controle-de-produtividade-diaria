@@ -692,6 +692,15 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
     );
 }
 
+const HORARIOS_OBS = (() => {
+    const h = [];
+    for (let hora = 7; hora <= 17; hora++) {
+        h.push(`${String(hora).padStart(2,'0')}:00`);
+        if (hora < 17) h.push(`${String(hora).padStart(2,'0')}:30`);
+    }
+    return h;
+})();
+
 function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
     const campos = [
         'esp_freq', 'esp_minima', 'esp_maxima',
@@ -748,25 +757,27 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                                     {/* Horários início/fim */}
                                     <div className="flex items-center gap-0.5 px-1 py-0.5 bg-slate-900/60 border-t border-slate-700">
                                         <span className="text-[8px] text-slate-500 shrink-0">▶</span>
-                                        <input
-                                            type="text"
+                                        <select
                                             value={reg[inicioKey] || ''}
                                             onChange={e => !bloqueado && onUpdate(idx, inicioKey, e.target.value)}
-                                            placeholder="00:00"
                                             disabled={bloqueado}
-                                            className="w-[30px] bg-transparent text-yellow-300 text-[9px] text-center focus:outline-none focus:bg-slate-700 rounded"
-                                            style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                        />
+                                            className="bg-slate-800 text-yellow-300 text-[9px] rounded border-0 focus:outline-none focus:ring-1 focus:ring-yellow-500 cursor-pointer"
+                                            style={{ minHeight: 'unset', minWidth: 'unset', width: '48px', padding: '0 1px' }}
+                                        >
+                                            <option value="">--</option>
+                                            {HORARIOS_OBS.map(h => <option key={h} value={h}>{h}</option>)}
+                                        </select>
                                         <span className="text-[8px] text-slate-500 shrink-0">■</span>
-                                        <input
-                                            type="text"
+                                        <select
                                             value={reg[fimKey] || ''}
                                             onChange={e => !bloqueado && onUpdate(idx, fimKey, e.target.value)}
-                                            placeholder="00:00"
                                             disabled={bloqueado}
-                                            className="w-[30px] bg-transparent text-green-300 text-[9px] text-center focus:outline-none focus:bg-slate-700 rounded"
-                                            style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                        />
+                                            className="bg-slate-800 text-green-300 text-[9px] rounded border-0 focus:outline-none focus:ring-1 focus:ring-green-500 cursor-pointer"
+                                            style={{ minHeight: 'unset', minWidth: 'unset', width: '48px', padding: '0 1px' }}
+                                        >
+                                            <option value="">--</option>
+                                            {HORARIOS_OBS.map(h => <option key={h} value={h}>{h}</option>)}
+                                        </select>
                                     </div>
                                     {/* Status resolvido */}
                                     <button
