@@ -63,32 +63,44 @@ export default function FolhaFormaoV2({ registros, onChange, readOnly = false, c
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-xs">
+      <table className="border-collapse text-xs" style={{ minWidth: '700px', width: '100%', tableLayout: 'fixed' }}>
+        <colgroup>
+          <col style={{ width: '52px' }} />
+          <col style={{ width: '110px' }} />
+          <col style={{ width: '70px' }} />
+          <col style={{ width: '60px' }} />
+          <col style={{ width: '58px' }} />
+          <col style={{ width: '58px' }} />
+          <col style={{ width: '60px' }} />
+          <col style={{ width: '60px' }} />
+          <col style={{ width: '60px' }} />
+          <col style={{ width: '60px' }} />
+        </colgroup>
         <thead>
           <tr className="bg-slate-200">
-            <th className="border border-slate-400 px-2 py-1 w-14" rowSpan={2}>Horas</th>
-            <th className="border border-slate-400 px-2 py-1 min-w-[80px]" rowSpan={2}>Produto</th>
-            <th className="border border-slate-400 px-2 py-1 min-w-[80px]" rowSpan={2}>Pedido</th>
-            <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Nº Prensa</th>
-            <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Esp. Mín.</th>
-            <th className="border border-slate-400 px-2 py-1 w-20" rowSpan={2}>Esp. Máx.</th>
-            <th className="border border-slate-400 px-2 py-1 text-center bg-blue-100" colSpan={4}>% Fibras</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Horas</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Produto</th>
+            <th className="border border-slate-400 px-1 py-1 text-center" rowSpan={2}>Pedido</th>
+            <th className="border border-slate-400 px-1 py-1 text-center leading-tight" rowSpan={2}>Nº<br/>Prensa</th>
+            <th className="border border-slate-400 px-1 py-1 text-center leading-tight" rowSpan={2}>Esp.<br/>Mín.</th>
+            <th className="border border-slate-400 px-1 py-1 text-center leading-tight" rowSpan={2}>Esp.<br/>Máx.</th>
+            <th className="border border-slate-400 px-1 py-1 text-center bg-blue-100" colSpan={4}>% Fibras</th>
           </tr>
           <tr className="bg-slate-100">
-            <th className="border border-slate-400 px-2 py-1 w-20">Medida 1</th>
-            <th className="border border-slate-400 px-2 py-1 w-20">Medida 2</th>
-            <th className="border border-slate-400 px-2 py-1 w-20">Medida 3</th>
-            <th className="border border-slate-400 px-2 py-1 w-20">Média</th>
+            <th className="border border-slate-400 px-1 py-1 text-center leading-tight">Med.<br/>1</th>
+            <th className="border border-slate-400 px-1 py-1 text-center leading-tight">Med.<br/>2</th>
+            <th className="border border-slate-400 px-1 py-1 text-center leading-tight">Med.<br/>3</th>
+            <th className="border border-slate-400 px-1 py-1 text-center">Média</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row, idx) => (
             <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
-              <td className="border border-slate-400 text-center font-medium py-0.5 text-xs">
+              <td className="border border-slate-400 text-center font-medium py-0.5 text-xs truncate px-0.5">
                 {row.hora || <span className="text-slate-300 text-[10px]">auto</span>}
               </td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'produto', true)}</td>
-              <td className="border border-slate-400 p-0">{inp(idx, 'pedido', true)}</td>
+              <td className="border border-slate-400 p-0 overflow-hidden">{inp(idx, 'produto', true)}</td>
+              <td className="border border-slate-400 p-0 overflow-hidden">{inp(idx, 'pedido', true)}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'n_prensa')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'esp_min')}</td>
               <td className="border border-slate-400 p-0">{inp(idx, 'esp_max')}</td>
