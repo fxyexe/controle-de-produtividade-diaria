@@ -631,7 +631,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
 
             {/* Tabela de registros por hora */}
             <div style={{ overflowX: 'scroll', overflowY: 'auto', width: '100%', maxHeight: cabecalhoExpandido ? 'calc(100vh - 380px)' : 'calc(100vh - 260px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }} className="rounded-xl">
-                <table className="text-xs border-collapse" style={{ minWidth: '2440px', tableLayout: 'fixed', width: '2440px' }}>
+                <table className="text-xs border-collapse" style={{ minWidth: '2790px', tableLayout: 'fixed', width: '2790px' }}>
                     <colgroup>
                         <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
                         <col style={{ width: '50px' }} /><col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
@@ -643,7 +643,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         {[...Array(6)].map((_, i) => <col key={`cc2${i}`} style={{ width: '50px' }} />)}
                         {[...Array(6)].map((_, i) => <col key={`cl1${i}`} style={{ width: '50px' }} />)}
                         {[...Array(6)].map((_, i) => <col key={`cl2${i}`} style={{ width: '50px' }} />)}
-                        <col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} /><col style={{ width: '80px' }} />
+                        <col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} />
                     </colgroup>
                     <thead style={{ position: 'sticky', top: 0, zIndex: 30 }}>
                         <tr className="bg-slate-700">
