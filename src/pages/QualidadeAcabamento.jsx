@@ -118,7 +118,9 @@ export default function QualidadeAcabamento() {
   const { data: arquivoMorto = [] } = useQuery({
     queryKey: ['qualidade-acabamento-arquivo'],
     queryFn: () => base44.entities.FolhaQualidadeAcabamento.filter({ status: 'finalizada' }, '-created_date', 2000),
-    enabled: abaAtiva === 'arquivo' && (isAdmin || (user?.tipo === 'encarregado_qualidade' || user?.tipo === 'encarregado_producao'))
+    enabled: abaAtiva === 'arquivo' && (isAdmin || (user?.tipo === 'encarregado_qualidade' || user?.tipo === 'encarregado_producao')),
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const salvarImediato = async (folha, regs, resp, observacao, tipo) => {
