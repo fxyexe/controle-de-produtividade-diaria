@@ -114,13 +114,27 @@ export default function QualidadeLaminacao() {
                 const ehFolhaAtual = folhaAtualRef.current?.id === event.data.id;
                 if (ehFolhaAtual) return;
 
-                setFolhas(prev => prev.map(f => f.id === event.data.id ? { ...f, ...event.data } : f));
+                // Atualiza folhas sem afetar a folha que está sendo editada
+                setFolhas(prev => {
+                    const folhaEditando = folhaAtualRef.current;
+                    return prev.map(f => {
+                        if (f.id === event.data.id) {
+                            // Se é a folha que está sendo editada, mantém a versão local
+                            if (folhaEditando && folhaEditando.id === f.id) return folhaEditando;
+                            return { ...f, ...event.data };
+                        }
+                        return f;
+                    });
+                });
             } else if (event.type === 'create' && event.data) {
                 setFolhas(prev => {
                     if (prev.some(f => f.id === event.data.id)) return prev;
                     return [event.data, ...prev];
                 });
             } else if (event.type === 'delete' && event.data?.id) {
+                // Não remove a folha que está sendo editada
+                const folhaEditando = folhaAtualRef.current;
+                if (folhaEditando && folhaEditando.id === event.data.id) return;
                 setFolhas(prev => prev.filter(f => f.id !== event.data.id));
             }
         });
@@ -132,7 +146,7 @@ export default function QualidadeLaminacao() {
         folhaAtualRef.current = folhaAtual;
     }, [folhaAtual]);
 
-    // Atualiza folhaAtual apenas quando muda o TORNO ativo (não a cada mudança em folhas)
+    // Sincroniza folhaAtual com folhas — reage tanto à troca de torno quanto ao carregamento/atualização de folhas
     useEffect(() => {
         const hoje = format(new Date(), 'yyyy-MM-dd');
         const folhaDoTorno = folhas.find(f => f.data === hoje && f.torno === tornoAtivo && f.status === 'em_andamento');
@@ -143,10 +157,14 @@ export default function QualidadeLaminacao() {
                 return montarFolha(folhaDoTorno, folhaDoTorno.turno || 'dia');
             });
         } else {
-            setFolhaAtual(null);
+            setFolhaAtual(prev => {
+                // Se não achou folha, mas já existe folhaAtual que casa com o torno ativo (ex: durante salvamento),
+                // mantém a folha atual em vez de mostrar "Sem folha aberta"
+                if (prev && prev.torno === tornoAtivo && prev.status === 'em_andamento') return prev;
+                return null;
+            });
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tornoAtivo]);
+    }, [tornoAtivo, folhas]);
 
     const criarNovaFolha = async (torno, turno) => {
         const hoje = format(new Date(), 'yyyy-MM-dd');
