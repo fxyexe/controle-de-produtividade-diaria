@@ -8,7 +8,7 @@ import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas'
 import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 
-const TORNOS = ['BENECK 1', 'BENECK 2', 'PARA PET 1', 'PARA PET 2', 'PET 5', 'TORNO 6'];
+const TORNOS = ['BENECK 1', 'BENECK 2', 'PET 1', 'PET 2', 'PET 5', 'TORNO 6'];
 
 // Horas do turno DIA: 07:00 até 17:00 (11 horas)
 const HORAS_DIA = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
