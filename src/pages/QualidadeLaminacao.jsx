@@ -58,7 +58,7 @@ function montarFolha(folhaDB, turno) {
 
 export default function QualidadeLaminacao() {
     const [folhas, setFolhas] = useState([]);         // todas as folhas
-    const [tornoAtivo, setTornoAtivo] = useState('TORNO 1');  // torno selecionado
+    const [tornoAtivo, setTornoAtivo] = useState('BENECK 1');  // torno selecionado
     const [folhaAtual, setFolhaAtual] = useState(null);        // folha do torno ativo
     const [loading, setLoading] = useState(true);
     const [salvando, setSalvando] = useState(false);
