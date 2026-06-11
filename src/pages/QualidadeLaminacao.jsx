@@ -820,7 +820,7 @@ function NumInput({ value, onChange, disabled }) {
     // displayValue é SEMPRE a string exibida. Só sincroniza com prop quando não está focado.
     const [localValue, setLocalValue] = useState(() => {
         const v = value ?? 0;
-        return v === 0 ? '' : String(v);
+        return String(v);
     });
     const focusedRef = useRef(false);
 
@@ -828,7 +828,7 @@ function NumInput({ value, onChange, disabled }) {
     useEffect(() => {
         if (!focusedRef.current) {
             const v = value ?? 0;
-            setLocalValue(v === 0 ? '' : String(v));
+            setLocalValue(String(v));
         }
     }, [value]);
 
@@ -849,7 +849,7 @@ function NumInput({ value, onChange, disabled }) {
         const parsed = parseFloat(raw);
         const finalValue = isNaN(parsed) ? 0 : parsed;
         // Atualiza display e propaga para cima
-        setLocalValue(finalValue === 0 ? '' : String(finalValue));
+        setLocalValue(String(finalValue));
         onChange(finalValue);
     };
 
