@@ -429,51 +429,46 @@ export default function QualidadeLaminacao() {
     const folhasArquivo = folhas.filter(f => f.status === 'finalizada' || f.data !== hoje);
 
     if (loading) return (
-        <div className="flex items-center justify-center min-h-screen bg-slate-900">
-            <Loader2 className="w-10 h-10 text-green-400 animate-spin" />
+        <div className="flex items-center justify-center min-h-screen bg-background">
+            <Loader2 className="w-10 h-10 text-slate-400 animate-spin" />
         </div>
     );
 
     return (
-        <div className="min-h-screen bg-slate-900 text-white" style={{ touchAction: 'pan-x pan-y', overscrollBehavior: 'auto', overflowY: 'auto' }}>
+        <div className="min-h-screen bg-background" style={{ touchAction: 'pan-x pan-y', overscrollBehavior: 'auto', overflowY: 'auto' }}>
             {/* Header */}
-            <div className="bg-slate-800 border-b border-slate-700 px-4 py-3 sticky top-0 z-20">
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <div className="flex items-center gap-3">
-                        <div>
-                            <h1 className="text-lg font-bold text-green-400">Qualidade — Laminação</h1>
-                            <p className="text-xs text-slate-400">
-                                {folhaAtual
-                                    ? `${folhaAtual.torno} · Turno ${folhaAtual.turno === 'noite' ? 'Noite' : 'Dia'} · ${format(new Date(folhaAtual.data + 'T12:00:00'), 'dd/MM/yyyy')}`
-                                    : `${tornoAtivo} — Sem folha hoje`}
-                            </p>
+            <div className="bg-card/90 backdrop-blur-sm border-b sticky top-0 z-20 print:hidden shadow-sm">
+                <div className="px-4 py-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                            <div>
+                                <h1 className="text-base font-bold text-foreground">Qualidade — Laminação</h1>
+                                <p className="text-xs text-muted-foreground">{format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
+                            </div>
                         </div>
-                        {salvando && <Loader2 className="w-4 h-4 text-yellow-400 animate-spin" />}
-                        {salvoOk && <CheckCircle2 className="w-4 h-4 text-green-400" />}
-                        {alteracoesPendentes && !salvando && !salvoOk && (
-                            <span className="text-[10px] bg-yellow-900/70 text-yellow-300 px-2 py-0.5 rounded-full font-semibold animate-pulse">
-                                💾 Salvando...
-                            </span>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                        {/* Botão + Nova Folha com dropdown de tornos */}
-                        {/* qualquer usuario pode criar folha */}
-                        {true && (
+                        <div className="flex items-center gap-2 flex-wrap">
+                            {salvando && <Loader2 className="w-4 h-4 text-yellow-500 animate-spin" />}
+                            {salvoOk && <CheckCircle2 className="w-4 h-4 text-green-500" />}
+                            {alteracoesPendentes && !salvando && !salvoOk && (
+                                <span className="text-[10px] bg-red-100 border border-red-400 text-red-700 px-2 py-0.5 rounded-full font-semibold animate-pulse">
+                                    💾 Salvando...
+                                </span>
+                            )}
+                            {/* Botão + Nova Folha */}
                             <div className="relative">
                                 <button
                                     onClick={() => setShowNovaFolha(v => !v)}
                                     style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                    className="flex items-center gap-1.5 px-3 py-2 bg-green-600 hover:bg-green-700 rounded-lg text-sm font-semibold"
+                                    className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold h-8"
                                 >
-                                    <Plus className="w-4 h-4" /> Nova Folha
-                                    <ChevronDown className="w-3.5 h-3.5" />
+                                    <Plus className="w-3 h-3" /> Nova Folha
+                                    <ChevronDown className="w-3 h-3" />
                                 </button>
                                 {showNovaFolha && (
-                                    <div className="absolute right-0 top-full mt-1 bg-slate-800 border border-slate-600 rounded-xl shadow-2xl z-50 min-w-[220px] overflow-hidden">
-                                        <div className="px-3 py-2 border-b border-slate-700 flex items-center justify-between">
-                                            <span className="text-xs text-slate-400 font-semibold">SELECIONE O TORNO</span>
-                                            <button onClick={() => setShowNovaFolha(false)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="text-slate-400 hover:text-white">
+                                    <div className="absolute right-0 top-full mt-1 bg-white border border-slate-300 rounded-xl shadow-2xl z-50 min-w-[220px] overflow-hidden">
+                                        <div className="px-3 py-2 border-b border-slate-200 flex items-center justify-between">
+                                            <span className="text-xs text-slate-500 font-semibold">SELECIONE O TORNO</span>
+                                            <button onClick={() => setShowNovaFolha(false)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="text-slate-400 hover:text-slate-600">
                                                 <X className="w-3.5 h-3.5" />
                                             </button>
                                         </div>
@@ -482,29 +477,29 @@ export default function QualidadeLaminacao() {
                                             return (
                                                 <div key={torno}>
                                                     {!jaExiste ? (
-                                                        <div className="border-b border-slate-700/50 last:border-0">
+                                                        <div className="border-b border-slate-200 last:border-0">
                                                             <div className="px-3 py-1.5 text-xs text-slate-500 font-semibold">{torno}</div>
                                                             <div className="flex">
                                                                 <button
                                                                     onClick={() => criarNovaFolha(torno, 'dia')}
                                                                     style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                                                    className="flex-1 px-3 py-2 text-sm text-left hover:bg-slate-700 text-yellow-300 font-medium transition-colors"
+                                                                    className="flex-1 px-3 py-2 text-sm text-left hover:bg-amber-50 text-amber-800 font-medium transition-colors"
                                                                 >
                                                                     ☀️ Turno Dia <span className="text-[11px] text-slate-400 block">07:00–17:00</span>
                                                                 </button>
                                                                 <button
                                                                     onClick={() => criarNovaFolha(torno, 'noite')}
                                                                     style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                                                    className="flex-1 px-3 py-2 text-sm text-left hover:bg-slate-700 text-blue-300 font-medium transition-colors border-l border-slate-700"
+                                                                    className="flex-1 px-3 py-2 text-sm text-left hover:bg-slate-50 text-slate-700 font-medium transition-colors border-l border-slate-200"
                                                                 >
                                                                     🌙 Turno Noite <span className="text-[11px] text-slate-400 block">18:00–06:00</span>
                                                                 </button>
                                                             </div>
                                                         </div>
                                                     ) : (
-                                                        <div className="px-3 py-2 flex items-center justify-between border-b border-slate-700/50 last:border-0 opacity-50">
+                                                        <div className="px-3 py-2 flex items-center justify-between border-b border-slate-200 last:border-0 opacity-50">
                                                             <span className="text-sm text-slate-400">{torno}</span>
-                                                            <span className="text-xs bg-green-800 text-green-300 px-2 py-0.5 rounded-full">Já criado</span>
+                                                            <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full border border-green-300">Já criado</span>
                                                         </div>
                                                     )}
                                                 </div>
@@ -513,69 +508,75 @@ export default function QualidadeLaminacao() {
                                     </div>
                                 )}
                             </div>
-                        )}
-                        {folhaAtual && folhaAtual.status === 'em_andamento' && (
-                            <button onClick={() => setShowAssinatura(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm font-semibold">
-                                ✓ Finalizar
-                            </button>
-                        )}
-                        {folhaAtual && isAdmin && (
-                            <button onClick={() => setConfirmarExclusao(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-slate-700 hover:bg-red-900 border border-slate-600 hover:border-red-700 rounded-lg text-sm text-red-400 hover:text-red-300 transition-colors">
-                                <Trash2 className="w-4 h-4" />
-                            </button>
-                        )}
-                        {folhaAtual && (
-                            <button onClick={() => setShowDashboard(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-2 bg-indigo-700 hover:bg-indigo-600 rounded-lg text-sm font-semibold">
-                                <BarChart2 className="w-4 h-4" /> Dashboard
-                            </button>
-                        )}
+                            {folhaAtual && folhaAtual.status === 'em_andamento' && (
+                                <button onClick={() => setShowAssinatura(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white rounded-lg text-xs font-semibold h-8">
+                                    ✓ Finalizar
+                                </button>
+                            )}
+                            {folhaAtual && isAdmin && (
+                                <button onClick={() => setConfirmarExclusao(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 border border-red-300 text-red-700 hover:bg-red-50 rounded-lg text-xs font-semibold h-8">
+                                    <Trash2 className="w-3 h-3" />
+                                </button>
+                            )}
+                            {folhaAtual && (
+                                <button onClick={() => setShowDashboard(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold h-8">
+                                    <BarChart2 className="w-3 h-3" /> Dashboard
+                                </button>
+                            )}
+                        </div>
                     </div>
-                </div>
 
-                {/* Seletor de Tornos — navegação rápida */}
-                <div className="flex gap-1.5 mt-3 flex-wrap">
-                    {TORNOS.map(torno => {
-                        const temFolha = tornosComFolha.includes(torno);
-                        const folhaTorno = folhasHoje.find(f => f.torno === torno);
-                        const isAtivo = torno === tornoAtivo;
-                        return (
-                            <button
-                                key={torno}
-                                onClick={() => { setTornoAtivo(torno); setAba('principal'); }}
-                                style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 border relative ${
-                                    isAtivo
-                                        ? 'bg-green-600 text-white border-green-500 shadow-lg shadow-green-900/40'
-                                        : temFolha
-                                            ? 'bg-slate-700 text-green-300 border-slate-500 hover:bg-slate-600'
-                                            : 'bg-slate-800 text-slate-500 border-slate-700 hover:bg-slate-700'
-                                }`}
-                            >
-                                {torno}
-                                {temFolha && (
-                                    <span className={`ml-1.5 text-[9px] ${folhaTorno?.turno === 'noite' ? 'text-blue-300' : 'text-yellow-300'}`}>
-                                        {folhaTorno?.turno === 'noite' ? '🌙' : '☀️'}
-                                        {folhaTorno?.status === 'finalizada' ? '✓' : ''}
-                                    </span>
-                                )}
-                            </button>
-                        );
-                    })}
-                </div>
+                    {/* Seletor de Tornos */}
+                    <div className="flex gap-1.5 mt-3 flex-wrap">
+                        {TORNOS.map(torno => {
+                            const temFolha = tornosComFolha.includes(torno);
+                            const folhaTorno = folhasHoje.find(f => f.torno === torno);
+                            const isAtivo = torno === tornoAtivo;
+                            return (
+                                <button
+                                    key={torno}
+                                    onClick={() => { setTornoAtivo(torno); setAba('principal'); }}
+                                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 border ${
+                                        isAtivo
+                                            ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                                            : temFolha
+                                                ? 'bg-white text-green-700 border-green-300 hover:bg-green-50'
+                                                : 'bg-white text-slate-400 border-slate-200 hover:bg-slate-50'
+                                    }`}
+                                >
+                                    {torno}
+                                    {temFolha && (
+                                        <span className={`ml-1.5 text-[9px] ${folhaTorno?.turno === 'noite' ? 'text-slate-700' : 'text-amber-600'}`}>
+                                            {folhaTorno?.turno === 'noite' ? '🌙' : '☀️'}
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
 
-                {/* Abas */}
-                <div className="flex gap-1 mt-2">
-                    {[
-                        { key: 'principal', label: 'Controle Principal' },
-                        { key: 'laminas', label: 'Conf. Lâminas (RQ-04)' },
-                        { key: 'arquivo', label: '📁 Arquivo Morto' },
-                    ].map(a => (
-                        <button key={a.key} onClick={() => setAba(a.key)}
-                            style={{ minHeight: 'unset', minWidth: 'unset' }}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${aba === a.key ? 'bg-slate-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
-                            {a.label}
+                    {/* Abas */}
+                    <div className="flex gap-2 mt-3">
+                        <button onClick={() => setAba('principal')}
+                            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                                aba === 'principal' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                            }`}>
+                            Controle Principal
                         </button>
-                    ))}
+                        <button onClick={() => setAba('laminas')}
+                            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                                aba === 'laminas' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                            }`}>
+                            Conf. Lâminas (RQ-04)
+                        </button>
+                        <button onClick={() => setAba('arquivo')}
+                            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                                aba === 'arquivo' ? 'bg-amber-700 text-white' : 'bg-amber-50 border border-amber-300 text-amber-700 hover:bg-amber-100'
+                            }`}>
+                            <FileText className="w-3 h-3" /> Arquivo Morto
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -599,18 +600,18 @@ export default function QualidadeLaminacao() {
 
             {/* Modal confirmar exclusão */}
             {confirmarExclusao && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-                    <div className="bg-slate-800 border border-slate-600 rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl">
                         <div className="flex items-center gap-3 mb-3">
-                            <Trash2 className="w-6 h-6 text-red-400" />
-                            <h3 className="text-lg font-bold text-white">Excluir Folha?</h3>
+                            <Trash2 className="w-6 h-6 text-red-500" />
+                            <h3 className="text-lg font-bold text-slate-800">Excluir Folha?</h3>
                         </div>
-                        <p className="text-slate-400 text-sm mb-1">
-                            <span className="text-green-400 font-semibold">{folhaAtual?.torno}</span> — {folhaAtual?.turno === 'noite' ? '🌙 Turno Noite' : '☀️ Turno Dia'}
+                        <p className="text-slate-600 text-sm mb-1">
+                            <span className="text-slate-800 font-semibold">{folhaAtual?.torno}</span> — {folhaAtual?.turno === 'noite' ? '🌙 Turno Noite' : '☀️ Turno Dia'}
                         </p>
-                        <p className="text-slate-500 text-xs mb-5">Todos os dados desta folha serão excluídos permanentemente.</p>
+                        <p className="text-slate-400 text-xs mb-5">Todos os dados desta folha serão excluídos permanentemente.</p>
                         <div className="flex gap-3">
-                            <button onClick={() => setConfirmarExclusao(false)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex-1 px-4 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-sm font-semibold text-slate-300">
+                            <button onClick={() => setConfirmarExclusao(false)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-semibold text-slate-700">
                                 Cancelar
                             </button>
                             <button onClick={excluirFolha} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2">
@@ -623,14 +624,15 @@ export default function QualidadeLaminacao() {
 
             {/* Conteúdo */}
             {!folhaAtual && aba !== 'arquivo' ? (
-                <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-                    <AlertCircle className="w-16 h-16 text-yellow-400" />
-                    <p className="text-slate-300 text-lg font-medium">{tornoAtivo} — Sem folha aberta hoje</p>
-                    <div className="flex gap-3">
-                        <button onClick={() => criarNovaFolha(tornoAtivo, 'dia')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-3 bg-yellow-600 hover:bg-yellow-700 rounded-xl text-sm font-bold">
+                <div className="bg-card border border-border rounded-lg p-10 text-center mx-4 mt-4">
+                    <AlertCircle className="w-14 h-14 text-amber-400 mx-auto mb-4" />
+                    <p className="text-slate-600 text-lg font-medium mb-2">{tornoAtivo} — Sem folha aberta hoje</p>
+                    <p className="text-slate-400 text-sm mb-5">Crie uma nova folha para começar o controle de qualidade.</p>
+                    <div className="flex gap-3 justify-center">
+                        <button onClick={() => criarNovaFolha(tornoAtivo, 'dia')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 rounded-xl text-sm font-bold text-white">
                             ☀️ Turno Dia (07:00–17:00)
                         </button>
-                        <button onClick={() => criarNovaFolha(tornoAtivo, 'noite')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-3 bg-blue-700 hover:bg-blue-800 rounded-xl text-sm font-bold">
+                        <button onClick={() => criarNovaFolha(tornoAtivo, 'noite')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-2.5 bg-slate-700 hover:bg-slate-800 rounded-xl text-sm font-bold text-white">
                             🌙 Turno Noite (18:00–06:00)
                         </button>
                     </div>
@@ -657,152 +659,173 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
     const [cabecalhoExpandido, setCabecalhoExpandido] = React.useState(true);
     
     return (
-        <div className="p-3" style={{ touchAction: 'pan-x pan-y', overflowX: 'hidden' }}>
-            {/* Cabeçalho da folha - Colapsável */}
-            <div className={`bg-slate-800 rounded-xl mb-2 sticky top-0 z-30 transition-all ${cabecalhoExpandido ? '' : 'scale-95 origin-top'}`}>
-                <button
-                    onClick={() => setCabecalhoExpandido(!cabecalhoExpandido)}
-                    style={{ minHeight: 'unset', minWidth: 'unset' }}
-                    className={`w-full flex items-center justify-between rounded-xl transition-colors ${cabecalhoExpandido ? 'px-3 py-2 hover:bg-slate-700/50' : 'px-2 py-1.5 hover:bg-slate-700/30'}`}
-                >
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-1.5 bg-green-700 rounded-lg text-xs font-bold text-white whitespace-nowrap">{folha.torno}</span>
-                        <span className={`px-2 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${folha.turno === 'noite' ? 'bg-blue-800 text-blue-200' : 'bg-yellow-700 text-yellow-200'}`}>
-                            {folha.turno === 'noite' ? '🌙' : '☀️'} {folha.turno === 'noite' ? 'Noite' : 'Dia'}
-                        </span>
-                        {folha.nome_inspector && (
-                            <span className="text-slate-300 text-xs truncate max-w-[150px]">📋 {folha.nome_inspector}</span>
-                        )}
-                    </div>
-                    <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform flex-shrink-0 ${cabecalhoExpandido ? 'rotate-180' : ''}`} />
-                </button>
-                
-                {cabecalhoExpandido && (
-                    <div className="border-t border-slate-700 p-3 flex flex-wrap gap-3 items-end">
-                        <div className="min-w-[160px]">
-                            <label className="text-xs text-slate-400 block mb-1">Nome do Inspetor</label>
-                            <input
-                                className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-green-500"
-                                value={folha.nome_inspector || ''}
-                                onChange={e => onUpdateFolha({ nome_inspector: e.target.value })}
-                                disabled={bloqueado}
-                                placeholder="Nome..."
-                            />
+        <div className="px-4 py-4" style={{ touchAction: 'pan-x pan-y', overflowX: 'hidden' }}>
+            {/* Cabeçalho do documento */}
+            <div className="flex items-start justify-between mb-4 border border-slate-300 rounded-lg p-3 bg-white">
+                <div className="flex items-center gap-3">
+                    <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
+                        alt="Brasnile" className="h-12 w-auto object-contain" />
+                    <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
+                                RELATÓRIO {folha.torno}
+                            </h2>
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${folha.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
+                                {folha.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
+                            </span>
                         </div>
-                        {[0, 1, 2].map(i => {
-                            const mc = (folha.materiais_clientes || [])[i] || { material: '', cliente: '' };
-                            return (
-                                <div key={i} className="flex items-end gap-2 bg-slate-700/50 rounded-lg px-3 py-2 border border-slate-600">
-                                    <div>
-                                        <label className="text-xs text-slate-400 block mb-1">Material {i + 1}</label>
-                                        <input
-                                            className="w-28 bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-white focus:outline-none focus:border-green-500"
-                                            value={mc.material}
-                                            onChange={e => {
-                                                const arr = [...(folha.materiais_clientes || [{},{},{}])];
-                                                while (arr.length <= i) arr.push({});
-                                                arr[i] = { ...arr[i], material: e.target.value };
-                                                onUpdateFolha({ materiais_clientes: arr });
-                                            }}
-                                            disabled={bloqueado}
-                                            placeholder="Material..."
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="text-xs text-slate-400 block mb-1">Cliente {i + 1}</label>
-                                        <input
-                                            className="w-28 bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-white focus:outline-none focus:border-green-500"
-                                            value={mc.cliente}
-                                            onChange={e => {
-                                                const arr = [...(folha.materiais_clientes || [{},{},{}])];
-                                                while (arr.length <= i) arr.push({});
-                                                arr[i] = { ...arr[i], cliente: e.target.value };
-                                                onUpdateFolha({ materiais_clientes: arr });
-                                            }}
-                                            disabled={bloqueado}
-                                            placeholder="Cliente..."
-                                        />
-                                    </div>
-                                </div>
-                            );
-                        })}
                     </div>
-                )}
+                </div>
+                <div className="text-right text-xs text-slate-600 border border-slate-300 rounded p-2 bg-slate-50">
+                    <div className="font-bold text-sm">RQ-04</div>
+                    <div>Revisão: 05</div>
+                    <div>Data: 10/04/2024</div>
+                    <div>Aprovado: Tayrine</div>
+                </div>
+            </div>
+
+            {/* Data e Responsável */}
+            <div className="flex items-center gap-6 mb-4 p-2 border border-slate-200 rounded-lg bg-slate-50/50">
+                <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-slate-700">Data:</span>
+                    <span className="text-sm text-slate-800 font-semibold">{format(new Date(folha.data + 'T12:00'), 'dd/MM/yyyy')}</span>
+                </div>
+                <div className="flex items-center gap-2 flex-1">
+                    <span className="text-sm font-medium text-slate-700">Responsável:</span>
+                    <input
+                        className="h-7 text-sm border border-slate-200 rounded px-2 py-0 focus:outline-none focus:ring-1 focus:ring-blue-400 max-w-xs"
+                        value={folha.nome_inspector || ''}
+                        onChange={e => onUpdateFolha({ nome_inspector: e.target.value })}
+                        disabled={bloqueado}
+                        placeholder="Nome do responsável"
+                    />
+                </div>
+                <div className="flex items-center gap-2">
+                    {[0, 1, 2].map(i => {
+                        const mc = (folha.materiais_clientes || [])[i] || { material: '', cliente: '' };
+                        return (
+                            <div key={i} className="flex items-center gap-1.5 text-xs">
+                                <input
+                                    className="w-24 h-6 border border-slate-200 rounded px-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
+                                    value={mc.material}
+                                    onChange={e => {
+                                        const arr = [...(folha.materiais_clientes || [{},{},{}])];
+                                        while (arr.length <= i) arr.push({});
+                                        arr[i] = { ...arr[i], material: e.target.value };
+                                        onUpdateFolha({ materiais_clientes: arr });
+                                    }}
+                                    disabled={bloqueado}
+                                    placeholder={`Material ${i+1}`}
+                                />
+                                <input
+                                    className="w-20 h-6 border border-slate-200 rounded px-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
+                                    value={mc.cliente}
+                                    onChange={e => {
+                                        const arr = [...(folha.materiais_clientes || [{},{},{}])];
+                                        while (arr.length <= i) arr.push({});
+                                        arr[i] = { ...arr[i], cliente: e.target.value };
+                                        onUpdateFolha({ materiais_clientes: arr });
+                                    }}
+                                    disabled={bloqueado}
+                                    placeholder={`Cliente ${i+1}`}
+                                />
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
 
             {/* Tabela de registros por hora */}
-            <div style={{ overflowX: 'scroll', overflowY: 'auto', width: '100%', maxHeight: cabecalhoExpandido ? 'calc(100vh - 380px)' : 'calc(100vh - 260px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }} className="rounded-xl">
-                <table className="text-xs border-collapse" style={{ minWidth: '2790px', tableLayout: 'fixed', width: '2790px' }}>
-                    <colgroup>
-                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                        <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                        {[...Array(6)].map((_, i) => <col key={`cc1${i}`} style={{ width: '50px' }} />)}
-                        {[...Array(6)].map((_, i) => <col key={`cc2${i}`} style={{ width: '50px' }} />)}
-                        {[...Array(6)].map((_, i) => <col key={`cl1${i}`} style={{ width: '50px' }} />)}
-                        {[...Array(6)].map((_, i) => <col key={`cl2${i}`} style={{ width: '50px' }} />)}
-                        <col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} />
-                    </colgroup>
-                    <thead style={{ position: 'sticky', top: 0, zIndex: 30 }}>
-                        <tr className="bg-slate-700">
-                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-0 z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">HORA</th>
-                            <th className="px-1 py-2 text-center text-slate-300 border border-slate-600 whitespace-nowrap sticky left-[50px] z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">DATA</th>
-                            <th colSpan={3} className="px-2 py-1 text-center bg-blue-900/60 border-2 border-blue-400 text-blue-200 font-bold whitespace-nowrap">VARIAÇÃO ESP</th>
-                            <th colSpan={2} className="px-1 py-2 text-center text-slate-300 border-2 border-slate-400 whitespace-nowrap">COMP</th>
-                            <th colSpan={3} className="px-2 py-1 text-center bg-green-900/50 border-2 border-green-400 text-green-200 font-bold whitespace-nowrap">Dimensões:</th>
-                            <th colSpan={2} className="px-1 py-2 text-center text-slate-300 border-2 border-slate-400 whitespace-nowrap">ESQUADRO</th>
-                            <th colSpan={2} className="px-2 py-1 text-center bg-orange-900/40 border-2 border-orange-400 text-orange-300 leading-tight">TEMPERATURA</th>
-                            <th colSpan={6} className="px-2 py-1 text-center bg-green-900/40 border-2 border-slate-400 text-green-300 leading-tight">(1ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
-                            <th colSpan={6} className="px-2 py-1 text-center bg-teal-900/40 border-2 border-teal-400 text-teal-300 leading-tight">(2ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
-                            <th colSpan={6} className="px-2 py-1 text-center bg-yellow-900/40 border-2 border-slate-400 text-yellow-300 leading-tight">(1ª) 6 PONTOS NA LARGURA DA LÂMINA</th>
-                            <th colSpan={6} className="px-2 py-1 text-center bg-pink-900/40 border-2 border-pink-400 text-pink-300 leading-tight">(2ª) 6 PONTOS NA LARGURA DA LÂMINA</th>
-                            <th colSpan={5} className="px-1 py-2 text-center text-slate-300 border border-slate-600">OBS</th>
-                        </tr>
-                        <tr className="bg-slate-700/60 text-[10px]">
-                            <th className="border border-slate-600 sticky left-0 z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]"></th>
-                            <th className="border border-slate-600 sticky left-[50px] z-20 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]"></th>
-                            <th className="px-1 py-1 border-2 border-slate-400 text-blue-200">ESP. FREQ.</th>
-                            <th className="px-1 py-1 border-2 border-slate-400 text-blue-200">ESP. MÍN.</th>
-                            <th className="px-1 py-1 border-2 border-slate-400 text-blue-200">ESP. MÁX.</th>
-                            <th className="px-1 py-1 border-2 border-slate-400 text-slate-300"></th>
-                            <th className="px-1 py-1 border-2 border-slate-400 text-slate-300"></th>
-                            <th className="px-1 py-1 border-2 border-slate-400 text-green-200">LARG FREQ.</th>
-                            <th className="px-1 py-1 border-2 border-slate-400 text-green-200">LARG MÍN.</th>
-                            <th className="px-1 py-1 border-2 border-slate-400 text-green-200">LARG MÁX.</th>
-                            <th className="border-2 border-slate-400"></th>
-                            <th className="border-2 border-slate-400"></th>
-                            <th className="px-1 py-1 border-2 border-slate-400 text-orange-200">MÍN</th>
-                            <th className="px-1 py-1 border-2 border-slate-400 text-orange-200">MÁX</th>
-                            {[...Array(6)].map((_, i) => <th key={`c1${i}`} className="px-1 py-1 border-2 border-slate-400 text-green-200">P{i+1}</th>)}
-                            {[...Array(6)].map((_, i) => <th key={`c2${i}`} className="px-1 py-1 border-2 border-slate-400 text-teal-200">P{i+1}</th>)}
-                            {[...Array(6)].map((_, i) => <th key={`l1${i}`} className="px-1 py-1 border-2 border-slate-400 text-yellow-200">P{i+1}</th>)}
-                            {[...Array(6)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border-2 border-slate-400 text-pink-200">P{i+1}</th>)}
-                            {[1,2,3,4,5].map(n => <th key={`obs${n}`} className="border border-slate-600 text-slate-400 text-[10px] px-1">OBS {n}</th>)}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {folha.registros.map((reg, idx) => (
-                            <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} />
-                        ))}
-                    </tbody>
-                </table>
+            <div className="bg-white border border-slate-300 rounded-lg overflow-hidden">
+                <div style={{ overflowX: 'scroll', overflowY: 'auto', width: '100%', maxHeight: 'calc(100vh - 440px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }}>
+                    <table className="text-xs border-collapse" style={{ minWidth: '2790px', tableLayout: 'fixed', width: '2790px' }}>
+                        <colgroup>
+                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
+                            {[...Array(6)].map((_, i) => <col key={`cc1${i}`} style={{ width: '50px' }} />)}
+                            {[...Array(6)].map((_, i) => <col key={`cc2${i}`} style={{ width: '50px' }} />)}
+                            {[...Array(6)].map((_, i) => <col key={`cl1${i}`} style={{ width: '50px' }} />)}
+                            {[...Array(6)].map((_, i) => <col key={`cl2${i}`} style={{ width: '50px' }} />)}
+                            <col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} />
+                        </colgroup>
+                        <thead style={{ position: 'sticky', top: 0, zIndex: 30 }}>
+                            <tr className="bg-slate-100">
+                                <th className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-0 z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">HORA</th>
+                                <th className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-[50px] z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">DATA</th>
+                                <th colSpan={3} className="px-2 py-1 text-center bg-blue-50 border-2 border-blue-300 text-blue-800 font-bold whitespace-nowrap">VARIAÇÃO ESP</th>
+                                <th colSpan={2} className="px-1 py-2 text-center text-slate-700 border-2 border-slate-300 whitespace-nowrap font-bold">COMP</th>
+                                <th colSpan={3} className="px-2 py-1 text-center bg-green-50 border-2 border-green-300 text-green-800 font-bold whitespace-nowrap">Dimensões:</th>
+                                <th colSpan={2} className="px-1 py-2 text-center text-slate-700 border-2 border-slate-300 whitespace-nowrap font-bold">ESQUADRO</th>
+                                <th colSpan={2} className="px-2 py-1 text-center bg-orange-50 border-2 border-orange-300 text-orange-700 leading-tight font-bold">TEMPERATURA</th>
+                                <th colSpan={6} className="px-2 py-1 text-center bg-green-50 border-2 border-slate-300 text-green-700 leading-tight font-bold">(1ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
+                                <th colSpan={6} className="px-2 py-1 text-center bg-teal-50 border-2 border-teal-300 text-teal-700 leading-tight font-bold">(2ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
+                                <th colSpan={6} className="px-2 py-1 text-center bg-yellow-50 border-2 border-slate-300 text-yellow-700 leading-tight font-bold">(1ª) 6 PONTOS NA LARGURA DA LÂMINA</th>
+                                <th colSpan={6} className="px-2 py-1 text-center bg-pink-50 border-2 border-pink-300 text-pink-700 leading-tight font-bold">(2ª) 6 PONTOS NA LARGURA DA LÂMINA</th>
+                                <th colSpan={5} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold">OBS</th>
+                            </tr>
+                            <tr className="bg-slate-50 text-[10px]">
+                                <th className="border border-slate-300 sticky left-0 z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]"></th>
+                                <th className="border border-slate-300 sticky left-[50px] z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]"></th>
+                                <th className="px-1 py-1 border-2 border-slate-300 text-blue-700">ESP. FREQ.</th>
+                                <th className="px-1 py-1 border-2 border-slate-300 text-blue-700">ESP. MÍN.</th>
+                                <th className="px-1 py-1 border-2 border-slate-300 text-blue-700">ESP. MÁX.</th>
+                                <th className="px-1 py-1 border-2 border-slate-300 text-slate-600"></th>
+                                <th className="px-1 py-1 border-2 border-slate-300 text-slate-600"></th>
+                                <th className="px-1 py-1 border-2 border-slate-300 text-green-700">LARG FREQ.</th>
+                                <th className="px-1 py-1 border-2 border-slate-300 text-green-700">LARG MÍN.</th>
+                                <th className="px-1 py-1 border-2 border-slate-300 text-green-700">LARG MÁX.</th>
+                                <th className="border-2 border-slate-300"></th>
+                                <th className="border-2 border-slate-300"></th>
+                                <th className="px-1 py-1 border-2 border-slate-300 text-orange-600">MÍN</th>
+                                <th className="px-1 py-1 border-2 border-slate-300 text-orange-600">MÁX</th>
+                                {[...Array(6)].map((_, i) => <th key={`c1${i}`} className="px-1 py-1 border-2 border-slate-300 text-green-700">P{i+1}</th>)}
+                                {[...Array(6)].map((_, i) => <th key={`c2${i}`} className="px-1 py-1 border-2 border-slate-300 text-teal-700">P{i+1}</th>)}
+                                {[...Array(6)].map((_, i) => <th key={`l1${i}`} className="px-1 py-1 border-2 border-slate-300 text-yellow-700">P{i+1}</th>)}
+                                {[...Array(6)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border-2 border-slate-300 text-pink-700">P{i+1}</th>)}
+                                {[1,2,3,4,5].map(n => <th key={`obs${n}`} className="border border-slate-300 text-slate-500 text-[10px] px-1">OBS {n}</th>)}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {folha.registros.map((reg, idx) => (
+                                <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} />
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             {/* Campo de Observação Geral */}
-            <div className="mt-3 bg-slate-800 border border-slate-700 rounded-xl p-3">
-                <label className="text-xs text-slate-400 font-semibold block mb-1.5">OBS:</label>
+            <div className="mt-4 border border-slate-300 rounded-lg p-3 bg-white">
+                <div className="text-sm font-semibold text-slate-700 mb-1">OBS:</div>
                 <textarea
                     value={folha.obs_geral || ''}
                     onChange={e => onUpdateFolha({ obs_geral: e.target.value })}
                     disabled={bloqueado}
                     placeholder="Observações..."
                     rows={3}
-                    className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-green-500 resize-none placeholder-slate-500"
+                    className="w-full text-sm border border-slate-200 rounded p-2 resize-none focus:outline-none focus:ring-1 focus:ring-blue-400"
                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                 />
+            </div>
+
+            {/* Assinatura */}
+            <div className="mt-6 text-center">
+                {folha.assinatura_url ? (
+                    <div className="inline-block">
+                        <img src={folha.assinatura_url} alt="Assinatura" className="h-24 object-contain mx-auto" />
+                        <div className="border-t-2 border-slate-400 pt-1 mt-1">
+                            <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="inline-block border-t-2 border-slate-400 pt-1 px-16">
+                        <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
+                    </div>
+                )}
             </div>
         </div>
     );
@@ -829,24 +852,24 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
         'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6',
     ];
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
-    const bgRow = idx % 2 === 0 ? 'bg-slate-800' : 'bg-slate-800/50';
+    const bgRow = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50';
     const horaNum = parseInt(reg.hora?.split(':')[0] || '0', 10);
     const ate17h = horaNum <= 17;
     
     const getBorderClass = (campo) => {
-        if (!ate17h) return 'border-2 border-slate-400';
+        if (!ate17h) return 'border border-slate-300';
         const colsEspecial = ['esp_freq','esp_minima','esp_maxima','larg_freq','larg_minima','larg_maxima','temp_minima','temp_maxima','cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6','larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6'];
-        return colsEspecial.includes(campo) ? 'border-2 border-blue-400' : 'border-2 border-slate-400';
+        return colsEspecial.includes(campo) ? 'border border-blue-200' : 'border border-slate-300';
     };
 
     return (
-        <tr className={`${bgRow} hover:bg-slate-700/40 transition-colors`}>
-            <td className="px-2 py-1 text-center font-mono text-green-300 border border-slate-700 whitespace-nowrap font-semibold sticky left-0 z-10 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">{reg.hora}</td>
-            <td className="px-2 py-1 text-center text-slate-400 border border-slate-700 whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">{reg.data_registro}</td>
+        <tr className={`${bgRow} hover:bg-slate-100 transition-colors`}>
+            <td className="px-2 py-1 text-center font-mono text-slate-700 border border-slate-200 whitespace-nowrap font-semibold sticky left-0 z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.hora}</td>
+            <td className="px-2 py-1 text-center text-slate-400 border border-slate-200 whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.data_registro}</td>
             {campos.map(campo => (
-                <td key={campo} className={`${getBorderClass(campo)} p-0 ${camposReadOnly.has(campo) ? 'bg-blue-900/30' : ''}`}>
+                <td key={campo} className={`${getBorderClass(campo)} p-0 ${camposReadOnly.has(campo) ? 'bg-blue-50' : ''}`}>
                     {camposReadOnly.has(campo) ? (
-                        <span className="block text-center text-blue-200 font-bold text-xs px-1 py-1">
+                        <span className="block text-center text-blue-700 font-bold text-xs px-1 py-1">
                             {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
                         </span>
                     ) : (
@@ -865,44 +888,42 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                 const temValor = !!(reg[campo] || '').trim();
                 const status = reg[statusKey] || 'nao_resolvido';
                 return (
-                    <td key={campo} className="border border-slate-700 p-0 relative overflow-visible">
+                    <td key={campo} className="border border-slate-200 p-0 relative overflow-visible">
                         <div className="flex flex-col">
                             <DropdownEditavel value={reg[campo] || ''} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} tipo="obs" />
                             {temValor && (
                                 <>
-                                    {/* Horários início/fim */}
-                                    <div className="flex items-center gap-0.5 px-1 py-0.5 bg-slate-900/60 border-t border-slate-700">
-                                        <span className="text-[8px] text-slate-500 shrink-0">▶</span>
+                                    <div className="flex items-center gap-0.5 px-1 py-0.5 bg-slate-50 border-t border-slate-200">
+                                        <span className="text-[8px] text-slate-400 shrink-0">▶</span>
                                         <select
                                             value={reg[inicioKey] || ''}
                                             onChange={e => !bloqueado && onUpdate(idx, inicioKey, e.target.value)}
                                             disabled={bloqueado}
-                                            className="bg-slate-800 text-yellow-300 text-[9px] rounded border-0 focus:outline-none focus:ring-1 focus:ring-yellow-500 cursor-pointer"
+                                            className="bg-white text-amber-700 text-[9px] rounded border border-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer"
                                             style={{ minHeight: 'unset', minWidth: 'unset', width: '48px', padding: '0 1px' }}
                                         >
                                             <option value="">--</option>
                                             {HORARIOS_OBS.map(h => <option key={h} value={h}>{h}</option>)}
                                         </select>
-                                        <span className="text-[8px] text-slate-500 shrink-0">■</span>
+                                        <span className="text-[8px] text-slate-400 shrink-0">■</span>
                                         <select
                                             value={reg[fimKey] || ''}
                                             onChange={e => !bloqueado && onUpdate(idx, fimKey, e.target.value)}
                                             disabled={bloqueado}
-                                            className="bg-slate-800 text-green-300 text-[9px] rounded border-0 focus:outline-none focus:ring-1 focus:ring-green-500 cursor-pointer"
+                                            className="bg-white text-green-600 text-[9px] rounded border border-slate-200 focus:outline-none focus:ring-1 focus:ring-green-400 cursor-pointer"
                                             style={{ minHeight: 'unset', minWidth: 'unset', width: '48px', padding: '0 1px' }}
                                         >
                                             <option value="">--</option>
                                             {HORARIOS_OBS.map(h => <option key={h} value={h}>{h}</option>)}
                                         </select>
                                     </div>
-                                    {/* Status resolvido */}
                                     <button
                                         onClick={() => !bloqueado && onUpdate(idx, statusKey, status === 'resolvido' ? 'nao_resolvido' : 'resolvido')}
                                         style={{ minHeight: 'unset', minWidth: 'unset' }}
                                         className={`w-full text-center text-[9px] font-bold px-1 py-0.5 leading-tight transition-colors ${
                                             status === 'resolvido'
-                                                ? 'bg-green-800/80 text-green-300 hover:bg-green-700'
-                                                : 'bg-red-900/70 text-red-300 hover:bg-red-800'
+                                                ? 'bg-green-100 text-green-700 hover:bg-green-200'
+                                                : 'bg-red-50 text-red-600 hover:bg-red-100'
                                         } ${bloqueado ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
                                     >
                                         {status === 'resolvido' ? '✅ Resolvido' : '🔴 N. Resolvido'}
@@ -964,7 +985,7 @@ function NumInput({ value, onChange, disabled }) {
             onBlur={handleBlur}
             onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); }}
             disabled={disabled}
-            className="w-full bg-transparent text-white text-center text-xs px-0 py-1 focus:outline-none focus:bg-slate-700"
+            className="w-full bg-transparent text-slate-700 text-center text-xs px-0 py-1 focus:outline-none focus:bg-blue-50"
             style={{ minHeight: 'unset', minWidth: 'unset' }}
         />
     );
@@ -1021,20 +1042,20 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
 
     return (
         <div className="p-4">
-            {/* Modal confirmar exclusão — sempre renderizado */}
+            {/* Modal confirmar exclusão */}
             {confirmarExclusao && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-                    <div className="bg-slate-800 border border-slate-600 rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl">
                         <div className="flex items-center gap-3 mb-3">
-                            <Trash2 className="w-6 h-6 text-red-400" />
-                            <h3 className="text-lg font-bold text-white">Excluir Folha?</h3>
+                            <Trash2 className="w-6 h-6 text-red-500" />
+                            <h3 className="text-lg font-bold text-slate-800">Excluir Folha?</h3>
                         </div>
-                        <p className="text-slate-400 text-sm mb-1">
-                            <span className="text-green-400 font-semibold">{confirmarExclusao.torno}</span> — {confirmarExclusao.turno === 'noite' ? '🌙 Turno Noite' : '☀️ Turno Dia'} · {format(new Date(confirmarExclusao.data + 'T12:00:00'), 'dd/MM/yyyy')}
+                        <p className="text-slate-600 text-sm mb-1">
+                            <span className="text-slate-800 font-semibold">{confirmarExclusao.torno}</span> — {confirmarExclusao.turno === 'noite' ? '🌙 Turno Noite' : '☀️ Turno Dia'} · {format(new Date(confirmarExclusao.data + 'T12:00:00'), 'dd/MM/yyyy')}
                         </p>
-                        <p className="text-slate-500 text-xs mb-5">Todos os dados desta folha serão excluídos permanentemente.</p>
+                        <p className="text-slate-400 text-xs mb-5">Todos os dados desta folha serão excluídos permanentemente.</p>
                         <div className="flex gap-3">
-                            <button onClick={() => setConfirmarExclusao(null)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex-1 px-4 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-sm font-semibold text-slate-300">
+                            <button onClick={() => setConfirmarExclusao(null)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-semibold text-slate-700">
                                 Cancelar
                             </button>
                             <button onClick={excluirFolhaArquivo} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2">
@@ -1048,27 +1069,27 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
             {folhaSelecionada ? (
                 <div>
                     <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-                        <button onClick={() => { setFolhaSelecionada(null); setModoEdicao(false); }} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1 text-green-400 hover:text-green-300 text-sm">
+                        <button onClick={() => { setFolhaSelecionada(null); setModoEdicao(false); }} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm">
                             ← Voltar
                         </button>
                         <div className="flex items-center gap-2">
                             {isAdmin && !modoEdicao && (
-                                <button onClick={() => setModoEdicao(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-700 hover:bg-blue-600 border border-blue-600 rounded-lg text-xs text-white font-semibold transition-colors">
+                                <button onClick={() => setModoEdicao(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-xs text-white font-semibold transition-colors h-8">
                                     ✏️ Editar
                                 </button>
                             )}
                             {isAdmin && modoEdicao && (
-                                <button onClick={salvarEdicaoArquivo} disabled={salvandoEdicao} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 hover:bg-green-500 border border-green-500 rounded-lg text-xs text-white font-semibold transition-colors">
+                                <button onClick={salvarEdicaoArquivo} disabled={salvandoEdicao} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 hover:bg-green-500 rounded-lg text-xs text-white font-semibold transition-colors h-8">
                                     {salvandoEdicao ? '...' : '💾 Salvar'}
                                 </button>
                             )}
                             {isAdmin && modoEdicao && (
-                                <button onClick={() => setModoEdicao(false)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-600 hover:bg-slate-500 border border-slate-500 rounded-lg text-xs text-slate-200 transition-colors">
+                                <button onClick={() => setModoEdicao(false)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs text-slate-700 transition-colors h-8">
                                     Cancelar
                                 </button>
                             )}
                             {isAdmin && (
-                                <button onClick={() => setConfirmarExclusao(folhaSelecionada)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700 hover:bg-red-900 border border-slate-600 hover:border-red-700 rounded-lg text-xs text-red-400 hover:text-red-300 transition-colors">
+                                <button onClick={() => setConfirmarExclusao(folhaSelecionada)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-red-50 border border-red-300 hover:border-red-400 rounded-lg text-xs text-red-600 hover:text-red-700 transition-colors h-8">
                                     <Trash2 className="w-3.5 h-3.5" /> Excluir
                                 </button>
                             )}
@@ -1076,30 +1097,30 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
                     </div>
 
                     {!isAdmin || !modoEdicao ? (
-                        <div className="mb-4 flex items-start gap-3 bg-yellow-900/30 border border-yellow-700/50 rounded-xl px-4 py-3">
+                        <div className="mb-4 flex items-start gap-3 bg-amber-50 border border-amber-300 rounded-xl px-4 py-3">
                             <span className="text-xl">🔒</span>
                             <div>
-                                <p className="text-yellow-300 text-sm font-semibold">Modo somente leitura</p>
-                                <p className="text-yellow-200/70 text-xs mt-0.5">Para editar esta folha, solicite permissão a um administrador.</p>
+                                <p className="text-amber-700 text-sm font-semibold">Modo somente leitura</p>
+                                <p className="text-amber-600 text-xs mt-0.5">Para editar esta folha, solicite permissão a um administrador.</p>
                             </div>
                         </div>
                     ) : (
-                        <div className="mb-4 flex items-start gap-3 bg-blue-900/30 border border-blue-700/50 rounded-xl px-4 py-3">
+                        <div className="mb-4 flex items-start gap-3 bg-blue-50 border border-blue-300 rounded-xl px-4 py-3">
                             <span className="text-xl">✏️</span>
                             <div>
-                                <p className="text-blue-300 text-sm font-semibold">Modo de edição (Admin)</p>
-                                <p className="text-blue-200/70 text-xs mt-0.5">Você pode editar os dados desta folha. Clique em Salvar ao terminar.</p>
+                                <p className="text-blue-700 text-sm font-semibold">Modo de edição (Admin)</p>
+                                <p className="text-blue-600 text-xs mt-0.5">Você pode editar os dados desta folha. Clique em Salvar ao terminar.</p>
                             </div>
                         </div>
                     )}
 
                     <div className="flex items-center gap-2 mb-3 flex-wrap">
-                        <span className="text-xs bg-green-800 text-green-300 px-2 py-0.5 rounded-full font-bold">{folhaSelecionada.torno}</span>
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${folhaSelecionada.turno === 'noite' ? 'bg-blue-900 text-blue-300' : 'bg-yellow-900 text-yellow-300'}`}>
+                        <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold border border-green-300">{folhaSelecionada.torno}</span>
+                        <span className={`text-xs px-2 py-0.5 rounded-full ${folhaSelecionada.turno === 'noite' ? 'bg-slate-100 text-slate-700' : 'bg-amber-100 text-amber-700'}`}>
                             {folhaSelecionada.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
                         </span>
-                        <span className="text-slate-400 text-xs">{format(new Date(folhaSelecionada.data + 'T12:00:00'), 'dd/MM/yyyy')}</span>
-                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${folhaSelecionada.status === 'finalizada' ? 'bg-red-900/60 text-red-300' : 'bg-green-900/60 text-green-300'}`}>
+                        <span className="text-slate-500 text-xs">{format(new Date(folhaSelecionada.data + 'T12:00:00'), 'dd/MM/yyyy')}</span>
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${folhaSelecionada.status === 'finalizada' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
                             {folhaSelecionada.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}
                         </span>
                     </div>
@@ -1107,7 +1128,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
                     <div className="flex gap-2 mb-4">
                         {['principal', 'laminas'].map(a => (
                             <button key={a} onClick={() => setAbaDetalhe(a)} style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${abaDetalhe === a ? 'bg-green-600' : 'bg-slate-700 hover:bg-slate-600'}`}>
+                                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${abaDetalhe === a ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
                                 {a === 'principal' ? 'Controle Principal' : 'Conf. Lâminas'}
                             </button>
                         ))}
@@ -1129,9 +1150,9 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
                 </div>
             ) : (
                 <>
-                    <h2 className="text-lg font-bold text-green-400 mb-4">📁 Arquivo Morto — Laminação</h2>
+                    <h2 className="text-lg font-bold text-slate-800 mb-4">📁 Arquivo Morto — Laminação</h2>
                     {folhas.length === 0 ? (
-                        <p className="text-slate-500 text-center py-12">Nenhuma folha registrada.</p>
+                        <p className="text-slate-400 text-center py-12">Nenhuma folha registrada.</p>
                     ) : (
                         <div className="grid gap-3">
                             {TORNOS.map(torno => {
@@ -1139,37 +1160,37 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
                                 if (lista.length === 0) return null;
                                 const aberto = tornoAberto === torno;
                                 return (
-                                    <div key={torno} className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden">
+                                    <div key={torno} className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                                         <button
                                             onClick={() => setTornoAberto(aberto ? null : torno)}
                                             style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                            className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-700 transition-colors"
+                                            className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition-colors"
                                         >
                                             <div className="flex items-center gap-3">
-                                                <span className="text-sm font-bold text-white">{torno}</span>
-                                                <span className="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full">{lista.length} folha{lista.length > 1 ? 's' : ''}</span>
+                                                <span className="text-sm font-bold text-slate-800">{torno}</span>
+                                                <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">{lista.length} folha{lista.length > 1 ? 's' : ''}</span>
                                             </div>
                                             <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${aberto ? 'rotate-180' : ''}`} />
                                         </button>
                                         {aberto && (
-                                            <div className="border-t border-slate-700 divide-y divide-slate-700/50">
+                                            <div className="border-t border-slate-200 divide-y divide-slate-100">
                                                 {lista.map(f => (
                                                     <button
                                                         key={f.id}
                                                         onClick={() => { setFolhaSelecionada(f); setAbaDetalhe('principal'); }}
                                                         style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                                        className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-700/60 transition-colors text-left"
+                                                        className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition-colors text-left"
                                                     >
                                                         <div className="flex items-center gap-2 flex-wrap">
-                                                            <span className="text-sm font-medium text-white">{format(new Date(f.data + 'T12:00:00'), 'dd/MM/yyyy')}</span>
-                                                            <span className={`text-xs px-2 py-0.5 rounded-full ${f.turno === 'noite' ? 'bg-blue-900 text-blue-300' : 'bg-yellow-900 text-yellow-300'}`}>
+                                                            <span className="text-sm font-medium text-slate-800">{format(new Date(f.data + 'T12:00:00'), 'dd/MM/yyyy')}</span>
+                                                            <span className={`text-xs px-2 py-0.5 rounded-full ${f.turno === 'noite' ? 'bg-slate-100 text-slate-700' : 'bg-amber-100 text-amber-700'}`}>
                                                                 {f.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
                                                             </span>
-                                                            {f.id === folhaAtualId && <span className="text-xs bg-green-700 text-green-200 px-2 py-0.5 rounded-full">Hoje</span>}
+                                                            {f.id === folhaAtualId && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full border border-green-300">Hoje</span>}
                                                             {f.nome_inspector && <span className="text-xs text-slate-400">{f.nome_inspector}</span>}
                                                         </div>
                                                         <div className="flex items-center gap-2">
-                                                            <span className={`text-xs px-2 py-0.5 rounded-full ${f.status === 'finalizada' ? 'bg-red-900/60 text-red-300' : 'bg-green-900/60 text-green-300'}`}>
+                                                            <span className={`text-xs px-2 py-0.5 rounded-full ${f.status === 'finalizada' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
                                                                 {f.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}
                                                             </span>
                                                             <FileText className="w-4 h-4 text-slate-400" />

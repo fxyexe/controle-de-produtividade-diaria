@@ -290,7 +290,7 @@ export default function DropdownEditavel({
   if (disabled) {
     return (
       <div
-        className="w-full text-white text-xs px-1 py-1 truncate"
+        className="w-full text-slate-700 text-xs px-1 py-1 truncate"
         title={value || ''}
       >
         {value || ''}
@@ -308,7 +308,7 @@ export default function DropdownEditavel({
           setBusca('');
           setAdicionando(false);
         }}
-        className="w-full flex items-center justify-between cursor-pointer bg-transparent hover:bg-slate-700 px-1 py-1 group"
+        className="w-full flex items-center justify-between cursor-pointer bg-transparent hover:bg-slate-100 px-1 py-1 group"
         style={{
           minHeight: 'unset',
           minWidth: 'unset'
@@ -316,18 +316,18 @@ export default function DropdownEditavel({
       >
 
         <span
-          className="text-white text-xs truncate flex-1"
+          className="text-slate-700 text-xs truncate flex-1"
           title={value || ''}
         >
           {value || (
-            <span className="text-slate-500">
+            <span className="text-slate-400">
               —
             </span>
           )}
         </span>
 
         <ChevronDown
-          className="w-3 h-3 text-slate-500 group-hover:text-slate-300 shrink-0 ml-0.5"
+          className="w-3 h-3 text-slate-400 group-hover:text-slate-600 shrink-0 ml-0.5"
         />
       </div>
 
@@ -335,7 +335,7 @@ export default function DropdownEditavel({
       {aberto && createPortal(
         <div
           ref={portalRef}
-          className="bg-slate-800 border border-slate-600 rounded-lg shadow-2xl"
+          className="bg-white border border-slate-200 rounded-lg shadow-2xl"
           style={{
             position: 'absolute',
             top: dropPos.top,
@@ -349,7 +349,7 @@ export default function DropdownEditavel({
         >
 
           {/* BUSCA — readOnly impede teclado virtual no tablet ao abrir */}
-          <div className="p-1.5 border-b border-slate-700">
+          <div className="p-1.5 border-b border-slate-200">
             <input
               ref={inputRef}
               type="text"
@@ -358,11 +358,10 @@ export default function DropdownEditavel({
               placeholder="Buscar..."
               readOnly={busca === '' && !adicionando}
               onTouchStart={(e) => {
-                // Ao tocar no campo de busca, remove readOnly para permitir digitação
                 e.currentTarget.removeAttribute('readonly');
                 e.currentTarget.focus();
               }}
-              className="w-full bg-slate-700 text-white text-xs px-2 py-1 rounded focus:outline-none focus:ring-1 focus:ring-green-500"
+              className="w-full bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               style={{ minHeight: 'unset', minWidth: 'unset' }}
               onClick={(e) => {
                 e.stopPropagation();
@@ -380,7 +379,7 @@ export default function DropdownEditavel({
           >
 
             {filtradas.length === 0 && (
-              <div className="text-slate-500 text-xs text-center py-3">
+              <div className="text-slate-400 text-xs text-center py-3">
                 Nenhuma opção encontrada
               </div>
             )}
@@ -390,11 +389,11 @@ export default function DropdownEditavel({
                 key={i}
                 onClick={() => selecionar(opcao)}
                 className={`
-                  px-2 py-1.5 text-xs cursor-pointer hover:bg-green-700/60 truncate
+                  px-2 py-1.5 text-xs cursor-pointer hover:bg-blue-50 truncate
                   ${
                     value === opcao
-                      ? 'bg-green-900/50 text-green-300'
-                      : 'text-white'
+                      ? 'bg-blue-100 text-blue-700'
+                      : 'text-slate-700'
                   }
                 `}
                 title={opcao}
@@ -405,7 +404,7 @@ export default function DropdownEditavel({
           </div>
 
           {/* ADICIONAR */}
-          <div className="border-t border-slate-700 p-1.5">
+          <div className="border-t border-slate-200 p-1.5">
 
             {adicionando ? (
               <div className="flex gap-1">
@@ -428,7 +427,7 @@ export default function DropdownEditavel({
                   }}
                   placeholder="Nova opção..."
                   autoFocus
-                  className="flex-1 bg-slate-700 text-white text-xs px-2 py-1 rounded focus:outline-none focus:ring-1 focus:ring-green-500"
+                  className="flex-1 bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
                   style={{
                     minHeight: 'unset',
                     minWidth: 'unset'
@@ -440,7 +439,7 @@ export default function DropdownEditavel({
 
                 <button
                   onClick={adicionarNova}
-                  className="bg-green-600 hover:bg-green-700 text-white text-xs px-2 rounded"
+                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-2 rounded"
                   style={{
                     minHeight: 'unset',
                     minWidth: 'unset'
@@ -456,7 +455,7 @@ export default function DropdownEditavel({
                   e.stopPropagation();
                   setAdicionando(true);
                 }}
-                className="w-full flex items-center justify-center gap-1 text-xs text-green-400 hover:text-green-300 hover:bg-slate-700 rounded py-1"
+                className="w-full flex items-center justify-center gap-1 text-xs text-blue-600 hover:text-blue-700 hover:bg-slate-100 rounded py-1"
                 style={{
                   minHeight: 'unset',
                   minWidth: 'unset'
