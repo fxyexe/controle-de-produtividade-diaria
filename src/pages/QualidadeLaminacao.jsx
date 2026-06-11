@@ -9,6 +9,42 @@ import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 
 const TORNOS = ['BENECK 1', 'BENECK 2', 'PET 1', 'PET 2', 'PET 5', 'TORNO 6'];
+const BACKUP_PREFIX = 'laminacao_backup_';
+const TORNO_ATIVO_KEY = 'laminacao_torno_ativo';
+
+// Salva cópia da folha no localStorage (backup de segurança)
+function salvarBackup(folha) {
+    if (!folha?.id) return;
+    try {
+        const key = BACKUP_PREFIX + folha.id;
+        localStorage.setItem(key, JSON.stringify({
+            ...folha,
+            _backup_time: Date.now()
+        }));
+    } catch(e) { /* localStorage cheio — ignora */ }
+}
+
+// Recupera backup do localStorage
+function carregarBackup(folhaId) {
+    try {
+        const key = BACKUP_PREFIX + folhaId;
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        const idade = Date.now() - (data._backup_time || 0);
+        // Backup expira em 24 horas
+        if (idade > 24 * 60 * 60 * 1000) {
+            localStorage.removeItem(key);
+            return null;
+        }
+        delete data._backup_time;
+        return data;
+    } catch(e) { return null; }
+}
+
+function limparBackup(folhaId) {
+    try { localStorage.removeItem(BACKUP_PREFIX + folhaId); } catch(e) {}
+}
 
 // Horas do turno DIA: 07:00 até 17:00 (11 horas)
 const HORAS_DIA = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
@@ -71,11 +107,15 @@ function montarFolha(folhaDB, turno) {
 
 export default function QualidadeLaminacao() {
     const [folhas, setFolhas] = useState([]);         // todas as folhas
-    const [tornoAtivo, setTornoAtivo] = useState('BENECK 1');  // torno selecionado
+    const [tornoAtivo, setTornoAtivo] = useState(() => {
+        try { return localStorage.getItem(TORNO_ATIVO_KEY) || 'BENECK 1'; }
+        catch { return 'BENECK 1'; }
+    });
     const [folhaAtual, setFolhaAtual] = useState(null);        // folha do torno ativo
     const [loading, setLoading] = useState(true);
     const [salvando, setSalvando] = useState(false);
     const [salvoOk, setSalvoOk] = useState(false);
+    const [alteracoesPendentes, setAlteracoesPendentes] = useState(false);
     const [aba, setAba] = useState('principal');
     const [showDashboard, setShowDashboard] = useState(false);
     const [showNovaFolha, setShowNovaFolha] = useState(false);
@@ -90,6 +130,11 @@ export default function QualidadeLaminacao() {
         const u = localStorage.getItem('usuarioLogado');
         if (u) setUser(JSON.parse(u));
     }, []);
+
+    // Persiste o torno ativo para recuperação após reload
+    useEffect(() => {
+        try { localStorage.setItem(TORNO_ATIVO_KEY, tornoAtivo); } catch {}
+    }, [tornoAtivo]);
 
     const carregarFolhas = useCallback(async () => {
         setLoading(true);
@@ -154,6 +199,16 @@ export default function QualidadeLaminacao() {
             setFolhaAtual(prev => {
                 // Se já está editando essa folha, NÃO substitui (preserva edições locais)
                 if (prev && prev.id === folhaDoTorno.id) return prev;
+                // Verifica se há backup local com dados não salvos
+                const backup = carregarBackup(folhaDoTorno.id);
+                if (backup) {
+                    console.log('📦 Restaurando backup local de', folhaDoTorno.torno, '— dados recuperados!');
+                    setAlteracoesPendentes(true);
+                    // Também atualiza folhas com a versão do backup
+                    const folhaRestaurada = montarFolha(backup, backup.turno || 'dia');
+                    setFolhas(prevFolhas => prevFolhas.map(f => f.id === folhaRestaurada.id ? folhaRestaurada : f));
+                    return folhaRestaurada;
+                }
                 return montarFolha(folhaDoTorno, folhaDoTorno.turno || 'dia');
             });
         } else {
@@ -211,13 +266,17 @@ export default function QualidadeLaminacao() {
                     materiais_clientes: folha.materiais_clientes,
                     obs_geral: folha.obs_geral,
                 });
+                // Salvo com sucesso — limpa backup (dados já estão seguros no servidor)
+                limparBackup(folha.id);
+                setAlteracoesPendentes(false);
                 setSalvoOk(true);
                 setTimeout(() => setSalvoOk(false), 2000);
             } catch (e) {
                 console.error('Erro ao salvar:', e);
+                // Mantém backup e flag para retry futuro
             }
             setSalvando(false);
-        }, 800);
+        }, 400);  // debounce reduzido de 800ms → 400ms para salvar mais rápido
     }, []);
 
     const updateFolha = (changes) => {
@@ -234,6 +293,9 @@ export default function QualidadeLaminacao() {
         };
         setFolhaAtual(nova);
         setFolhas(prev => prev.map(f => f.id === nova.id ? nova : f));
+        setAlteracoesPendentes(true);
+        // Backup imediato no localStorage — protege contra qualquer imprevisto
+        salvarBackup(nova);
         salvarAuto(nova);
     };
 
@@ -330,6 +392,7 @@ export default function QualidadeLaminacao() {
     const excluirFolha = async () => {
         if (!folhaAtual?.id) return;
         await base44.entities.FolhaQualidadeLaminacao.delete(folhaAtual.id);
+        limparBackup(folhaAtual.id);
         setFolhas(prev => prev.filter(f => f.id !== folhaAtual.id));
         setFolhaAtual(null);
         setConfirmarExclusao(false);
@@ -387,6 +450,11 @@ export default function QualidadeLaminacao() {
                         </div>
                         {salvando && <Loader2 className="w-4 h-4 text-yellow-400 animate-spin" />}
                         {salvoOk && <CheckCircle2 className="w-4 h-4 text-green-400" />}
+                        {alteracoesPendentes && !salvando && !salvoOk && (
+                            <span className="text-[10px] bg-yellow-900/70 text-yellow-300 px-2 py-0.5 rounded-full font-semibold animate-pulse">
+                                💾 Salvando...
+                            </span>
+                        )}
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
                         {/* Botão + Nova Folha com dropdown de tornos */}
