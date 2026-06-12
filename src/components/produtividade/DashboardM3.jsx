@@ -122,12 +122,16 @@ export default function DashboardM3() {
         queryKey: ['dash-hoje', hoje],
         queryFn: async () => {
             // Busca folhas do dia atual E do dia seguinte (para pegar as noturnas que cruzam meia-noite)
-            const [diaAtual, diaSeguinte] = await Promise.all([
-                base44.entities.FolhaProdutividade.filter({ data: hoje }, 'numero_folha'),
-                base44.entities.FolhaProdutividade.filter({ data: format(new Date(hoje + 'T12:00:00').setDate(new Date(hoje + 'T12:00:00').getDate() + 1), 'yyyy-MM-dd') }, 'numero_folha').catch(() => []),
-            ]);
+            // Chamadas sequenciais para evitar rate limit
+            const diaAtual = await base44.entities.FolhaProdutividade.filter({ data: hoje }, 'numero_folha');
+            let diaSeguinte = [];
+            try {
+                const amanha = format(new Date(new Date(hoje + 'T12:00:00').getTime() + 86400000), 'yyyy-MM-dd');
+                diaSeguinte = await base44.entities.FolhaProdutividade.filter({ data: amanha }, 'numero_folha');
+            } catch {}
             return [...diaAtual, ...diaSeguinte];
         },
+        staleTime: 15000,
         refetchInterval: 30000,
     });
     // Filtrar pelo horário real de criação
@@ -137,7 +141,8 @@ export default function DashboardM3() {
     const { data: folhasPool = [] } = useQuery({
         queryKey: ['dash-pool'],
         queryFn: () => base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 100),
-        refetchInterval: 60000,
+        staleTime: 60000,
+        refetchInterval: 120000,
     });
 
     // Conjunto completo de folhas (pool finalizadas + folhasHoje), deduplicado por ID
