@@ -276,7 +276,7 @@ export default function QualidadeLaminacao() {
                 // Mantém backup e flag para retry futuro
             }
             setSalvando(false);
-        }, 400);  // debounce reduzido de 800ms → 400ms para salvar mais rápido
+        }, 1000);  // debounce 1000ms — evita rate limit ao digitar rápido
     }, []);
 
     const updateFolha = (changes) => {
