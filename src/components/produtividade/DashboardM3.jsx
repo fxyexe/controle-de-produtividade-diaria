@@ -140,29 +140,25 @@ export default function DashboardM3() {
         refetchInterval: 60000,
     });
 
+    // Conjunto completo de folhas (pool finalizadas + folhasHoje), deduplicado por ID
+    const todasFolhas = (() => {
+        const map = new Map();
+        folhasPool.forEach(f => map.set(f.id, f));
+        folhasHoje.forEach(f => { if (!map.has(f.id)) map.set(f.id, f); });
+        return Array.from(map.values());
+    })();
+
     // Folhas da semana visualizada (usando data de produção real)
-    const folhasSemanaVis = [
-        ...folhasPool.filter(f => {
-            const dp = getDataProducao(f);
-            return dp >= inicioSemanaVis && dp <= fimSemanaVis;
-        }),
-        ...(isSemanaAtual ? folhasHoje.filter(f => {
-            const dp = getDataProducao(f);
-            return dp >= inicioSemanaVis && dp <= fimSemanaVis;
-        }) : []),
-    ];
+    const folhasSemanaVis = todasFolhas.filter(f => {
+        const dp = getDataProducao(f);
+        return dp >= inicioSemanaVis && dp <= fimSemanaVis;
+    });
 
     // Folhas do mês atual
-    const folhasMes = [
-        ...folhasPool.filter(f => {
-            const dp = getDataProducao(f);
-            return dp >= inicioMes && dp <= fimMes;
-        }),
-        ...folhasHoje.filter(f => {
-            const dp = getDataProducao(f);
-            return dp >= inicioMes && dp <= fimMes;
-        }),
-    ];
+    const folhasMes = todasFolhas.filter(f => {
+        const dp = getDataProducao(f);
+        return dp >= inicioMes && dp <= fimMes;
+    });
 
     // --- Cálculos ---
     const m3Dia = folhasHoje.reduce((acc, f) => acc + calcularM3Folha(f), 0);
@@ -230,20 +226,12 @@ export default function DashboardM3() {
 
     // --- Gráfico de barras: últimos 7 dias ---
     const todosOsDias = {};
-    const contadas = new Set(); // evita dupla contagem (folha no pool + folhaHoje)
     for (let i = 6; i >= 0; i--) {
         const d = format(subDays(agoraBrasilia, i), 'yyyy-MM-dd');
         todosOsDias[d] = 0;
     }
-    folhasPool.forEach(f => {
-        const dp = getDataProducao(f);
-        if (todosOsDias.hasOwnProperty(dp)) {
-            todosOsDias[dp] += calcularM3Folha(f);
-            contadas.add(f.id);
-        }
-    });
-    folhasHoje.forEach(f => {
-        if (contadas.has(f.id)) return; // já foi contabilizada no pool
+    // Usa todasFolhas (pool + folhasHoje já deduplicados) para evitar dupla contagem
+    todasFolhas.forEach(f => {
         const dp = getDataProducao(f);
         if (todosOsDias.hasOwnProperty(dp)) {
             todosOsDias[dp] += calcularM3Folha(f);
