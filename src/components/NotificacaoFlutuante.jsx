@@ -60,7 +60,7 @@ export default function NotificacaoFlutuante() {
 
   // Desativa no banco → some para TODOS via subscription
   const desativarNotificacao = async (id) => {
-    base44.entities.Notificacao.update(id, { ativa: false });
+    await base44.entities.Notificacao.update(id, { ativa: false });
     // A subscription já vai remover do state quando receber o update
   };
 
@@ -77,8 +77,10 @@ export default function NotificacaoFlutuante() {
     return () => timers.forEach(clearTimeout);
   }, [notificacoes.map(n => n.id).join(',')]); // eslint-disable-line
 
-  const fecharTodas = () => {
-    notificacoes.forEach(n => desativarNotificacao(n.id));
+  const fecharTodas = async () => {
+    for (const n of notificacoes) {
+      await desativarNotificacao(n.id);
+    }
   };
 
   if (notificacoes.length === 0) return null;
