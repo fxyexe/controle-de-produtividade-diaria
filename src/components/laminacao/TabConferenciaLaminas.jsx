@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Plus } from 'lucide-react';
 import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 
@@ -44,8 +44,25 @@ function NumCell({ value, onChange, disabled }) {
 
 
 export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate, onAddLinha, bloqueado }) {
+    const containerRef = useRef(null);
+    const [scale, setScale] = useState(1);
+    const modoTablet = typeof localStorage !== 'undefined' && localStorage.getItem('modoTablet') === 'true';
+    
+    useEffect(() => {
+        if (!modoTablet) { setScale(1); return; }
+        function calcScale() {
+            if (!containerRef.current) return;
+            const w = containerRef.current.clientWidth - 16;
+            setScale(Math.min(1, w / 1750));
+        }
+        calcScale();
+        const ro = new ResizeObserver(calcScale);
+        if (containerRef.current) ro.observe(containerRef.current);
+        return () => ro.disconnect();
+    }, [modoTablet]);
+    
     return (
-        <div className="px-4 py-4">
+        <div className="px-4 py-4" ref={containerRef}>
             <div className="flex items-center justify-between mb-3">
                 <div>
                     <p className="text-[10px] text-slate-500">RQ - 04 · Revisão: 05</p>
@@ -58,7 +75,8 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                     </button>
                 )}
             </div>
-            <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white">
+            <div className="rounded-xl border border-slate-300 bg-white" style={{ overflowX: modoTablet ? 'hidden' : 'auto' }}>
+                <div style={modoTablet ? { transform: `scale(${scale})`, transformOrigin: 'top left', width: '1750px' } : {}}>
                 <table className="text-xs border-collapse w-full" style={{ minWidth: '1750px' }}>
                     <colgroup>
                         <col style={{ width: '50px' }} />
@@ -143,6 +161,7 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                         })}
                     </tbody>
                 </table>
+                </div>
             </div>
             <p className="text-xs text-slate-400 mt-2">* Média calculada automaticamente dos valores preenchidos. LARG FREQ/MÍN/MÁX calculados dos pontos da aba principal.</p>
         </div>
