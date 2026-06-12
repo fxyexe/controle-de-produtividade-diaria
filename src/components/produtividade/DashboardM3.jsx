@@ -141,11 +141,36 @@ export default function DashboardM3() {
     });
 
     // Conjunto completo de folhas (pool finalizadas + folhasHoje), deduplicado por ID
+    // e também por (data_producao, turno): prefere folhas com totalM3Mesclado (mescladas),
+    // pois elas representam a soma consolidada das folhas originais do mesmo turno.
     const todasFolhas = (() => {
         const map = new Map();
         folhasPool.forEach(f => map.set(f.id, f));
         folhasHoje.forEach(f => { if (!map.has(f.id)) map.set(f.id, f); });
-        return Array.from(map.values());
+        // Segunda passada: agrupa por (data_producao, turno) e resolve duplicatas
+        const grupos = new Map();
+        Array.from(map.values()).forEach(f => {
+            const chave = `${getDataProducao(f)}|${f.turno}`;
+            if (!grupos.has(chave)) {
+                grupos.set(chave, []);
+            }
+            grupos.get(chave).push(f);
+        });
+        const final = [];
+        grupos.forEach((folhasDoGrupo) => {
+            const mescladas = folhasDoGrupo.filter(f => f.totalM3Mesclado?.total);
+            if (mescladas.length > 0) {
+                // Quando há folha(s) mesclada(s), usa apenas a mais recente delas
+                // e ignora as folhas brutas (que já estão representadas na mesclada)
+                final.push(mescladas.reduce((a, b) =>
+                    new Date(a.created_date) > new Date(b.created_date) ? a : b
+                ));
+            } else {
+                // Sem mesclada: mantém todas as folhas brutas do grupo
+                folhasDoGrupo.forEach(f => final.push(f));
+            }
+        });
+        return final;
     })();
 
     // Folhas da semana visualizada (usando data de produção real)
