@@ -60,7 +60,7 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                     </button>
                 )}
             </div>
-            <div className={modoTablet ? 'bg-white' : 'rounded-xl border border-slate-300 bg-white'} style={{ overflow: 'auto', maxHeight: modoTablet ? 'calc(100dvh - 180px)' : 'calc(100vh - 300px)' }}>
+            <div className={modoTablet ? 'bg-white overflow-x-auto' : 'rounded-xl border border-slate-300 bg-white'} style={modoTablet ? {} : { overflow: 'auto', maxHeight: 'calc(100vh - 300px)' }}>
                 <table className="text-xs border-collapse w-full" style={{ minWidth: '1750px' }}>
                     <colgroup>
                         <col style={{ width: '50px' }} />

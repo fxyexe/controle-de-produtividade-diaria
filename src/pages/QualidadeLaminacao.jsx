@@ -736,7 +736,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
             </div>
 
             {/* Tabela de registros por hora */}
-            <div className={`bg-white ${modoTablet ? '' : 'border border-slate-300 rounded-lg'}`} style={{ overflow: 'auto', maxHeight: modoTablet ? 'calc(100dvh - 180px)' : 'calc(100vh - 350px)' }}>
+            <div className={`bg-white ${modoTablet ? 'overflow-x-auto' : 'border border-slate-300 rounded-lg'}`} style={modoTablet ? {} : { overflow: 'auto', maxHeight: 'calc(100vh - 350px)' }}>
                 <table className="text-xs border-collapse" style={{ minWidth: '2790px', tableLayout: 'fixed' }}>
                         <colgroup>
                             <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
