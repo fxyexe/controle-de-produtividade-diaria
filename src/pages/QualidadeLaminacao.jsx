@@ -656,7 +656,6 @@ export default function QualidadeLaminacao() {
 
 /* ====== TABELA PRINCIPAL ====== */
 function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) {
-    const [cabecalhoExpandido, setCabecalhoExpandido] = React.useState(true);
     const modoTablet = localStorage.getItem('modoTablet') === 'true';
     
     return (
@@ -737,9 +736,9 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
             </div>
 
             {/* Tabela de registros por hora */}
-            <div className={`bg-white ${modoTablet ? '' : 'border border-slate-300 rounded-lg'} overflow-hidden`}>
-                <div style={{ overflowX: 'scroll', overflowY: 'auto', width: '100%', maxHeight: modoTablet ? 'calc(100vh - 380px)' : 'calc(100vh - 440px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }}>
-                    <table className="text-xs border-collapse" style={{ minWidth: '2790px', tableLayout: 'fixed', width: '2790px' }}>
+            <div className={`bg-white ${modoTablet ? '' : 'border border-slate-300 rounded-lg'} overflow-x-auto`}>
+                <div style={{ overflowY: 'auto', width: '100%', maxHeight: modoTablet ? 'calc(100vh - 380px)' : 'calc(100vh - 440px)' }}>
+                    <table className="text-xs border-collapse" style={{ minWidth: '2790px', width: '2790px', tableLayout: 'fixed' }}>
                         <colgroup>
                             <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
                             <col style={{ width: '50px' }} /><col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
