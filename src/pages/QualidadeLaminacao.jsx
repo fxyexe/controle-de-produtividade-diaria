@@ -657,29 +657,10 @@ export default function QualidadeLaminacao() {
 /* ====== TABELA PRINCIPAL ====== */
 function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) {
     const [cabecalhoExpandido, setCabecalhoExpandido] = React.useState(true);
-    const containerRef = useRef(null);
-    const [scale, setScale] = useState(1);
     const modoTablet = localStorage.getItem('modoTablet') === 'true';
     
-    useEffect(() => {
-        if (!modoTablet) { setScale(1); return; }
-        function calcScale() {
-            const sidebarW = localStorage.getItem('sidebarColapsada') === 'true' ? 56 : 256;
-            const vw = window.innerWidth - sidebarW;
-            const tableW = 2790;
-            setScale(Math.min(1, vw / tableW));
-        }
-        calcScale();
-        window.addEventListener('resize', calcScale);
-        const ro = new ResizeObserver(calcScale);
-        ro.observe(document.body);
-        return () => { window.removeEventListener('resize', calcScale); ro.disconnect(); };
-    }, [modoTablet]);
-    
-    const tableHeight = 100 + (folha.registros.length * 32);
-    
     return (
-        <div className={modoTablet ? '' : 'px-4 py-4'} style={modoTablet ? { touchAction: 'pan-x pan-y', overflowX: 'hidden', margin: 0, padding: 0 } : { touchAction: 'pan-x pan-y', overflowX: 'hidden' }} ref={containerRef}>
+        <div className={modoTablet ? 'px-1 py-2' : 'px-4 py-4'} style={{ touchAction: 'pan-x pan-y' }}>
             {/* Cabeçalho do documento */}
             <div className={`flex items-start justify-between mb-4 border border-slate-300 rounded-lg p-3 bg-white ${modoTablet ? 'mx-1' : ''}`}>
                 <div className="flex items-center gap-3">
@@ -757,8 +738,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
 
             {/* Tabela de registros por hora */}
             <div className={`bg-white ${modoTablet ? '' : 'border border-slate-300 rounded-lg'} overflow-hidden`}>
-                <div style={{ overflowX: modoTablet ? 'hidden' : 'scroll', overflowY: 'auto', width: '100%', maxHeight: modoTablet ? 'none' : 'calc(100vh - 440px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }}>
-                    <div style={modoTablet ? { transform: `scale(${scale})`, transformOrigin: 'top left', width: '2790px', marginBottom: '4px' } : {}}>
+                <div style={{ overflowX: 'scroll', overflowY: 'auto', width: '100%', maxHeight: modoTablet ? 'calc(100vh - 380px)' : 'calc(100vh - 440px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }}>
                     <table className="text-xs border-collapse" style={{ minWidth: '2790px', tableLayout: 'fixed', width: '2790px' }}>
                         <colgroup>
                             <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
@@ -816,7 +796,6 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             ))}
                         </tbody>
                     </table>
-                    </div>
                 </div>
             </div>
 

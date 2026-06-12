@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 
@@ -44,26 +44,10 @@ function NumCell({ value, onChange, disabled }) {
 
 
 export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate, onAddLinha, bloqueado }) {
-    const containerRef = useRef(null);
-    const [scale, setScale] = useState(1);
     const modoTablet = typeof localStorage !== 'undefined' && localStorage.getItem('modoTablet') === 'true';
     
-    useEffect(() => {
-        if (!modoTablet) { setScale(1); return; }
-        function calcScale() {
-            const sidebarW = localStorage.getItem('sidebarColapsada') === 'true' ? 56 : 256;
-            const vw = window.innerWidth - sidebarW;
-            setScale(Math.min(1, vw / 1750));
-        }
-        calcScale();
-        window.addEventListener('resize', calcScale);
-        const ro = new ResizeObserver(calcScale);
-        ro.observe(document.body);
-        return () => { window.removeEventListener('resize', calcScale); ro.disconnect(); };
-    }, [modoTablet]);
-    
     return (
-        <div className={modoTablet ? '' : 'px-4 py-4'} ref={containerRef} style={modoTablet ? { margin: 0, padding: 0 } : {}}>
+        <div className={modoTablet ? 'px-1 py-2' : 'px-4 py-4'}>
             <div className={`flex items-center justify-between mb-3 ${modoTablet ? 'mx-1' : ''}`}>
                 <div>
                     <p className="text-[10px] text-slate-500">RQ - 04 · Revisão: 05</p>
@@ -76,8 +60,7 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                     </button>
                 )}
             </div>
-            <div className={modoTablet ? 'bg-white' : 'rounded-xl border border-slate-300 bg-white'} style={{ overflowX: modoTablet ? 'hidden' : 'auto' }}>
-                <div style={modoTablet ? { transform: `scale(${scale})`, transformOrigin: 'top left', width: '1750px', marginBottom: '4px' } : {}}>
+            <div className={modoTablet ? 'bg-white' : 'rounded-xl border border-slate-300 bg-white'} style={{ overflowX: 'auto' }}>
                 <table className="text-xs border-collapse w-full" style={{ minWidth: '1750px' }}>
                     <colgroup>
                         <col style={{ width: '50px' }} />
@@ -162,7 +145,6 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                         })}
                     </tbody>
                 </table>
-                </div>
             </div>
             <p className="text-xs text-slate-400 mt-2">* Média calculada automaticamente dos valores preenchidos. LARG FREQ/MÍN/MÁX calculados dos pontos da aba principal.</p>
         </div>
