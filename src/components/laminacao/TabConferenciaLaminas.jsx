@@ -60,7 +60,7 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                     </button>
                 )}
             </div>
-            <div className={modoTablet ? 'bg-white' : 'rounded-xl border border-slate-300 bg-white'} style={{ overflowX: 'auto' }}>
+            <div className={modoTablet ? 'bg-white' : 'rounded-xl border border-slate-300 bg-white'} style={{ overflow: 'auto', maxHeight: modoTablet ? 'calc(100dvh - 250px)' : 'calc(100vh - 300px)' }}>
                 <table className="text-xs border-collapse w-full" style={{ minWidth: '1750px' }}>
                     <colgroup>
                         <col style={{ width: '50px' }} />
@@ -74,7 +74,7 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                         <col style={{ width: '70px' }} />
                         <col style={{ width: '70px' }} />
                     </colgroup>
-                    <thead>
+                    <thead style={{ position: 'sticky', top: 0, zIndex: 10 }}>
                         <tr className="bg-slate-100 text-[10px]">
                             <th className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-0 z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">HORA</th>
                             <th className="px-2 py-2 text-center text-slate-500 border border-slate-300 whitespace-nowrap text-[10px] sticky left-[50px] z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">DATA</th>

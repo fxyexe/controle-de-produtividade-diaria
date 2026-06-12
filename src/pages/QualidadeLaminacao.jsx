@@ -736,7 +736,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
             </div>
 
             {/* Tabela de registros por hora */}
-            <div className={`bg-white ${modoTablet ? '' : 'border border-slate-300 rounded-lg'}`} style={{ overflowX: 'auto' }}>
+            <div className={`bg-white ${modoTablet ? '' : 'border border-slate-300 rounded-lg'}`} style={{ overflow: 'auto', maxHeight: modoTablet ? 'calc(100dvh - 280px)' : 'calc(100vh - 350px)' }}>
                 <table className="text-xs border-collapse" style={{ minWidth: '2790px', tableLayout: 'fixed' }}>
                         <colgroup>
                             <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
@@ -751,7 +751,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             {[...Array(6)].map((_, i) => <col key={`cl2${i}`} style={{ width: '50px' }} />)}
                             <col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} />
                         </colgroup>
-                        <thead>
+                        <thead style={{ position: 'sticky', top: 0, zIndex: 30 }}>
                             <tr className="bg-slate-100">
                                 <th className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-0 z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">HORA</th>
                                 <th className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-[50px] z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">DATA</th>
