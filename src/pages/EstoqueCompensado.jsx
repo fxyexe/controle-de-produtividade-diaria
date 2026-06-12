@@ -43,11 +43,9 @@ export default function EstoqueCompensado() {
 
     const carregar = async () => {
         setCarregando(true);
-        const [ents, sais, cads] = await Promise.all([
-            base44.entities.MaterialEstoque.list('-created_date'),
-            base44.entities.SaidaEstoque.list('-created_date'),
-            base44.entities.MaterialCadastro.list('codigo'),
-        ]);
+        const ents = await base44.entities.MaterialEstoque.list('-created_date');
+        const sais = await base44.entities.SaidaEstoque.list('-created_date');
+        const cads = await base44.entities.MaterialCadastro.list('codigo');
         setEntradas(ents);
         setSaidas(sais);
         setCadastros(cads);
@@ -160,7 +158,9 @@ export default function EstoqueCompensado() {
         if (cadSelecionado) await base44.entities.MaterialCadastro.delete(cadSelecionado.id);
         // Remove todos os registros de estoque desse material
         const regs = entradas.filter(e => e.material === materialSelecionado);
-        await Promise.all(regs.map(r => base44.entities.MaterialEstoque.delete(r.id)));
+        for (const r of regs) {
+            await base44.entities.MaterialEstoque.delete(r.id);
+        }
         await carregar();
         setMaterialSelecionado(null);
         setModalExcluirProd(false);
