@@ -29,12 +29,20 @@ export default function NotificacaoFlutuante() {
   const ultimoIdRef = useRef(null);
 
   useEffect(() => {
-    // Carrega notificações ativas ao montar
-    const carregar = async () => {
-      const ativas = await base44.entities.Notificacao.filter({ ativa: true }, '-created_date', 10);
-      setNotificacoes(ativas);
+    // Carrega notificações ativas ao montar (com delay e retry para evitar rate limit)
+    const carregar = async (tentativa = 1) => {
+      try {
+        const ativas = await base44.entities.Notificacao.filter({ ativa: true }, '-created_date', 10);
+        setNotificacoes(ativas);
+      } catch (err) {
+        if (tentativa < 3 && err?.message?.includes('Rate limit')) {
+          await new Promise(r => setTimeout(r, 1500 * tentativa));
+          return carregar(tentativa + 1);
+        }
+        throw err;
+      }
     };
-    carregar();
+    setTimeout(() => carregar(), 800);
 
     // Subscription em tempo real
     const unsubscribe = base44.entities.Notificacao.subscribe((event) => {
