@@ -230,6 +230,7 @@ export default function DashboardM3() {
 
     // --- Gráfico de barras: últimos 7 dias ---
     const todosOsDias = {};
+    const contadas = new Set(); // evita dupla contagem (folha no pool + folhaHoje)
     for (let i = 6; i >= 0; i--) {
         const d = format(subDays(agoraBrasilia, i), 'yyyy-MM-dd');
         todosOsDias[d] = 0;
@@ -238,12 +239,14 @@ export default function DashboardM3() {
         const dp = getDataProducao(f);
         if (todosOsDias.hasOwnProperty(dp)) {
             todosOsDias[dp] += calcularM3Folha(f);
+            contadas.add(f.id);
         }
     });
     folhasHoje.forEach(f => {
+        if (contadas.has(f.id)) return; // já foi contabilizada no pool
         const dp = getDataProducao(f);
         if (todosOsDias.hasOwnProperty(dp)) {
-            todosOsDias[dp] = (todosOsDias[dp] || 0) + calcularM3Folha(f);
+            todosOsDias[dp] += calcularM3Folha(f);
         }
     });
 
