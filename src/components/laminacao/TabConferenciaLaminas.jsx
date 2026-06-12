@@ -51,19 +51,20 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
     useEffect(() => {
         if (!modoTablet) { setScale(1); return; }
         function calcScale() {
-            if (!containerRef.current) return;
-            const w = containerRef.current.clientWidth - 16;
-            setScale(Math.min(1, w / 1750));
+            const sidebarW = localStorage.getItem('sidebarColapsada') === 'true' ? 56 : 256;
+            const vw = window.innerWidth - sidebarW;
+            setScale(Math.min(1, vw / 1750));
         }
         calcScale();
+        window.addEventListener('resize', calcScale);
         const ro = new ResizeObserver(calcScale);
-        if (containerRef.current) ro.observe(containerRef.current);
-        return () => ro.disconnect();
+        ro.observe(document.body);
+        return () => { window.removeEventListener('resize', calcScale); ro.disconnect(); };
     }, [modoTablet]);
     
     return (
-        <div className="px-4 py-4" ref={containerRef}>
-            <div className="flex items-center justify-between mb-3">
+        <div className={modoTablet ? '' : 'px-4 py-4'} ref={containerRef} style={modoTablet ? { margin: 0, padding: 0 } : {}}>
+            <div className={`flex items-center justify-between mb-3 ${modoTablet ? 'mx-1' : ''}`}>
                 <div>
                     <p className="text-[10px] text-slate-500">RQ - 04 · Revisão: 05</p>
                     <h2 className="text-base font-bold text-slate-800">CONFERÊNCIA DE VARIAÇÃO DA LÂMINA</h2>
@@ -75,8 +76,8 @@ export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate
                     </button>
                 )}
             </div>
-            <div className="rounded-xl border border-slate-300 bg-white" style={{ overflowX: modoTablet ? 'hidden' : 'auto' }}>
-                <div style={modoTablet ? { transform: `scale(${scale})`, transformOrigin: 'top left', width: '1750px' } : {}}>
+            <div className={modoTablet ? 'bg-white' : 'rounded-xl border border-slate-300 bg-white'} style={{ overflowX: modoTablet ? 'hidden' : 'auto' }}>
+                <div style={modoTablet ? { transform: `scale(${scale})`, transformOrigin: 'top left', width: '1750px', marginBottom: '4px' } : {}}>
                 <table className="text-xs border-collapse w-full" style={{ minWidth: '1750px' }}>
                     <colgroup>
                         <col style={{ width: '50px' }} />

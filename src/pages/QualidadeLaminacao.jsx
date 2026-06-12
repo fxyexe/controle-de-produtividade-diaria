@@ -664,23 +664,24 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
     useEffect(() => {
         if (!modoTablet) { setScale(1); return; }
         function calcScale() {
-            if (!containerRef.current) return;
-            const w = containerRef.current.clientWidth - 16; // padding
+            const sidebarW = localStorage.getItem('sidebarColapsada') === 'true' ? 56 : 256;
+            const vw = window.innerWidth - sidebarW;
             const tableW = 2790;
-            setScale(Math.min(1, w / tableW));
+            setScale(Math.min(1, vw / tableW));
         }
         calcScale();
+        window.addEventListener('resize', calcScale);
         const ro = new ResizeObserver(calcScale);
-        if (containerRef.current) ro.observe(containerRef.current);
-        return () => ro.disconnect();
+        ro.observe(document.body);
+        return () => { window.removeEventListener('resize', calcScale); ro.disconnect(); };
     }, [modoTablet]);
     
-    const tableHeight = 100 + (folha.registros.length * 32); // altura estimada
+    const tableHeight = 100 + (folha.registros.length * 32);
     
     return (
-        <div className="px-4 py-4" style={{ touchAction: 'pan-x pan-y', overflowX: 'hidden' }} ref={containerRef}>
+        <div className={modoTablet ? '' : 'px-4 py-4'} style={modoTablet ? { touchAction: 'pan-x pan-y', overflowX: 'hidden', margin: 0, padding: 0 } : { touchAction: 'pan-x pan-y', overflowX: 'hidden' }} ref={containerRef}>
             {/* Cabeçalho do documento */}
-            <div className="flex items-start justify-between mb-4 border border-slate-300 rounded-lg p-3 bg-white">
+            <div className={`flex items-start justify-between mb-4 border border-slate-300 rounded-lg p-3 bg-white ${modoTablet ? 'mx-1' : ''}`}>
                 <div className="flex items-center gap-3">
                     <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
                         alt="Brasnile" className="h-12 w-auto object-contain" />
@@ -704,7 +705,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
             </div>
 
             {/* Data e Responsável */}
-            <div className="flex items-center gap-6 mb-4 p-2 border border-slate-200 rounded-lg bg-slate-50/50">
+            <div className={`flex items-center gap-6 mb-4 p-2 border border-slate-200 rounded-lg bg-slate-50/50 ${modoTablet ? 'mx-1' : ''}`}>
                 <div className="flex items-center gap-2">
                     <span className="text-sm font-medium text-slate-700">Data:</span>
                     <span className="text-sm text-slate-800 font-semibold">{format(new Date(folha.data + 'T12:00'), 'dd/MM/yyyy')}</span>
@@ -755,9 +756,9 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
             </div>
 
             {/* Tabela de registros por hora */}
-            <div className="bg-white border border-slate-300 rounded-lg overflow-hidden">
+            <div className={`bg-white ${modoTablet ? '' : 'border border-slate-300 rounded-lg'} overflow-hidden`}>
                 <div style={{ overflowX: modoTablet ? 'hidden' : 'scroll', overflowY: 'auto', width: '100%', maxHeight: modoTablet ? 'none' : 'calc(100vh - 440px)', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y', msOverflowStyle: '-ms-autohiding-scrollbar', position: 'relative' }}>
-                    <div style={modoTablet ? { transform: `scale(${scale})`, transformOrigin: 'top left', width: '2790px' } : {}}>
+                    <div style={modoTablet ? { transform: `scale(${scale})`, transformOrigin: 'top left', width: '2790px', marginBottom: '4px' } : {}}>
                     <table className="text-xs border-collapse" style={{ minWidth: '2790px', tableLayout: 'fixed', width: '2790px' }}>
                         <colgroup>
                             <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
@@ -820,7 +821,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
             </div>
 
             {/* Campo de Observação Geral */}
-            <div className="mt-4 border border-slate-300 rounded-lg p-3 bg-white">
+            <div className={`mt-4 border border-slate-300 rounded-lg p-3 bg-white ${modoTablet ? 'mx-1' : ''}`}>
                 <div className="text-sm font-semibold text-slate-700 mb-1">OBS:</div>
                 <textarea
                     value={folha.obs_geral || ''}
