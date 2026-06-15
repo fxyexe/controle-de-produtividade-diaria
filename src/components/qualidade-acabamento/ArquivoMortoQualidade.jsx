@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Lock, CheckCircle, RotateCcw, Trash2, Eye, ChevronDown, Search } from 'lucide-react';
+import { Lock, CheckCircle, RotateCcw, Trash2, Eye, ChevronDown, Search, Pencil, Check, X } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 
 const TIPOS = [
@@ -20,6 +20,8 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
   const [turnoFiltro, setTurnoFiltro] = useState('todos');
   const [tiposExpandidos, setTiposExpandidos] = useState({});
   const [executando, setExecutando] = useState(null); // id da folha em operação
+  const [editandoResponsavel, setEditandoResponsavel] = useState(null); // id da folha sendo editada
+  const [novoResponsavel, setNovoResponsavel] = useState('');
 
   const toggleTipo = (key) =>
     setTiposExpandidos(prev => ({ ...prev, [key]: !prev[key] }));
@@ -51,6 +53,28 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
     const novoTurno = (f.turno || 'dia') === 'dia' ? 'noite' : 'dia';
     await base44.entities.FolhaQualidadeAcabamento.update(f.id, { turno: novoTurno });
     queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+  };
+
+  const iniciarEdicaoResponsavel = (f) => {
+    setEditandoResponsavel(f.id);
+    setNovoResponsavel(f.responsavel || '');
+  };
+
+  const cancelarEdicao = () => {
+    setEditandoResponsavel(null);
+    setNovoResponsavel('');
+  };
+
+  const salvarResponsavel = async (f) => {
+    if (!novoResponsavel.trim()) return;
+    setExecutando(f.id);
+    try {
+      await base44.entities.FolhaQualidadeAcabamento.update(f.id, { responsavel: novoResponsavel.trim() });
+      queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+      cancelarEdicao();
+    } finally {
+      setExecutando(null);
+    }
   };
 
   const filtrar = (folhas) => {
@@ -142,8 +166,44 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
                               <span className="text-sm font-medium text-slate-800">
                                 {f.data ? format(new Date(f.data + 'T12:00'), "dd/MM/yyyy", { locale: ptBR }) : '—'}
                               </span>
-                              {f.responsavel && (
-                                <span className="ml-2 text-xs text-slate-400">· {f.responsavel}</span>
+                              {editandoResponsavel === f.id ? (
+                                <span className="ml-2 flex items-center gap-1">
+                                  <input
+                                    value={novoResponsavel}
+                                    onChange={e => setNovoResponsavel(e.target.value)}
+                                    onKeyDown={e => { if (e.key === 'Enter') salvarResponsavel(f); if (e.key === 'Escape') cancelarEdicao(); }}
+                                    className="text-xs border border-slate-300 rounded px-2 py-0.5 w-32 focus:outline-none focus:border-blue-400"
+                                    autoFocus
+                                    disabled={!!executando}
+                                  />
+                                  <button onClick={() => salvarResponsavel(f)} disabled={!!executando || !novoResponsavel.trim()} className="text-green-600 hover:text-green-700">
+                                    <Check className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button onClick={cancelarEdicao} className="text-slate-400 hover:text-slate-600">
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                </span>
+                              ) : (
+                                <span className="ml-2 text-xs text-slate-400 inline-flex items-center gap-1">
+                                  {f.responsavel ? (
+                                    <>
+                                      · {f.responsavel}
+                                      {(isAdmin || isEncarregado) && (
+                                        <button onClick={() => iniciarEdicaoResponsavel(f)} className="text-slate-300 hover:text-blue-500 transition-colors ml-0.5">
+                                          <Pencil className="w-3 h-3" />
+                                        </button>
+                                      )}
+                                    </>
+                                  ) : (
+                                    (isAdmin || isEncarregado) ? (
+                                      <button onClick={() => iniciarEdicaoResponsavel(f)} className="text-amber-500 hover:text-amber-600 font-medium underline">
+                                        + adicionar responsável
+                                      </button>
+                                    ) : (
+                                      <span className="text-slate-300 italic">· sem responsável</span>
+                                    )
+                                  )}
+                                </span>
                               )}
                             </div>
                             <button
