@@ -220,6 +220,51 @@
           },
           "material": {
             "type": "string"
+          },
+          "obs_status": {
+            "type": "string"
+          },
+          "obs_inicio": {
+            "type": "string"
+          },
+          "obs_fim": {
+            "type": "string"
+          },
+          "obs_status_2": {
+            "type": "string"
+          },
+          "obs_inicio_2": {
+            "type": "string"
+          },
+          "obs_fim_2": {
+            "type": "string"
+          },
+          "obs_status_3": {
+            "type": "string"
+          },
+          "obs_inicio_3": {
+            "type": "string"
+          },
+          "obs_fim_3": {
+            "type": "string"
+          },
+          "obs_status_4": {
+            "type": "string"
+          },
+          "obs_inicio_4": {
+            "type": "string"
+          },
+          "obs_fim_4": {
+            "type": "string"
+          },
+          "obs_status_5": {
+            "type": "string"
+          },
+          "obs_inicio_5": {
+            "type": "string"
+          },
+          "obs_fim_5": {
+            "type": "string"
           }
         }
       }
