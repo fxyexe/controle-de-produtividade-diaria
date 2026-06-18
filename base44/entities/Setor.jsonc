@@ -1,0 +1,33 @@
+{
+  "name": "Setor",
+  "type": "object",
+  "properties": {
+    "nome": {
+      "type": "string",
+      "description": "Nome do setor"
+    },
+    "turno": {
+      "type": "string",
+      "enum": [
+        "dia",
+        "noite",
+        ""
+      ],
+      "default": "",
+      "description": "Turno (opcional)"
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true,
+      "description": "Se o setor est\u00e1 ativo"
+    },
+    "ordem": {
+      "type": "number",
+      "default": 0,
+      "description": "Ordem de exibi\u00e7\u00e3o"
+    }
+  },
+  "required": [
+    "nome"
+  ]
+}

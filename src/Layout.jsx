@@ -23,7 +23,8 @@ import {
           Award,
           Lock,
           MessageCircle,
-          Tablet
+          Tablet,
+          Users
       } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import {
@@ -160,6 +161,8 @@ export default function Layout({ children, currentPageName }) {
     const podeAcessarSetor = (setor) => {
         if (!user) return false;
         if (isAdmin) return true;
+        // RH é acessível por admin e encarregados
+        if (setor === 'rh') return isAdmin || isEncarregadoProducao || isEncarregadoQualidade;
         // Todos os outros tipos (encarregados e apontadores) usam setores_permitidos
         return user.setores_permitidos?.includes(setor) || false;
     };
@@ -201,6 +204,16 @@ export default function Layout({ children, currentPageName }) {
             setor: 'laminadora',
             submenu: [
                 { name: 'Qualidade', href: createPageUrl('QualidadeLaminacao'), icon: Award, active: currentPageName === 'QualidadeLaminacao' },
+            ]
+        },
+        {
+            name: 'RH',
+            icon: Users,
+            setor: 'rh',
+            submenu: [
+                { name: 'Dashboard', href: createPageUrl('RH'), icon: LayoutDashboard, active: currentPageName === 'RH' },
+                { name: 'Quadro Operacional', href: createPageUrl('QuadroOperacional'), icon: Layers, active: currentPageName === 'QuadroOperacional' },
+                { name: 'Cadastro', href: createPageUrl('CadastroFuncionario'), icon: User, active: currentPageName === 'CadastroFuncionario' },
             ]
         },
         { name: 'Estoque', icon: Warehouse, setor: 'estoque', href: '#' },

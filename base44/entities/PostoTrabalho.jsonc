@@ -1,0 +1,35 @@
+{
+  "name": "PostoTrabalho",
+  "type": "object",
+  "properties": {
+    "nome": {
+      "type": "string",
+      "description": "Nome do posto (ex: Rolo 1, Esquadro 1, Montador)"
+    },
+    "setor_id": {
+      "type": "string",
+      "description": "ID do setor ao qual pertence"
+    },
+    "parent_id": {
+      "type": "string",
+      "description": "ID do posto pai (nulo para postos raiz)"
+    },
+    "funcao": {
+      "type": "string",
+      "description": "Fun\u00e7\u00e3o associada (ex: Montador, Ajudante) - slots folha"
+    },
+    "ordem": {
+      "type": "number",
+      "default": 0,
+      "description": "Ordem de exibi\u00e7\u00e3o"
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "nome",
+    "setor_id"
+  ]
+}
