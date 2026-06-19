@@ -418,6 +418,7 @@ export default function QualidadeLaminacao() {
     };
 
     const isAdmin = user?.tipo === 'admin';
+    const isEncarregadoQualidade = user?.tipo === 'encarregado_qualidade';
     const bloqueado = folhaAtual?.status === 'finalizada' && !isAdmin;
     const hoje = format(new Date(), 'yyyy-MM-dd');
 
@@ -648,14 +649,14 @@ export default function QualidadeLaminacao() {
                     bloqueado={bloqueado}
                 />
             ) : aba === 'arquivo' ? (
-                <ArquivoMortoLaminacao folhas={folhasArquivo} folhaAtualId={folhaAtual?.id} isAdmin={isAdmin} onExcluir={(id) => setFolhas(prev => prev.filter(f => f.id !== id))} />
+                <ArquivoMortoLaminacao folhas={folhasArquivo} folhaAtualId={folhaAtual?.id} isAdmin={isAdmin} isEncarregadoQualidade={isEncarregadoQualidade} user={user} onExcluir={(id) => setFolhas(prev => prev.filter(f => f.id !== id))} />
             ) : null}
         </div>
     );
 }
 
 /* ====== TABELA PRINCIPAL ====== */
-function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) {
+function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, celulasEditadas = [], editadoPor = '' }) {
     const modoTablet = localStorage.getItem('modoTablet') === 'true';
     
     return (
@@ -673,6 +674,11 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                             <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${folha.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
                                 {folha.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
                             </span>
+                            {folha.editado_por && (
+                                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-200 text-yellow-800 border border-yellow-400">
+                                    ✏️ Editado por: {folha.editado_por}
+                                </span>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -790,7 +796,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado }) 
                         </thead>
                         <tbody>
                             {folha.registros.map((reg, idx) => (
-                                <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} />
+                                <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} celulasEditadas={celulasEditadas} editadoPor={editadoPor} />
                             ))}
                         </tbody>
                     </table>
@@ -838,7 +844,7 @@ const HORARIOS_OBS = (() => {
     return h;
 })();
 
-function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
+function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], editadoPor = '' }) {
     const campos = [
         'esp_freq', 'esp_minima', 'esp_maxima',
         'comp', 'comp2',
@@ -864,8 +870,12 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
         <tr className={`${bgRow} hover:bg-slate-100 transition-colors`}>
             <td className="px-2 py-1 text-center font-mono text-slate-700 border border-slate-200 whitespace-nowrap font-semibold sticky left-0 z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.hora}</td>
             <td className="px-2 py-1 text-center text-slate-400 border border-slate-200 whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.data_registro}</td>
-            {campos.map(campo => (
-                <td key={campo} className={`${getBorderClass(campo)} p-0 ${camposReadOnly.has(campo) ? 'bg-blue-50' : ''}`}>
+            {campos.map(campo => {
+                const chave = `${idx}:${campo}`;
+                const editado = celulasEditadas.includes(chave);
+                const corEditado = editado ? corPorUsuario(editadoPor) : '';
+                return (
+                <td key={campo} className={`${getBorderClass(campo)} p-0 ${camposReadOnly.has(campo) ? 'bg-blue-50' : ''} ${corEditado}`}>
                     {camposReadOnly.has(campo) ? (
                         <span className="block text-center text-blue-700 font-bold text-xs px-1 py-1">
                             {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
@@ -878,7 +888,8 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado }) {
                         />
                     )}
                 </td>
-            ))}
+                );
+            })}
             {['obs','obs2','obs3','obs4','obs5'].map((campo, oi) => {
                 const statusKey = oi === 0 ? 'obs_status' : `obs_status_${oi + 1}`;
                 const inicioKey = oi === 0 ? 'obs_inicio' : `obs_inicio_${oi + 1}`;
@@ -990,13 +1001,28 @@ function NumInput({ value, onChange, disabled }) {
 }
 
 /* ====== ARQUIVO MORTO ====== */
-function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
+function corPorUsuario(nome) {
+    if (!nome) return 'bg-yellow-50';
+    const cores = ['bg-yellow-50','bg-green-50','bg-blue-50','bg-purple-50','bg-pink-50','bg-orange-50','bg-teal-50','bg-cyan-50','bg-rose-50','bg-lime-50'];
+    let hash = 0;
+    for (let i = 0; i < nome.length; i++) hash = nome.charCodeAt(i) + ((hash << 5) - hash);
+    return cores[Math.abs(hash) % cores.length];
+}
+
+function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQualidade, user, onExcluir }) {
+    const podeEditar = isAdmin || isEncarregadoQualidade;
     const [tornoAberto, setTornoAberto] = useState(null);
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
     const [abaDetalhe, setAbaDetalhe] = useState('principal');
     const [confirmarExclusao, setConfirmarExclusao] = useState(null);
     const [modoEdicao, setModoEdicao] = useState(false);
     const [salvandoEdicao, setSalvandoEdicao] = useState(false);
+    const [folhaOriginal, setFolhaOriginal] = useState(null); // snapshot antes da edição
+
+    const entrarModoEdicao = () => {
+        setFolhaOriginal(JSON.parse(JSON.stringify(folhaSelecionada))); // deep copy
+        setModoEdicao(true);
+    };
 
     const excluirFolhaArquivo = async () => {
         if (!confirmarExclusao?.id) return;
@@ -1010,14 +1036,30 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
         if (!folhaSelecionada?.id) return;
         setSalvandoEdicao(true);
         const registrosNorm = (folhaSelecionada.registros || []).map(r => normalizarRegistro(r));
+
+        // Detecta células editadas comparando com o snapshot original
+        const novasEditadas = new Set(folhaSelecionada.celulas_editadas || []);
+        if (folhaOriginal) {
+            (registrosNorm || []).forEach((reg, idx) => {
+                const orig = (folhaOriginal.registros || [])[idx];
+                if (!orig) return;
+                Object.keys(reg).forEach(campo => {
+                    if (reg[campo] !== orig[campo]) novasEditadas.add(`${idx}:${campo}`);
+                });
+            });
+        }
+
         await base44.entities.FolhaQualidadeLaminacao.update(folhaSelecionada.id, {
             registros: registrosNorm,
             conferencia_laminas: folhaSelecionada.conferencia_laminas,
             nome_inspector: folhaSelecionada.nome_inspector,
             materiais_clientes: folhaSelecionada.materiais_clientes,
+            editado_por: user?.nome_completo || user?.usuario || 'Encarregado',
+            celulas_editadas: [...novasEditadas],
         });
         setSalvandoEdicao(false);
         setModoEdicao(false);
+        setFolhaOriginal(null);
     };
 
     const updateFolhaSelecionada = (changes) => {
@@ -1071,18 +1113,18 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
                             ← Voltar
                         </button>
                         <div className="flex items-center gap-2">
-                            {isAdmin && !modoEdicao && (
-                                <button onClick={() => setModoEdicao(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-xs text-white font-semibold transition-colors h-8">
+                            {podeEditar && !modoEdicao && (
+                                <button onClick={entrarModoEdicao} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-xs text-white font-semibold transition-colors h-8">
                                     ✏️ Editar
                                 </button>
                             )}
-                            {isAdmin && modoEdicao && (
+                            {podeEditar && modoEdicao && (
                                 <button onClick={salvarEdicaoArquivo} disabled={salvandoEdicao} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 hover:bg-green-500 rounded-lg text-xs text-white font-semibold transition-colors h-8">
                                     {salvandoEdicao ? '...' : '💾 Salvar'}
                                 </button>
                             )}
-                            {isAdmin && modoEdicao && (
-                                <button onClick={() => setModoEdicao(false)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs text-slate-700 transition-colors h-8">
+                            {podeEditar && modoEdicao && (
+                                <button onClick={() => { setModoEdicao(false); setFolhaOriginal(null); }} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs text-slate-700 transition-colors h-8">
                                     Cancelar
                                 </button>
                             )}
@@ -1094,19 +1136,19 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
                         </div>
                     </div>
 
-                    {!isAdmin || !modoEdicao ? (
+                    {!modoEdicao ? (
                         <div className="mb-4 flex items-start gap-3 bg-amber-50 border border-amber-300 rounded-xl px-4 py-3">
                             <span className="text-xl">🔒</span>
                             <div>
                                 <p className="text-amber-700 text-sm font-semibold">Modo somente leitura</p>
-                                <p className="text-amber-600 text-xs mt-0.5">Para editar esta folha, solicite permissão a um administrador.</p>
+                                <p className="text-amber-600 text-xs mt-0.5">{podeEditar ? 'Clique em Editar para modificar esta folha.' : 'Para editar esta folha, solicite permissão a um administrador.'}</p>
                             </div>
                         </div>
                     ) : (
                         <div className="mb-4 flex items-start gap-3 bg-blue-50 border border-blue-300 rounded-xl px-4 py-3">
                             <span className="text-xl">✏️</span>
                             <div>
-                                <p className="text-blue-700 text-sm font-semibold">Modo de edição (Admin)</p>
+                                <p className="text-blue-700 text-sm font-semibold">Modo de edição ({isAdmin ? 'Admin' : 'Enc. Qualidade'})</p>
                                 <p className="text-blue-600 text-xs mt-0.5">Você pode editar os dados desta folha. Clique em Salvar ao terminar.</p>
                             </div>
                         </div>
@@ -1121,6 +1163,11 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${folhaSelecionada.status === 'finalizada' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
                             {folhaSelecionada.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}
                         </span>
+                        {folhaSelecionada.editado_por && (
+                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-200 text-yellow-800 border border-yellow-400">
+                                ✏️ {folhaSelecionada.editado_por}
+                            </span>
+                        )}
                     </div>
 
                     <div className="flex gap-2 mb-4">
@@ -1133,7 +1180,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
                     </div>
 
                     {abaDetalhe === 'principal' ? (
-                        <TabelaPrincipal folha={montarFolha(folhaSelecionada, folhaSelecionada.turno || 'dia')} onUpdateRegistro={modoEdicao ? updateRegistroArquivo : () => {}} onUpdateFolha={modoEdicao ? updateFolhaSelecionada : () => {}} bloqueado={!modoEdicao} />
+                        <TabelaPrincipal folha={montarFolha(folhaSelecionada, folhaSelecionada.turno || 'dia')} onUpdateRegistro={modoEdicao ? updateRegistroArquivo : () => {}} onUpdateFolha={modoEdicao ? updateFolhaSelecionada : () => {}} bloqueado={!modoEdicao} celulasEditadas={folhaSelecionada.celulas_editadas || []} editadoPor={folhaSelecionada.editado_por || ''} />
                     ) : (
                         <TabConferenciaLaminas linhas={folhaSelecionada.conferencia_laminas || []} registros={folhaSelecionada.registros || []} onUpdate={modoEdicao ? (idx, campo, valor) => {
                             setFolhaSelecionada(prev => {
@@ -1186,6 +1233,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, onExcluir }) {
                                                             </span>
                                                             {f.id === folhaAtualId && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full border border-green-300">Hoje</span>}
                                                             {f.nome_inspector && <span className="text-xs text-slate-400">{f.nome_inspector}</span>}
+                                                            {f.editado_por && <span className="text-xs text-yellow-600 bg-yellow-50 px-1.5 py-0.5 rounded-full border border-yellow-200" title={`Editado por ${f.editado_por}`}>✏️</span>}
                                                         </div>
                                                         <div className="flex items-center gap-2">
                                                             <span className={`text-xs px-2 py-0.5 rounded-full ${f.status === 'finalizada' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
