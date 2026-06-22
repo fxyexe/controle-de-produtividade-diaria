@@ -191,10 +191,11 @@ export default function DashboardM3() {
     });
 
     // --- Cálculos ---
-    const m3Dia = folhasHoje.reduce((acc, f) => acc + calcularM3Folha(f), 0);
+    const folhasHojeDedup = todasFolhas.filter(f => getDataProducao(f) === hoje);
+    const m3Dia = folhasHojeDedup.reduce((acc, f) => acc + calcularM3Folha(f), 0);
     const m3DiaTurno = {
-        dia: folhasHoje.filter(f => f.turno === 'dia').reduce((acc, f) => acc + calcularM3Folha(f), 0),
-        noite: folhasHoje.filter(f => f.turno === 'noite').reduce((acc, f) => acc + calcularM3Folha(f), 0),
+        dia: folhasHojeDedup.filter(f => f.turno === 'dia').reduce((acc, f) => acc + calcularM3Folha(f), 0),
+        noite: folhasHojeDedup.filter(f => f.turno === 'noite').reduce((acc, f) => acc + calcularM3Folha(f), 0),
     };
 
     const m3Semana = folhasSemanaVis.reduce((acc, f) => acc + calcularM3Folha(f), 0);
@@ -216,7 +217,7 @@ export default function DashboardM3() {
         return acc;
     }, 0);
 
-    const pecasHoje = calcularPecas(folhasHoje);
+    const pecasHoje = calcularPecas(folhasHojeDedup);
     const pecasSemana = calcularPecas(folhasSemanaVis);
     const pecasMes = calcularPecas(folhasMes);
 
@@ -252,7 +253,7 @@ export default function DashboardM3() {
 
     const materiaisSemana = extrairMateriais(folhasSemanaVis);
     const materiaisMes = extrairMateriais(folhasMes);
-    const materiaisHoje = extrairMateriais(folhasHoje);
+    const materiaisHoje = extrairMateriais(folhasHojeDedup);
 
     // --- Gráfico de barras: últimos 7 dias ---
     const todosOsDias = {};
