@@ -46,13 +46,49 @@ function limparBackup(folhaId) {
     try { localStorage.removeItem(BACKUP_PREFIX + folhaId); } catch(e) {}
 }
 
-// Horas do turno DIA: 07:00 até 17:00 (11 horas)
-const HORAS_DIA = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
-// Horas do turno NOITE: 18:00 até 06:00 (13 horas)
-const HORAS_NOITE = ['18:00','19:00','20:00','21:00','22:00','23:00','00:00','01:00','02:00','03:00','04:00','05:00','06:00'];
+// Horas do turno DIA: 07:00 até 16:00 (10 horas)
+const HORAS_DIA = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'];
+// Horas do turno NOITE: 17:00 até 06:00 (14 horas)
+const HORAS_NOITE = ['17:00','18:00','19:00','20:00','21:00','22:00','23:00','00:00','01:00','02:00','03:00','04:00','05:00','06:00'];
 
 function getHorasByTurno(turno) {
     return turno === 'noite' ? HORAS_NOITE : HORAS_DIA;
+}
+
+// Retorna a "data de produção" atual (horário de Brasília).
+// Entre 00:00-06:59 → a data de produção é ontem (turno noite continua ativo)
+// Entre 07:00-23:59 → data de produção é hoje
+function getDataProducaoHoje() {
+    const agora = new Date();
+    const brasiliaOffset = -3 * 60;
+    const utcMinutes = agora.getTime() / 60000 + agora.getTimezoneOffset();
+    const brasiliaDate = new Date((utcMinutes + brasiliaOffset) * 60000);
+    const hora = brasiliaDate.getHours();
+    if (hora < 7) {
+        // Madrugada: o turno noite do dia anterior ainda está ativo
+        const ontem = new Date(brasiliaDate);
+        ontem.setDate(ontem.getDate() - 1);
+        return format(ontem, 'yyyy-MM-dd');
+    }
+    return format(brasiliaDate, 'yyyy-MM-dd');
+}
+
+// Retorna as datas que devem ser consideradas "hoje" para busca de folhas ativas.
+// Inclui a data de hoje E, se for madrugada (00:00-06:59), também a data de ontem
+// (para capturar folhas do turno noite que cruzaram a meia-noite).
+function getDatasAtivas() {
+    const hoje = format(new Date(), 'yyyy-MM-dd');
+    const agora = new Date();
+    const brasiliaOffset = -3 * 60;
+    const utcMinutes = agora.getTime() / 60000 + agora.getTimezoneOffset();
+    const brasiliaDate = new Date((utcMinutes + brasiliaOffset) * 60000);
+    const hora = brasiliaDate.getHours();
+    if (hora < 7) {
+        const ontem = new Date(brasiliaDate);
+        ontem.setDate(ontem.getDate() - 1);
+        return [hoje, format(ontem, 'yyyy-MM-dd')];
+    }
+    return [hoje];
 }
 
 function criarRegistroVazio(hora) {
@@ -193,8 +229,8 @@ export default function QualidadeLaminacao() {
 
     // Sincroniza folhaAtual com folhas — reage tanto à troca de torno quanto ao carregamento/atualização de folhas
     useEffect(() => {
-        const hoje = format(new Date(), 'yyyy-MM-dd');
-        const folhaDoTorno = folhas.find(f => f.data === hoje && f.torno === tornoAtivo && f.status === 'em_andamento');
+        const datasAtivas = getDatasAtivas();
+        const folhaDoTorno = folhas.find(f => datasAtivas.includes(f.data) && f.torno === tornoAtivo && f.status === 'em_andamento');
         if (folhaDoTorno) {
             setFolhaAtual(prev => {
                 // Se já está editando essa folha, NÃO substitui (preserva edições locais)
@@ -222,7 +258,7 @@ export default function QualidadeLaminacao() {
     }, [tornoAtivo, folhas]);
 
     const criarNovaFolha = async (torno, turno) => {
-        const hoje = format(new Date(), 'yyyy-MM-dd');
+        const hoje = getDataProducaoHoje();
         const horas = getHorasByTurno(turno);
         const dataFormatada = format(new Date(), 'dd/MMM', { locale: ptBR });
         const registros = horas.map(h => criarRegistroVazio(h));
@@ -420,14 +456,14 @@ export default function QualidadeLaminacao() {
     const isAdmin = user?.tipo === 'admin';
     const isEncarregadoQualidade = user?.tipo === 'encarregado_qualidade';
     const bloqueado = folhaAtual?.status === 'finalizada' && !isAdmin;
-    const hoje = format(new Date(), 'yyyy-MM-dd');
+    const datasAtivas = getDatasAtivas();
 
     // Folhas de hoje abertas (em_andamento) — finalizadas somem da tela principal
-    const folhasHoje = folhas.filter(f => f.data === hoje && f.status === 'em_andamento');
+    const folhasHoje = folhas.filter(f => datasAtivas.includes(f.data) && f.status === 'em_andamento');
     const tornosComFolha = folhasHoje.map(f => f.torno);
     
     // Arquivo morto: TODAS as folhas (incluindo finalizadas de todos os dias)
-    const folhasArquivo = folhas.filter(f => f.status === 'finalizada' || f.data !== hoje);
+    const folhasArquivo = folhas.filter(f => f.status === 'finalizada' || !datasAtivas.includes(f.data));
 
     if (loading) return (
         <div className="flex items-center justify-center min-h-screen bg-background">
@@ -486,14 +522,14 @@ export default function QualidadeLaminacao() {
                                                                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                                                                     className="flex-1 px-3 py-2 text-sm text-left hover:bg-amber-50 text-amber-800 font-medium transition-colors"
                                                                 >
-                                                                    ☀️ Turno Dia <span className="text-[11px] text-slate-400 block">07:00–17:00</span>
+                                                                    ☀️ Turno Dia <span className="text-[11px] text-slate-400 block">07:00–16:00</span>
                                                                 </button>
                                                                 <button
                                                                     onClick={() => criarNovaFolha(torno, 'noite')}
                                                                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                                                                     className="flex-1 px-3 py-2 text-sm text-left hover:bg-slate-50 text-slate-700 font-medium transition-colors border-l border-slate-200"
                                                                 >
-                                                                    🌙 Turno Noite <span className="text-[11px] text-slate-400 block">18:00–06:00</span>
+                                                                    🌙 Turno Noite <span className="text-[11px] text-slate-400 block">17:00–06:00</span>
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -631,10 +667,10 @@ export default function QualidadeLaminacao() {
                     <p className="text-slate-400 text-sm mb-5">Crie uma nova folha para começar o controle de qualidade.</p>
                     <div className="flex gap-3 justify-center">
                         <button onClick={() => criarNovaFolha(tornoAtivo, 'dia')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 rounded-xl text-sm font-bold text-white">
-                            ☀️ Turno Dia (07:00–17:00)
+                            ☀️ Turno Dia (07:00–16:00)
                         </button>
                         <button onClick={() => criarNovaFolha(tornoAtivo, 'noite')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-2.5 bg-slate-700 hover:bg-slate-800 rounded-xl text-sm font-bold text-white">
-                            🌙 Turno Noite (18:00–06:00)
+                            🌙 Turno Noite (17:00–06:00)
                         </button>
                     </div>
                 </div>
@@ -837,9 +873,13 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
 
 const HORARIOS_OBS = (() => {
     const h = [];
-    for (let hora = 7; hora <= 17; hora++) {
+    for (let hora = 7; hora <= 23; hora++) {
         h.push(`${String(hora).padStart(2,'0')}:00`);
-        if (hora < 17) h.push(`${String(hora).padStart(2,'0')}:30`);
+        h.push(`${String(hora).padStart(2,'0')}:30`);
+    }
+    for (let hora = 0; hora <= 6; hora++) {
+        h.push(`${String(hora).padStart(2,'0')}:00`);
+        h.push(`${String(hora).padStart(2,'0')}:30`);
     }
     return h;
 })();
