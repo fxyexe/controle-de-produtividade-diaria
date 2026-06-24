@@ -135,10 +135,14 @@ function montarFolha(folhaDB, turno) {
         return existente ? normalizarRegistro(existente) : criarRegistroVazio(hora);
     });
     const dataFormatada = format(new Date(), 'dd/MMM', { locale: ptBR });
-    const conferencia = (folhaDB.conferencia_laminas?.length > 0)
-        ? folhaDB.conferencia_laminas
-        : horas.map(h => criarLinhaLamina(h, dataFormatada));
-    return { ...folhaDB, registros, conferencia_laminas: conferencia };
+    const confExistente = folhaDB.conferencia_laminas || [];
+    const conferencia = horas.map(h => {
+        const existente = confExistente.find(r => r.hora === h);
+        return existente || criarLinhaLamina(h, dataFormatada);
+    });
+    // Preserva linhas extras adicionadas pelo usuário (sem hora correspondente)
+    const extras = confExistente.filter(r => !horas.includes(r.hora));
+    return { ...folhaDB, registros, conferencia_laminas: [...conferencia, ...extras] };
 }
 
 export default function QualidadeLaminacao() {
