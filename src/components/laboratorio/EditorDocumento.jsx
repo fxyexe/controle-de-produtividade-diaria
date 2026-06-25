@@ -62,6 +62,7 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
                 .ql-container { border: 1px solid #000; border-top: none; }
                 .ql-editor table { border-collapse: collapse; width: 100%; }
                 .ql-editor td, .ql-editor th { border: 1px solid #000; padding: 4px 8px; }
+                .ql-editor img { max-width: 100% !important; height: auto !important; }
             `}</style>
             {!bloqueado && (
                 <div className="flex items-center gap-2 p-2 bg-gray-50 border border-black border-b-0">
