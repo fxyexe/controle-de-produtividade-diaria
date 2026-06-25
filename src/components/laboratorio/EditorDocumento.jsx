@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useMemo, useCallback } from 'react';
 import ReactQuill from 'react-quill';
 import { Image as ImageIcon } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -7,7 +7,7 @@ import 'react-quill/dist/quill.snow.css';
 export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
     const quillRef = useRef(null);
 
-    const handleUploadImage = () => {
+    const handleUploadImage = useCallback(() => {
         const input = document.createElement('input');
         input.setAttribute('type', 'file');
         input.setAttribute('accept', 'image/*');
@@ -20,15 +20,17 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
                 const quill = quillRef.current?.getEditor();
                 if (quill) {
                     const range = quill.getSelection();
-                    quill.insertEmbed(range?.index || 0, 'image', file_url);
+                    const index = range?.index ?? quill.getLength();
+                    quill.insertEmbed(index, 'image', file_url);
+                    quill.setSelection(index + 1, 0);
                 }
             } catch (e) {
                 console.error('Erro ao enviar imagem:', e);
             }
         };
-    };
+    }, []);
 
-    const modules = {
+    const modules = useMemo(() => ({
         toolbar: {
             container: [
                 [{ header: [1, 2, 3, 4, 5, 6, false] }],
@@ -52,39 +54,69 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
         clipboard: {
             matchVisual: false,
         },
-    };
+    }), [handleUploadImage]);
 
     return (
         <div className="bg-white" style={{ maxWidth: '100%', overflow: 'hidden' }}>
             <style>{`
-                .ql-editor { min-height: 600px; font-size: 14px; font-family: 'Times New Roman', serif; overflow-x: hidden; word-wrap: break-word; }
-                .ql-toolbar { border: 1px solid #000; border-bottom: none; }
-                .ql-container { border: 1px solid #000; border-top: none; max-width: 100%; overflow: hidden; }
-                .ql-editor table { border-collapse: collapse; width: 100%; }
-                .ql-editor td, .ql-editor th { border: 1px solid #000; padding: 4px 8px; }
-                .ql-editor img { max-width: 100% !important; max-height: 500px !important; height: auto !important; object-fit: contain; display: block; }
-                .ql-editor .ql-image-preview { max-width: 100% !important; }
+                .editor-doc-wrapper .ql-editor {
+                    min-height: 600px;
+                    font-size: 14px;
+                    font-family: 'Times New Roman', serif;
+                    overflow-x: hidden;
+                    overflow-y: auto;
+                    word-wrap: break-word;
+                }
+                .editor-doc-wrapper .ql-toolbar {
+                    border: 1px solid #000;
+                    border-bottom: none;
+                }
+                .editor-doc-wrapper .ql-container {
+                    border: 1px solid #000;
+                    border-top: none;
+                    max-width: 100%;
+                    overflow: hidden;
+                }
+                .editor-doc-wrapper .ql-editor img {
+                    max-width: 100% !important;
+                    max-height: 450px !important;
+                    height: auto !important;
+                    width: auto !important;
+                    object-fit: contain;
+                    display: inline-block;
+                }
+                .editor-doc-wrapper .ql-editor table {
+                    border-collapse: collapse;
+                    width: 100%;
+                }
+                .editor-doc-wrapper .ql-editor td,
+                .editor-doc-wrapper .ql-editor th {
+                    border: 1px solid #000;
+                    padding: 4px 8px;
+                }
             `}</style>
-            {!bloqueado && (
-                <div className="flex items-center gap-2 p-2 bg-gray-50 border border-black border-b-0">
-                    <button
-                        onClick={handleUploadImage}
-                        className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-medium"
-                    >
-                        <ImageIcon className="w-3.5 h-3.5" />
-                        Inserir Imagem
-                    </button>
-                </div>
-            )}
-            <ReactQuill
-                ref={quillRef}
-                theme="snow"
-                value={conteudo || ''}
-                onChange={setConteudo}
-                modules={modules}
-                readOnly={bloqueado}
-                placeholder="Digite o conteúdo do documento aqui..."
-            />
+            <div className="editor-doc-wrapper">
+                {!bloqueado && (
+                    <div className="flex items-center gap-2 p-2 bg-gray-50 border border-black border-b-0">
+                        <button
+                            onClick={handleUploadImage}
+                            className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-medium"
+                        >
+                            <ImageIcon className="w-3.5 h-3.5" />
+                            Inserir Imagem
+                        </button>
+                    </div>
+                )}
+                <ReactQuill
+                    ref={quillRef}
+                    theme="snow"
+                    value={conteudo || ''}
+                    onChange={setConteudo}
+                    modules={modules}
+                    readOnly={bloqueado}
+                    placeholder="Digite o conteúdo do documento aqui..."
+                />
+            </div>
         </div>
     );
 }
