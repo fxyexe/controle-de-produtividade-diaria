@@ -4,39 +4,10 @@ import { Image as ImageIcon } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import 'react-quill/dist/quill.snow.css';
 
-const modules = {
-    toolbar: {
-        container: [
-            [{ header: [1, 2, 3, 4, 5, 6, false] }],
-            [{ font: [] }],
-            [{ size: ['small', false, 'large', 'huge'] }],
-            ['bold', 'italic', 'underline', 'strike'],
-            [{ color: [] }, { background: [] }],
-            [{ script: 'sub' }, { script: 'super' }],
-            [{ list: 'ordered' }, { list: 'bullet' }],
-            [{ indent: '-1' }, { indent: '+1' }],
-            [{ align: [] }],
-            ['blockquote', 'code-block'],
-            ['link', 'image', 'video'],
-            ['clean'],
-            [{ table: [] }],
-        ],
-        handlers: {
-            image: function () {
-                const toolbar = this.quill.getModule('toolbar');
-                toolbar.handlers.image.call(this);
-            },
-        },
-    },
-    clipboard: {
-        matchVisual: false,
-    },
-};
-
 export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
     const quillRef = useRef(null);
 
-    const handleUploadImage = async () => {
+    const handleUploadImage = () => {
         const input = document.createElement('input');
         input.setAttribute('type', 'file');
         input.setAttribute('accept', 'image/*');
@@ -55,6 +26,32 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
                 console.error('Erro ao enviar imagem:', e);
             }
         };
+    };
+
+    const modules = {
+        toolbar: {
+            container: [
+                [{ header: [1, 2, 3, 4, 5, 6, false] }],
+                [{ font: [] }],
+                [{ size: ['small', false, 'large', 'huge'] }],
+                ['bold', 'italic', 'underline', 'strike'],
+                [{ color: [] }, { background: [] }],
+                [{ script: 'sub' }, { script: 'super' }],
+                [{ list: 'ordered' }, { list: 'bullet' }],
+                [{ indent: '-1' }, { indent: '+1' }],
+                [{ align: [] }],
+                ['blockquote', 'code-block'],
+                ['link', 'image', 'video'],
+                ['clean'],
+                [{ table: [] }],
+            ],
+            handlers: {
+                image: handleUploadImage,
+            },
+        },
+        clipboard: {
+            matchVisual: false,
+        },
     };
 
     return (
