@@ -79,11 +79,26 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
                 }
                 .editor-doc-wrapper .ql-editor img {
                     max-width: 100% !important;
-                    max-height: 450px !important;
-                    height: auto !important;
-                    width: auto !important;
+                    max-height: 600px !important;
+                    height: auto;
+                    width: auto;
                     object-fit: contain;
                     display: inline-block;
+                    resize: both;
+                    overflow: hidden;
+                    cursor: move;
+                    border: 1px dashed transparent;
+                }
+                .editor-doc-wrapper .ql-editor img:hover {
+                    border: 1px dashed #3b82f6;
+                }
+                .editor-doc-wrapper .ql-editor img:focus {
+                    border: 2px solid #3b82f6;
+                    outline: none;
+                }
+                .editor-doc-wrapper .ql-editor img[draggable],
+                .editor-doc-wrapper .ql-editor img:active {
+                    cursor: grabbing;
                 }
                 .editor-doc-wrapper .ql-editor table {
                     border-collapse: collapse;
