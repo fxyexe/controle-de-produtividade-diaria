@@ -327,7 +327,7 @@ export default function GerenciarUsuarios() {
                             <div>
                                 <label className="block text-sm font-medium mb-2">Setores Permitidos</label>
                                 <div className="grid grid-cols-2 gap-3">
-                                    {['colagem', 'acabamento', 'secador', 'laminadora', 'estoque'].map(setor => (
+                                    {['colagem', 'acabamento', 'secador', 'laminadora', 'estoque', 'laboratorio'].map(setor => (
                                         <div key={setor} className="flex items-center space-x-2">
                                             <Checkbox
                                                 id={setor}

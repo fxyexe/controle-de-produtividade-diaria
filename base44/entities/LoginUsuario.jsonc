@@ -24,7 +24,8 @@
           "acabamento",
           "secador",
           "laminadora",
-          "estoque"
+          "estoque",
+          "laboratorio"
         ]
       },
       "default": []

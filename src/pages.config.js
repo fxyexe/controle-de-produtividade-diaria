@@ -21,6 +21,7 @@ import Secador from './pages/Secador.jsx';
 import RH from './pages/RH';
 import QuadroOperacional from './pages/QuadroOperacional';
 import CadastroFuncionario from './pages/CadastroFuncionario';
+import Laboratorio from './pages/Laboratorio';
 import __Layout from './Layout.jsx';
 
 export const PAGES = {
@@ -47,6 +48,7 @@ export const PAGES = {
     "RH": RH,
     "QuadroOperacional": QuadroOperacional,
     "CadastroFuncionario": CadastroFuncionario,
+    "Laboratorio": Laboratorio,
 }
 
 export const pagesConfig = {

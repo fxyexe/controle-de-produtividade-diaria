@@ -20,6 +20,7 @@ import {
           Package,
           Warehouse,
           Beaker,
+          FlaskConical,
           Award,
           Lock,
           MessageCircle,
@@ -164,6 +165,8 @@ export default function Layout({ children, currentPageName }) {
         if (isAdmin) return true;
         // RH é acessível por admin e encarregados
         if (setor === 'rh') return isAdmin || isEncarregadoProducao || isEncarregadoQualidade;
+        // Laboratório é acessível por admin e encarregados
+        if (setor === 'laboratorio') return isAdmin || isEncarregadoProducao || isEncarregadoQualidade;
         // Todos os outros tipos (encarregados e apontadores) usam setores_permitidos
         return user.setores_permitidos?.includes(setor) || false;
     };
@@ -205,6 +208,14 @@ export default function Layout({ children, currentPageName }) {
             setor: 'laminadora',
             submenu: [
                 { name: 'Qualidade', href: createPageUrl('QualidadeLaminacao'), icon: Award, active: currentPageName === 'QualidadeLaminacao' },
+            ]
+        },
+        {
+            name: 'Laboratório',
+            icon: FlaskConical,
+            setor: 'laboratorio',
+            submenu: [
+                { name: 'IT — Documentos', href: createPageUrl('Laboratorio'), icon: FileText, active: currentPageName === 'Laboratorio' },
             ]
         },
         {
