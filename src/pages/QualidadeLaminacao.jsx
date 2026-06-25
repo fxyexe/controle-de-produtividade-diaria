@@ -181,7 +181,10 @@ export default function QualidadeLaminacao() {
         try {
             // Busca 1000 registros para garantir que o arquivo morto tenha histórico completo
             const todas = await base44.entities.FolhaQualidadeLaminacao.list('-created_date', 1000);
-            setFolhas(todas);
+            // Deduplicate by ID to prevent duplicates in Arquivo Morto
+            const _seen = new Set();
+            const unicas = todas.filter(f => { if (_seen.has(f.id)) return false; _seen.add(f.id); return true; });
+            setFolhas(unicas);
         } catch (e) {
             console.error(e);
         }
@@ -440,6 +443,9 @@ export default function QualidadeLaminacao() {
 
     const finalizarComAssinatura = async (assinaturaDataUrl) => {
         if (!folhaAtual?.id) return;
+        // Cancela autosave pendente para evitar reverter o status após finalização
+        if (saveTimeout.current) clearTimeout(saveTimeout.current);
+        limparBackup(folhaAtual.id);
         // Faz upload da assinatura
         let assinatura_url = '';
         try {
@@ -466,8 +472,16 @@ export default function QualidadeLaminacao() {
     const folhasHoje = folhas.filter(f => datasAtivas.includes(f.data) && f.status === 'em_andamento');
     const tornosComFolha = folhasHoje.map(f => f.torno);
     
-    // Arquivo morto: TODAS as folhas (incluindo finalizadas de todos os dias)
-    const folhasArquivo = folhas.filter(f => f.status === 'finalizada' || !datasAtivas.includes(f.data));
+    // Arquivo morto: TODAS as folhas (incluindo finalizadas de todos os dias) — deduplicado por ID
+    const _seenArq = new Set();
+    const folhasArquivo = folhas.filter(f => {
+        if (f.status === 'finalizada' || !datasAtivas.includes(f.data)) {
+            if (_seenArq.has(f.id)) return false;
+            _seenArq.add(f.id);
+            return true;
+        }
+        return false;
+    });
 
     if (loading) return (
         <div className="flex items-center justify-center min-h-screen bg-background">
