@@ -6,76 +6,111 @@ export default function CabecalhoDocumento({ cabecalho, setCabecalho, bloqueado 
         setCabecalho(prev => ({ ...prev, [campo]: valor }));
     };
 
-    const inputBase = "w-full bg-transparent text-gray-600 uppercase text-sm outline-none focus:bg-blue-50 focus:ring-1 focus:ring-blue-300 rounded px-1 py-0.5";
-
-    const metaData = [
-        { campo: 'it_numero', label: '', placeholder: 'IT 01', width: '70px' },
-        { campo: 'revisao', label: 'Revisão: ', placeholder: '05', width: '60px' },
-        { campo: 'data_doc', label: 'Data: ', placeholder: '11/08/2026', width: '90px' },
-        { campo: 'aprovado', label: 'Aprovado: ', placeholder: 'Joelson', width: '90px' },
-    ];
+    const transparentInput = "absolute bg-transparent border-none outline-none focus:bg-blue-50 focus:ring-1 focus:ring-blue-300 rounded text-center";
 
     return (
-        <table className="doc-header w-full border-collapse" style={{ border: '1px solid #000' }}>
-            <tbody>
-                <tr>
-                    {/* Coluna 1 - Logo */}
-                    <td
-                        className="p-2 align-middle text-center"
-                        style={{ border: '1px solid #000', width: '200px' }}
-                    >
-                        <img
-                            src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/22a9c3fab_image.png"
-                            alt="Brasnile Industrial Ltda"
-                            className="h-16 w-auto object-contain mx-auto"
+        <div className="relative w-full" style={{ maxWidth: '100%' }}>
+            {/* Imagem do cabeçalho como base */}
+            <img
+                src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/376ced235_image.png"
+                alt="Cabeçalho"
+                className="block w-full"
+                style={{ height: 'auto', display: 'block' }}
+            />
+
+            {/* Campo editável do título central */}
+            <div
+                className="absolute flex items-center justify-center"
+                style={{
+                    left: '25%',
+                    right: '28%',
+                    top: '0',
+                    bottom: '0',
+                }}
+            >
+                {bloqueado ? (
+                    <span className="font-bold text-gray-600 uppercase text-center text-sm md:text-base lg:text-lg">
+                        {cabecalho.titulo_cabecalho || 'RECEBIMENTO DE TORAS'}
+                    </span>
+                ) : (
+                    <input
+                        type="text"
+                        value={cabecalho.titulo_cabecalho || ''}
+                        onChange={(e) => handleChange('titulo_cabecalho', e.target.value)}
+                        placeholder="RECEBIMENTO DE TORAS"
+                        className="w-full font-bold text-gray-600 uppercase text-center text-sm md:text-base lg:text-lg bg-transparent border-none outline-none focus:bg-blue-50 focus:ring-1 focus:ring-blue-300 rounded px-2"
+                    />
+                )}
+            </div>
+
+            {/* Campo editável IT */}
+            <div className="absolute" style={{ right: '3%', top: '10%', width: '22%' }}>
+                {bloqueado ? (
+                    <span className="text-xs text-gray-600">{cabecalho.it_numero || 'IT 01'}</span>
+                ) : (
+                    <input
+                        type="text"
+                        value={cabecalho.it_numero || ''}
+                        onChange={(e) => handleChange('it_numero', e.target.value)}
+                        placeholder="IT 01"
+                        className="w-full text-xs text-gray-600 bg-transparent border-none outline-none focus:bg-blue-50 focus:ring-1 focus:ring-blue-300 rounded px-1"
+                    />
+                )}
+            </div>
+
+            {/* Campo editável Revisão */}
+            <div className="absolute" style={{ right: '3%', top: '34%', width: '22%' }}>
+                {bloqueado ? (
+                    <span className="text-xs text-gray-600">Revisão: {cabecalho.revisao || '05'}</span>
+                ) : (
+                    <div className="flex items-center text-xs text-gray-600">
+                        <span className="whitespace-nowrap">Revisão: </span>
+                        <input
+                            type="text"
+                            value={cabecalho.revisao || ''}
+                            onChange={(e) => handleChange('revisao', e.target.value)}
+                            placeholder="05"
+                            className="flex-1 min-w-0 text-xs text-gray-600 bg-transparent border-none outline-none focus:bg-blue-50 focus:ring-1 focus:ring-blue-300 rounded px-1"
                         />
-                    </td>
-                    {/* Coluna 2 - Título central editável */}
-                    <td
-                        className="p-2 align-middle text-center"
-                        style={{ border: '1px solid #000' }}
-                    >
-                        {bloqueado ? (
-                            <span className="font-bold text-gray-600 uppercase text-sm text-center block">
-                                {cabecalho.titulo_cabecalho || 'RECEBIMENTO DE TORAS'}
-                            </span>
-                        ) : (
-                            <input
-                                type="text"
-                                value={cabecalho.titulo_cabecalho || ''}
-                                onChange={(e) => handleChange('titulo_cabecalho', e.target.value)}
-                                placeholder="RECEBIMENTO DE TORAS"
-                                className={inputBase + ' text-center'}
-                            />
-                        )}
-                    </td>
-                    {/* Coluna 3 - Metadados editáveis */}
-                    <td
-                        className="p-2 align-middle"
-                        style={{ border: '1px solid #000', width: '180px' }}
-                    >
-                        <div className="flex flex-col gap-0.5">
-                            {metaData.map(({ campo, label, placeholder, width }) => (
-                                <div key={campo} className="flex items-center text-xs text-gray-600">
-                                    {label && <span className="font-medium whitespace-nowrap">{label}</span>}
-                                    {bloqueado ? (
-                                        <span>{cabecalho[campo] || placeholder}</span>
-                                    ) : (
-                                        <input
-                                            type="text"
-                                            value={cabecalho[campo] || ''}
-                                            onChange={(e) => handleChange(campo, e.target.value)}
-                                            placeholder={placeholder}
-                                            className="bg-transparent text-left text-xs text-gray-600 outline-none focus:bg-blue-50 focus:ring-1 focus:ring-blue-300 rounded px-1 py-0.5"
-                                            style={{ width }}
-                                        />
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+                    </div>
+                )}
+            </div>
+
+            {/* Campo editável Data */}
+            <div className="absolute" style={{ right: '3%', top: '58%', width: '22%' }}>
+                {bloqueado ? (
+                    <span className="text-xs text-gray-600">Data: {cabecalho.data_doc || ''}</span>
+                ) : (
+                    <div className="flex items-center text-xs text-gray-600">
+                        <span className="whitespace-nowrap">Data: </span>
+                        <input
+                            type="text"
+                            value={cabecalho.data_doc || ''}
+                            onChange={(e) => handleChange('data_doc', e.target.value)}
+                            placeholder="11/08/2026"
+                            className="flex-1 min-w-0 text-xs text-gray-600 bg-transparent border-none outline-none focus:bg-blue-50 focus:ring-1 focus:ring-blue-300 rounded px-1"
+                        />
+                    </div>
+                )}
+            </div>
+
+            {/* Campo editável Aprovado */}
+            <div className="absolute" style={{ right: '3%', top: '82%', width: '22%' }}>
+                {bloqueado ? (
+                    <span className="text-xs text-gray-600">Aprovado: {cabecalho.aprovado || ''}</span>
+                ) : (
+                    <div className="flex items-center text-xs text-gray-600">
+                        <span className="whitespace-nowrap">Aprovado: </span>
+                        <input
+                            type="text"
+                            value={cabecalho.aprovado || ''}
+                            onChange={(e) => handleChange('aprovado', e.target.value)}
+                            placeholder="Joelson"
+                            className="flex-1 min-w-0 text-xs text-gray-600 bg-transparent border-none outline-none focus:bg-blue-50 focus:ring-1 focus:ring-blue-300 rounded px-1"
+                        />
+                    </div>
+                )}
+            </div>
+        </div>
     );
 }

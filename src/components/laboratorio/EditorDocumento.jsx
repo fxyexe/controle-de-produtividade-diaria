@@ -55,14 +55,15 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
     };
 
     return (
-        <div className="bg-white">
+        <div className="bg-white" style={{ maxWidth: '100%', overflow: 'hidden' }}>
             <style>{`
-                .ql-editor { min-height: 600px; font-size: 14px; font-family: 'Times New Roman', serif; }
+                .ql-editor { min-height: 600px; font-size: 14px; font-family: 'Times New Roman', serif; overflow-x: hidden; word-wrap: break-word; }
                 .ql-toolbar { border: 1px solid #000; border-bottom: none; }
-                .ql-container { border: 1px solid #000; border-top: none; }
+                .ql-container { border: 1px solid #000; border-top: none; max-width: 100%; overflow: hidden; }
                 .ql-editor table { border-collapse: collapse; width: 100%; }
                 .ql-editor td, .ql-editor th { border: 1px solid #000; padding: 4px 8px; }
-                .ql-editor img { max-width: 100% !important; height: auto !important; }
+                .ql-editor img { max-width: 100% !important; max-height: 500px !important; height: auto !important; object-fit: contain; display: block; }
+                .ql-editor .ql-image-preview { max-width: 100% !important; }
             `}</style>
             {!bloqueado && (
                 <div className="flex items-center gap-2 p-2 bg-gray-50 border border-black border-b-0">
