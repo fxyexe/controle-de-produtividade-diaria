@@ -46,6 +46,16 @@ function limparBackup(folhaId) {
     try { localStorage.removeItem(BACKUP_PREFIX + folhaId); } catch(e) {}
 }
 
+// Retorna o timestamp do backup (para comparar com updated_date do DB)
+function getBackupTime(folhaId) {
+    try {
+        const raw = localStorage.getItem(BACKUP_PREFIX + folhaId);
+        if (!raw) return 0;
+        const data = JSON.parse(raw);
+        return data._backup_time || 0;
+    } catch { return 0; }
+}
+
 // Horas do turno DIA: 07:00 até 16:00 (10 horas)
 const HORAS_DIA = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'];
 // Horas do turno NOITE: 17:00 até 06:00 (14 horas)
@@ -128,12 +138,40 @@ function normalizarRegistro(reg) {
     return norm;
 }
 
+function mergeRegistroComDB(localReg, dbReg) {
+    if (!dbReg) return localReg;
+    if (!localReg) return dbReg;
+    const merged = { ...localReg };
+    const numericos = ['esp_freq','esp_minima','esp_maxima','comp','comp2','larg_freq','larg_minima','larg_maxima',
+        'esquadro','esquadro2','temp_minima','temp_maxima',
+        'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
+        'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
+        'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
+        'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8'];
+    numericos.forEach(k => {
+        const localVal = parseFloat(merged[k] ?? 0);
+        const dbVal = parseFloat(dbReg[k] ?? 0);
+        if (localVal === 0 && dbVal !== 0) merged[k] = dbVal;
+    });
+    const textos = ['obs','obs2','obs3','obs4','obs5','responsavel','material',
+        'obs_status','obs_inicio','obs_fim','obs_status_2','obs_inicio_2','obs_fim_2',
+        'obs_status_3','obs_inicio_3','obs_fim_3','obs_status_4','obs_inicio_4','obs_fim_4',
+        'obs_status_5','obs_inicio_5','obs_fim_5'];
+    textos.forEach(k => {
+        if ((!merged[k] || merged[k] === '') && dbReg[k]) merged[k] = dbReg[k];
+    });
+    return merged;
+}
+
 function montarFolha(folhaDB, turno) {
     const horas = getHorasByTurno(turno || 'dia');
     const registros = horas.map(hora => {
         const existente = (folhaDB.registros || []).find(r => r.hora === hora);
         return existente ? normalizarRegistro(existente) : criarRegistroVazio(hora);
     });
+    // Preserva registros com horas não-padrão (evita perda de dados inesperada)
+    const extrasReg = (folhaDB.registros || []).filter(r => r.hora && !horas.includes(r.hora)).map(r => normalizarRegistro(r));
+    const todosRegistros = [...registros, ...extrasReg];
     const dataFormatada = format(new Date(), 'dd/MMM', { locale: ptBR });
     const confExistente = folhaDB.conferencia_laminas || [];
     const conferencia = horas.map(h => {
@@ -142,7 +180,7 @@ function montarFolha(folhaDB, turno) {
     });
     // Preserva linhas extras adicionadas pelo usuário (sem hora correspondente)
     const extras = confExistente.filter(r => !horas.includes(r.hora));
-    return { ...folhaDB, registros, conferencia_laminas: [...conferencia, ...extras] };
+    return { ...folhaDB, registros: todosRegistros, conferencia_laminas: [...conferencia, ...extras] };
 }
 
 export default function QualidadeLaminacao() {
@@ -234,6 +272,26 @@ export default function QualidadeLaminacao() {
         folhaAtualRef.current = folhaAtual;
     }, [folhaAtual]);
 
+    // Salva alterações pendentes ao desmontar o componente (troca de página / fechamento)
+    useEffect(() => {
+        return () => {
+            if (saveTimeout.current) clearTimeout(saveTimeout.current);
+            const folha = folhaAtualRef.current;
+            if (folha?.id && folha.status === 'em_andamento') {
+                const registrosNorm = folha.registros.map(r => normalizarRegistro(r));
+                base44.entities.FolhaQualidadeLaminacao.update(folha.id, {
+                    nome_inspector: folha.nome_inspector,
+                    cliente: folha.cliente,
+                    registros: registrosNorm,
+                    conferencia_laminas: folha.conferencia_laminas,
+                    status: folha.status,
+                    materiais_clientes: folha.materiais_clientes,
+                    obs_geral: folha.obs_geral,
+                }).catch(e => console.error('Erro ao salvar no unmount:', e));
+            }
+        };
+    }, []);
+
     // Sincroniza folhaAtual com folhas — reage tanto à troca de torno quanto ao carregamento/atualização de folhas
     useEffect(() => {
         const datasAtivas = getDatasAtivas();
@@ -242,9 +300,11 @@ export default function QualidadeLaminacao() {
             setFolhaAtual(prev => {
                 // Se já está editando essa folha, NÃO substitui (preserva edições locais)
                 if (prev && prev.id === folhaDoTorno.id) return prev;
-                // Verifica se há backup local com dados não salvos
+                // Verifica se há backup local MAIS RECENTE que o DB (protege contra dados não salvos)
                 const backup = carregarBackup(folhaDoTorno.id);
-                if (backup) {
+                const backupTime = getBackupTime(folhaDoTorno.id);
+                const dbUpdated = folhaDoTorno.updated_date ? new Date(folhaDoTorno.updated_date).getTime() : 0;
+                if (backup && backupTime > dbUpdated) {
                     console.log('📦 Restaurando backup local de', folhaDoTorno.torno, '— dados recuperados!');
                     setAlteracoesPendentes(true);
                     // Também atualiza folhas com a versão do backup
@@ -252,6 +312,7 @@ export default function QualidadeLaminacao() {
                     setFolhas(prevFolhas => prevFolhas.map(f => f.id === folhaRestaurada.id ? folhaRestaurada : f));
                     return folhaRestaurada;
                 }
+                if (backup) limparBackup(folhaDoTorno.id); // backup stale — remove
                 return montarFolha(folhaDoTorno, folhaDoTorno.turno || 'dia');
             });
         } else {
@@ -299,12 +360,39 @@ export default function QualidadeLaminacao() {
             setSalvando(true);
             try {
                 // Normaliza registros antes de salvar (null → 0)
-                const registrosNorm = folha.registros.map(r => normalizarRegistro(r));
+                let registrosNorm = folha.registros.map(r => normalizarRegistro(r));
+                let conferenciaFinal = folha.conferencia_laminas;
+                // Re-busca do DB e faz merge — NUNCA sobrescreve dados de outros usuários
+                try {
+                    const folhaDB = await base44.entities.FolhaQualidadeLaminacao.get(folha.id);
+                    if (folhaDB?.registros) {
+                        const horas = getHorasByTurno(folha.turno || 'dia');
+                        registrosNorm = horas.map(hora => {
+                            const localReg = folha.registros.find(r => r.hora === hora) || criarRegistroVazio(hora);
+                            const dbReg = folhaDB.registros.find(r => r.hora === hora);
+                            return normalizarRegistro(mergeRegistroComDB(localReg, dbReg));
+                        });
+                        // Preserva registros extras do DB
+                        const extrasDB = folhaDB.registros.filter(r => r.hora && !horas.includes(r.hora)).map(r => normalizarRegistro(r));
+                        registrosNorm = [...registrosNorm, ...extrasDB];
+                    }
+                    if (folhaDB?.conferencia_laminas) {
+                        const dbConf = folhaDB.conferencia_laminas;
+                        const localConf = folha.conferencia_laminas || [];
+                        const maxLen = Math.max(dbConf.length, localConf.length);
+                        conferenciaFinal = [];
+                        for (let i = 0; i < maxLen; i++) {
+                            conferenciaFinal.push({ ...(dbConf[i] || {}), ...(localConf[i] || {}) });
+                        }
+                    }
+                } catch (e) {
+                    console.error('Erro ao buscar folha do DB para merge:', e);
+                }
                 await base44.entities.FolhaQualidadeLaminacao.update(folha.id, {
                     nome_inspector: folha.nome_inspector,
                     cliente: folha.cliente,
                     registros: registrosNorm,
-                    conferencia_laminas: folha.conferencia_laminas,
+                    conferencia_laminas: conferenciaFinal,
                     status: folha.status,
                     materiais_clientes: folha.materiais_clientes,
                     obs_geral: folha.obs_geral,
