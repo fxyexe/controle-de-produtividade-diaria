@@ -333,13 +333,13 @@ export default function PaginaEditor({ conteudo, setConteudo, bloqueado, cabecal
                 )}
             </div>
 
-            {/* Linha preta */}
-            <div className="pagina-linha"></div>
-
             {/* Rodapé */}
             <div className="pagina-footer">
                 <span>Página {numeroPagina} de {totalPaginas}</span>
             </div>
+
+            {/* Linha preta - base da página */}
+            <div className="pagina-linha"></div>
 
             {/* Mensagem de limite */}
             {mensagemLimite && (
