@@ -132,12 +132,19 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
         <div className="bg-white" ref={wrapperRef} style={{ maxWidth: '100%' }}>
             <style>{`
                 .editor-doc-wrapper .ql-editor {
-                    min-height: 600px;
+                    min-height: 22cm;
                     font-size: 14px;
                     font-family: 'Times New Roman', serif;
                     overflow: visible;
                     word-wrap: break-word;
                     padding: 20px;
+                    background-image: repeating-linear-gradient(
+                        to bottom,
+                        transparent,
+                        transparent calc(25cm - 2px),
+                        #e2e8f0 calc(25cm - 2px),
+                        #e2e8f0 25cm
+                    );
                 }
                 .editor-doc-wrapper .ql-toolbar {
                     border: 1px solid #000;
@@ -182,7 +189,7 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
                         border: none !important;
                         overflow: visible !important;
                     }
-                    .editor-doc-wrapper .ql-editor { overflow: visible !important; }
+                    .editor-doc-wrapper .ql-editor { overflow: visible !important; background: none !important; }
                     .image-overlay { pointer-events: none !important; }
                 }
             `}</style>
