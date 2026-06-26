@@ -143,7 +143,7 @@ export default function PaginaEditor({ conteudo, setConteudo, bloqueado, cabecal
         <div className="pagina-doc" ref={wrapperRef}>
             <style>{`
                 .pagina-doc {
-                    height: calc(100vh - 120px);
+                    height: 29.7cm;
                     display: flex;
                     flex-direction: column;
                     background: white;
@@ -185,10 +185,10 @@ export default function PaginaEditor({ conteudo, setConteudo, bloqueado, cabecal
                     min-height: 0;
                     border: 1px solid #000 !important;
                     border-top: none !important;
-                    overflow: hidden !important;
+                    overflow: hidden;
                 }
                 .pagina-doc .pagina-editor-wrapper .ql-editor {
-                    overflow: hidden !important;
+                    overflow: hidden;
                     padding: 0.2cm 1.5cm;
                     min-height: 0 !important;
                     background: white !important;
