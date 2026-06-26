@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Plus, FileText, Search, Trash2, Edit3, Eye, Loader2, Printer, ArrowLeft, Save, CheckCircle2 } from 'lucide-react';
-import CabecalhoDocumento from '@/components/laboratorio/CabecalhoDocumento';
 import EditorDocumento from '@/components/laboratorio/EditorDocumento';
 
 export default function Laboratorio() {
@@ -148,15 +147,7 @@ export default function Laboratorio() {
                             letter-spacing: 4px;
                             white-space: nowrap;
                         }
-                        .print-area .ql-toolbar, .print-area .image-upload-bar { display: none !important; }
-                        .print-area .ql-container { border: none !important; }
-                        .print-area .ql-editor { border: none !important; padding: 0 !important; min-height: auto !important; background: white !important; }
-                        .print-area .draggable-handle { display: none !important; }
-                        .print-area .print-table { border-collapse: collapse; }
-                        .print-area .print-table thead { display: table-header-group; }
-                        .print-area .print-header-cell { padding: 0 1.5cm 0.3cm !important; }
-                        .print-area .print-content-cell { padding: 0 1.5cm 1cm !important; }
-                        @page { size: A4; margin: 1.2cm 1.5cm; }
+                        @page { size: A4; margin: 0; }
                     }
                     .watermark-screen {
                         position: absolute;
@@ -225,42 +216,20 @@ export default function Laboratorio() {
                 </div>
 
                 {/* Área de impressão */}
-                <div className="print-area relative max-w-[820px] mx-auto my-4 bg-white shadow-lg">
+                <div className="print-area relative max-w-[820px] mx-auto my-4">
                     {/* Marca d'água - visível na tela e na impressão */}
                     <div className="watermark-print">CÓPIA CONTROLADA</div>
                     <div className="watermark-screen">CÓPIA CONTROLADA</div>
 
-                    <table className="print-table w-full border-collapse">
-                        <thead>
-                            <tr>
-                                <td className="p-6 pb-2 print-header-cell">
-                                    <CabecalhoDocumento
-                                        cabecalho={docAtual}
-                                        setCabecalho={(updater) => setDocAtual(prev => updater(prev))}
-                                        bloqueado={bloqueado}
-                                    />
-                                </td>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td className="px-6 pb-6 relative z-10 print-content-cell">
-                                    <EditorDocumento
-                                        key={docAtual.id || docAtual._uid || 'novo'}
-                                        conteudo={docAtual.conteudo}
-                                        setConteudo={(val) => setDocAtual(prev => ({ ...prev, conteudo: val }))}
-                                        bloqueado={bloqueado}
-                                    />
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    {/* Rodapé */}
-                    <div className="px-6 pb-4 flex justify-end">
-                        <span className="text-xs text-gray-500">
-                            Página 1 de 1
-                        </span>
+                    <div className="relative z-10">
+                        <EditorDocumento
+                            key={docAtual.id || docAtual._uid || 'novo'}
+                            conteudo={docAtual.conteudo}
+                            setConteudo={(val) => setDocAtual(prev => ({ ...prev, conteudo: val }))}
+                            bloqueado={bloqueado}
+                            cabecalho={docAtual}
+                            setCabecalho={(updater) => setDocAtual(prev => updater(prev))}
+                        />
                     </div>
                 </div>
             </div>
