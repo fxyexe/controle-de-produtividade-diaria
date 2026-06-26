@@ -151,8 +151,8 @@ export default function Laboratorio() {
                         .print-area .ql-toolbar, .print-area .image-upload-bar { display: none !important; }
                         .print-area .ql-container { border: none !important; }
                         .print-area .ql-editor { border: none !important; padding: 0 !important; }
-                        @page { size: A4; margin: 1.5cm; }
-                        .print-area { max-width: none !important; }
+                        @page { size: A4; margin: 0; }
+                        .print-area { max-width: none !important; padding: 1.5cm !important; }
                     }
                     .watermark-screen {
                         position: absolute;
