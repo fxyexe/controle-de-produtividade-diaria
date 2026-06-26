@@ -143,8 +143,7 @@ export default function PaginaEditor({ conteudo, setConteudo, bloqueado, cabecal
         <div className="pagina-doc" ref={wrapperRef}>
             <style>{`
                 .pagina-doc {
-                    height: calc(100vh - 170px);
-                    max-height: 29.7cm;
+                    height: 29.7cm;
                     display: flex;
                     flex-direction: column;
                     background: white;
@@ -253,7 +252,6 @@ export default function PaginaEditor({ conteudo, setConteudo, bloqueado, cabecal
                 }
                 @media print {
                     .pagina-doc {
-                        height: 29.7cm;
                         max-height: none;
                         border: none;
                         margin-bottom: 0;
