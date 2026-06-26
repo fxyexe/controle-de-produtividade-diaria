@@ -30,6 +30,7 @@ export default function Laboratorio() {
     const criarNovo = () => {
         const hoje = new Date().toLocaleDateString('pt-BR');
         setDocAtual({
+            _uid: Date.now(),
             descricao: '',
             titulo_cabecalho: 'RECEBIMENTO DE TORAS',
             it_numero: 'IT 01',
@@ -150,7 +151,8 @@ export default function Laboratorio() {
                         .print-area .ql-toolbar, .print-area .image-upload-bar { display: none !important; }
                         .print-area .ql-container { border: none !important; }
                         .print-area .ql-editor { border: none !important; padding: 0 !important; }
-                        @page { margin: 1.5cm; }
+                        @page { size: A4; margin: 1.5cm; }
+                        .print-area { max-width: none !important; }
                     }
                     .watermark-screen {
                         position: absolute;
@@ -236,6 +238,7 @@ export default function Laboratorio() {
                     {/* Editor */}
                     <div className="px-6 pb-6 relative z-10">
                         <EditorDocumento
+                            key={docAtual.id || docAtual._uid || 'novo'}
                             conteudo={docAtual.conteudo}
                             setConteudo={(val) => setDocAtual(prev => ({ ...prev, conteudo: val }))}
                             bloqueado={bloqueado}
