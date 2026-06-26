@@ -142,11 +142,7 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
                     background-image: repeating-linear-gradient(
                         to bottom,
                         #ffffff 0,
-                        #ffffff 28cm,
-                        #000000 28cm,
-                        #000000 28.08cm,
-                        #f3f4f6 28.08cm,
-                        #f3f4f6 29.7cm,
+                        #ffffff 29.7cm,
                         #e5e7eb 29.7cm,
                         #e5e7eb calc(29.7cm + 12px)
                     );
@@ -154,6 +150,13 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
                     background-repeat: repeat-y;
                     background-position: 0 0;
                     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                }
+                .editor-doc-wrapper .ql-editor::after {
+                    content: '';
+                    display: block;
+                    border-top: 2px solid #000;
+                    margin-top: 4px;
+                    height: 0;
                 }
                 .editor-doc-wrapper .ql-toolbar {
                     border: 1px solid #000;
