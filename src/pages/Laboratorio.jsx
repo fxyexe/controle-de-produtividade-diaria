@@ -150,11 +150,13 @@ export default function Laboratorio() {
                         }
                         .print-area .ql-toolbar, .print-area .image-upload-bar { display: none !important; }
                         .print-area .ql-container { border: none !important; }
-                        .print-area .ql-editor { border: none !important; padding: 0 !important; }
+                        .print-area .ql-editor { border: none !important; padding: 0 !important; min-height: auto !important; background: white !important; }
                         .print-area .draggable-handle { display: none !important; }
-                        @page { size: A4; margin: 0; }
-                        .print-area { max-width: none !important; padding: 1.2cm 1.5cm !important; min-height: 29.7cm !important; box-sizing: border-box !important; }
-                        .print-area > div:first-child { padding-top: 0 !important; }
+                        .print-area .print-table { border-collapse: collapse; }
+                        .print-area .print-table thead { display: table-header-group; }
+                        .print-area .print-header-cell { padding: 0 1.5cm 0.3cm !important; }
+                        .print-area .print-content-cell { padding: 0 1.5cm 1cm !important; }
+                        @page { size: A4; margin: 1.2cm 1.5cm; }
                     }
                     .watermark-screen {
                         position: absolute;
@@ -228,24 +230,31 @@ export default function Laboratorio() {
                     <div className="watermark-print">CÓPIA CONTROLADA</div>
                     <div className="watermark-screen">CÓPIA CONTROLADA</div>
 
-                    {/* Cabeçalho */}
-                    <div className="p-6 pb-2">
-                        <CabecalhoDocumento
-                            cabecalho={docAtual}
-                            setCabecalho={(updater) => setDocAtual(prev => updater(prev))}
-                            bloqueado={bloqueado}
-                        />
-                    </div>
-
-                    {/* Editor */}
-                    <div className="px-6 pb-6 relative z-10">
-                        <EditorDocumento
-                            key={docAtual.id || docAtual._uid || 'novo'}
-                            conteudo={docAtual.conteudo}
-                            setConteudo={(val) => setDocAtual(prev => ({ ...prev, conteudo: val }))}
-                            bloqueado={bloqueado}
-                        />
-                    </div>
+                    <table className="print-table w-full border-collapse">
+                        <thead>
+                            <tr>
+                                <td className="p-6 pb-2 print-header-cell">
+                                    <CabecalhoDocumento
+                                        cabecalho={docAtual}
+                                        setCabecalho={(updater) => setDocAtual(prev => updater(prev))}
+                                        bloqueado={bloqueado}
+                                    />
+                                </td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td className="px-6 pb-6 relative z-10 print-content-cell">
+                                    <EditorDocumento
+                                        key={docAtual.id || docAtual._uid || 'novo'}
+                                        conteudo={docAtual.conteudo}
+                                        setConteudo={(val) => setDocAtual(prev => ({ ...prev, conteudo: val }))}
+                                        bloqueado={bloqueado}
+                                    />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
 
                     {/* Rodapé */}
                     <div className="px-6 pb-4 flex justify-end">

@@ -142,7 +142,9 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
                     background-image: repeating-linear-gradient(
                         to bottom,
                         #ffffff 0,
-                        #ffffff 29.7cm,
+                        #ffffff 28.2cm,
+                        #f3f4f6 28.2cm,
+                        #f3f4f6 29.7cm,
                         #e5e7eb 29.7cm,
                         #e5e7eb calc(29.7cm + 12px)
                     );
