@@ -140,12 +140,12 @@ export default function Laboratorio() {
                             top: 50%;
                             left: 50%;
                             transform: translate(-50%, -50%) rotate(-35deg);
-                            font-size: 90px;
+                            font-size: 60px;
                             font-weight: bold;
                             color: rgba(169, 223, 191, 0.35);
                             z-index: 9999;
                             pointer-events: none;
-                            letter-spacing: 8px;
+                            letter-spacing: 4px;
                             white-space: nowrap;
                         }
                         .print-area .ql-toolbar, .print-area .image-upload-bar { display: none !important; }
@@ -159,11 +159,11 @@ export default function Laboratorio() {
                         top: 50%;
                         left: 50%;
                         transform: translate(-50%, -50%) rotate(-35deg);
-                        font-size: 80px;
+                        font-size: 60px;
                         font-weight: bold;
                         color: rgba(169, 223, 191, 0.15);
                         pointer-events: none;
-                        letter-spacing: 8px;
+                        letter-spacing: 4px;
                         white-space: nowrap;
                         z-index: 0;
                     }
