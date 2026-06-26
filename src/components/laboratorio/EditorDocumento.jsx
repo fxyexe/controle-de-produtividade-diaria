@@ -132,12 +132,24 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
         <div className="bg-white" ref={wrapperRef} style={{ maxWidth: '100%' }}>
             <style>{`
                 .editor-doc-wrapper .ql-editor {
-                    min-height: 600px;
+                    min-height: 29.7cm;
                     font-size: 14px;
                     font-family: 'Times New Roman', serif;
                     overflow: visible;
                     word-wrap: break-word;
-                    padding: 20px;
+                    padding: 1.2cm 1.5cm;
+                    background-color: #ffffff;
+                    background-image: repeating-linear-gradient(
+                        to bottom,
+                        #ffffff 0,
+                        #ffffff 29.7cm,
+                        #e5e7eb 29.7cm,
+                        #e5e7eb calc(29.7cm + 12px)
+                    );
+                    background-size: 100% calc(29.7cm + 12px);
+                    background-repeat: repeat-y;
+                    background-position: 0 0;
+                    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
                 }
                 .editor-doc-wrapper .ql-toolbar {
                     border: 1px solid #000;
@@ -181,8 +193,14 @@ export default function EditorDocumento({ conteudo, setConteudo, bloqueado }) {
                     .editor-doc-wrapper .ql-container {
                         border: none !important;
                         overflow: visible !important;
+                        background: white !important;
                     }
-                    .editor-doc-wrapper .ql-editor { overflow: visible !important; }
+                    .editor-doc-wrapper .ql-editor {
+                        overflow: visible !important;
+                        background: white !important;
+                        min-height: auto !important;
+                        padding: 0 !important;
+                    }
                     .image-overlay { pointer-events: none !important; }
                 }
             `}</style>
