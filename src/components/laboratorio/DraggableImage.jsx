@@ -92,7 +92,7 @@ export default function DraggableImage({ img, onChange, onDelete, bloqueado }) {
             />
             {!bloqueado && (
                 <>
-                    <div style={{
+                    <div className="draggable-handle" style={{
                         position: 'absolute',
                         inset: -2,
                         border: '2px dashed #3b82f6',
@@ -100,6 +100,7 @@ export default function DraggableImage({ img, onChange, onDelete, bloqueado }) {
                         boxSizing: 'border-box',
                     }} />
                     <div
+                        className="draggable-handle"
                         style={{
                             position: 'absolute',
                             bottom: -7,
@@ -115,6 +116,7 @@ export default function DraggableImage({ img, onChange, onDelete, bloqueado }) {
                         onMouseDown={startResize}
                     />
                     <div
+                        className="draggable-handle"
                         onMouseDown={(e) => e.stopPropagation()}
                         onClick={(e) => { e.stopPropagation(); onDelete(img.id); }}
                         style={{

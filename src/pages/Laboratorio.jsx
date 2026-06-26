@@ -151,8 +151,10 @@ export default function Laboratorio() {
                         .print-area .ql-toolbar, .print-area .image-upload-bar { display: none !important; }
                         .print-area .ql-container { border: none !important; }
                         .print-area .ql-editor { border: none !important; padding: 0 !important; }
+                        .print-area .draggable-handle { display: none !important; }
                         @page { size: A4; margin: 0; }
-                        .print-area { max-width: none !important; padding: 1.5cm !important; }
+                        .print-area { max-width: none !important; padding: 1.2cm 1.5cm !important; min-height: 29.7cm !important; box-sizing: border-box !important; }
+                        .print-area > div:first-child { padding-top: 0 !important; }
                     }
                     .watermark-screen {
                         position: absolute;
