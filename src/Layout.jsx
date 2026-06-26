@@ -63,6 +63,7 @@ export default function Layout({ children, currentPageName }) {
     const [laminadoraExpanded, setLaminadoraExpanded] = React.useState(false);
     const [secadorExpanded, setSecadorExpanded] = React.useState(false);
     const [rhExpanded, setRhExpanded] = React.useState(false);
+    const [laboratorioExpanded, setLaboratorioExpanded] = React.useState(false);
     const [permissao, setPermissao] = React.useState(null);
     const [gifUrl, setGifUrl] = React.useState('');
     const [mostrarChat, setMostrarChat] = React.useState(false);
@@ -329,8 +330,9 @@ export default function Layout({ children, currentPageName }) {
                                 const isLaminadora = section.name === 'Laminadora';
                                 const isSecador = section.name === 'Secador';
                                 const isRH = section.name === 'RH';
-                                const expandedState = isColagem ? colagemExpanded : isLaminadora ? laminadoraExpanded : isSecador ? secadorExpanded : isRH ? rhExpanded : acabamentoExpanded;
-                                const setExpanded = isColagem ? setColagemExpanded : isLaminadora ? setLaminadoraExpanded : isSecador ? setSecadorExpanded : isRH ? setRhExpanded : setAcabamentoExpanded;
+                                const isLaboratorio = section.name === 'Laboratório';
+                                const expandedState = isColagem ? colagemExpanded : isLaminadora ? laminadoraExpanded : isSecador ? secadorExpanded : isRH ? rhExpanded : isLaboratorio ? laboratorioExpanded : acabamentoExpanded;
+                                const setExpanded = isColagem ? setColagemExpanded : isLaminadora ? setLaminadoraExpanded : isSecador ? setSecadorExpanded : isRH ? setRhExpanded : isLaboratorio ? setLaboratorioExpanded : setAcabamentoExpanded;
                                 const isExpanded = expandedState || hasActiveSubmenu;
 
                                 return (
