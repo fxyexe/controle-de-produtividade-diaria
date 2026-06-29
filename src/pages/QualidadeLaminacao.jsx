@@ -273,21 +273,55 @@ export default function QualidadeLaminacao() {
     }, [folhaAtual]);
 
     // Salva alterações pendentes ao desmontar o componente (troca de página / fechamento)
+    // FAZ MERGE com o banco — nunca sobrescreve dados de outros usuários
     useEffect(() => {
         return () => {
             if (saveTimeout.current) clearTimeout(saveTimeout.current);
             const folha = folhaAtualRef.current;
             if (folha?.id && folha.status === 'em_andamento') {
-                const registrosNorm = folha.registros.map(r => normalizarRegistro(r));
-                base44.entities.FolhaQualidadeLaminacao.update(folha.id, {
-                    nome_inspector: folha.nome_inspector,
-                    cliente: folha.cliente,
-                    registros: registrosNorm,
-                    conferencia_laminas: folha.conferencia_laminas,
-                    status: folha.status,
-                    materiais_clientes: folha.materiais_clientes,
-                    obs_geral: folha.obs_geral,
-                }).catch(e => console.error('Erro ao salvar no unmount:', e));
+                (async () => {
+                    try {
+                        let registrosNorm = folha.registros.map(r => normalizarRegistro(r));
+                        let conferenciaFinal = folha.conferencia_laminas;
+                        // Re-busca do DB e faz merge — IGUAL ao salvarAuto
+                        try {
+                            const folhaDB = await base44.entities.FolhaQualidadeLaminacao.get(folha.id);
+                            if (folhaDB?.registros) {
+                                const horas = getHorasByTurno(folha.turno || 'dia');
+                                registrosNorm = horas.map(hora => {
+                                    const localReg = folha.registros.find(r => r.hora === hora) || criarRegistroVazio(hora);
+                                    const dbReg = folhaDB.registros.find(r => r.hora === hora);
+                                    return normalizarRegistro(mergeRegistroComDB(localReg, dbReg));
+                                });
+                                const extrasDB = folhaDB.registros.filter(r => r.hora && !horas.includes(r.hora)).map(r => normalizarRegistro(r));
+                                registrosNorm = [...registrosNorm, ...extrasDB];
+                            }
+                            if (folhaDB?.conferencia_laminas) {
+                                const dbConf = folhaDB.conferencia_laminas;
+                                const localConf = folha.conferencia_laminas || [];
+                                const maxLen = Math.max(dbConf.length, localConf.length);
+                                conferenciaFinal = [];
+                                for (let i = 0; i < maxLen; i++) {
+                                    conferenciaFinal.push({ ...(dbConf[i] || {}), ...(localConf[i] || {}) });
+                                }
+                            }
+                        } catch (e) {
+                            console.error('Erro ao buscar folha do DB para merge (unmount):', e);
+                        }
+                        await base44.entities.FolhaQualidadeLaminacao.update(folha.id, {
+                            nome_inspector: folha.nome_inspector,
+                            cliente: folha.cliente,
+                            registros: registrosNorm,
+                            conferencia_laminas: conferenciaFinal,
+                            status: folha.status,
+                            materiais_clientes: folha.materiais_clientes,
+                            obs_geral: folha.obs_geral,
+                        });
+                        limparBackup(folha.id);
+                    } catch (e) {
+                        console.error('Erro ao salvar no unmount:', e);
+                    }
+                })();
             }
         };
     }, []);
@@ -506,9 +540,8 @@ export default function QualidadeLaminacao() {
                 regAtual.esp_freq = freqVal;
                 regAtual.esp_minima = Math.min(...laminaVals);
                 regAtual.esp_maxima = Math.max(...laminaVals);
-            } else {
-                regAtual.esp_freq = 0; regAtual.esp_minima = 0; regAtual.esp_maxima = 0;
             }
+            // NÃO zera esp_freq/esp_minima/esp_maxima quando não há lâminas — preserva dados da tabela principal
             novosRegistros[idx] = regAtual;
         }
 
