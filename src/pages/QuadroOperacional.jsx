@@ -46,6 +46,15 @@ const ICONES_SETOR = {
 
 const ICONE_PADRAO = { icon: Briefcase, color: 'from-slate-400 to-gray-500', bg: 'bg-slate-50', text: 'text-slate-700', border: 'border-slate-200', bar: 'bg-slate-500' };
 
+const CORES_POSTOS_EXTRA = {
+  'Apontador': 'from-indigo-500 to-violet-600',
+  'Preparador de Cola': 'from-teal-500 to-cyan-600',
+  'Operador de Empilhadeira': 'from-amber-500 to-yellow-600',
+  'Limpeza': 'from-rose-500 to-pink-600',
+  'Carrinho Dentro': 'from-emerald-500 to-green-600',
+  'Carrinho Fora': 'from-emerald-500 to-green-600',
+};
+
 const getSetorStyle = (nome) => ICONES_SETOR[nome] || ICONE_PADRAO;
 
 export default function QuadroOperacional() {
@@ -350,13 +359,14 @@ export default function QuadroOperacional() {
               <div className="flex-1 overflow-x-auto custom-scrollbar">
                 <div className="flex gap-4" style={{ minWidth: 'max-content' }}>
                   {postosRaiz.map((postoRaiz, idx) => {
-                    const filhos = getFilhos(postoRaiz.id);
-                    const st = getSetorStyle(setorAtivo?.nome || '');
-                    return (
-                      <motion.div key={postoRaiz.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.05 }}
-                        className="w-72 shrink-0">
-                        {/* Posto Raiz */}
-                        <div className={`bg-gradient-to-br ${st.color} text-white rounded-2xl px-4 py-3.5 mb-3 shadow-lg`}>
+                     const filhos = getFilhos(postoRaiz.id);
+                     const st = getSetorStyle(setorAtivo?.nome || '');
+                     const postoColor = CORES_POSTOS_EXTRA[postoRaiz.nome] || st.color;
+                     return (
+                       <motion.div key={postoRaiz.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.05 }}
+                         className="w-72 shrink-0">
+                         {/* Posto Raiz */}
+                         <div className={`bg-gradient-to-br ${postoColor} text-white rounded-2xl px-4 py-3.5 mb-3 shadow-lg`}>
                           <div className="flex items-center gap-2.5">
                             <GripVertical className="w-4 h-4 text-white/60" />
                             <h3 className="font-extrabold text-sm">{postoRaiz.nome}</h3>
