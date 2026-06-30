@@ -72,6 +72,8 @@ export default function QuadroOperacional() {
   const [alocacoes, setAlocacoes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
+  const [lider, setLider] = useState('');
+  const [gerente, setGerente] = useState('');
 
   useEffect(() => {
     const u = localStorage.getItem('usuarioLogado');
@@ -100,6 +102,29 @@ export default function QuadroOperacional() {
   };
 
   useEffect(() => { carregar(); }, [dataSelecionada]);
+
+  // Carrega/salva Líder e Gerente por setor + data (localStorage)
+  useEffect(() => {
+    if (setorAtivo) {
+      const key = `lider_gerente_${setorAtivo.id}_${dataSelecionada}`;
+      const salvo = localStorage.getItem(key);
+      if (salvo) {
+        try {
+          const { lider: l, gerente: g } = JSON.parse(salvo);
+          setLider(l || '');
+          setGerente(g || '');
+        } catch { setLider(''); setGerente(''); }
+      } else {
+        setLider(''); setGerente('');
+      }
+    }
+  }, [setorAtivo, dataSelecionada]);
+
+  const salvarLiderGerente = (novoLider, novoGerente) => {
+    if (!setorAtivo) return;
+    const key = `lider_gerente_${setorAtivo.id}_${dataSelecionada}`;
+    localStorage.setItem(key, JSON.stringify({ lider: novoLider, gerente: novoGerente }));
+  };
 
   useEffect(() => {
     if (setorId) {
@@ -390,7 +415,29 @@ export default function QuadroOperacional() {
                     </div>
                     <div className="flex-1">
                       <h2 className="text-lg font-extrabold text-slate-800">{setorAtivo.nome}</h2>
-                      <p className="text-xs text-slate-500">
+                      <div className="flex items-center gap-4 mt-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Líder:</span>
+                          <input
+                            type="text"
+                            value={lider}
+                            onChange={e => { setLider(e.target.value); salvarLiderGerente(e.target.value, gerente); }}
+                            placeholder="—"
+                            className="text-xs font-semibold text-slate-700 border-b border-slate-200 focus:border-indigo-400 focus:outline-none bg-transparent px-1 py-0.5 w-28 transition-colors"
+                          />
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Gerente:</span>
+                          <input
+                            type="text"
+                            value={gerente}
+                            onChange={e => { setGerente(e.target.value); salvarLiderGerente(lider, e.target.value); }}
+                            placeholder="—"
+                            className="text-xs font-semibold text-slate-700 border-b border-slate-200 focus:border-indigo-400 focus:outline-none bg-transparent px-1 py-0.5 w-28 transition-colors"
+                          />
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5">
                         {postosRaiz.length} postos · {funcionariosNaoAlocados.length} disponíveis · {alocacoes.length} alocados
                       </p>
                     </div>
