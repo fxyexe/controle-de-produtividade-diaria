@@ -201,7 +201,7 @@ export default function QualidadeLaminacao() {
     const [confirmarExclusao, setConfirmarExclusao] = useState(false);
     const [showAssinatura, setShowAssinatura] = useState(false);
     const [user, setUser] = useState(null);
-    const saveTimeout = useRef(null);
+    const saveTimeouts = useRef(new Map());
     // Ref para sempre ter acesso à folhaAtual mais recente dentro do debounce
     const folhaAtualRef = useRef(null);
 
@@ -277,7 +277,7 @@ export default function QualidadeLaminacao() {
     // FAZ MERGE com o banco — nunca sobrescreve dados de outros usuários
     useEffect(() => {
         return () => {
-            if (saveTimeout.current) clearTimeout(saveTimeout.current);
+            saveTimeouts.current.forEach(t => clearTimeout(t));
             const folha = folhaAtualRef.current;
             if (folha?.id && folha.status === 'em_andamento') {
                 (async () => {
@@ -384,9 +384,11 @@ export default function QualidadeLaminacao() {
 
     const salvarAuto = useCallback((folhaParaSalvar) => {
         if (!folhaParaSalvar?.id) return;
-        if (saveTimeout.current) clearTimeout(saveTimeout.current);
+        // Usa um timeout POR FOLHA — trocar de torno não cancela o save da folha anterior
+        const existing = saveTimeouts.current.get(folhaParaSalvar.id);
+        if (existing) clearTimeout(existing);
 
-        saveTimeout.current = setTimeout(async () => {
+        saveTimeouts.current.set(folhaParaSalvar.id, setTimeout(async () => {
             // Usa a ref para pegar a versão mais atualizada caso o usuário tenha continuado digitando
             const folha = folhaAtualRef.current?.id === folhaParaSalvar.id
                 ? folhaAtualRef.current
@@ -442,7 +444,8 @@ export default function QualidadeLaminacao() {
                 // Mantém backup e flag para retry futuro
             }
             setSalvando(false);
-        }, 1000);  // debounce 1000ms — evita rate limit ao digitar rápido
+            saveTimeouts.current.delete(folhaParaSalvar.id);
+        }, 1000));  // debounce 1000ms — evita rate limit ao digitar rápido
     }, []);
 
     const updateFolha = (changes) => {
@@ -566,7 +569,8 @@ export default function QualidadeLaminacao() {
     const finalizarComAssinatura = async (assinaturaDataUrl) => {
         if (!folhaAtual?.id) return;
         // Cancela autosave pendente para evitar reverter o status após finalização
-        if (saveTimeout.current) clearTimeout(saveTimeout.current);
+        const existingTimeout = saveTimeouts.current.get(folhaAtual.id);
+        if (existingTimeout) { clearTimeout(existingTimeout); saveTimeouts.current.delete(folhaAtual.id); }
         limparBackup(folhaAtual.id);
         // Faz upload da assinatura
         let assinatura_url = '';
