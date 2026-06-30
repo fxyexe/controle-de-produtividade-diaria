@@ -65,40 +65,41 @@ function getHorasByTurno(turno) {
     return turno === 'noite' ? HORAS_NOITE : HORAS_DIA;
 }
 
+// Helper: retorna [dataBrasilia, horaBrasilia] usando Intl (sempre correto, independente do navegador)
+function getBrasiliaInfo() {
+    const agora = new Date();
+    // 'sv-SE' locale → formato YYYY-MM-DD
+    const data = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(agora);
+    const horaStr = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hour12: false }).format(agora);
+    const hora = parseInt(horaStr, 10);
+    return { data, hora };
+}
+
 // Retorna a "data de produção" atual (horário de Brasília).
 // Entre 00:00-06:59 → a data de produção é ontem (turno noite continua ativo)
 // Entre 07:00-23:59 → data de produção é hoje
 function getDataProducaoHoje() {
-    const agora = new Date();
-    const brasiliaOffset = -3 * 60;
-    const utcMinutes = agora.getTime() / 60000 + agora.getTimezoneOffset();
-    const brasiliaDate = new Date((utcMinutes + brasiliaOffset) * 60000);
-    const hora = brasiliaDate.getHours();
+    const { data, hora } = getBrasiliaInfo();
     if (hora < 7) {
         // Madrugada: o turno noite do dia anterior ainda está ativo
-        const ontem = new Date(brasiliaDate);
-        ontem.setDate(ontem.getDate() - 1);
+        const [ano, mes, dia] = data.split('-').map(Number);
+        const ontem = new Date(ano, mes - 1, dia - 1);
         return format(ontem, 'yyyy-MM-dd');
     }
-    return format(brasiliaDate, 'yyyy-MM-dd');
+    return data;
 }
 
 // Retorna as datas que devem ser consideradas "hoje" para busca de folhas ativas.
 // Inclui a data de hoje E, se for madrugada (00:00-06:59), também a data de ontem
 // (para capturar folhas do turno noite que cruzaram a meia-noite).
 function getDatasAtivas() {
-    const hoje = format(new Date(), 'yyyy-MM-dd');
-    const agora = new Date();
-    const brasiliaOffset = -3 * 60;
-    const utcMinutes = agora.getTime() / 60000 + agora.getTimezoneOffset();
-    const brasiliaDate = new Date((utcMinutes + brasiliaOffset) * 60000);
-    const hora = brasiliaDate.getHours();
+    const { data, hora } = getBrasiliaInfo();
     if (hora < 7) {
-        const ontem = new Date(brasiliaDate);
-        ontem.setDate(ontem.getDate() - 1);
-        return [hoje, format(ontem, 'yyyy-MM-dd')];
+        const [ano, mes, dia] = data.split('-').map(Number);
+        const ontem = new Date(ano, mes - 1, dia - 1);
+        return [data, format(ontem, 'yyyy-MM-dd')];
     }
-    return [hoje];
+    return [data];
 }
 
 function criarRegistroVazio(hora) {
