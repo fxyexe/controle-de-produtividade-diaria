@@ -150,16 +150,15 @@ function mergeRegistroComDB(localReg, dbReg) {
         'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
         'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8'];
     numericos.forEach(k => {
-        const localVal = parseFloat(merged[k] ?? 0);
-        const dbVal = parseFloat(dbReg[k] ?? 0);
-        if (localVal === 0 && dbVal !== 0) merged[k] = dbVal;
+        // Só restaura do DB se o local for null/undefined (nunca digitado). Respeita zeramento intencional.
+        if (merged[k] == null && dbReg[k] != null) merged[k] = dbReg[k];
     });
     const textos = ['obs','obs2','obs3','obs4','obs5','responsavel','material',
         'obs_status','obs_inicio','obs_fim','obs_status_2','obs_inicio_2','obs_fim_2',
         'obs_status_3','obs_inicio_3','obs_fim_3','obs_status_4','obs_inicio_4','obs_fim_4',
         'obs_status_5','obs_inicio_5','obs_fim_5'];
     textos.forEach(k => {
-        if ((!merged[k] || merged[k] === '') && dbReg[k]) merged[k] = dbReg[k];
+        if (merged[k] == null && dbReg[k] != null) merged[k] = dbReg[k];
     });
     return merged;
 }
@@ -294,8 +293,13 @@ export default function QualidadeLaminacao() {
                                     const dbReg = folhaDB.registros.find(r => r.hora === hora);
                                     return normalizarRegistro(mergeRegistroComDB(localReg, dbReg));
                                 });
+                                // Preserva registros com horas não-padrão — tanto do DB quanto do LOCAL (evita perda de dados)
                                 const extrasDB = folhaDB.registros.filter(r => r.hora && !horas.includes(r.hora)).map(r => normalizarRegistro(r));
-                                registrosNorm = [...registrosNorm, ...extrasDB];
+                                const extrasLocal = folha.registros.filter(r => r.hora && !horas.includes(r.hora)).map(r => normalizarRegistro(r));
+                                const extrasMap = new Map();
+                                extrasDB.forEach(r => extrasMap.set(r.hora, r));
+                                extrasLocal.forEach(r => extrasMap.set(r.hora, { ...(extrasMap.get(r.hora) || {}), ...r }));
+                                registrosNorm = [...registrosNorm, ...Array.from(extrasMap.values())];
                             }
                             if (folhaDB?.conferencia_laminas) {
                                 const dbConf = folhaDB.conferencia_laminas;
@@ -409,9 +413,13 @@ export default function QualidadeLaminacao() {
                             const dbReg = folhaDB.registros.find(r => r.hora === hora);
                             return normalizarRegistro(mergeRegistroComDB(localReg, dbReg));
                         });
-                        // Preserva registros extras do DB
+                        // Preserva registros com horas não-padrão — tanto do DB quanto do LOCAL (evita perda de dados)
                         const extrasDB = folhaDB.registros.filter(r => r.hora && !horas.includes(r.hora)).map(r => normalizarRegistro(r));
-                        registrosNorm = [...registrosNorm, ...extrasDB];
+                        const extrasLocal = folha.registros.filter(r => r.hora && !horas.includes(r.hora)).map(r => normalizarRegistro(r));
+                        const extrasMap = new Map();
+                        extrasDB.forEach(r => extrasMap.set(r.hora, r));
+                        extrasLocal.forEach(r => extrasMap.set(r.hora, { ...(extrasMap.get(r.hora) || {}), ...r }));
+                        registrosNorm = [...registrosNorm, ...Array.from(extrasMap.values())];
                     }
                     if (folhaDB?.conferencia_laminas) {
                         const dbConf = folhaDB.conferencia_laminas;
