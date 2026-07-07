@@ -149,18 +149,47 @@ function mergeRegistroComDB(localReg, dbReg) {
         'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
         'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
         'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8'];
+    // Estratégia: se o valor local for 0/vazio (usuário não tocou), preserva o valor do banco.
+    // Isso protege contra perda de dados quando outro usuário/tab preencheu o mesmo campo.
     numericos.forEach(k => {
-        // Só restaura do DB se o local for null/undefined (nunca digitado). Respeita zeramento intencional.
-        if (merged[k] == null && dbReg[k] != null) merged[k] = dbReg[k];
+        const localVal = parseFloat(merged[k] ?? 0);
+        const dbVal = parseFloat(dbReg[k] ?? 0);
+        if (localVal === 0 && dbVal !== 0) merged[k] = dbVal;
     });
     const textos = ['obs','obs2','obs3','obs4','obs5','responsavel','material',
         'obs_status','obs_inicio','obs_fim','obs_status_2','obs_inicio_2','obs_fim_2',
         'obs_status_3','obs_inicio_3','obs_fim_3','obs_status_4','obs_inicio_4','obs_fim_4',
         'obs_status_5','obs_inicio_5','obs_fim_5'];
     textos.forEach(k => {
-        if (merged[k] == null && dbReg[k] != null) merged[k] = dbReg[k];
+        if ((!merged[k] || merged[k] === '') && dbReg[k]) merged[k] = dbReg[k];
     });
     return merged;
+}
+
+function mergeConferenciaComDB(localConf, dbConf) {
+    if (!dbConf || dbConf.length === 0) return localConf;
+    if (!localConf || localConf.length === 0) return dbConf;
+    const maxLen = Math.max(dbConf.length, localConf.length);
+    const result = [];
+    for (let i = 0; i < maxLen; i++) {
+        const dbRow = dbConf[i] || {};
+        const localRow = localConf[i] || {};
+        const mergedRow = { ...dbRow };
+        // Só sobrescreve o banco com valores locais NÃO-ZERADOS/NÃO-VAZIOS.
+        // Zeros locais (campos nunca tocados) preservam o valor do banco — evita perda de dados.
+        Object.keys(localRow).forEach(k => {
+            const lv = localRow[k];
+            if (typeof lv === 'number') {
+                if (lv !== 0) mergedRow[k] = lv;
+            } else if (typeof lv === 'string') {
+                if (lv.trim() !== '') mergedRow[k] = lv;
+            } else {
+                mergedRow[k] = lv;
+            }
+        });
+        result.push(mergedRow);
+    }
+    return result;
 }
 
 function montarFolha(folhaDB, turno) {
@@ -298,19 +327,16 @@ export default function QualidadeLaminacao() {
                                 const extrasLocal = folha.registros.filter(r => r.hora && !horas.includes(r.hora)).map(r => normalizarRegistro(r));
                                 const extrasMap = new Map();
                                 extrasDB.forEach(r => extrasMap.set(r.hora, r));
-                                extrasLocal.forEach(r => extrasMap.set(r.hora, { ...(extrasMap.get(r.hora) || {}), ...r }));
+                                extrasLocal.forEach(r => {
+                                    const existing = extrasMap.get(r.hora);
+                                    extrasMap.set(r.hora, existing ? mergeRegistroComDB(r, existing) : r);
+                                });
                                 registrosNorm = [...registrosNorm, ...Array.from(extrasMap.values())];
                             }
                             if (folhaDB?.conferencia_laminas) {
-                                const dbConf = folhaDB.conferencia_laminas;
-                                const localConf = folha.conferencia_laminas || [];
-                                const maxLen = Math.max(dbConf.length, localConf.length);
-                                conferenciaFinal = [];
-                                for (let i = 0; i < maxLen; i++) {
-                                    conferenciaFinal.push({ ...(dbConf[i] || {}), ...(localConf[i] || {}) });
-                                }
+                                conferenciaFinal = mergeConferenciaComDB(folha.conferencia_laminas, folhaDB.conferencia_laminas);
                             }
-                        } catch (e) {
+                            } catch (e) {
                             console.error('Erro ao buscar folha do DB para merge (unmount):', e);
                         }
                         await base44.entities.FolhaQualidadeLaminacao.update(folha.id, {
@@ -418,17 +444,14 @@ export default function QualidadeLaminacao() {
                         const extrasLocal = folha.registros.filter(r => r.hora && !horas.includes(r.hora)).map(r => normalizarRegistro(r));
                         const extrasMap = new Map();
                         extrasDB.forEach(r => extrasMap.set(r.hora, r));
-                        extrasLocal.forEach(r => extrasMap.set(r.hora, { ...(extrasMap.get(r.hora) || {}), ...r }));
+                        extrasLocal.forEach(r => {
+                            const existing = extrasMap.get(r.hora);
+                            extrasMap.set(r.hora, existing ? mergeRegistroComDB(r, existing) : r);
+                        });
                         registrosNorm = [...registrosNorm, ...Array.from(extrasMap.values())];
                     }
                     if (folhaDB?.conferencia_laminas) {
-                        const dbConf = folhaDB.conferencia_laminas;
-                        const localConf = folha.conferencia_laminas || [];
-                        const maxLen = Math.max(dbConf.length, localConf.length);
-                        conferenciaFinal = [];
-                        for (let i = 0; i < maxLen; i++) {
-                            conferenciaFinal.push({ ...(dbConf[i] || {}), ...(localConf[i] || {}) });
-                        }
+                        conferenciaFinal = mergeConferenciaComDB(folha.conferencia_laminas, folhaDB.conferencia_laminas);
                     }
                 } catch (e) {
                     console.error('Erro ao buscar folha do DB para merge:', e);
