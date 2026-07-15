@@ -61,12 +61,12 @@ function classificarMaterial(comp, larg, esp, materialText) {
 }
 
 const TORNOS_COLORS = {
-    'BENECK 1': 'from-blue-50 to-blue-100/50 border-blue-200',
-    'BENECK 2': 'from-cyan-50 to-cyan-100/50 border-cyan-200',
-    'PET 1': 'from-green-50 to-green-100/50 border-green-200',
-    'PET 2': 'from-emerald-50 to-emerald-100/50 border-emerald-200',
-    'PET 5': 'from-teal-50 to-teal-100/50 border-teal-200',
-    'TORNO 6': 'from-amber-50 to-amber-100/50 border-amber-200',
+    'BENECK 1': 'from-blue-950/60 to-blue-900/40 border-blue-700/50',
+    'BENECK 2': 'from-cyan-950/60 to-cyan-900/40 border-cyan-700/50',
+    'PET 1': 'from-green-950/60 to-green-900/40 border-green-700/50',
+    'PET 2': 'from-emerald-950/60 to-emerald-900/40 border-emerald-700/50',
+    'PET 5': 'from-teal-950/60 to-teal-900/40 border-teal-700/50',
+    'TORNO 6': 'from-amber-950/60 to-amber-900/40 border-amber-700/50',
 };
 
 export default function PainelProducaoTornos() {
@@ -129,8 +129,8 @@ export default function PainelProducaoTornos() {
     if (loading) {
         return (
             <div className="flex items-center justify-center py-3 print:hidden">
-                <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                <span className="ml-2 text-xs text-muted-foreground">Carregando produção dos tornos...</span>
+                <Loader2 className="w-4 h-4 animate-spin text-white/60" />
+                <span className="ml-2 text-xs text-white/60">Carregando produção dos tornos...</span>
             </div>
         );
     }
@@ -138,23 +138,23 @@ export default function PainelProducaoTornos() {
     if (!temDados) return null;
 
     return (
-        <div className="bg-card border border-border rounded-lg p-3 mx-4 mt-3 print:hidden shadow-sm">
-            <h2 className="text-xs font-bold text-foreground mb-2 flex items-center gap-2">
-                <span className="w-5 h-5 bg-gradient-to-br from-amber-500 to-orange-600 rounded flex items-center justify-center text-white text-[10px]">🏭</span>
+        <div className="w-full max-w-5xl bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-4 print:hidden shadow-lg">
+            <h2 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                <span className="w-6 h-6 bg-gradient-to-br from-amber-500 to-orange-600 rounded flex items-center justify-center text-white text-xs">🏭</span>
                 Produção Tornos — Laminadora
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
                 {TORNOS.map(torno => (
-                    <div key={torno} className={`border rounded-lg p-2 bg-gradient-to-br ${TORNOS_COLORS[torno] || 'from-slate-50 to-white border-slate-200'}`}>
-                        <p className="text-[11px] font-bold text-slate-700 mb-1">{torno}</p>
+                    <div key={torno} className={`border rounded-lg p-2.5 bg-gradient-to-br ${TORNOS_COLORS[torno] || 'from-slate-800/60 to-slate-900/40 border-slate-600/50'}`}>
+                        <p className="text-[11px] font-bold text-white/90 mb-1">{torno}</p>
                         {tornosData[torno]?.length > 0 ? (
                             <div className="space-y-1">
                                 {tornosData[torno].map((desc, i) => (
-                                    <p key={i} className="text-[10px] text-slate-600 leading-tight font-medium">{desc}</p>
+                                    <p key={i} className="text-[10px] text-white/70 leading-tight font-medium">{desc}</p>
                                 ))}
                             </div>
                         ) : (
-                            <p className="text-[10px] text-muted-foreground italic">Sem dados</p>
+                            <p className="text-[10px] text-white/40 italic">Sem dados</p>
                         )}
                     </div>
                 ))}
