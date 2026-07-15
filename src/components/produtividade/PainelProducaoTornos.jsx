@@ -140,7 +140,7 @@ export default function PainelProducaoTornos() {
   return (
     <div className="w-full max-w-5xl bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-4 print:hidden shadow-lg">
             <h2 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
-                <span className="w-6 h-6 bg-gradient-to-br from-amber-500 to-orange-600 rounded flex items-center justify-center text-white text-xs hidden">🏭</span>
+                
                 Produção Tornos — Laminadora
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
