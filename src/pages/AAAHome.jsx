@@ -27,6 +27,7 @@ import ResumoProducaoPorEquipe from "@/components/produtividade/ResumoProducaoPo
 import ControlePedidos from "@/components/produtividade/ControlePedidos";
 import PullToRefresh from "@/components/PullToRefresh";
 import VerificarAcesso from "@/components/VerificarAcesso";
+import PainelProducaoTornos from "@/components/produtividade/PainelProducaoTornos";
 import { useAutosave } from "@/hooks/useAutosave";
 
 const HORAS_DIA = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
@@ -941,6 +942,8 @@ export default function AAAHome() {
                             )}
                         </div>
                     </div>
+
+            <PainelProducaoTornos />
 
             {/* Conteúdo */}
             <div className="px-4 py-4">
