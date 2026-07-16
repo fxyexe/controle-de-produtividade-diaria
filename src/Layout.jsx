@@ -426,6 +426,16 @@ export default function Layout({ children, currentPageName }) {
                     {user?.tipo === 'admin' && (
                         <PainelNotificacoes collapsed={sidebarColapsada} />
                     )}
+                    <a
+                        href={base44.agents.getWhatsAppConnectURL('suporte_colagem')}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Suporte WhatsApp"
+                        className={`w-full flex items-center rounded-lg bg-green-500 hover:bg-green-600 text-white font-medium transition-colors ${sidebarColapsada ? 'justify-center p-3' : 'gap-3 px-4 py-3'}`}
+                    >
+                        <MessageCircle className="w-5 h-5 shrink-0" />
+                        {!sidebarColapsada && 'Suporte WhatsApp'}
+                    </a>
                     <button
                         onClick={() => setMostrarChat(true)}
                         style={{ minHeight: 'unset', minWidth: 'unset' }}
