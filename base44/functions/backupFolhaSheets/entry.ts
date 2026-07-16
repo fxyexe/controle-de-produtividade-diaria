@@ -18,8 +18,18 @@ Deno.serve(async (req) => {
     const { accessToken } = await base44.asServiceRole.connectors.getConnection('googlesheets');
 
     const body = await req.json();
-    const entityName = body.entity_name;
+
+    // Suporta dois formatos:
+    // 1. Automação de entidade: { event: { entity_name, type, entity_id }, data: {...}, old_data: {...} }
+    // 2. Chamada direta: { entity_name: '...', data: {...} }
+    const entityName = body.entity_name || body.event?.entity_name;
+    const eventType = body.event?.type;
     const folha = body.data;
+
+    // Eventos de delete não têm dados para salvar
+    if (eventType === 'delete') {
+      return Response.json({ ok: true, skipped: 'delete event - sem dados para salvar' });
+    }
 
     if (!entityName || !folha) {
       return Response.json({ error: 'entity_name e data são obrigatórios' }, { status: 400 });
