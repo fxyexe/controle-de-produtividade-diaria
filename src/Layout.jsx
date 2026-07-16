@@ -426,7 +426,7 @@ export default function Layout({ children, currentPageName }) {
                     {user?.tipo === 'admin' && (
                         <PainelNotificacoes collapsed={sidebarColapsada} />
                     )}
-                    {isEncarregado && (
+                    {(isAdmin || isEncarregado) && (
                         <a
                             href={base44.agents.getWhatsAppConnectURL('suporte_colagem')}
                             target="_blank"
