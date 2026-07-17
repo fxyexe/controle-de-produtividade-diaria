@@ -157,7 +157,7 @@ export default function NotificacaoFlutuante() {
                     </div>
 
                     {/* Mensagem */}
-                    <p className="text-white/90 text-sm leading-relaxed pl-10">
+                    <p className="text-white/90 text-sm leading-relaxed pl-10 whitespace-pre-wrap break-words">
                       {notif.mensagem}
                     </p>
 
