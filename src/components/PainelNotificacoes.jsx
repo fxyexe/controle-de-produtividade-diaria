@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, Plus, Trash2, Send, X, Megaphone, ChevronDown } from 'lucide-react';
+import { Bell, Plus, Trash2, Send, X, Megaphone, ChevronDown, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -46,6 +46,16 @@ export default function PainelNotificacoes({ collapsed = false }) {
       toast.error('Erro ao enviar: ' + e.message);
     }
     setEnviando(false);
+  };
+
+  const reusar = (n) => {
+    setForm({
+      titulo: n.titulo || '',
+      mensagem: n.mensagem || '',
+      tipo: n.tipo || 'atualizacao',
+      icone: n.icone || '',
+    });
+    toast.info('Notificação carregada no formulário — ajuste e envie');
   };
 
   const excluir = async (id) => {
@@ -161,6 +171,9 @@ export default function PainelNotificacoes({ collapsed = false }) {
                       <p className="text-xs text-muted-foreground truncate">{n.mensagem}</p>
                     </div>
                     <div className="flex gap-1 flex-shrink-0">
+                      <button onClick={() => reusar(n)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="text-blue-500 hover:text-blue-700 text-xs px-1" title="Reutilizar">
+                        <RotateCcw className="w-3 h-3" />
+                      </button>
                       {n.ativa && (
                         <button onClick={() => desativar(n.id)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="text-amber-500 hover:text-amber-700 text-xs px-1" title="Desativar">
                           <X className="w-3 h-3" />
