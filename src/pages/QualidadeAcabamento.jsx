@@ -56,9 +56,10 @@ export default function QualidadeAcabamento() {
 
   const [celulasEditadas, setCelulasEditadas] = useState([]);
   const [salvandoEdicao, setSalvandoEdicao] = useState(false);
-  const [showAlertNuvem, setShowAlertNuvem] = useState(false);
+  const [autoSaveStatus, setAutoSaveStatus] = useState('idle'); // 'idle' | 'saving' | 'saved' | 'error'
   const alertTimeoutRef = React.useRef(null);
   const autosaveTimerRef = React.useRef(null);
+  const savedStatusTimerRef = React.useRef(null);
   // Refs to always have latest values in async functions
   const registrosRef = React.useRef(registros);
   const responsavelRef = React.useRef(responsavel);
@@ -72,6 +73,15 @@ export default function QualidadeAcabamento() {
   React.useEffect(() => { obsRef.current = obs; }, [obs]);
   React.useEffect(() => { folhaAtualRef.current = folhaAtual; }, [folhaAtual]);
   React.useEffect(() => { hasChangesRef.current = hasChanges; }, [hasChanges]);
+
+  // Cleanup de timers no unmount
+  React.useEffect(() => {
+    return () => {
+      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+      if (alertTimeoutRef.current) clearTimeout(alertTimeoutRef.current);
+      if (savedStatusTimerRef.current) clearTimeout(savedStatusTimerRef.current);
+    };
+  }, []);
 
   const [abaAtiva, setAbaAtiva] = useState(() => {
     const params = new URLSearchParams(window.location.search);
@@ -91,26 +101,17 @@ export default function QualidadeAcabamento() {
   const { data: folhas = [], isLoading } = useQuery({
     queryKey: ['qualidade-acabamento', tipoAtivo],
     queryFn: () => base44.entities.FolhaQualidadeAcabamento.filter({ tipo: tipoAtivo, status: 'em_andamento' }, '-created_date', 20),
-    refetchInterval: 15000,
+    refetchInterval: 30000,
   });
 
   // Atualização em tempo real via subscription
+  // NÃO sobrescreve o estado local durante a edição — apenas invalida as queries
+  // para manter a lista atualizada. A sobrescrita causava perda de dados quando
+  // o autosave terminava e o evento chegava antes do hasChanges ser atualizado.
   useEffect(() => {
     const unsubscribe = base44.entities.FolhaQualidadeAcabamento.subscribe((event) => {
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
-      // Atualiza a folha aberta se ela foi modificada externamente
-      if (event?.id && folhaAtualRef.current?.id === event?.id && event?.data) {
-        const folhaAtualizada = event.data;
-        // Só atualiza os dados se não houver alterações locais não salvas
-        // Isso evita que o retorno do autosave sobrescreva o que o usuário está digitando
-        if (!hasChangesRef.current) {
-          setFolhaAtual(folhaAtualizada);
-          setRegistros(folhaAtualizada[CAMPO_REGISTROS[folhaAtualizada.tipo]] || []);
-          setResponsavel(folhaAtualizada.responsavel || '');
-          setObs(folhaAtualizada.obs || '');
-        }
-      }
     });
     return () => unsubscribe();
   }, [queryClient]);
@@ -178,8 +179,10 @@ export default function QualidadeAcabamento() {
       const payload = { responsavel, obs, [campoRegistros]: registros };
       console.log('[SAVE] payload campo:', campoRegistros, 'valor:', JSON.stringify(payload[campoRegistros])?.slice(0,100));
       await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, payload);
-      console.log('[SAVE] sucesso!');
       setHasChanges(false);
+      setAutoSaveStatus('saved');
+      if (savedStatusTimerRef.current) clearTimeout(savedStatusTimerRef.current);
+      savedStatusTimerRef.current = setTimeout(() => setAutoSaveStatus('idle'), 3000);
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
       toast.success('Salvo com sucesso!');
     } catch (e) {
@@ -217,16 +220,15 @@ export default function QualidadeAcabamento() {
   const handleChange = (newRegistros) => {
     setRegistros(newRegistros);
     setHasChanges(true);
-    // Mostra alerta flutuante por 2s
-    setShowAlertNuvem(true);
-    if (alertTimeoutRef.current) clearTimeout(alertTimeoutRef.current);
-    alertTimeoutRef.current = setTimeout(() => setShowAlertNuvem(false), 2000);
+    setAutoSaveStatus('idle');
 
-    // Autosave com debounce de 2 segundos
+    // Autosave com debounce de 1.5 segundos
     if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    if (savedStatusTimerRef.current) clearTimeout(savedStatusTimerRef.current);
     autosaveTimerRef.current = setTimeout(async () => {
       const folha = folhaAtualRef.current;
       if (!folha || folha.status === 'finalizada') return;
+      setAutoSaveStatus('saving');
       try {
         await base44.entities.FolhaQualidadeAcabamento.update(folha.id, {
           responsavel: responsavelRef.current,
@@ -234,11 +236,15 @@ export default function QualidadeAcabamento() {
           [CAMPO_REGISTROS[folha.tipo]]: newRegistros,
         });
         setHasChanges(false);
+        setAutoSaveStatus('saved');
         queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
+        // Limpa o indicador "salvo" após 3s
+        savedStatusTimerRef.current = setTimeout(() => setAutoSaveStatus('idle'), 3000);
       } catch (e) {
-        // silencioso — usuário ainda pode salvar manualmente
+        setAutoSaveStatus('error');
+        // Mantém hasChanges true para o usuário poder salvar manualmente
       }
-    }, 2000);
+    }, 1500);
   };
 
 
@@ -367,9 +373,28 @@ export default function QualidadeAcabamento() {
                   {novaFolhaMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Plus className="w-3 h-3 mr-1" />}
                   Nova Folha
                 </Button>
-                {folhaAtual && !isFinalizada && hasChanges && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-red-100 border border-red-400 rounded-lg animate-pulse">
-                  <span className="text-red-700 text-xs font-bold">⚠️ Alterações não salvas!</span>
+                {folhaAtual && !isFinalizada && (
+                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium">
+                  {autoSaveStatus === 'saving' && (
+                    <span className="flex items-center gap-1.5 text-blue-700 bg-blue-50 border border-blue-200 px-2 py-1 rounded-lg">
+                      <Loader2 className="w-3 h-3 animate-spin" /> Salvando...
+                    </span>
+                  )}
+                  {autoSaveStatus === 'saved' && !hasChanges && (
+                    <span className="flex items-center gap-1.5 text-green-700 bg-green-50 border border-green-200 px-2 py-1 rounded-lg">
+                      <CheckCircle className="w-3 h-3" /> Salvo
+                    </span>
+                  )}
+                  {autoSaveStatus === 'error' && (
+                    <span className="flex items-center gap-1.5 text-red-700 bg-red-50 border border-red-300 px-2 py-1 rounded-lg">
+                      ⚠️ Erro ao salvar — clique em Salvar
+                    </span>
+                  )}
+                  {hasChanges && (
+                    <span className="flex items-center gap-1.5 text-amber-700 bg-amber-50 border border-amber-300 px-2 py-1 rounded-lg animate-pulse">
+                      ✏️ Não salvo
+                    </span>
+                  )}
                 </div>
               )}
               {folhaAtual && !isFinalizada && (
@@ -602,24 +627,6 @@ export default function QualidadeAcabamento() {
           )}
         </div>
       </div>
-
-      {/* Alerta flutuante nuvem vermelha */}
-      {showAlertNuvem && (
-        <div
-          style={{
-            position: 'fixed',
-            top: '80px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 9999,
-            animation: 'fadeInOut 2s ease forwards',
-          }}
-          className="bg-red-600 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-bold"
-        >
-          <span className="text-lg">⚠️</span>
-          Alterações não salvas! Clique em Salvar.
-        </div>
-      )}
 
       <OfflineBanner isOnline={isOnline} isSyncing={isSyncing} pendingCount={pendingCount} onClearQueue={clearQueue} />
 
