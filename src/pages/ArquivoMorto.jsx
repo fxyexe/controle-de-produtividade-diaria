@@ -15,7 +15,9 @@ import {
     Archive,
     RotateCcw,
     Trash2,
-    Sparkles
+    Sparkles,
+    Sun,
+    Moon
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -470,28 +472,40 @@ export default function ArquivoMorto() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {folhasFiltradas.map(folha => (
+                        {folhasFiltradas.map(folha => {
+                            const isNoite = folha.turno === 'noite';
+                            const configTurno = isNoite
+                                ? { icon: Moon, cor: 'indigo', bg: 'from-indigo-100 to-indigo-200', borda: 'border-indigo-300', badge: 'bg-indigo-500', sombra: 'hover:border-indigo-400', texto: 'text-indigo-600', label: 'Noite' }
+                                : { icon: Sun, cor: 'amber', bg: 'from-amber-100 to-orange-200', borda: 'border-amber-300', badge: 'bg-amber-500', sombra: 'hover:border-amber-400', texto: 'text-amber-600', label: 'Dia' };
+                            const TurnoIcon = configTurno.icon;
+                            return (
                             <Card 
                                 key={folha.id} 
-                                className="hover:shadow-lg transition-all duration-200 cursor-pointer border-slate-200 hover:border-blue-300 hover:scale-[1.02]"
+                                className={`hover:shadow-lg transition-all duration-200 cursor-pointer border-l-4 ${configTurno.borda} border-slate-200 ${configTurno.sombra} hover:scale-[1.02]`}
                                 onClick={() => setFolhaSelecionada(folha)}
                             >
                                 <CardContent className="p-5">
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center">
-                                                <Calendar className="w-6 h-6 text-blue-600" />
+                                            <div className={`w-12 h-12 bg-gradient-to-br ${configTurno.bg} rounded-xl flex items-center justify-center`}>
+                                                <Calendar className={`w-6 h-6 ${configTurno.texto}`} />
                                             </div>
                                             <div>
-                                                <p className="font-bold text-slate-800 text-lg">
-                                                    {format(parseISO(folha.data), "dd/MM/yyyy", { locale: ptBR })}
-                                                </p>
+                                                <div className="flex items-center gap-2">
+                                                    <p className="font-bold text-slate-800 text-lg">
+                                                        {format(parseISO(folha.data), "dd/MM/yyyy", { locale: ptBR })}
+                                                    </p>
+                                                    <span className={`inline-flex items-center gap-1 ${configTurno.badge} text-white text-[10px] font-bold px-2 py-0.5 rounded-full`}>
+                                                        <TurnoIcon className="w-3 h-3" />
+                                                        {configTurno.label}
+                                                    </span>
+                                                </div>
                                                 <p className="text-sm text-slate-500 capitalize">
                                                     {format(parseISO(folha.data), "EEEE", { locale: ptBR })}
                                                 </p>
                                             </div>
                                         </div>
-                                        <Button variant="ghost" size="icon" className="text-blue-600 hover:bg-blue-50">
+                                        <Button variant="ghost" size="icon" className={`${configTurno.texto} hover:bg-slate-100`}>
                                             <Eye className="w-4 h-4" />
                                         </Button>
                                     </div>
@@ -499,7 +513,7 @@ export default function ArquivoMorto() {
                                     <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
                                         <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-3 border border-slate-200">
                                             <p className="text-xs text-slate-500 mb-1">Total peças</p>
-                                            <p className="font-bold text-blue-600 text-lg">
+                                            <p className={`font-bold ${configTurno.texto} text-lg`}>
                                                 {calcularTotalFolha(folha)}
                                             </p>
                                         </div>
@@ -512,7 +526,8 @@ export default function ArquivoMorto() {
                                     </div>
                                 </CardContent>
                             </Card>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
                 </div>
@@ -523,8 +538,14 @@ export default function ArquivoMorto() {
                 <DialogContent className="max-w-[90vw] w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden" style={{ left: 'calc(50% + 128px)', transform: 'translate(-50%, -50%)' }}>
                     <DialogHeader className="print:hidden">
                         <DialogTitle className="flex items-center justify-between">
-                            <span>
+                            <span className="flex items-center gap-2">
                                 Folha de {folhaSelecionada && format(parseISO(folhaSelecionada.data), "dd/MM/yyyy")}
+                                {folhaSelecionada && (
+                                    <span className={`inline-flex items-center gap-1 ${folhaSelecionada.turno === 'noite' ? 'bg-indigo-500' : 'bg-amber-500'} text-white text-xs font-bold px-2 py-1 rounded-full`}>
+                                        {folhaSelecionada.turno === 'noite' ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
+                                        {folhaSelecionada.turno === 'noite' ? 'Noite' : 'Dia'}
+                                    </span>
+                                )}
                             </span>
                             <div className="flex gap-2">
                                 <Button onClick={handleImprimir} variant="outline" size="sm">
