@@ -36,9 +36,6 @@ Deno.serve(async (req) => {
             }
         });
         
-        // Obter token do Gmail
-        const accessToken = await base44.asServiceRole.connectors.getAccessToken('gmail');
-        
         // Construir email em HTML
         const htmlBody = `
             <html>
@@ -72,40 +69,16 @@ Deno.serve(async (req) => {
             </html>
         `;
         
-        // Criar mensagem em formato MIME
+        // Enviar email via integração nativa SendEmail (apenas usuários registrados no app)
         const subject = `Relatório de Produção - ${new Date(dataOntem).toLocaleDateString('pt-BR')}`;
-        const to = 'producao@brasnile.com.br'; // Altere para o email desejado
+        const to = 'producao@brasnile.com.br';
         
-        const message = [
-            `To: ${to}`,
-            'Content-Type: text/html; charset=utf-8',
-            'MIME-Version: 1.0',
-            `Subject: ${subject}`,
-            '',
-            htmlBody
-        ].join('\n');
-        
-        const encodedMessage = btoa(unescape(encodeURIComponent(message)))
-            .replace(/\+/g, '-')
-            .replace(/\//g, '_')
-            .replace(/=+$/, '');
-        
-        // Enviar email via Gmail API
-        const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${accessToken}`,
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                raw: encodedMessage
-            })
+        await base44.asServiceRole.integrations.Core.SendEmail({
+            to,
+            subject,
+            body: htmlBody,
+            from_name: 'PCP - Brasnile'
         });
-        
-        if (!response.ok) {
-            const error = await response.text();
-            throw new Error(`Erro ao enviar email: ${error}`);
-        }
         
         return Response.json({ 
             success: true, 
