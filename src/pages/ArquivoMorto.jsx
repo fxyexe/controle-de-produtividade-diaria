@@ -17,7 +17,10 @@ import {
     Trash2,
     Sparkles,
     Sun,
-    Moon
+    Moon,
+    Pencil,
+    Check,
+    X
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -51,6 +54,9 @@ export default function ArquivoMorto() {
     const [folhaColagemAberta, setFolhaColagemAberta] = useState(null);
 
     const [user, setUser] = useState(null);
+    const [editandoData, setEditandoData] = useState(false);
+    const [novaData, setNovaData] = useState('');
+    const [salvandoData, setSalvandoData] = useState(false);
     const queryClient = useQueryClient();
 
     useEffect(() => {
@@ -322,6 +328,31 @@ export default function ArquivoMorto() {
         window.print();
     };
 
+    const iniciarEdicaoData = () => {
+        if (folhaSelecionada) {
+            setNovaData(folhaSelecionada.data);
+            setEditandoData(true);
+        }
+    };
+
+    const salvarNovaData = async () => {
+        if (!folhaSelecionada || !novaData) return;
+        setSalvandoData(true);
+        try {
+            await base44.entities.FolhaProdutividade.update(folhaSelecionada.id, { data: novaData });
+            const folhaAtualizada = { ...folhaSelecionada, data: novaData };
+            setFolhaSelecionada(folhaAtualizada);
+            queryClient.invalidateQueries(['arquivo-morto']);
+            setEditandoData(false);
+            toast.success('Data da folha atualizada!');
+        } catch (error) {
+            console.error('Erro ao atualizar data:', error);
+            toast.error('Erro ao atualizar data');
+        } finally {
+            setSalvandoData(false);
+        }
+    };
+
     const gerarPDF = async () => {
         const elemento = document.getElementById('folha-arquivo-print');
         if (!elemento) return;
@@ -537,14 +568,57 @@ export default function ArquivoMorto() {
             <Dialog open={!!folhaSelecionada} onOpenChange={() => setFolhaSelecionada(null)}>
                 <DialogContent className="max-w-[calc(100vw-300px)] w-[calc(100vw-300px)] max-h-[90vh] overflow-y-auto" style={{ left: 'calc(50% + 128px)', transform: 'translate(-50%, -50%)' }}>
                     <DialogHeader className="print:hidden">
-                        <DialogTitle className="flex items-center justify-between">
-                            <span className="flex items-center gap-2">
-                                Folha de {folhaSelecionada && format(parseISO(folhaSelecionada.data), "dd/MM/yyyy")}
-                                {folhaSelecionada && (
-                                    <span className={`inline-flex items-center gap-1 ${folhaSelecionada.turno === 'noite' ? 'bg-indigo-500' : 'bg-amber-500'} text-white text-xs font-bold px-2 py-1 rounded-full`}>
-                                        {folhaSelecionada.turno === 'noite' ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
-                                        {folhaSelecionada.turno === 'noite' ? 'Noite' : 'Dia'}
+                        <DialogTitle className="flex items-center justify-between flex-wrap gap-2">
+                            <span className="flex items-center gap-2 flex-wrap">
+                                {editandoData && folhaSelecionada ? (
+                                    <span className="flex items-center gap-2">
+                                        <span className="text-sm font-normal text-slate-500">Data:</span>
+                                        <input
+                                            type="date"
+                                            value={novaData}
+                                            onChange={(e) => setNovaData(e.target.value)}
+                                            className="border border-slate-300 rounded px-2 py-1 text-sm"
+                                        />
+                                        <Button
+                                            onClick={salvarNovaData}
+                                            disabled={salvandoData || !novaData}
+                                            size="sm"
+                                            className="bg-green-600 hover:bg-green-700 h-7"
+                                        >
+                                            {salvandoData ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Check className="w-3 h-3 mr-1" />}
+                                            Salvar
+                                        </Button>
+                                        <Button
+                                            onClick={() => setEditandoData(false)}
+                                            disabled={salvandoData}
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7"
+                                        >
+                                            <X className="w-3 h-3 mr-1" /> Cancelar
+                                        </Button>
                                     </span>
+                                ) : (
+                                    <>
+                                        Folha de {folhaSelecionada && format(parseISO(folhaSelecionada.data), "dd/MM/yyyy")}
+                                        {folhaSelecionada && (
+                                            <span className={`inline-flex items-center gap-1 ${folhaSelecionada.turno === 'noite' ? 'bg-indigo-500' : 'bg-amber-500'} text-white text-xs font-bold px-2 py-1 rounded-full`}>
+                                                {folhaSelecionada.turno === 'noite' ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
+                                                {folhaSelecionada.turno === 'noite' ? 'Noite' : 'Dia'}
+                                            </span>
+                                        )}
+                                        {user?.role === 'admin' && folhaSelecionada && (
+                                            <Button
+                                                onClick={iniciarEdicaoData}
+                                                variant="ghost"
+                                                size="sm"
+                                                className="h-7 text-blue-600 hover:bg-blue-50"
+                                                title="Editar data da folha"
+                                            >
+                                                <Pencil className="w-3 h-3" />
+                                            </Button>
+                                        )}
+                                    </>
                                 )}
                             </span>
                             <div className="flex gap-2">
