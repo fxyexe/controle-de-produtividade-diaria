@@ -60,7 +60,18 @@ const criarEquipesVazias = (turno = 'dia') => {
 
 export default function AAAHome() {
     const queryClient = useQueryClient();
-    const hoje = format(new Date(), 'yyyy-MM-dd');
+    const agora = new Date();
+    const horaAtual = agora.getHours();
+    const hoje = format(agora, 'yyyy-MM-dd');
+    const ontem = format(new Date(agora.getTime() - 86400000), 'yyyy-MM-dd');
+    // Após meia-noite e antes do turno do dia (07h), folhas da noite pertencem ao dia anterior
+    const aposMeiaNoite = horaAtual >= 0 && horaAtual < 7;
+    const datasParaQuery = aposMeiaNoite ? [ontem, hoje] : [hoje];
+
+    const obterDataFolha = (turno) => {
+        if (turno === 'noite' && aposMeiaNoite) return ontem;
+        return hoje;
+    };
     
     const [folhaAtual, setFolhaAtual] = useState(null);
     const [producao, setProducao] = useState(criarProducaoVazia());
@@ -83,9 +94,9 @@ export default function AAAHome() {
     const [showFecharDialog, setShowFecharDialog] = useState(false);
 
     const { data: folhasHoje = [], isLoading } = useQuery({
-        queryKey: ['folhas-hoje', hoje],
+        queryKey: ['folhas-hoje', datasParaQuery.join(',')],
         queryFn: async () => {
-            return await base44.entities.FolhaProdutividade.filter({ data: hoje, status: 'em_andamento' }, 'numero_folha');
+            return await base44.entities.FolhaProdutividade.filter({ data: { $in: datasParaQuery }, status: 'em_andamento' }, 'numero_folha');
         },
         refetchInterval: 15000,
     });
@@ -123,7 +134,7 @@ export default function AAAHome() {
         mutationFn: async ({ descricao, turno }) => {
             const proximoNumero = folhasHoje.length + 1;
             const novaFolha = await base44.entities.FolhaProdutividade.create({
-                data: hoje,
+                data: obterDataFolha(turno),
                 numero_folha: proximoNumero,
                 descricao: descricao || `Folha ${proximoNumero} - ${turno === 'noite' ? 'Noite' : 'Dia'}`,
                 producao: criarProducaoVazia(turno),
@@ -492,7 +503,7 @@ export default function AAAHome() {
         // Criar nova folha mesclada no banco de dados
         const proximoNumero = folhasHoje.length + 1;
         const novaFolhaMesclada = await base44.entities.FolhaProdutividade.create({
-            data: hoje,
+            data: folhasParaMesclar[0]?.data || hoje,
             numero_folha: proximoNumero,
             descricao: `MESCLADO: ${descricoes}`,
             producao: producaoMesclada,
