@@ -535,7 +535,7 @@ export default function ArquivoMorto() {
 
             {/* Modal de visualização */}
             <Dialog open={!!folhaSelecionada} onOpenChange={() => setFolhaSelecionada(null)}>
-                <DialogContent className="max-w-[90vw] w-[90vw] max-h-[90vh] overflow-y-auto overflow-x-hidden" style={{ left: 'calc(50% + 128px)', transform: 'translate(-50%, -50%)' }}>
+                <DialogContent className="max-w-[calc(100vw-300px)] w-[calc(100vw-300px)] max-h-[90vh] overflow-y-auto" style={{ left: 'calc(50% + 128px)', transform: 'translate(-50%, -50%)' }}>
                     <DialogHeader className="print:hidden">
                         <DialogTitle className="flex items-center justify-between">
                             <span className="flex items-center gap-2">
@@ -624,7 +624,7 @@ export default function ArquivoMorto() {
                             <div id="folha-arquivo-print">
                                 <CabecalhoFolha data={folhaSelecionada.data} descricao={folhaSelecionada.descricao} />
 
-                                <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-hidden">
+                                <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-x-auto">
                                     <TabelaProdutividade
                                         producao={folhaSelecionada.producao || []}
                                         equipes={folhaSelecionada.equipes || []}
