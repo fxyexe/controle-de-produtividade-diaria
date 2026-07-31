@@ -148,11 +148,29 @@ export default function QualidadeAcabamento() {
       if (!confirmar) return;
     }
     setFolhaAtual(folha);
+    // Sincroniza o seletor de turno com o turno real da folha carregada,
+    // evitando que o toggle global sobrescreva o turno correto ao salvar
+    setTurnoAtivo(folha.turno || 'dia');
     setResponsavel(folha.responsavel || '');
     setObs(folha.obs || '');
     setRegistros(folha[CAMPO_REGISTROS[folha.tipo]] || []);
     setCelulasEditadas(folha.celulas_editadas || []);
     setHasChanges(false);
+  };
+
+  // Altera o turno da folha carregada (em andamento) imediatamente no banco,
+  // garantindo que o toggle reflita o turno real que será salvo
+  const handleTurnoChange = async (novoTurno) => {
+    setTurnoAtivo(novoTurno);
+    if (folhaAtual && folhaAtual.status !== 'finalizada' && folhaAtual.turno !== novoTurno) {
+      try {
+        await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, { turno: novoTurno });
+        setFolhaAtual({ ...folhaAtual, turno: novoTurno });
+        queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
+      } catch (e) {
+        toast.error('Erro ao alterar turno: ' + (e?.message || String(e)));
+      }
+    }
   };
 
   const novaFolhaMutation = useMutation({
@@ -205,7 +223,7 @@ export default function QualidadeAcabamento() {
       const tipoReal = folhaAtual.tipo;
       await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
         responsavel, obs, status: 'finalizada', assinatura_url,
-        turno: folhaAtual.turno || turnoAtivo,
+        turno: folhaAtual.turno || 'dia',
         [CAMPO_REGISTROS[tipoReal]]: registros,
       });
     },
@@ -352,13 +370,13 @@ export default function QualidadeAcabamento() {
                 {/* Seletor de turno */}
                 <div className="flex rounded-lg overflow-hidden border border-slate-300 h-8">
                   <button
-                    onClick={() => setTurnoAtivo('dia')}
+                    onClick={() => handleTurnoChange('dia')}
                     className={`px-3 text-xs font-semibold transition-all ${turnoAtivo === 'dia' ? 'bg-amber-400 text-amber-900' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
                   >
                     ☀️ Dia
                   </button>
                   <button
-                    onClick={() => setTurnoAtivo('noite')}
+                    onClick={() => handleTurnoChange('noite')}
                     className={`px-3 text-xs font-semibold transition-all ${turnoAtivo === 'noite' ? 'bg-slate-700 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
                   >
                     🌙 Noite
@@ -489,6 +507,9 @@ export default function QualidadeAcabamento() {
                     }`}>
                     {f.status === 'finalizada' ? <CheckCircle className="w-3 h-3" /> : <FileText className="w-3 h-3" />}
                     Folha {i + 1}
+                    <span className={`text-[9px] font-bold px-1 py-0.5 rounded-full ${f.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
+                      {f.turno === 'noite' ? '🌙' : '☀️'}
+                    </span>
                     {f.responsavel && <span className="opacity-70">· {f.responsavel}</span>}
                   </button>
                 ))}
