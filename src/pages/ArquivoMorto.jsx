@@ -272,6 +272,21 @@ export default function ArquivoMorto() {
         return dataFormatada.includes(busca);
     });
 
+    // Agrupar por data (mais recente primeiro) e ordenar dia antes de noite dentro de cada data
+    const folhasAgrupadas = useMemo(() => {
+        const sorted = [...folhasFiltradas].sort((a, b) => {
+            if (a.data !== b.data) return new Date(b.data) - new Date(a.data);
+            const turnoOrd = { dia: 0, noite: 1 };
+            return (turnoOrd[a.turno] ?? 2) - (turnoOrd[b.turno] ?? 2);
+        });
+        const grupos = {};
+        sorted.forEach(folha => {
+            if (!grupos[folha.data]) grupos[folha.data] = [];
+            grupos[folha.data].push(folha);
+        });
+        return Object.entries(grupos);
+    }, [folhasFiltradas]);
+
     const calcularTotalFolha = (folha) => {
         if (!folha.producao || !Array.isArray(folha.producao)) return 0;
         // Somar apenas equipes do turno correto para não pegar zeros cruzados
@@ -502,63 +517,78 @@ export default function ArquivoMorto() {
                         </p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {folhasFiltradas.map(folha => {
-                            const isNoite = folha.turno === 'noite';
-                            const configTurno = isNoite
-                                ? { icon: Moon, cor: 'indigo', bg: 'from-indigo-100 to-indigo-200', borda: 'border-indigo-300', badge: 'bg-indigo-500', sombra: 'hover:border-indigo-400', texto: 'text-indigo-600', label: 'Noite' }
-                                : { icon: Sun, cor: 'amber', bg: 'from-amber-100 to-orange-200', borda: 'border-amber-300', badge: 'bg-amber-500', sombra: 'hover:border-amber-400', texto: 'text-amber-600', label: 'Dia' };
-                            const TurnoIcon = configTurno.icon;
-                            return (
-                            <Card 
-                                key={folha.id} 
-                                className={`hover:shadow-lg transition-all duration-200 cursor-pointer border-l-4 ${configTurno.borda} border-slate-200 ${configTurno.sombra} hover:scale-[1.02]`}
-                                onClick={() => setFolhaSelecionada(folha)}
-                            >
-                                <CardContent className="p-5">
-                                    <div className="flex items-start justify-between">
-                                        <div className="flex items-center gap-3">
-                                            <div className={`w-12 h-12 bg-gradient-to-br ${configTurno.bg} rounded-xl flex items-center justify-center`}>
-                                                <Calendar className={`w-6 h-6 ${configTurno.texto}`} />
-                                            </div>
-                                            <div>
-                                                <div className="flex items-center gap-2">
-                                                    <p className="font-bold text-slate-800 text-lg">
-                                                        {format(parseISO(folha.data), "dd/MM/yyyy", { locale: ptBR })}
-                                                    </p>
-                                                    <span className={`inline-flex items-center gap-1 ${configTurno.badge} text-white text-[10px] font-bold px-2 py-0.5 rounded-full`}>
-                                                        <TurnoIcon className="w-3 h-3" />
-                                                        {configTurno.label}
-                                                    </span>
+                    <div className="space-y-8">
+                        {folhasAgrupadas.map(([data, folhasDoDia]) => (
+                            <div key={data}>
+                                <div className="flex items-center gap-2 mb-3 px-1">
+                                    <div className="w-1.5 h-6 bg-gradient-to-b from-amber-400 to-orange-500 rounded-full" />
+                                    <h2 className="text-lg font-bold text-white capitalize">
+                                        {format(parseISO(data), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                                    </h2>
+                                    <span className="text-xs text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded-full">
+                                        {folhasDoDia.length} folha{folhasDoDia.length > 1 ? 's' : ''}
+                                    </span>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {folhasDoDia.map(folha => {
+                                        const isNoite = folha.turno === 'noite';
+                                        const configTurno = isNoite
+                                            ? { icon: Moon, cor: 'indigo', bg: 'from-indigo-100 to-indigo-200', borda: 'border-indigo-300', badge: 'bg-indigo-500', sombra: 'hover:border-indigo-400', texto: 'text-indigo-600', label: 'Noite' }
+                                            : { icon: Sun, cor: 'amber', bg: 'from-amber-100 to-orange-200', borda: 'border-amber-300', badge: 'bg-amber-500', sombra: 'hover:border-amber-400', texto: 'text-amber-600', label: 'Dia' };
+                                        const TurnoIcon = configTurno.icon;
+                                        return (
+                                        <Card 
+                                            key={folha.id} 
+                                            className={`hover:shadow-lg transition-all duration-200 cursor-pointer border-l-4 ${configTurno.borda} border-slate-200 ${configTurno.sombra} hover:scale-[1.02]`}
+                                            onClick={() => setFolhaSelecionada(folha)}
+                                        >
+                                            <CardContent className="p-5">
+                                                <div className="flex items-start justify-between">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className={`w-12 h-12 bg-gradient-to-br ${configTurno.bg} rounded-xl flex items-center justify-center`}>
+                                                            <Calendar className={`w-6 h-6 ${configTurno.texto}`} />
+                                                        </div>
+                                                        <div>
+                                                            <div className="flex items-center gap-2">
+                                                                <p className="font-bold text-slate-800 text-lg">
+                                                                    {format(parseISO(folha.data), "dd/MM/yyyy", { locale: ptBR })}
+                                                                </p>
+                                                                <span className={`inline-flex items-center gap-1 ${configTurno.badge} text-white text-[10px] font-bold px-2 py-0.5 rounded-full`}>
+                                                                    <TurnoIcon className="w-3 h-3" />
+                                                                    {configTurno.label}
+                                                                </span>
+                                                            </div>
+                                                            <p className="text-sm text-slate-500 capitalize">
+                                                                {format(parseISO(folha.data), "EEEE", { locale: ptBR })}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <Button variant="ghost" size="icon" className={`${configTurno.texto} hover:bg-slate-100`}>
+                                                        <Eye className="w-4 h-4" />
+                                                    </Button>
                                                 </div>
-                                                <p className="text-sm text-slate-500 capitalize">
-                                                    {format(parseISO(folha.data), "EEEE", { locale: ptBR })}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <Button variant="ghost" size="icon" className={`${configTurno.texto} hover:bg-slate-100`}>
-                                            <Eye className="w-4 h-4" />
-                                        </Button>
-                                    </div>
 
-                                    <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                                        <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-3 border border-slate-200">
-                                            <p className="text-xs text-slate-500 mb-1">Total peças</p>
-                                            <p className={`font-bold ${configTurno.texto} text-lg`}>
-                                                {calcularTotalFolha(folha)}
-                                            </p>
-                                        </div>
-                                        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-                                            <p className="text-xs text-slate-500 mb-1">Total M³</p>
-                                            <p className="font-bold text-green-600 text-lg">
-                                                {calcularTotalM3Folha(folha).toFixed(3)}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            );
-                        })}
+                                                <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                                                    <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-3 border border-slate-200">
+                                                        <p className="text-xs text-slate-500 mb-1">Total peças</p>
+                                                        <p className={`font-bold ${configTurno.texto} text-lg`}>
+                                                            {calcularTotalFolha(folha)}
+                                                        </p>
+                                                    </div>
+                                                    <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+                                                        <p className="text-xs text-slate-500 mb-1">Total M³</p>
+                                                        <p className="font-bold text-green-600 text-lg">
+                                                            {calcularTotalM3Folha(folha).toFixed(3)}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 )}
                 </div>
