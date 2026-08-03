@@ -21,7 +21,7 @@ export default function FolhaColagemView({ folha }) {
                     <div className="p-4 text-center">
                         <div className="font-bold">RP-05</div>
                         <div className="text-sm">Revisão: 01</div>
-                        <div className="text-sm">Data: {format(new Date(), 'dd/MM/yyyy')}</div>
+                        <div className="text-sm">Data: 13/09/2024</div>
                         <div className="text-sm">Aprovado: Mario</div>
                     </div>
                 </div>
