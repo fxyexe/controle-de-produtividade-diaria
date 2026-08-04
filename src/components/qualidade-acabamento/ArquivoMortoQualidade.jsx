@@ -22,6 +22,8 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
   const [executando, setExecutando] = useState(null); // id da folha em operação
   const [editandoResponsavel, setEditandoResponsavel] = useState(null); // id da folha sendo editada
   const [novoResponsavel, setNovoResponsavel] = useState('');
+  const [editandoData, setEditandoData] = useState(null); // id da folha editando data
+  const [novaData, setNovaData] = useState('');
 
   const toggleTipo = (key) =>
     setTiposExpandidos(prev => ({ ...prev, [key]: !prev[key] }));
@@ -72,6 +74,28 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
       await base44.entities.FolhaQualidadeAcabamento.update(f.id, { responsavel: novoResponsavel.trim() });
       queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
       cancelarEdicao();
+    } finally {
+      setExecutando(null);
+    }
+  };
+
+  const iniciarEdicaoData = (f) => {
+    setEditandoData(f.id);
+    setNovaData(f.data ? f.data.split('T')[0] : '');
+  };
+
+  const cancelarEdicaoData = () => {
+    setEditandoData(null);
+    setNovaData('');
+  };
+
+  const salvarData = async (f) => {
+    if (!novaData) return;
+    setExecutando(f.id);
+    try {
+      await base44.entities.FolhaQualidadeAcabamento.update(f.id, { data: novaData });
+      queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+      cancelarEdicaoData();
     } finally {
       setExecutando(null);
     }
@@ -162,10 +186,36 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
                         <div key={f.id} className="flex items-center justify-between px-4 py-2.5 bg-white hover:bg-slate-50 transition-colors">
                           <div className="flex items-center gap-3">
                             <CheckCircle className="w-3.5 h-3.5 text-green-500 shrink-0" />
-                            <div>
-                              <span className="text-sm font-medium text-slate-800">
-                                {f.data ? format(new Date(f.data + 'T12:00'), "dd/MM/yyyy", { locale: ptBR }) : '—'}
-                              </span>
+                            <div className="flex items-center">
+                              {editandoData === f.id ? (
+                                <span className="flex items-center gap-1">
+                                  <input
+                                    type="date"
+                                    value={novaData}
+                                    onChange={e => setNovaData(e.target.value)}
+                                    onKeyDown={e => { if (e.key === 'Enter') salvarData(f); if (e.key === 'Escape') cancelarEdicaoData(); }}
+                                    className="text-xs border border-slate-300 rounded px-1.5 py-0.5 focus:outline-none focus:border-blue-400"
+                                    autoFocus
+                                    disabled={!!executando}
+                                  />
+                                  <button onClick={() => salvarData(f)} disabled={!!executando || !novaData} className="text-green-600 hover:text-green-700">
+                                    <Check className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button onClick={cancelarEdicaoData} className="text-slate-400 hover:text-slate-600">
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                </span>
+                              ) : (
+                                <span className="text-sm font-medium text-slate-800 inline-flex items-center gap-1">
+                                  {f.data ? format(new Date(f.data + 'T12:00'), "dd/MM/yyyy", { locale: ptBR }) : '—'}
+                                  {(isAdmin || isEncarregado) && (
+                                    <button onClick={() => iniciarEdicaoData(f)} className="text-slate-300 hover:text-blue-500 transition-colors">
+                                      <Pencil className="w-3 h-3" />
+                                    </button>
+                                  )}
+                                </span>
+                              )}
+                            </div>
                               {editandoResponsavel === f.id ? (
                                 <span className="ml-2 flex items-center gap-1">
                                   <input
@@ -205,7 +255,6 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
                                   )}
                                 </span>
                               )}
-                            </div>
                             <button
                               onClick={() => isAdmin && alterarTurno(f)}
                               title={isAdmin ? 'Clique para alternar turno' : ''}
