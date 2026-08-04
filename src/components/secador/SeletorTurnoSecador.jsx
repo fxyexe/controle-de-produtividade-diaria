@@ -22,6 +22,7 @@ export default function SeletorTurnoSecador({ secadorNome, onConfirmar }) {
   const [etapa, setEtapa] = useState('confirmar'); // confirmar | escolher | sucesso
   const [detectado, setDetectado] = useState(() => turnoPorHora());
   const [selecionado, setSelecionado] = useState(null);
+  const [origem, setOrigem] = useState('confirmar');
   const [relogio, setRelogio] = useState(() => new Date());
 
   useEffect(() => {
@@ -38,14 +39,19 @@ export default function SeletorTurnoSecador({ secadorNome, onConfirmar }) {
 
   const confirmarSim = () => {
     setSelecionado(detectado);
-    setEtapa('sucesso');
-    setTimeout(() => onConfirmar(detectado), 1900);
+    setOrigem('confirmar');
+    setEtapa('confirmar_horario');
   };
 
   const escolher = (letra) => {
     setSelecionado(letra);
+    setOrigem('escolher');
+    setEtapa('confirmar_horario');
+  };
+
+  const confirmarHorario = () => {
     setEtapa('sucesso');
-    setTimeout(() => onConfirmar(letra), 1900);
+    setTimeout(() => onConfirmar(selecionado), 1900);
   };
 
   const horaStr = relogio.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -169,6 +175,78 @@ export default function SeletorTurnoSecador({ secadorNome, onConfirmar }) {
             </button>
           </motion.div>
         )}
+
+        {/* ETAPA 2.5: Confirmar horários do turno selecionado */}
+        {etapa === 'confirmar_horario' && (() => {
+          const t = TURNOS.find(x => x.letra === selecionado);
+          const [inicio, fim] = (t?.sub || '').split(' - ');
+          return (
+            <motion.div
+              key="confirmar_horario"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="w-full max-w-md"
+            >
+              <div className="text-center mb-6">
+                <h1 className="text-white text-2xl font-bold">Confirme o horário</h1>
+                <p className="text-white/70 text-sm mt-1">Verifique o período do seu turno</p>
+              </div>
+
+              <motion.div
+                initial={{ scale: 0.96, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="bg-white/15 backdrop-blur-sm rounded-2xl p-5 mb-5"
+              >
+                <div className="flex items-center justify-center gap-3 mb-5">
+                  <div className="w-14 h-14 rounded-xl flex items-center justify-center" style={{ background: '#8da9ee' }}>
+                    <span className="text-white text-3xl font-bold">{t?.letra}</span>
+                  </div>
+                  <div className="text-left">
+                    <div className="text-white text-xl font-bold">{t?.label}</div>
+                    {!t?.folga && <div className="text-white/90 text-sm">{t?.sub}</div>}
+                  </div>
+                </div>
+
+                {!t?.folga ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="rounded-xl p-4 text-center" style={{ background: '#6c8fe7' }}>
+                      <p className="text-white/70 text-xs font-semibold uppercase tracking-wider mb-1">Início</p>
+                      <p className="text-white text-2xl font-bold font-mono">{inicio}</p>
+                    </div>
+                    <div className="rounded-xl p-4 text-center" style={{ background: '#6c8fe7' }}>
+                      <p className="text-white/70 text-xs font-semibold uppercase tracking-wider mb-1">Término</p>
+                      <p className="text-white text-2xl font-bold font-mono">{fim}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-xl p-4 text-center" style={{ background: '#6c8fe7' }}>
+                    <p className="text-yellow-300 text-lg font-bold">🌴 Folga</p>
+                    <p className="text-white/80 text-sm mt-1">Sem horário de trabalho</p>
+                  </div>
+                )}
+              </motion.div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <motion.button
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => setEtapa(origem)}
+                  className="flex items-center justify-center gap-2 py-4 rounded-xl text-white font-bold text-base bg-white/20 hover:bg-white/30 transition-all"
+                >
+                  <X className="w-5 h-5" /> Voltar
+                </motion.button>
+                <motion.button
+                  whileTap={{ scale: 0.96 }}
+                  onClick={confirmarHorario}
+                  className="flex items-center justify-center gap-2 py-4 rounded-xl text-white font-bold text-base transition-all"
+                  style={{ background: '#1e7e34' }}
+                >
+                  <Check className="w-5 h-5" /> Confirmar
+                </motion.button>
+              </div>
+            </motion.div>
+          );
+        })()}
 
         {/* ETAPA 3: Sucesso - Bom trabalho! */}
         {etapa === 'sucesso' && (
