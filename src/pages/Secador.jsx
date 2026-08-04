@@ -13,6 +13,7 @@ import VerificarAcesso from '@/components/VerificarAcesso';
 import TabelaItensSecador from '@/components/secador/TabelaItensSecador';
 import ArquivoMortoSecador from '@/components/secador/ArquivoMortoSecador';
 import EtiquetaSecador from '@/components/secador/EtiquetaSecador';
+import SeletorTurnoSecador, { turnoPorHora } from '@/components/secador/SeletorTurnoSecador';
 
 const SECADORES = ['INDUMEC', 'OMECO 01', 'OMECO 02', 'FEZER'];
 const EQUIPES = [
@@ -31,10 +32,29 @@ export default function Secador() {
   const isAdmin = usuarioLogado?.tipo === 'admin';
   const isEncarregado = usuarioLogado?.tipo === 'encarregado_producao' || usuarioLogado?.tipo === 'encarregado_qualidade';
 
-  // Fluxo de navegação: 'secadores' | 'equipes' | 'folha' | 'arquivo'
-  const [tela, setTela] = useState('secadores');
-  const [secadorAtivo, setSecadorAtivo] = useState(null);
+  // Fluxo de navegação: 'confirmar_turno' | 'escolher_secador' | 'equipes' | 'folha' | 'arquivo'
+  const secadorVinculado = usuarioLogado?.secador_vinculado;
+  const telaInicial = secadorVinculado ? 'confirmar_turno' : 'escolher_secador';
+  const [tela, setTela] = useState(telaInicial);
+  const [secadorAtivo, setSecadorAtivo] = useState(secadorVinculado || null);
   const [equipeAtiva, setEquipeAtiva] = useState(null);
+  const [turnoConfirmado, setTurnoConfirmado] = useState(null);
+
+  // Re-detecta turno nos horários-limite (00, 06, 12, 18) e volta p/ tela de confirmação
+  useEffect(() => {
+    if (!secadorVinculado) return;
+    const checar = () => {
+      const turnoAtual = turnoPorHora();
+      if (turnoConfirmado && turnoAtual !== turnoConfirmado) {
+        setTurnoConfirmado(null);
+        setEquipeAtiva(null);
+        setTela('confirmar_turno');
+      }
+    };
+    checar();
+    const t = setInterval(checar, 30000);
+    return () => clearInterval(t);
+  }, [secadorVinculado, turnoConfirmado]);
 
   const [folhaAtual, setFolhaAtual] = useState(null);
   const [itens, setItens] = useState([]);
@@ -137,7 +157,7 @@ export default function Secador() {
       queryClient.invalidateQueries(['secador-folhas']);
       setFolhaAtual(null);
       setItens([]);
-      setTela('equipes');
+      setTela(secadorVinculado ? 'confirmar_turno' : 'equipes');
       toast.success('Folha finalizada!');
     },
   });
@@ -148,7 +168,7 @@ export default function Secador() {
     queryClient.invalidateQueries(['secador-folhas']);
     setFolhaAtual(null);
     setItens([]);
-    setTela('equipes');
+    setTela(secadorVinculado ? 'confirmar_turno' : 'equipes');
   };
 
   const isFinalizada = folhaAtual?.status === 'finalizada';
@@ -159,8 +179,42 @@ export default function Secador() {
   const progresso = meta ? Math.min((totalM3 / meta) * 100, 100) : 0;
   const atingiu = meta && totalM3 >= meta;
 
-  // ── TELA 1: Selecione o Secador ──
-  if (tela === 'secadores') {
+  // ── TELA: Confirmação automática de turno (usuário vinculado a um secador) ──
+  if (tela === 'confirmar_turno') {
+    return (
+      <VerificarAcesso setor="secador">
+        <SeletorTurnoSecador
+          secadorNome={secadorAtivo}
+          onConfirmar={async (letra) => {
+            setEquipeAtiva(letra);
+            setTurnoConfirmado(letra);
+            setFolhaAtual(null);
+            setItens([]);
+            setTela('folha');
+            try {
+              const nova = await base44.entities.FolhaSecador.create({
+                data: hoje,
+                secador: secadorAtivo,
+                equipe: letra,
+                operador: usuarioLogado?.nome_completo || '',
+                obs: '',
+                status: 'em_andamento',
+                itens: [],
+                turno: 1,
+              });
+              carregarFolha(nova);
+              queryClient.invalidateQueries(['secador-folhas']);
+            } catch (err) {
+              toast.error('Erro ao criar folha');
+            }
+          }}
+        />
+      </VerificarAcesso>
+    );
+  }
+
+  // ── TELA 1: Selecione o Secador (admin/encarregado sem vínculo) ──
+  if (tela === 'escolher_secador') {
     const itensLista = [
       ...SECADORES.map(s => ({ key: s, label: s, icon: <Wind className="w-5 h-5 text-white" />, onClick: () => { setSecadorAtivo(s); setTela('equipes'); }, style: 'bg-white/20 hover:bg-white/30' })),
       ...(isAdmin || isEncarregado ? [{ key: 'arquivo', label: 'ARQUIVO MORTO', icon: <Archive className="w-5 h-5 text-white" />, onClick: () => setTela('arquivo'), style: 'bg-slate-700/80 hover:bg-slate-700' }] : []),
@@ -237,7 +291,7 @@ export default function Secador() {
               className="bg-white/10 backdrop-blur-sm rounded-2xl p-5"
             >
               <button
-                onClick={() => setTela('secadores')}
+                onClick={() => setTela('escolher_secador')}
                 className="flex items-center gap-1 text-white/80 text-sm mb-4 hover:text-white transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" /> Voltar
@@ -307,7 +361,7 @@ export default function Secador() {
         <div className="min-h-screen bg-background">
           <div className="bg-card/90 backdrop-blur-sm border-b sticky top-0 z-10 shadow-sm">
             <div className="px-4 py-3 flex items-center gap-3">
-              <button onClick={() => setTela('secadores')} className="p-1.5 hover:bg-accent rounded-lg">
+              <button onClick={() => setTela(secadorVinculado ? 'confirmar_turno' : 'escolher_secador')} className="p-1.5 hover:bg-accent rounded-lg">
                 <ArrowLeft className="w-4 h-4" />
               </button>
               <h1 className="text-base font-bold text-foreground">Arquivo Morto — Secador</h1>
@@ -340,7 +394,7 @@ export default function Secador() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <button
-                  onClick={() => setTela('equipes')}
+                  onClick={() => setTela(secadorVinculado ? 'confirmar_turno' : 'equipes')}
                   className="flex items-center gap-1 text-white/90 hover:text-white text-sm font-medium transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" /> Voltar

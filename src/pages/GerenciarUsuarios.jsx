@@ -32,6 +32,7 @@ export default function GerenciarUsuarios() {
         nome_completo: '',
         tipo: 'usuario',
         setores_permitidos: [],
+        secador_vinculado: '',
         ativo: true
     });
 
@@ -100,6 +101,7 @@ export default function GerenciarUsuarios() {
             nome_completo: '',
             tipo: 'usuario',
             setores_permitidos: [],
+            secador_vinculado: '',
             ativo: true
         });
         setEditando(null);
@@ -126,6 +128,7 @@ export default function GerenciarUsuarios() {
             nome_completo: usuario.nome_completo,
             tipo: usuario.tipo,
             setores_permitidos: usuario.setores_permitidos || [],
+            secador_vinculado: usuario.secador_vinculado || '',
             ativo: usuario.ativo
         });
         setEditando(usuario.id);
@@ -190,6 +193,7 @@ export default function GerenciarUsuarios() {
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome Completo</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Setores Permitidos</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Secador</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
                             </tr>
@@ -214,9 +218,18 @@ export default function GerenciarUsuarios() {
                                         )}
                                     </td>
                                     <td className="px-6 py-4 text-sm">
+                                        {usuario.secador_vinculado ? (
+                                            <span className="px-2 py-1 rounded-full text-xs bg-cyan-100 text-cyan-800 font-medium">
+                                                {usuario.secador_vinculado}
+                                            </span>
+                                        ) : (
+                                            <span className="text-gray-400 italic text-xs">—</span>
+                                        )}
+                                    </td>
+                                    <td className="px-6 py-4 text-sm">
                                         <span className={`px-2 py-1 rounded-full text-xs ${
-                                            usuario.ativo 
-                                                ? 'bg-green-100 text-green-800' 
+                                            usuario.ativo
+                                                ? 'bg-green-100 text-green-800'
                                                 : 'bg-red-100 text-red-800'
                                         }`}>
                                             {usuario.ativo ? 'Ativo' : 'Inativo'}
@@ -340,6 +353,28 @@ export default function GerenciarUsuarios() {
                                         </div>
                                     ))}
                                 </div>
+                            </div>
+                        )}
+
+                        {form.setores_permitidos?.includes('secador') && (
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Secador Vinculado</label>
+                                <Select
+                                    value={form.secador_vinculado || "nenhum"}
+                                    onValueChange={(val) => setForm({...form, secador_vinculado: val === "nenhum" ? "" : val})}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Nenhum (seleção manual)" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="nenhum">Nenhum (seleção manual)</SelectItem>
+                                        <SelectItem value="INDUMEC">INDUMEC</SelectItem>
+                                        <SelectItem value="OMECO 01">OMECO 01</SelectItem>
+                                        <SelectItem value="OMECO 02">OMECO 02</SelectItem>
+                                        <SelectItem value="FEZER">FEZER</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <p className="text-xs text-gray-500 mt-1">Usuário vinculado faz lançamentos automáticos só nesse secador.</p>
                             </div>
                         )}
 

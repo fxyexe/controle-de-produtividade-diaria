@@ -30,6 +30,16 @@
       },
       "default": []
     },
+    "secador_vinculado": {
+      "type": "string",
+      "enum": [
+        "INDUMEC",
+        "OMECO 01",
+        "OMECO 02",
+        "FEZER"
+      ],
+      "description": "Secador ao qual o usu\u00e1rio est\u00e1 vinculado (lan\u00e7amentos autom\u00e1ticos)"
+    },
     "tipo": {
       "type": "string",
       "enum": [
