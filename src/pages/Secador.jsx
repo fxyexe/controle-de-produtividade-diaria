@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Save, Plus, Archive, Loader2, FileText, ArrowLeft, Trash2, Printer, ChevronRight, Users, Wind, Clock } from 'lucide-react';
+import { Save, Plus, Archive, Loader2, FileText, ArrowLeft, Trash2, Printer, ChevronRight, Users, Wind, Clock, Layers } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import VerificarAcesso from '@/components/VerificarAcesso';
@@ -389,21 +389,19 @@ export default function Secador() {
     <VerificarAcesso setor="secador">
       <div className="min-h-screen bg-background">
         {/* Header verde como na print */}
-        <div className="print:hidden sticky top-0 z-10" style={{ background: '#1e7e34' }}>
-          <div className="px-4 py-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setTela(secadorVinculado ? 'confirmar_turno' : 'equipes')}
-                  className="flex items-center gap-1 text-white/90 hover:text-white text-sm font-medium transition-colors"
-                >
-                  <ArrowLeft className="w-4 h-4" /> Voltar
-                </button>
-                <div className="text-center flex-1">
-                  <div className="text-white font-bold text-base tracking-widest">PRODUÇÃO DO SECADOR</div>
-                  <div className="text-white/70 text-xs">RP-21 | Rev. 01</div>
-                </div>
-              </div>
+        <div className="print:hidden sticky top-0 z-10 shadow-md" style={{ background: 'linear-gradient(135deg, #1e7e34 0%, #15803d 100%)' }}>
+          <div className="px-4 py-3 flex items-center justify-between gap-3">
+            <button
+              onClick={() => setTela(secadorVinculado ? 'confirmar_turno' : 'equipes')}
+              className="flex items-center gap-1.5 text-white/90 hover:text-white text-sm font-medium transition-colors px-3 py-1.5 rounded-lg hover:bg-white/10"
+            >
+              <ArrowLeft className="w-4 h-4" /> Voltar
+            </button>
+            <div className="text-center flex-1">
+              <div className="text-white font-bold text-base tracking-widest">PRODUÇÃO DO SECADOR</div>
+              <div className="text-white/70 text-[11px] mt-0.5">RP-21 | Rev. 01</div>
+            </div>
+            <div className="bg-white rounded-lg px-2 py-1 shadow-sm">
               <img
                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
                 alt="Brasnile"
@@ -417,137 +415,149 @@ export default function Secador() {
           initial={{ opacity: 0, x: 16 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="px-3 py-3"
+          className="px-3 py-4 max-w-5xl mx-auto"
         >
           {folhaAtual ? (
-            <div id="secador-print">
-              {/* Campos do cabeçalho */}
-              <div className="grid grid-cols-2 gap-3 mb-3 md:grid-cols-4">
-                <div className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
-                  <div className="text-xs text-blue-500 font-semibold mb-0.5">Nome do Secador</div>
-                  <div className="text-blue-700 font-bold text-sm">{secadorAtivo}</div>
+            <div id="secador-print" className="space-y-4">
+              {/* Card de Dados da Produção */}
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="px-4 py-2.5 bg-slate-800 text-white flex items-center gap-2">
+                  <Layers className="w-4 h-4" />
+                  <span className="font-semibold text-sm tracking-wide">DADOS DA PRODUÇÃO</span>
                 </div>
-                <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-                  <div className="text-xs text-green-600 font-semibold mb-0.5">Turno</div>
-                  <div className="text-green-700 font-bold text-sm">TURNO {equipeAtiva}</div>
-                </div>
-                <div className="border border-slate-200 rounded-lg px-3 py-2">
-                  <div className="text-xs text-slate-500 font-semibold mb-0.5">Data</div>
-                  <input
-                    type="date"
-                    value={dataFolha}
-                    onChange={e => { setDataFolha(e.target.value); setHasChanges(true); }}
-                    disabled={isFinalizada}
-                    className="text-sm font-medium text-slate-800 bg-transparent border-0 p-0 w-full focus:outline-none"
-                  />
-                </div>
-                <div className="border border-slate-200 rounded-lg px-3 py-2">
-                  <div className="text-xs text-slate-500 font-semibold mb-0.5">Turno</div>
-                  <div className="flex gap-1">
-                    {[1, 2, 3, 4].map(t => (
-                      <button
-                        key={t}
-                        onClick={() => { if (!isFinalizada) { setTurno(t); setHasChanges(true); } }}
-                        className={`w-7 h-7 rounded text-xs font-bold transition-all ${turno === t ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-                      >
-                        {t}
-                      </button>
-                    ))}
+                <div className="p-4 space-y-4">
+                  {/* Linha 1 */}
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                    <div className="rounded-xl px-3 py-2 border border-blue-200 bg-blue-50/60">
+                      <div className="text-[11px] text-blue-600 font-semibold uppercase tracking-wide mb-0.5">Secador</div>
+                      <div className="text-blue-700 font-bold text-sm">{secadorAtivo}</div>
+                    </div>
+                    <div className="rounded-xl px-3 py-2 border border-green-200 bg-green-50/60">
+                      <div className="text-[11px] text-green-700 font-semibold uppercase tracking-wide mb-0.5">Turno</div>
+                      <div className="text-green-700 font-bold text-sm">TURNO {equipeAtiva}</div>
+                    </div>
+                    <div className="rounded-xl px-3 py-2 border border-slate-200 bg-slate-50/60">
+                      <div className="text-[11px] text-slate-500 font-semibold uppercase tracking-wide mb-0.5">Data</div>
+                      <input
+                        type="date"
+                        value={dataFolha}
+                        onChange={e => { setDataFolha(e.target.value); setHasChanges(true); }}
+                        disabled={isFinalizada}
+                        className="text-sm font-medium text-slate-800 bg-transparent border-0 p-0 w-full focus:outline-none"
+                      />
+                    </div>
+                    <div className="rounded-xl px-3 py-2 border border-slate-200 bg-slate-50/60">
+                      <div className="text-[11px] text-slate-500 font-semibold uppercase tracking-wide mb-1">Nº Turno</div>
+                      <div className="flex gap-1.5">
+                        {[1, 2, 3, 4].map(t => (
+                          <button
+                            key={t}
+                            onClick={() => { if (!isFinalizada) { setTurno(t); setHasChanges(true); } }}
+                            className={`w-7 h-7 rounded-lg text-xs font-bold transition-all ${turno === t ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-
-              {/* Horário e Operador */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                <div className="border border-slate-200 rounded-lg px-3 py-2">
-                  <div className="text-xs text-slate-500 font-semibold mb-1">Horário de Trabalho</div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="time"
-                      value={horaInicio}
-                      onChange={e => { setHoraInicio(e.target.value); setHasChanges(true); }}
-                      disabled={isFinalizada}
-                      className="text-sm border border-slate-200 rounded px-2 py-1 bg-transparent focus:outline-none focus:ring-1 focus:ring-blue-400"
-                    />
-                    <span className="text-slate-400 text-xs">até</span>
-                    <input
-                      type="time"
-                      value={horaFim}
-                      onChange={e => { setHoraFim(e.target.value); setHasChanges(true); }}
-                      disabled={isFinalizada}
-                      className="text-sm border border-slate-200 rounded px-2 py-1 bg-transparent focus:outline-none focus:ring-1 focus:ring-blue-400"
-                    />
+                  {/* Linha 2 */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="rounded-xl px-3 py-2 border border-slate-200 bg-slate-50/60">
+                      <div className="text-[11px] text-slate-500 font-semibold uppercase tracking-wide mb-1">Horário de Trabalho</div>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="time"
+                          value={horaInicio}
+                          onChange={e => { setHoraInicio(e.target.value); setHasChanges(true); }}
+                          disabled={isFinalizada}
+                          className="text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400/40 font-medium"
+                        />
+                        <span className="text-slate-400 text-xs font-medium">até</span>
+                        <input
+                          type="time"
+                          value={horaFim}
+                          onChange={e => { setHoraFim(e.target.value); setHasChanges(true); }}
+                          disabled={isFinalizada}
+                          className="text-sm border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400/40 font-medium"
+                        />
+                      </div>
+                    </div>
+                    <div className="rounded-xl px-3 py-2 border border-slate-200 bg-slate-50/60">
+                      <div className="text-[11px] text-slate-500 font-semibold uppercase tracking-wide mb-1">Nome do Operador</div>
+                      {isFinalizada ? (
+                        <span className="text-sm text-slate-800 font-medium">{operador || '—'}</span>
+                      ) : (
+                        <input
+                          value={operador}
+                          onChange={e => { setOperador(e.target.value); setHasChanges(true); }}
+                          className="w-full text-sm border-0 bg-transparent p-0 focus:outline-none placeholder:text-slate-400 font-medium"
+                          placeholder="Digite o nome do operador"
+                        />
+                      )}
+                    </div>
                   </div>
-                </div>
-                <div className="border border-slate-200 rounded-lg px-3 py-2">
-                  <div className="text-xs text-slate-500 font-semibold mb-1">Nome do Operador</div>
-                  {isFinalizada ? (
-                    <span className="text-sm text-slate-800">{operador || '—'}</span>
-                  ) : (
-                    <input
-                      value={operador}
-                      onChange={e => { setOperador(e.target.value); setHasChanges(true); }}
-                      className="w-full text-sm border-0 bg-transparent p-0 focus:outline-none placeholder:text-slate-400"
-                      placeholder="Digite o nome do operador"
-                    />
-                  )}
                 </div>
               </div>
 
               {/* Tabela de Itens */}
-              <div className="bg-white border border-slate-200 rounded-lg p-3 mb-3">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-semibold text-slate-700">Itens de Produção</span>
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-slate-100 flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-slate-500" />
+                  <span className="font-semibold text-sm text-slate-700">Itens de Produção</span>
+                  <span className="ml-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">{itens.length}</span>
                 </div>
-                <TabelaItensSecador
-                  itens={itens}
-                  onChange={isFinalizada ? () => {} : handleChangeItens}
-                  readOnly={isFinalizada && !isAdmin && !isEncarregado}
-                  onImprimirItem={(item) => setItemParaImprimir(item)}
-                  folha={folhaAtual}
-                />
+                <div className="p-3">
+                  <TabelaItensSecador
+                    itens={itens}
+                    onChange={isFinalizada ? () => {} : handleChangeItens}
+                    readOnly={isFinalizada && !isAdmin && !isEncarregado}
+                    onImprimirItem={(item) => setItemParaImprimir(item)}
+                    folha={folhaAtual}
+                  />
+                </div>
               </div>
 
-              {/* Total M³ */}
-              <div className="rounded-lg px-4 py-3 mb-3" style={{ background: '#1a56db' }}>
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex items-center gap-2 text-white">
-                    <FileText className="w-4 h-4" />
-                    <span className="font-semibold text-sm">Total da Produção M³:</span>
+              {/* Total M³ / Progresso */}
+              <div className="rounded-2xl shadow-sm overflow-hidden" style={{ background: 'linear-gradient(135deg, #1a56db 0%, #1e40af 100%)' }}>
+                <div className="px-5 py-4">
+                  <div className="flex items-end justify-between mb-2">
+                    <div className="flex items-center gap-2 text-white/90">
+                      <FileText className="w-5 h-5" />
+                      <span className="font-semibold text-sm tracking-wide">Total da Produção</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-white font-bold text-3xl tabular-nums leading-none">{totalM3.toFixed(3)}</span>
+                      {meta && <span className="text-white/60 text-sm ml-1">/ {meta} M³</span>}
+                      <span className="text-white/60 text-sm ml-1">M³</span>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <span className="text-white font-bold text-xl">{totalM3.toFixed(3)}</span>
-                    {meta && (
-                      <span className="text-white/60 text-sm ml-1">/ {meta} M³</span>
-                    )}
-                  </div>
+                  {meta ? (
+                    <div>
+                      <div className="w-full bg-white/20 rounded-full h-3 overflow-hidden">
+                        <div
+                          className={`h-3 rounded-full transition-all duration-500 ${atingiu ? 'bg-green-400' : 'bg-yellow-300'}`}
+                          style={{ width: `${progresso}%` }}
+                        />
+                      </div>
+                      <div className="flex justify-between text-white/80 text-xs mt-1.5 font-medium">
+                        <span>{atingiu ? '✅ Meta atingida!' : `Faltam ${(meta - totalM3).toFixed(3)} M³`}</span>
+                        <span>{progresso.toFixed(1)}%</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-white/60 text-xs mt-1">Sem meta definida para este secador</p>
+                  )}
                 </div>
-                {meta && (
-                  <div className="mt-2">
-                    <div className="w-full bg-white/20 rounded-full h-2.5 overflow-hidden">
-                      <div
-                        className={`h-2.5 rounded-full transition-all duration-500 ${atingiu ? 'bg-green-400' : 'bg-yellow-400'}`}
-                        style={{ width: `${progresso}%` }}
-                      />
-                    </div>
-                    <div className="flex justify-between text-white/70 text-xs mt-1">
-                      <span>{atingiu ? '✅ Meta atingida!' : `Faltam ${(meta - totalM3).toFixed(3)} M³`}</span>
-                      <span>{progresso.toFixed(1)}%</span>
-                    </div>
-                  </div>
-                )}
-                {!meta && (
-                  <p className="text-white/50 text-xs mt-1">Sem meta definida para este secador</p>
-                )}
               </div>
 
               {/* Botões de ação */}
               {!isFinalizada && (
-                <div className="grid grid-cols-2 gap-3 mb-3">
+                <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={salvar}
                     disabled={salvando}
-                    className="flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-all"
+                    className="flex items-center justify-center gap-2 py-3.5 rounded-xl border-2 border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 hover:border-slate-400 transition-all"
                   >
                     {salvando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                     Salvar
@@ -555,8 +565,8 @@ export default function Secador() {
                   <button
                     onClick={() => { if (window.confirm('Fechar esta produção?')) finalizarMutation.mutate(); }}
                     disabled={finalizarMutation.isPending}
-                    className="flex items-center justify-center gap-2 py-3 rounded-xl text-white font-semibold text-sm transition-all"
-                    style={{ background: '#1e7e34' }}
+                    className="flex items-center justify-center gap-2 py-3.5 rounded-xl text-white font-semibold text-sm shadow-sm hover:brightness-105 transition-all"
+                    style={{ background: 'linear-gradient(135deg, #1e7e34, #15803d)' }}
                   >
                     {finalizarMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Archive className="w-4 h-4" />}
                     Fechar Produção
@@ -565,19 +575,19 @@ export default function Secador() {
               )}
 
               {/* Ações secundárias */}
-              <div className="flex gap-2 flex-wrap">
+              <div className="flex gap-2 flex-wrap items-center">
                 {!isFinalizada && (
                   <button onClick={excluirFolha}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-300 text-red-600 text-xs hover:bg-red-50 transition-all">
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-red-200 bg-white text-red-600 text-xs font-semibold hover:bg-red-50 transition-all">
                     <Trash2 className="w-3.5 h-3.5" /> Excluir Folha
                   </button>
                 )}
                 <button onClick={() => window.print()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 text-xs hover:bg-slate-50 transition-all">
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 transition-all">
                   <Printer className="w-3.5 h-3.5" /> Imprimir
                 </button>
                 {hasChanges && !isFinalizada && (
-                  <span className="flex items-center gap-1 px-3 py-1.5 bg-red-100 border border-red-300 text-red-700 text-xs rounded-lg animate-pulse font-bold">
+                  <span className="flex items-center gap-1 px-3 py-2 bg-red-100 border border-red-200 text-red-700 text-xs rounded-xl animate-pulse font-bold">
                     ⚠️ Não salvo!
                   </span>
                 )}
@@ -585,8 +595,8 @@ export default function Secador() {
             </div>
           ) : (
             /* Loading / criando folha */
-            <div className="flex flex-col items-center justify-center py-20">
-              <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-3" />
+            <div className="flex flex-col items-center justify-center py-24">
+              <Loader2 className="w-9 h-9 animate-spin text-blue-600 mb-3" />
               <p className="text-sm text-muted-foreground">Criando folha de produção...</p>
             </div>
           )}
