@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Save, Plus, Archive, Loader2, FileText, ArrowLeft, Trash2, Printer, ChevronRight, Users, Wind } from 'lucide-react';
+import { Save, Plus, Archive, Loader2, FileText, ArrowLeft, Trash2, Printer, ChevronRight, Users, Wind, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import VerificarAcesso from '@/components/VerificarAcesso';
@@ -599,6 +599,22 @@ export default function Secador() {
             folha={{ ...folhaAtual, operador }}
             onClose={() => setItemParaImprimir(null)}
           />
+        )}
+
+        {/* Botão de preview de turno — só admin */}
+        {isAdmin && (
+          <button
+            onClick={() => {
+              if (!secadorAtivo) setSecadorAtivo(SECADORES[0]);
+              setTurnoConfirmado(null);
+              setEquipeAtiva(null);
+              setTela('confirmar_turno');
+            }}
+            title="Pré-visualizar tela de turno"
+            className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg hover:bg-slate-800 transition-all"
+          >
+            <Clock className="w-4 h-4" /> Preview Turno
+          </button>
         )}
       </div>
 
