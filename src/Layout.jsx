@@ -202,6 +202,7 @@ export default function Layout({ children, currentPageName }) {
             setor: 'secador',
             submenu: [
                 { name: 'Produção', href: createPageUrl('Secador'), icon: FileText, active: currentPageName === 'Secador' },
+                { name: 'Qualidade', href: createPageUrl('QualidadeSecador'), icon: Award, active: currentPageName === 'QualidadeSecador' },
             ]
         },
         {

@@ -18,6 +18,7 @@ import TelaInicial from './pages/TelaInicial';
 import QualidadeLaminacao from './pages/QualidadeLaminacao';
 import QualidadeAcabamento from './pages/QualidadeAcabamento';
 import Secador from './pages/Secador.jsx';
+import QualidadeSecador from './pages/QualidadeSecador.jsx';
 import RH from './pages/RH';
 import QuadroOperacional from './pages/QuadroOperacional';
 import CadastroFuncionario from './pages/CadastroFuncionario';
@@ -45,6 +46,7 @@ export const PAGES = {
     "QualidadeLaminacao": QualidadeLaminacao,
     "QualidadeAcabamento": QualidadeAcabamento,
     "Secador": Secador,
+    "QualidadeSecador": QualidadeSecador,
     "RH": RH,
     "QuadroOperacional": QuadroOperacional,
     "CadastroFuncionario": CadastroFuncionario,

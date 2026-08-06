@@ -1,0 +1,370 @@
+{
+  "name": "FolhaQualidadeSecador",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "string",
+      "format": "date",
+      "description": "Data da folha"
+    },
+    "secador": {
+      "type": "string",
+      "enum": [
+        "INDUMEC",
+        "OMECO 01",
+        "OMECO 02",
+        "FEZER"
+      ],
+      "description": "Secador da folha"
+    },
+    "turno": {
+      "type": "string",
+      "enum": [
+        "dia",
+        "noite"
+      ],
+      "default": "dia",
+      "description": "Turno: dia (07:00-17:00) ou noite (18:00-06:00)"
+    },
+    "nome_inspector": {
+      "type": "string",
+      "description": "Nome do inspetor"
+    },
+    "cliente": {
+      "type": "string",
+      "description": "Cliente (legado)"
+    },
+    "materiais_clientes": {
+      "type": "array",
+      "description": "At\u00e9 3 pares material + cliente",
+      "items": {
+        "type": "object",
+        "properties": {
+          "material": {
+            "type": "string"
+          },
+          "cliente": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "em_andamento",
+        "finalizada"
+      ],
+      "default": "em_andamento"
+    },
+    "obs_geral": {
+      "type": "string",
+      "description": "Observa\u00e7\u00e3o geral da folha"
+    },
+    "assinatura_url": {
+      "type": "string",
+      "description": "URL da imagem da assinatura do respons\u00e1vel"
+    },
+    "editado_por": {
+      "type": "string",
+      "description": "Nome do encarregado que editou ap\u00f3s finaliza\u00e7\u00e3o"
+    },
+    "celulas_editadas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Lista de chaves 'idx:campo' editadas ap\u00f3s finaliza\u00e7\u00e3o"
+    },
+    "registros": {
+      "type": "array",
+      "description": "Registros por hora do turno",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "hora": {
+            "type": "string"
+          },
+          "data_registro": {
+            "type": "string"
+          },
+          "esp_freq": {
+            "type": "number"
+          },
+          "esp_minima": {
+            "type": "number"
+          },
+          "esp_maxima": {
+            "type": "number"
+          },
+          "comp": {
+            "type": "number"
+          },
+          "comp2": {
+            "type": "number"
+          },
+          "larg_freq": {
+            "type": "number"
+          },
+          "larg_minima": {
+            "type": "number"
+          },
+          "larg_maxima": {
+            "type": "number"
+          },
+          "esquadro": {
+            "type": "number"
+          },
+          "esquadro2": {
+            "type": "number"
+          },
+          "temp_minima": {
+            "type": "number"
+          },
+          "temp_maxima": {
+            "type": "number"
+          },
+          "cab1_p1": {
+            "type": "number"
+          },
+          "cab1_p2": {
+            "type": "number"
+          },
+          "cab1_p3": {
+            "type": "number"
+          },
+          "cab1_p4": {
+            "type": "number"
+          },
+          "cab1_p5": {
+            "type": "number"
+          },
+          "cab1_p6": {
+            "type": "number"
+          },
+          "cab2_p1": {
+            "type": "number"
+          },
+          "cab2_p2": {
+            "type": "number"
+          },
+          "cab2_p3": {
+            "type": "number"
+          },
+          "cab2_p4": {
+            "type": "number"
+          },
+          "cab2_p5": {
+            "type": "number"
+          },
+          "cab2_p6": {
+            "type": "number"
+          },
+          "larg1_p1": {
+            "type": "number"
+          },
+          "larg1_p2": {
+            "type": "number"
+          },
+          "larg1_p3": {
+            "type": "number"
+          },
+          "larg1_p4": {
+            "type": "number"
+          },
+          "larg1_p5": {
+            "type": "number"
+          },
+          "larg1_p6": {
+            "type": "number"
+          },
+          "larg1_p7": {
+            "type": "number"
+          },
+          "larg1_p8": {
+            "type": "number"
+          },
+          "larg2_p1": {
+            "type": "number"
+          },
+          "larg2_p2": {
+            "type": "number"
+          },
+          "larg2_p3": {
+            "type": "number"
+          },
+          "larg2_p4": {
+            "type": "number"
+          },
+          "larg2_p5": {
+            "type": "number"
+          },
+          "larg2_p6": {
+            "type": "number"
+          },
+          "larg2_p7": {
+            "type": "number"
+          },
+          "larg2_p8": {
+            "type": "number"
+          },
+          "obs": {
+            "type": "string"
+          },
+          "obs2": {
+            "type": "string"
+          },
+          "obs3": {
+            "type": "string"
+          },
+          "obs4": {
+            "type": "string"
+          },
+          "obs5": {
+            "type": "string"
+          },
+          "responsavel": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
+          "obs_status": {
+            "type": "string"
+          },
+          "obs_inicio": {
+            "type": "string"
+          },
+          "obs_fim": {
+            "type": "string"
+          },
+          "obs_status_2": {
+            "type": "string"
+          },
+          "obs_inicio_2": {
+            "type": "string"
+          },
+          "obs_fim_2": {
+            "type": "string"
+          },
+          "obs_status_3": {
+            "type": "string"
+          },
+          "obs_inicio_3": {
+            "type": "string"
+          },
+          "obs_fim_3": {
+            "type": "string"
+          },
+          "obs_status_4": {
+            "type": "string"
+          },
+          "obs_inicio_4": {
+            "type": "string"
+          },
+          "obs_fim_4": {
+            "type": "string"
+          },
+          "obs_status_5": {
+            "type": "string"
+          },
+          "obs_inicio_5": {
+            "type": "string"
+          },
+          "obs_fim_5": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "conferencia_laminas": {
+      "type": "array",
+      "description": "Confer\u00eancia de varia\u00e7\u00e3o da l\u00e2mina (RQ-04)",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "responsavel": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
+          "contrato": {
+            "type": "string"
+          },
+          "hora": {
+            "type": "string"
+          },
+          "data_registro": {
+            "type": "string"
+          },
+          "lamina_01": {
+            "type": "number"
+          },
+          "lamina_02": {
+            "type": "number"
+          },
+          "lamina_03": {
+            "type": "number"
+          },
+          "lamina_04": {
+            "type": "number"
+          },
+          "lamina_05": {
+            "type": "number"
+          },
+          "lamina_06": {
+            "type": "number"
+          },
+          "lamina_07": {
+            "type": "number"
+          },
+          "lamina_08": {
+            "type": "number"
+          },
+          "lamina_09": {
+            "type": "number"
+          },
+          "lamina_10": {
+            "type": "number"
+          },
+          "lamina_11": {
+            "type": "number"
+          },
+          "lamina_12": {
+            "type": "number"
+          },
+          "lamina_13": {
+            "type": "number"
+          },
+          "lamina_14": {
+            "type": "number"
+          },
+          "lamina_15": {
+            "type": "number"
+          },
+          "lamina_16": {
+            "type": "number"
+          },
+          "lamina_17": {
+            "type": "number"
+          },
+          "lamina_18": {
+            "type": "number"
+          },
+          "lamina_19": {
+            "type": "number"
+          },
+          "lamina_20": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "data"
+  ]
+}
