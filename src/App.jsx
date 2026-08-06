@@ -12,6 +12,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import LandingPage from './pages/LandingPage';
 import TermosDeServico from './pages/TermosDeServico';
 import PoliticaDePrivacidade from './pages/PoliticaDePrivacidade';
+import QualidadeSecador from './pages/QualidadeSecador.jsx';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -60,6 +61,14 @@ const AuthenticatedApp = () => {
           }
         />
       ))}
+      <Route
+        path="/QualidadeSecador"
+        element={
+          <LayoutWrapper currentPageName="QualidadeSecador">
+            <QualidadeSecador />
+          </LayoutWrapper>
+        }
+      />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
