@@ -119,6 +119,41 @@
           "esquadro2": {
             "type": "number"
           },
+          "umidades": {
+            "type": "number",
+            "description": "Umidades"
+          },
+          "umidade_real": {
+            "type": "number",
+            "description": "Umidade real"
+          },
+          "umidade_predominante": {
+            "type": "number",
+            "description": "Umidade predominante"
+          },
+          "vel_calculada": {
+            "type": "number",
+            "description": "Velocidade calculada"
+          },
+          "vel_final": {
+            "type": "number",
+            "description": "Velocidade final"
+          },
+          "contagem_pacotes": {
+            "type": "number",
+            "description": "Contagem dos pacotes"
+          },
+          "material": {
+            "type": "string"
+          },
+          "cliente": {
+            "type": "string",
+            "description": "Cliente da linha"
+          },
+          "pedido": {
+            "type": "string",
+            "description": "Pedido da linha"
+          },
           "temp_minima": {
             "type": "number"
           },
@@ -225,9 +260,6 @@
             "type": "string"
           },
           "responsavel": {
-            "type": "string"
-          },
-          "material": {
             "type": "string"
           },
           "obs_status": {

@@ -116,7 +116,10 @@ function criarRegistroVazio(hora) {
         larg1_p5: 0, larg1_p6: 0, larg1_p7: 0, larg1_p8: 0,
         larg2_p1: 0, larg2_p2: 0, larg2_p3: 0, larg2_p4: 0,
         larg2_p5: 0, larg2_p6: 0, larg2_p7: 0, larg2_p8: 0,
-        obs: '', obs2: '', obs3: '', obs4: '', obs5: '', responsavel: '', material: ''
+        obs: '', obs2: '', obs3: '', obs4: '', obs5: '', responsavel: '', material: '',
+        umidades: 0, umidade_real: 0, umidade_predominante: 0,
+        vel_calculada: 0, vel_final: 0, contagem_pacotes: 0,
+        cliente: '', pedido: ''
     };
 }
 
@@ -133,7 +136,8 @@ function normalizarRegistro(reg) {
         'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
         'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
         'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
-        'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8'];
+        'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8',
+        'umidades','umidade_real','umidade_predominante','vel_calculada','vel_final','contagem_pacotes'];
     const norm = { ...reg };
     numericos.forEach(k => { if (norm[k] == null) norm[k] = 0; });
     return norm;
@@ -148,7 +152,8 @@ function mergeRegistroComDB(localReg, dbReg) {
         'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
         'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
         'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
-        'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8'];
+        'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8',
+        'umidades','umidade_real','umidade_predominante','vel_calculada','vel_final','contagem_pacotes'];
     // Estratégia: se o valor local for 0/vazio (usuário não tocou), preserva o valor do banco.
     // Isso protege contra perda de dados quando outro usuário/tab preencheu o mesmo campo.
     numericos.forEach(k => {
@@ -159,7 +164,7 @@ function mergeRegistroComDB(localReg, dbReg) {
     const textos = ['obs','obs2','obs3','obs4','obs5','responsavel','material',
         'obs_status','obs_inicio','obs_fim','obs_status_2','obs_inicio_2','obs_fim_2',
         'obs_status_3','obs_inicio_3','obs_fim_3','obs_status_4','obs_inicio_4','obs_fim_4',
-        'obs_status_5','obs_inicio_5','obs_fim_5'];
+        'obs_status_5','obs_inicio_5','obs_fim_5','cliente','pedido'];
     textos.forEach(k => {
         if ((!merged[k] || merged[k] === '') && dbReg[k]) merged[k] = dbReg[k];
     });
@@ -954,55 +959,54 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
 
             {/* Tabela de registros por hora */}
             <div className={`bg-white ${modoTablet ? 'overflow-x-auto' : 'border border-slate-300 rounded-lg'}`} style={modoTablet ? {} : { overflow: 'auto', maxHeight: 'calc(100vh - 350px)' }}>
-                <table className="text-xs border-collapse" style={{ minWidth: '2790px', tableLayout: 'fixed' }}>
+                <table className="text-xs border-collapse" style={{ minWidth: '1550px', tableLayout: 'fixed' }}>
                         <colgroup>
-                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                            <col style={{ width: '50px' }} /><col style={{ width: '50px' }} />
-                            {[...Array(6)].map((_, i) => <col key={`cc1${i}`} style={{ width: '50px' }} />)}
-                            {[...Array(6)].map((_, i) => <col key={`cc2${i}`} style={{ width: '50px' }} />)}
-                            {[...Array(6)].map((_, i) => <col key={`cl1${i}`} style={{ width: '50px' }} />)}
-                            {[...Array(6)].map((_, i) => <col key={`cl2${i}`} style={{ width: '50px' }} />)}
-                            <col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} /><col style={{ width: '150px' }} />
+                            <col style={{ width: '50px' }} />
+                            <col style={{ width: '55px' }} />
+                            <col style={{ width: '60px' }} /><col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
+                            <col style={{ width: '75px' }} />
+                            <col style={{ width: '60px' }} /><col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
+                            <col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
+                            <col style={{ width: '70px' }} />
+                            <col style={{ width: '70px' }} />
+                            <col style={{ width: '90px' }} />
+                            <col style={{ width: '70px' }} />
+                            <col style={{ width: '70px' }} />
+                            <col style={{ width: '85px' }} />
+                            <col style={{ width: '120px' }} />
+                            <col style={{ width: '150px' }} />
+                            <col style={{ width: '100px' }} />
+                            <col style={{ width: '100px' }} />
                         </colgroup>
                         <thead style={{ position: 'sticky', top: 0, zIndex: 30 }}>
                             <tr className="bg-slate-100">
-                                <th className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-0 z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">HORA</th>
-                                <th className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-[50px] z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">DATA</th>
-                                <th colSpan={3} className="px-2 py-1 text-center bg-blue-50 border-2 border-blue-300 text-blue-800 font-bold whitespace-nowrap">VARIAÇÃO ESP</th>
-                                <th colSpan={2} className="px-1 py-2 text-center text-slate-700 border-2 border-slate-300 whitespace-nowrap font-bold">COMP</th>
-                                <th colSpan={3} className="px-2 py-1 text-center bg-green-50 border-2 border-green-300 text-green-800 font-bold whitespace-nowrap">Dimensões:</th>
-                                <th colSpan={2} className="px-1 py-2 text-center text-slate-700 border-2 border-slate-300 whitespace-nowrap font-bold">ESQUADRO</th>
-                                <th colSpan={2} className="px-2 py-1 text-center bg-orange-50 border-2 border-orange-300 text-orange-700 leading-tight font-bold">TEMPERATURA</th>
-                                <th colSpan={6} className="px-2 py-1 text-center bg-green-50 border-2 border-slate-300 text-green-700 leading-tight font-bold">(1ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
-                                <th colSpan={6} className="px-2 py-1 text-center bg-teal-50 border-2 border-teal-300 text-teal-700 leading-tight font-bold">(2ª) ESPESSURA DE 6 PONTOS NA CABECEIRA DA LÂMINA</th>
-                                <th colSpan={6} className="px-2 py-1 text-center bg-yellow-50 border-2 border-slate-300 text-yellow-700 leading-tight font-bold">(1ª) 6 PONTOS NA LARGURA DA LÂMINA</th>
-                                <th colSpan={6} className="px-2 py-1 text-center bg-pink-50 border-2 border-pink-300 text-pink-700 leading-tight font-bold">(2ª) 6 PONTOS NA LARGURA DA LÂMINA</th>
-                                <th colSpan={5} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold">OBS</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-0 z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">HORA</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-[50px] z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">DATA</th>
+                                <th colSpan={3} className="px-2 py-1 text-center bg-blue-50 border border-slate-300 text-blue-800 font-bold whitespace-nowrap">ESPESSURA</th>
+                                <th colSpan={1} className="px-2 py-1 text-center bg-slate-50 border border-slate-300 text-slate-700 font-bold whitespace-nowrap">VARIAÇÃO</th>
+                                <th colSpan={3} className="px-2 py-1 text-center bg-green-50 border border-slate-300 text-green-800 font-bold whitespace-nowrap">VARIAÇÃO/LARGURA</th>
+                                <th colSpan={2} className="px-2 py-1 text-center bg-slate-50 border border-slate-300 text-slate-700 font-bold whitespace-nowrap">VARIAÇÃO</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">UMIDADES</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">UMIDADE REAL</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">UMIDADE PREDOMINANTE</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">VEL CALCULADA</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">VEL FINAL</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">CONTAGEM DOS PACOTES</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap">MATERIAL</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap">OBSERVAÇÃO</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap">CLIENTE</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap">PEDIDO</th>
                             </tr>
                             <tr className="bg-slate-50 text-[10px]">
-                                <th className="border border-slate-300 sticky left-0 z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]"></th>
-                                <th className="border border-slate-300 sticky left-[50px] z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]"></th>
-                                <th className="px-1 py-1 border-2 border-slate-300 text-blue-700">ESP. FREQ.</th>
-                                <th className="px-1 py-1 border-2 border-slate-300 text-blue-700">ESP. MÍN.</th>
-                                <th className="px-1 py-1 border-2 border-slate-300 text-blue-700">ESP. MÁX.</th>
-                                <th className="px-1 py-1 border-2 border-slate-300 text-slate-600"></th>
-                                <th className="px-1 py-1 border-2 border-slate-300 text-slate-600"></th>
-                                <th className="px-1 py-1 border-2 border-slate-300 text-green-700">LARG FREQ.</th>
-                                <th className="px-1 py-1 border-2 border-slate-300 text-green-700">LARG MÍN.</th>
-                                <th className="px-1 py-1 border-2 border-slate-300 text-green-700">LARG MÁX.</th>
-                                <th className="border-2 border-slate-300"></th>
-                                <th className="border-2 border-slate-300"></th>
-                                <th className="px-1 py-1 border-2 border-slate-300 text-orange-600">MÍN</th>
-                                <th className="px-1 py-1 border-2 border-slate-300 text-orange-600">MÁX</th>
-                                {[...Array(6)].map((_, i) => <th key={`c1${i}`} className="px-1 py-1 border-2 border-slate-300 text-green-700">P{i+1}</th>)}
-                                {[...Array(6)].map((_, i) => <th key={`c2${i}`} className="px-1 py-1 border-2 border-slate-300 text-teal-700">P{i+1}</th>)}
-                                {[...Array(6)].map((_, i) => <th key={`l1${i}`} className="px-1 py-1 border-2 border-slate-300 text-yellow-700">P{i+1}</th>)}
-                                {[...Array(6)].map((_, i) => <th key={`l2${i}`} className="px-1 py-1 border-2 border-slate-300 text-pink-700">P{i+1}</th>)}
-                                {[1,2,3,4,5].map(n => <th key={`obs${n}`} className="border border-slate-300 text-slate-500 text-[10px] px-1">OBS {n}</th>)}
+                                <th className="px-1 py-1 border border-slate-300 text-blue-700">Maior freq.</th>
+                                <th className="px-1 py-1 border border-slate-300 text-blue-700">Min.</th>
+                                <th className="px-1 py-1 border border-slate-300 text-blue-700">Máx.</th>
+                                <th className="px-1 py-1 border border-slate-300 text-slate-600">COMPRIMENTO</th>
+                                <th className="px-1 py-1 border border-slate-300 text-green-700">Maior Frequência</th>
+                                <th className="px-1 py-1 border border-slate-300 text-green-700">Min.</th>
+                                <th className="px-1 py-1 border border-slate-300 text-green-700">Máx.</th>
+                                <th className="px-1 py-1 border border-slate-300 text-slate-600">ESQUADRO</th>
+                                <th className="px-1 py-1 border border-slate-300"></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1062,102 +1066,77 @@ const HORARIOS_OBS = (() => {
 function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], editadoPor = '' }) {
     const campos = [
         'esp_freq', 'esp_minima', 'esp_maxima',
-        'comp', 'comp2',
+        'comp',
         'larg_freq', 'larg_minima', 'larg_maxima',
-        'esquadro', 'esquadro2', 'temp_minima', 'temp_maxima',
-        'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
-        'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
-        'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6',
-        'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6',
+        'esquadro', 'esquadro2',
+        'umidades', 'umidade_real', 'umidade_predominante',
+        'vel_calculada', 'vel_final',
+        'contagem_pacotes',
     ];
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
     const bgRow = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50';
-    const horaNum = parseInt(reg.hora?.split(':')[0] || '0', 10);
-    const ate17h = horaNum <= 17;
-    
-    const getBorderClass = (campo) => {
-        if (!ate17h) return 'border border-slate-300';
-        const colsEspecial = ['esp_freq','esp_minima','esp_maxima','larg_freq','larg_minima','larg_maxima','temp_minima','temp_maxima','cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6','larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6'];
-        return colsEspecial.includes(campo) ? 'border border-blue-200' : 'border border-slate-300';
-    };
 
     return (
         <tr className={`${bgRow} hover:bg-slate-100 transition-colors`}>
-            <td className="px-2 py-1 text-center font-mono text-slate-700 border border-slate-200 whitespace-nowrap font-semibold sticky left-0 z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.hora}</td>
-            <td className="px-2 py-1 text-center text-slate-400 border border-slate-200 whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.data_registro}</td>
+            <td className="px-2 py-1 text-center font-mono text-slate-700 border border-slate-300 whitespace-nowrap font-semibold sticky left-0 z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.hora}</td>
+            <td className="px-2 py-1 text-center text-slate-500 border border-slate-300 whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.data_registro}</td>
             {campos.map(campo => {
                 const chave = `${idx}:${campo}`;
                 const editado = celulasEditadas.includes(chave);
                 const corEditado = editado ? corPorUsuario(editadoPor) : '';
                 return (
-                <td key={campo} className={`${getBorderClass(campo)} p-0 ${camposReadOnly.has(campo) ? 'bg-blue-50' : ''} ${corEditado}`}>
-                    {camposReadOnly.has(campo) ? (
-                        <span className="block text-center text-blue-700 font-bold text-xs px-1 py-1">
-                            {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
-                        </span>
-                    ) : (
-                        <NumInput 
-                            value={reg[campo]} 
-                            onChange={v => onUpdate(idx, campo, v)} 
-                            disabled={bloqueado}
-                        />
-                    )}
-                </td>
-                );
-            })}
-            {['obs','obs2','obs3','obs4','obs5'].map((campo, oi) => {
-                const statusKey = oi === 0 ? 'obs_status' : `obs_status_${oi + 1}`;
-                const inicioKey = oi === 0 ? 'obs_inicio' : `obs_inicio_${oi + 1}`;
-                const fimKey    = oi === 0 ? 'obs_fim'    : `obs_fim_${oi + 1}`;
-                const temValor = !!(reg[campo] || '').trim();
-                const status = reg[statusKey] || 'nao_resolvido';
-                return (
-                    <td key={campo} className="border border-slate-200 p-0 relative overflow-visible">
-                        <div className="flex flex-col">
-                            <DropdownEditavel value={reg[campo] || ''} onChange={v => onUpdate(idx, campo, v)} disabled={bloqueado} tipo="obs" />
-                            {temValor && (
-                                <>
-                                    <div className="flex items-center gap-0.5 px-1 py-0.5 bg-slate-50 border-t border-slate-200">
-                                        <span className="text-[8px] text-slate-400 shrink-0">▶</span>
-                                        <select
-                                            value={reg[inicioKey] || ''}
-                                            onChange={e => !bloqueado && onUpdate(idx, inicioKey, e.target.value)}
-                                            disabled={bloqueado}
-                                            className="bg-white text-amber-700 text-[9px] rounded border border-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer"
-                                            style={{ minHeight: 'unset', minWidth: 'unset', width: '48px', padding: '0 1px' }}
-                                        >
-                                            <option value="">--</option>
-                                            {HORARIOS_OBS.map(h => <option key={h} value={h}>{h}</option>)}
-                                        </select>
-                                        <span className="text-[8px] text-slate-400 shrink-0">■</span>
-                                        <select
-                                            value={reg[fimKey] || ''}
-                                            onChange={e => !bloqueado && onUpdate(idx, fimKey, e.target.value)}
-                                            disabled={bloqueado}
-                                            className="bg-white text-green-600 text-[9px] rounded border border-slate-200 focus:outline-none focus:ring-1 focus:ring-green-400 cursor-pointer"
-                                            style={{ minHeight: 'unset', minWidth: 'unset', width: '48px', padding: '0 1px' }}
-                                        >
-                                            <option value="">--</option>
-                                            {HORARIOS_OBS.map(h => <option key={h} value={h}>{h}</option>)}
-                                        </select>
-                                    </div>
-                                    <button
-                                        onClick={() => !bloqueado && onUpdate(idx, statusKey, status === 'resolvido' ? 'nao_resolvido' : 'resolvido')}
-                                        style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                        className={`w-full text-center text-[9px] font-bold px-1 py-0.5 leading-tight transition-colors ${
-                                            status === 'resolvido'
-                                                ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                                                : 'bg-red-50 text-red-600 hover:bg-red-100'
-                                        } ${bloqueado ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
-                                    >
-                                        {status === 'resolvido' ? '✅ Resolvido' : '🔴 N. Resolvido'}
-                                    </button>
-                                </>
-                            )}
-                        </div>
+                    <td key={campo} className={`border border-slate-300 p-0 ${camposReadOnly.has(campo) ? 'bg-blue-50' : ''} ${corEditado}`}>
+                        {camposReadOnly.has(campo) ? (
+                            <span className="block text-center text-blue-700 font-bold text-xs px-1 py-1">
+                                {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
+                            </span>
+                        ) : (
+                            <NumInput
+                                value={reg[campo]}
+                                onChange={v => onUpdate(idx, campo, v)}
+                                disabled={bloqueado}
+                            />
+                        )}
                     </td>
                 );
             })}
+            {/* MATERIAL */}
+            <td className="border border-slate-300 p-0">
+                <input
+                    type="text"
+                    value={reg.material || ''}
+                    onChange={e => onUpdate(idx, 'material', e.target.value)}
+                    disabled={bloqueado}
+                    className="w-full bg-transparent text-slate-700 text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50"
+                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                />
+            </td>
+            {/* OBSERVAÇÃO */}
+            <td className="border border-slate-300 p-0">
+                <DropdownEditavel value={reg.obs || ''} onChange={v => onUpdate(idx, 'obs', v)} disabled={bloqueado} tipo="obs" />
+            </td>
+            {/* CLIENTE */}
+            <td className="border border-slate-300 p-0">
+                <input
+                    type="text"
+                    value={reg.cliente || ''}
+                    onChange={e => onUpdate(idx, 'cliente', e.target.value)}
+                    disabled={bloqueado}
+                    className="w-full bg-transparent text-slate-700 text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50"
+                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                />
+            </td>
+            {/* PEDIDO */}
+            <td className="border border-slate-300 p-0">
+                <input
+                    type="text"
+                    value={reg.pedido || ''}
+                    onChange={e => onUpdate(idx, 'pedido', e.target.value)}
+                    disabled={bloqueado}
+                    className="w-full bg-transparent text-slate-700 text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50"
+                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                />
+            </td>
         </tr>
     );
 }
