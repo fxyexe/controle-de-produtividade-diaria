@@ -127,6 +127,10 @@
             "type": "number",
             "description": "Umidade real"
           },
+          "umidade_real_2": {
+            "type": "number",
+            "description": "Umidade real (2\u00aa coluna)"
+          },
           "umidade_predominante": {
             "type": "number",
             "description": "Umidade predominante"
@@ -142,6 +146,10 @@
           "contagem_pacotes": {
             "type": "number",
             "description": "Contagem dos pacotes"
+          },
+          "contagem_pacotes_2": {
+            "type": "number",
+            "description": "Contagem dos pacotes (2\u00aa coluna)"
           },
           "material": {
             "type": "string"

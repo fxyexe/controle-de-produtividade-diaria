@@ -117,8 +117,8 @@ function criarRegistroVazio(hora) {
         larg2_p1: 0, larg2_p2: 0, larg2_p3: 0, larg2_p4: 0,
         larg2_p5: 0, larg2_p6: 0, larg2_p7: 0, larg2_p8: 0,
         obs: '', obs2: '', obs3: '', obs4: '', obs5: '', responsavel: '', material: '',
-        umidades: 0, umidade_real: 0, umidade_predominante: 0,
-        vel_calculada: 0, vel_final: 0, contagem_pacotes: 0,
+        umidades: 0, umidade_real: 0, umidade_real_2: 0, umidade_predominante: 0,
+        vel_calculada: 0, vel_final: 0, contagem_pacotes: 0, contagem_pacotes_2: 0,
         cliente: '', pedido: ''
     };
 }
@@ -137,7 +137,7 @@ function normalizarRegistro(reg) {
         'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
         'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
         'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8',
-        'umidades','umidade_real','umidade_predominante','vel_calculada','vel_final','contagem_pacotes'];
+        'umidades','umidade_real','umidade_real_2','umidade_predominante','vel_calculada','vel_final','contagem_pacotes','contagem_pacotes_2'];
     const norm = { ...reg };
     numericos.forEach(k => { if (norm[k] == null) norm[k] = 0; });
     return norm;
@@ -153,7 +153,7 @@ function mergeRegistroComDB(localReg, dbReg) {
         'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
         'larg1_p1','larg1_p2','larg1_p3','larg1_p4','larg1_p5','larg1_p6','larg1_p7','larg1_p8',
         'larg2_p1','larg2_p2','larg2_p3','larg2_p4','larg2_p5','larg2_p6','larg2_p7','larg2_p8',
-        'umidades','umidade_real','umidade_predominante','vel_calculada','vel_final','contagem_pacotes'];
+        'umidades','umidade_real','umidade_real_2','umidade_predominante','vel_calculada','vel_final','contagem_pacotes','contagem_pacotes_2'];
     // Estratégia: se o valor local for 0/vazio (usuário não tocou), preserva o valor do banco.
     // Isso protege contra perda de dados quando outro usuário/tab preencheu o mesmo campo.
     numericos.forEach(k => {
@@ -964,15 +964,15 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                             <col style={{ width: '50px' }} />
                             <col style={{ width: '55px' }} />
                             <col style={{ width: '60px' }} /><col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
-                            <col style={{ width: '75px' }} />
+                            <col style={{ width: '70px' }} /><col style={{ width: '70px' }} />
                             <col style={{ width: '60px' }} /><col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
                             <col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
                             <col style={{ width: '70px' }} />
-                            <col style={{ width: '70px' }} />
-                            <col style={{ width: '90px' }} />
-                            <col style={{ width: '70px' }} />
-                            <col style={{ width: '70px' }} />
+                            <col style={{ width: '70px' }} /><col style={{ width: '70px' }} />
                             <col style={{ width: '85px' }} />
+                            <col style={{ width: '70px' }} />
+                            <col style={{ width: '70px' }} />
+                            <col style={{ width: '75px' }} /><col style={{ width: '75px' }} />
                             <col style={{ width: '120px' }} />
                             <col style={{ width: '150px' }} />
                             <col style={{ width: '100px' }} />
@@ -983,15 +983,15 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                                 <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-0 z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">HORA</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-[50px] z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">DATA</th>
                                 <th colSpan={3} className="px-2 py-1 text-center bg-blue-50 border border-slate-300 text-blue-800 font-bold whitespace-nowrap">ESPESSURA</th>
-                                <th colSpan={1} className="px-2 py-1 text-center bg-slate-50 border border-slate-300 text-slate-700 font-bold whitespace-nowrap">VARIAÇÃO</th>
+                                <th colSpan={2} className="px-2 py-1 text-center bg-slate-50 border border-slate-300 text-slate-700 font-bold whitespace-nowrap">VARIAÇÃO COMPRIMENTO</th>
                                 <th colSpan={3} className="px-2 py-1 text-center bg-green-50 border border-slate-300 text-green-800 font-bold whitespace-nowrap">VARIAÇÃO/LARGURA</th>
-                                <th colSpan={2} className="px-2 py-1 text-center bg-slate-50 border border-slate-300 text-slate-700 font-bold whitespace-nowrap">VARIAÇÃO</th>
+                                <th colSpan={2} className="px-2 py-1 text-center bg-slate-50 border border-slate-300 text-slate-700 font-bold whitespace-nowrap">VARIAÇÃO ESQUADRO</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">UMIDADES</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">UMIDADE REAL</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">UMIDADE PREDOMINANTE</th>
+                                <th colSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE REAL</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE PREDOMINANTE</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">VEL CALCULADA</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">VEL FINAL</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">CONTAGEM DOS PACOTES</th>
+                                <th colSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">CONTAGEM DOS PACOTES</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap">MATERIAL</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap">OBSERVAÇÃO</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap">CLIENTE</th>
@@ -1001,12 +1001,17 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                                 <th className="px-1 py-1 border border-slate-300 text-blue-700">Maior freq.</th>
                                 <th className="px-1 py-1 border border-slate-300 text-blue-700">Min.</th>
                                 <th className="px-1 py-1 border border-slate-300 text-blue-700">Máx.</th>
-                                <th className="px-1 py-1 border border-slate-300 text-slate-600">COMPRIMENTO</th>
+                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
+                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
                                 <th className="px-1 py-1 border border-slate-300 text-green-700">Maior Frequência</th>
                                 <th className="px-1 py-1 border border-slate-300 text-green-700">Min.</th>
                                 <th className="px-1 py-1 border border-slate-300 text-green-700">Máx.</th>
-                                <th className="px-1 py-1 border border-slate-300 text-slate-600">ESQUADRO</th>
-                                <th className="px-1 py-1 border border-slate-300"></th>
+                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
+                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
+                                <th className="px-1 py-1 border border-slate-300 text-slate-500" style={{ backgroundColor: '#D9E2F3' }}></th>
+                                <th className="px-1 py-1 border border-slate-300 text-slate-500" style={{ backgroundColor: '#D9E2F3' }}></th>
+                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
+                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1066,14 +1071,15 @@ const HORARIOS_OBS = (() => {
 function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], editadoPor = '' }) {
     const campos = [
         'esp_freq', 'esp_minima', 'esp_maxima',
-        'comp',
+        'comp', 'comp2',
         'larg_freq', 'larg_minima', 'larg_maxima',
         'esquadro', 'esquadro2',
-        'umidades', 'umidade_real', 'umidade_predominante',
+        'umidades', 'umidade_real', 'umidade_real_2', 'umidade_predominante',
         'vel_calculada', 'vel_final',
-        'contagem_pacotes',
+        'contagem_pacotes', 'contagem_pacotes_2',
     ];
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
+    const camposAzul = new Set(['umidade_real', 'umidade_real_2', 'umidade_predominante']);
     const bgRow = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50';
 
     return (
@@ -1085,7 +1091,7 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
                 const editado = celulasEditadas.includes(chave);
                 const corEditado = editado ? corPorUsuario(editadoPor) : '';
                 return (
-                    <td key={campo} className={`border border-slate-300 p-0 ${camposReadOnly.has(campo) ? 'bg-blue-50' : ''} ${corEditado}`}>
+                    <td key={campo} className={`border border-slate-300 p-0 ${camposReadOnly.has(campo) ? 'bg-blue-50' : ''} ${camposAzul.has(campo) ? 'bg-[#D9E2F3]' : ''} ${corEditado}`}>
                         {camposReadOnly.has(campo) ? (
                             <span className="block text-center text-blue-700 font-bold text-xs px-1 py-1">
                                 {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
