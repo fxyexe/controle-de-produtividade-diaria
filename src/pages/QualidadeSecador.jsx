@@ -964,7 +964,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                             <col style={{ width: '50px' }} />
                             <col style={{ width: '55px' }} />
                             <col style={{ width: '60px' }} /><col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
-                            <col style={{ width: '70px' }} /><col style={{ width: '70px' }} />
+                            <col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
                             <col style={{ width: '60px' }} /><col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
                             <col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
                             <col style={{ width: '70px' }} />
