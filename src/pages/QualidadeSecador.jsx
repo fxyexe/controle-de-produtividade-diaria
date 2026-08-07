@@ -980,38 +980,38 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                         </colgroup>
                         <thead style={{ position: 'sticky', top: 0, zIndex: 30 }}>
                             <tr className="bg-slate-100">
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-0 z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">HORA</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 whitespace-nowrap sticky left-[50px] z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">DATA</th>
-                                <th colSpan={3} className="px-2 py-1 text-center bg-blue-50 border border-slate-300 text-blue-800 font-bold whitespace-nowrap">ESPESSURA</th>
-                                <th colSpan={2} className="px-2 py-1 text-center bg-slate-50 border border-slate-300 text-slate-700 font-bold whitespace-nowrap">VARIAÇÃO COMPRIMENTO</th>
-                                <th colSpan={3} className="px-2 py-1 text-center bg-green-50 border border-slate-300 text-green-800 font-bold whitespace-nowrap">VARIAÇÃO/LARGURA</th>
-                                <th colSpan={2} className="px-2 py-1 text-center bg-slate-50 border border-slate-300 text-slate-700 font-bold whitespace-nowrap">VARIAÇÃO ESQUADRO</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">UMIDADES</th>
-                                <th colSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE REAL</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE PREDOMINANTE</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">VEL CALCULADA</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">VEL FINAL</th>
-                                <th colSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap text-[10px]">CONTAGEM DOS PACOTES</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap">MATERIAL</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap">OBSERVAÇÃO</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap">CLIENTE</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-slate-700 border border-slate-300 font-bold whitespace-nowrap">PEDIDO</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black whitespace-nowrap sticky left-0 z-20 bg-slate-100 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">HORA</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black whitespace-nowrap sticky left-[50px] z-20 bg-slate-100 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">DATA</th>
+                                <th colSpan={3} className="px-2 py-1 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap">ESPESSURA</th>
+                                <th colSpan={2} className="px-2 py-1 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap">VARIAÇÃO COMPRIMENTO</th>
+                                <th colSpan={3} className="px-2 py-1 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap">VARIAÇÃO/LARGURA</th>
+                                <th colSpan={2} className="px-2 py-1 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap">VARIAÇÃO ESQUADRO</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]">UMIDADES</th>
+                                <th colSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE REAL</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE PREDOMINANTE</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]">VEL CALCULADA</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]">VEL FINAL</th>
+                                <th colSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]">CONTAGEM DOS PACOTES</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap">MATERIAL</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap">OBSERVAÇÃO</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap">CLIENTE</th>
+                                <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap">PEDIDO</th>
                             </tr>
-                            <tr className="bg-slate-50 text-[10px]">
-                                <th className="px-1 py-1 border border-slate-300 text-blue-700">Maior freq.</th>
-                                <th className="px-1 py-1 border border-slate-300 text-blue-700">Min.</th>
-                                <th className="px-1 py-1 border border-slate-300 text-blue-700">Máx.</th>
-                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
-                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
-                                <th className="px-1 py-1 border border-slate-300 text-green-700">Maior Frequência</th>
-                                <th className="px-1 py-1 border border-slate-300 text-green-700">Min.</th>
-                                <th className="px-1 py-1 border border-slate-300 text-green-700">Máx.</th>
-                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
-                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
-                                <th className="px-1 py-1 border border-slate-300 text-slate-500" style={{ backgroundColor: '#D9E2F3' }}></th>
-                                <th className="px-1 py-1 border border-slate-300 text-slate-500" style={{ backgroundColor: '#D9E2F3' }}></th>
-                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
-                                <th className="px-1 py-1 border border-slate-300 text-slate-500"></th>
+                            <tr className="bg-slate-100 text-[10px]">
+                                <th className="px-1 py-1 border border-black text-black">Maior freq.</th>
+                                <th className="px-1 py-1 border border-black text-black">Mín.</th>
+                                <th className="px-1 py-1 border border-black text-black">Máx.</th>
+                                <th className="px-1 py-1 border border-black"></th>
+                                <th className="px-1 py-1 border border-black"></th>
+                                <th className="px-1 py-1 border border-black text-black">Maior Frequência</th>
+                                <th className="px-1 py-1 border border-black text-black">Mín.</th>
+                                <th className="px-1 py-1 border border-black text-black">Máx.</th>
+                                <th className="px-1 py-1 border border-black"></th>
+                                <th className="px-1 py-1 border border-black"></th>
+                                <th className="px-1 py-1 border border-black" style={{ backgroundColor: '#D9E2F3' }}></th>
+                                <th className="px-1 py-1 border border-black" style={{ backgroundColor: '#D9E2F3' }}></th>
+                                <th className="px-1 py-1 border border-black"></th>
+                                <th className="px-1 py-1 border border-black"></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1080,20 +1080,19 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
     ];
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
     const camposAzul = new Set(['umidade_real', 'umidade_real_2', 'umidade_predominante']);
-    const bgRow = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50';
 
     return (
-        <tr className={`${bgRow} hover:bg-slate-100 transition-colors`}>
-            <td className="px-2 py-1 text-center font-mono text-slate-700 border border-slate-300 whitespace-nowrap font-semibold sticky left-0 z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.hora}</td>
-            <td className="px-2 py-1 text-center text-slate-500 border border-slate-300 whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.data_registro}</td>
+        <tr className="bg-white hover:bg-slate-50 transition-colors">
+            <td className="px-2 py-1 text-center font-mono text-black border border-black whitespace-nowrap font-semibold sticky left-0 z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.hora}</td>
+            <td className="px-2 py-1 text-center text-black border border-black whitespace-nowrap text-[10px] sticky left-[50px] z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">{reg.data_registro}</td>
             {campos.map(campo => {
                 const chave = `${idx}:${campo}`;
                 const editado = celulasEditadas.includes(chave);
                 const corEditado = editado ? corPorUsuario(editadoPor) : '';
                 return (
-                    <td key={campo} className={`border border-slate-300 p-0 ${camposReadOnly.has(campo) ? 'bg-blue-50' : ''} ${camposAzul.has(campo) ? 'bg-[#D9E2F3]' : ''} ${corEditado}`}>
+                    <td key={campo} className={`border border-black p-0 ${camposAzul.has(campo) ? 'bg-[#D9E2F3]' : 'bg-white'} ${corEditado}`}>
                         {camposReadOnly.has(campo) ? (
-                            <span className="block text-center text-blue-700 font-bold text-xs px-1 py-1">
+                            <span className="block text-center text-black font-bold text-xs px-1 py-1">
                                 {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
                             </span>
                         ) : (
@@ -1107,39 +1106,39 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
                 );
             })}
             {/* MATERIAL */}
-            <td className="border border-slate-300 p-0">
+            <td className="border border-black p-0">
                 <input
                     type="text"
                     value={reg.material || ''}
                     onChange={e => onUpdate(idx, 'material', e.target.value)}
                     disabled={bloqueado}
-                    className="w-full bg-transparent text-slate-700 text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50"
+                    className="w-full bg-transparent text-black text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50"
                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                 />
             </td>
             {/* OBSERVAÇÃO */}
-            <td className="border border-slate-300 p-0">
+            <td className="border border-black p-0">
                 <DropdownEditavel value={reg.obs || ''} onChange={v => onUpdate(idx, 'obs', v)} disabled={bloqueado} tipo="obs" />
             </td>
             {/* CLIENTE */}
-            <td className="border border-slate-300 p-0">
+            <td className="border border-black p-0">
                 <input
                     type="text"
                     value={reg.cliente || ''}
                     onChange={e => onUpdate(idx, 'cliente', e.target.value)}
                     disabled={bloqueado}
-                    className="w-full bg-transparent text-slate-700 text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50"
+                    className="w-full bg-transparent text-black text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50"
                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                 />
             </td>
             {/* PEDIDO */}
-            <td className="border border-slate-300 p-0">
+            <td className="border border-black p-0">
                 <input
                     type="text"
                     value={reg.pedido || ''}
                     onChange={e => onUpdate(idx, 'pedido', e.target.value)}
                     disabled={bloqueado}
-                    className="w-full bg-transparent text-slate-700 text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50"
+                    className="w-full bg-transparent text-black text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50"
                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                 />
             </td>
@@ -1194,7 +1193,7 @@ function NumInput({ value, onChange, disabled }) {
             onBlur={handleBlur}
             onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); }}
             disabled={disabled}
-            className="w-full bg-transparent text-slate-700 text-center text-xs px-0 py-1 focus:outline-none focus:bg-blue-50"
+            className="w-full bg-transparent text-black text-center text-xs px-0 py-1 focus:outline-none focus:bg-blue-50"
             style={{ minHeight: 'unset', minWidth: 'unset' }}
         />
     );
