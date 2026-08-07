@@ -983,7 +983,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                                 <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black whitespace-nowrap sticky left-0 z-20 bg-slate-100 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">HORA</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black whitespace-nowrap sticky left-[50px] z-20 bg-slate-100 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] font-bold">DATA</th>
                                 <th colSpan={3} className="px-2 py-1 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap">ESPESSURA</th>
-                                <th colSpan={2} className="px-2 py-1 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap">VARIAÇÃO COMPRIMENTO</th>
+                                <th colSpan={2} className="px-2 py-1 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap">VARIAÇÃO</th>
                                 <th colSpan={3} className="px-2 py-1 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap">VARIAÇÃO/LARGURA</th>
                                 <th colSpan={2} className="px-2 py-1 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap">VARIAÇÃO ESQUADRO</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]">UMIDADES</th>
@@ -1001,8 +1001,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                                 <th className="px-1 py-1 border border-black text-black">Maior freq.</th>
                                 <th className="px-1 py-1 border border-black text-black">Mín.</th>
                                 <th className="px-1 py-1 border border-black text-black">Máx.</th>
-                                <th className="px-1 py-1 border border-black"></th>
-                                <th className="px-1 py-1 border border-black"></th>
+                                <th className="px-1 py-1 border border-black text-black">COMPRIMENTO</th>
+                                <th className="px-1 py-1 border border-black text-black">COMPRIMENTO</th>
                                 <th className="px-1 py-1 border border-black text-black">Maior Frequência</th>
                                 <th className="px-1 py-1 border border-black text-black">Mín.</th>
                                 <th className="px-1 py-1 border border-black text-black">Máx.</th>
