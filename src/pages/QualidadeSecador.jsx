@@ -1110,7 +1110,14 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
             </td>
             {/* OBSERVAÇÃO */}
             <td className="border border-black p-0">
-                <DropdownEditavel value={reg.obs || ''} onChange={v => onUpdate(idx, 'obs', v)} disabled={bloqueado} tipo="obs" />
+                <input
+                    type="text"
+                    value={reg.obs || ''}
+                    onChange={e => onUpdate(idx, 'obs', e.target.value)}
+                    disabled={bloqueado}
+                    className="w-full bg-transparent text-black text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50"
+                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                />
             </td>
             {/* CLIENTE */}
             <td className="border border-black p-0">
