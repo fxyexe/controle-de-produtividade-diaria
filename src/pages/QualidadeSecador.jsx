@@ -968,7 +968,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                             <col style={{ width: '60px' }} /><col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
                             <col style={{ width: '60px' }} /><col style={{ width: '60px' }} />
                             <col style={{ width: '70px' }} />
-                            <col style={{ width: '70px' }} />
+                            <col style={{ width: '70px' }} /><col style={{ width: '70px' }} />
                             <col style={{ width: '85px' }} />
                             <col style={{ width: '70px' }} />
                             <col style={{ width: '70px' }} />
@@ -987,7 +987,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                                 <th colSpan={3} className="px-2 py-1 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap">VARIAÇÃO/LARGURA</th>
                                 <th rowSpan={2} colSpan={2} className="px-1 py-2 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap text-[10px]">VARIAÇÃO ESQUADRO</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]">UMIDADES</th>
-                                <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE REAL</th>
+                                <th rowSpan={2} colSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE REAL</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE PREDOMINANTE</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]">VEL CALCULADA</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]">VEL FINAL</th>
@@ -1066,12 +1066,12 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
         'comp', 'comp2',
         'larg_freq', 'larg_minima', 'larg_maxima',
         'esquadro', 'esquadro2',
-        'umidades', 'umidade_real', 'umidade_predominante',
+        'umidades', 'umidade_real', 'umidade_real_2', 'umidade_predominante',
         'vel_calculada', 'vel_final',
         'contagem_pacotes', 'contagem_pacotes_2',
     ];
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
-    const camposAzul = new Set(['umidade_real', 'umidade_predominante']);
+    const camposAzul = new Set(['umidade_real', 'umidade_real_2', 'umidade_predominante']);
 
     return (
         <tr className="bg-white hover:bg-slate-50 transition-colors">
