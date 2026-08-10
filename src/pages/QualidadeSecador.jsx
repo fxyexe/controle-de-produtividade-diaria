@@ -959,7 +959,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
 
             {/* Tabela de registros por hora */}
             <div className={`bg-white ${modoTablet ? 'overflow-x-auto' : 'border border-slate-300 rounded-lg'}`} style={modoTablet ? {} : { overflow: 'auto', maxHeight: 'calc(100vh - 350px)' }}>
-                <table className="text-xs border-collapse" style={{ minWidth: '1550px', tableLayout: 'fixed' }}>
+                <table className="text-xs border-collapse" style={{ minWidth: '1550px', tableLayout: 'auto' }}>
                         <colgroup>
                             <col style={{ width: '50px' }} />
                             <col style={{ width: '55px' }} />
@@ -974,7 +974,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                             <col style={{ width: '70px' }} />
                             <col style={{ width: '75px' }} /><col style={{ width: '75px' }} />
                             <col style={{ width: '120px' }} />
-                            <col style={{ width: '150px' }} />
+                            <col />
                             <col style={{ width: '100px' }} />
                             <col style={{ width: '100px' }} />
                         </colgroup>
@@ -1109,13 +1109,13 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
                 />
             </td>
             {/* OBSERVAÇÃO */}
-            <td className="border border-black p-0">
+            <td className="border border-black p-0" style={{ whiteSpace: 'nowrap' }}>
                 <input
                     type="text"
                     value={reg.obs || ''}
                     onChange={e => onUpdate(idx, 'obs', e.target.value)}
                     disabled={bloqueado}
-                    className="w-full bg-transparent text-black text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50"
+                    className="w-full bg-transparent text-black text-center text-xs px-1 py-1 focus:outline-none focus:bg-blue-50 whitespace-nowrap"
                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                 />
             </td>
