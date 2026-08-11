@@ -786,7 +786,7 @@ export default function QualidadeSecador() {
                             className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                                 aba === 'laminas' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                             }`}>
-                            Conf. Lâminas (RQ-04)
+                            Conf. Lâminas (RQ-05)
                         </button>
                         <button onClick={() => setAba('largura_umidade')}
                             className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
@@ -914,9 +914,9 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                     </div>
                 </div>
                 <div className="text-right text-xs text-slate-600 border border-slate-300 rounded p-2 bg-slate-50">
-                    <div className="font-bold text-sm">RQ-04</div>
-                    <div>Revisão: 05</div>
-                    <div>Data: 10/04/2024</div>
+                    <div className="font-bold text-sm">RQ-05</div>
+                    <div>Revisão: 06</div>
+                    <div>Data: 14/08/2024</div>
                     <div>Aprovado: Tayrine</div>
                 </div>
             </div>
