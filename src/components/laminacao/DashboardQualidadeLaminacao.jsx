@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { X, Thermometer, Ruler, Maximize2, Spline, Activity, Gauge as GaugeIcon, TrendingUp, Layers, Cog } from 'lucide-react';
+import IndicadorEspessura from './IndicadorEspessura';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
@@ -296,7 +297,7 @@ export default function DashboardQualidadeLaminacao({ folhas = [], folhaAtual, o
 
             {/* Comparativo + KPIs globais */}
             <div className="grid grid-cols-12 gap-3 px-5 pb-4">
-                <div className="col-span-5 rounded-2xl p-3" style={{ background: '#1a1d4a', border: '1px solid #2a2d6a' }}>
+                <div className="col-span-4 rounded-2xl p-3" style={{ background: '#1a1d4a', border: '1px solid #2a2d6a' }}>
                     <div className="flex items-center gap-2 mb-1">
                         <Cog className="w-3.5 h-3.5 text-indigo-400" />
                         <h3 className="text-xs font-bold text-white">Comparativo entre Tornos</h3>
@@ -313,7 +314,10 @@ export default function DashboardQualidadeLaminacao({ folhas = [], folhaAtual, o
                         </RadarChart>
                     </ResponsiveContainer>
                 </div>
-                <div className="col-span-7 grid grid-cols-4 gap-3">
+                <div className="col-span-3">
+                    <IndicadorEspessura folha={folhaSel} />
+                </div>
+                <div className="col-span-5 grid grid-cols-2 gap-3">
                     {[
                         { icon: Cog, label: 'Tornos Ativos', value: `${tornosAtivos}/${TORNOS.length}`, color: '#22c55e', sub: 'em operação' },
                         { icon: Thermometer, label: 'Temp. Média', value: fmt(mediaTemp, 0), color: '#ef4444', sub: '°C' },

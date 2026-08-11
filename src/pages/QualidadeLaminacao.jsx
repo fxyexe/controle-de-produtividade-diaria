@@ -897,8 +897,9 @@ function extrairEspessuraAlvo(materiais_clientes) {
 function corEspessuraVsAlvo(valor, alvo) {
     if (!alvo || !valor || valor <= 0) return '';
     const diff = Math.abs(valor - alvo);
-    if (diff <= 0.2) return 'bg-yellow-200';
-    return 'bg-red-200';
+    if (diff < 0.001) return 'bg-green-300';   // valor == alvo
+    if (diff < 0.3) return 'bg-yellow-200';     // até 0,2mm de desvio
+    return 'bg-red-200';                        // a partir de 0,3mm
 }
 
 function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, celulasEditadas = [], editadoPor = '' }) {
