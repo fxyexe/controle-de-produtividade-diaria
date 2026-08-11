@@ -867,8 +867,43 @@ export default function QualidadeLaminacao() {
 }
 
 /* ====== TABELA PRINCIPAL ====== */
+
+// Campos da tabela que representam medições de ESPESSURA (comparados com o alvo da descrição)
+const CAMPOS_ESPESSURA = new Set([
+    'esp_freq', 'esp_minima', 'esp_maxima',
+    'cab1_p1','cab1_p2','cab1_p3','cab1_p4','cab1_p5','cab1_p6',
+    'cab2_p1','cab2_p2','cab2_p3','cab2_p4','cab2_p5','cab2_p6',
+]);
+
+// Extrai a espessura-alvo (mm) do texto da descrição do material. Ex.: "3,1mm COMPENSADO" -> 3.1
+function extrairEspessuraAlvo(materiais_clientes) {
+    if (!Array.isArray(materiais_clientes)) return null;
+    for (const mc of materiais_clientes) {
+        const txt = mc?.material || '';
+        if (!txt) continue;
+        // Procura padrão número (com , ou .) seguido de "mm"
+        const m = txt.match(/(\d+(?:[.,]\d+)?)\s*mm/i);
+        if (m) {
+            const v = parseFloat(m[1].replace(',', '.'));
+            if (!isNaN(v) && v > 0) return v;
+        }
+    }
+    return null;
+}
+
+// Retorna classe de cor conforme a diferença |valor - alvo|:
+//   <= 0.2mm  -> amarelo
+//   >  0.2mm  -> vermelho
+function corEspessuraVsAlvo(valor, alvo) {
+    if (!alvo || !valor || valor <= 0) return '';
+    const diff = Math.abs(valor - alvo);
+    if (diff <= 0.2) return 'bg-yellow-200';
+    return 'bg-red-200';
+}
+
 function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, celulasEditadas = [], editadoPor = '' }) {
     const modoTablet = localStorage.getItem('modoTablet') === 'true';
+    const espessuraAlvo = extrairEspessuraAlvo(folha.materiais_clientes);
     
     return (
         <div className={modoTablet ? 'px-1 py-2' : 'px-4 py-4'} style={{ touchAction: 'pan-x pan-y' }}>
@@ -1007,7 +1042,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                         </thead>
                         <tbody>
                             {folha.registros.map((reg, idx) => (
-                                <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} celulasEditadas={celulasEditadas} editadoPor={editadoPor} />
+                                <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} celulasEditadas={celulasEditadas} editadoPor={editadoPor} espessuraAlvo={espessuraAlvo} />
                             ))}
                         </tbody>
                     </table>
@@ -1059,7 +1094,7 @@ const HORARIOS_OBS = (() => {
     return h;
 })();
 
-function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], editadoPor = '' }) {
+function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], editadoPor = '', espessuraAlvo = null }) {
     const campos = [
         'esp_freq', 'esp_minima', 'esp_maxima',
         'comp', 'comp2',
@@ -1089,10 +1124,12 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
                 const chave = `${idx}:${campo}`;
                 const editado = celulasEditadas.includes(chave);
                 const corEditado = editado ? corPorUsuario(editadoPor) : '';
+                const corEsp = CAMPOS_ESPESSURA.has(campo) ? corEspessuraVsAlvo(reg[campo], espessuraAlvo) : '';
+                const bgBase = corEsp ? corEsp : (camposReadOnly.has(campo) ? 'bg-blue-50' : '');
                 return (
-                <td key={campo} className={`${getBorderClass(campo)} p-0 ${camposReadOnly.has(campo) ? 'bg-blue-50' : ''} ${corEditado}`}>
+                <td key={campo} className={`${getBorderClass(campo)} p-0 ${bgBase} ${corEditado}`}>
                     {camposReadOnly.has(campo) ? (
-                        <span className="block text-center text-blue-700 font-bold text-xs px-1 py-1">
+                        <span className={`block text-center font-bold text-xs px-1 py-1 ${corEsp ? 'text-slate-800' : 'text-blue-700'}`}>
                             {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
                         </span>
                     ) : (
