@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { X, ChevronDown, Thermometer, Ruler, Droplets, Gauge as GaugeIcon, Activity, Wind, Layers, Zap, TrendingUp, Clock } from 'lucide-react';
+import IndicadorEspessura from '@/components/laminacao/IndicadorEspessura';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -317,7 +318,7 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
             {/* Rodapé — Comparativo entre secadores + KPIs globais */}
             <div className="grid grid-cols-12 gap-3 px-5 pb-4">
                 {/* Radar comparativo */}
-                <div className="col-span-5 rounded-2xl p-3" style={{ background: '#1a1d4a', border: '1px solid #2a2d6a' }}>
+                <div className="col-span-4 rounded-2xl p-3" style={{ background: '#1a1d4a', border: '1px solid #2a2d6a' }}>
                     <div className="flex items-center gap-2 mb-1">
                         <Wind className="w-3.5 h-3.5 text-indigo-400" />
                         <h3 className="text-xs font-bold text-white">Comparativo entre Secadores</h3>
@@ -333,8 +334,11 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                         </RadarChart>
                     </ResponsiveContainer>
                 </div>
+                <div className="col-span-3">
+                    <IndicadorEspessura folha={folhaSel} />
+                </div>
                 {/* KPIs globais */}
-                <div className="col-span-7 grid grid-cols-4 gap-3">
+                <div className="col-span-5 grid grid-cols-2 gap-3">
                     {[
                         { icon: Wind, label: 'Secadores Ativos', value: `${secadoresAtivos}/${SECADORES.length}`, color: '#22c55e', sub: 'em operação' },
                         { icon: Thermometer, label: 'Temp. Média', value: fmt(mediaTemp, 0), color: '#ef4444', sub: '°C' },

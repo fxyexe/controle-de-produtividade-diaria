@@ -887,9 +887,38 @@ export default function QualidadeSecador() {
 }
 
 /* ====== TABELA PRINCIPAL ====== */
+
+// Campos de ESPESSURA comparados com o alvo da descrição do material
+const CAMPOS_ESPESSURA = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
+
+// Extrai a espessura-alvo (mm) da descrição do material. Ex.: "3,1mm COMPENSADO" -> 3.1
+function extrairEspessuraAlvo(materiais_clientes) {
+    if (!Array.isArray(materiais_clientes)) return null;
+    for (const mc of materiais_clientes) {
+        const txt = mc?.material || '';
+        if (!txt) continue;
+        const m = txt.match(/(\d+(?:[.,]\d+)?)\s*mm/i);
+        if (m) {
+            const v = parseFloat(m[1].replace(',', '.'));
+            if (!isNaN(v) && v > 0) return v;
+        }
+    }
+    return null;
+}
+
+// Verde (no alvo), amarelo (até 0,2mm), vermelho (a partir de 0,3mm)
+function corEspessuraVsAlvo(valor, alvo) {
+    if (!alvo || !valor || valor <= 0) return '';
+    const diff = Math.abs(valor - alvo);
+    if (diff < 0.001) return 'bg-green-300';
+    if (diff < 0.3) return 'bg-yellow-200';
+    return 'bg-red-200';
+}
+
 function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, celulasEditadas = [], editadoPor = '' }) {
     const modoTablet = localStorage.getItem('modoTablet') === 'true';
-    
+    const espessuraAlvo = extrairEspessuraAlvo(folha.materiais_clientes);
+
     return (
         <div className={modoTablet ? 'px-1 py-2' : 'px-4 py-4'} style={{ touchAction: 'pan-x pan-y' }}>
             {/* Cabeçalho do documento */}
@@ -1023,7 +1052,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                         </thead>
                         <tbody>
                             {folha.registros.map((reg, idx) => (
-                                <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} celulasEditadas={celulasEditadas} editadoPor={editadoPor} />
+                                <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} celulasEditadas={celulasEditadas} editadoPor={editadoPor} espessuraAlvo={espessuraAlvo} />
                             ))}
                         </tbody>
                     </table>
@@ -1075,7 +1104,7 @@ const HORARIOS_OBS = (() => {
     return h;
 })();
 
-function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], editadoPor = '' }) {
+function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], editadoPor = '', espessuraAlvo = null }) {
     const campos = [
         'esp_freq', 'esp_minima', 'esp_maxima',
         'comp', 'comp2',
@@ -1096,8 +1125,10 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
                 const chave = `${idx}:${campo}`;
                 const editado = celulasEditadas.includes(chave);
                 const corEditado = editado ? corPorUsuario(editadoPor) : '';
+                const corEsp = CAMPOS_ESPESSURA.has(campo) ? corEspessuraVsAlvo(reg[campo], espessuraAlvo) : '';
+                const bgBase = camposAzul.has(campo) ? 'bg-[#D9E2F3]' : (corEsp || 'bg-white');
                 return (
-                    <td key={campo} className={`border border-black p-0 ${camposAzul.has(campo) ? 'bg-[#D9E2F3]' : 'bg-white'} ${corEditado}`}>
+                    <td key={campo} className={`border border-black p-0 ${bgBase} ${corEditado}`}>
                         {camposReadOnly.has(campo) ? (
                             <span className="block text-center text-black font-bold text-xs px-1 py-1">
                                 {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
