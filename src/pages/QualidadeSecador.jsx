@@ -5,6 +5,7 @@ import DashboardQualidadeSecador from '@/components/secador/DashboardQualidadeSe
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas';
+import TabLarguraUmidade from '@/components/secador/TabLarguraUmidade';
 import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 
@@ -787,6 +788,12 @@ export default function QualidadeSecador() {
                             }`}>
                             Conf. Lâminas (RQ-04)
                         </button>
+                        <button onClick={() => setAba('largura_umidade')}
+                            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                                aba === 'largura_umidade' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                            }`}>
+                            Largura / Umidade
+                        </button>
                         <button onClick={() => setAba('arquivo')}
                             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                                 aba === 'arquivo' ? 'bg-amber-700 text-white' : 'bg-amber-50 border border-amber-300 text-amber-700 hover:bg-amber-100'
@@ -858,6 +865,14 @@ export default function QualidadeSecador() {
                 <TabelaPrincipal folha={folhaAtual} onUpdateRegistro={updateRegistro} onUpdateFolha={updateFolha} bloqueado={bloqueado} />
             ) : aba === 'laminas' && folhaAtual ? (
                 <TabConferenciaLaminas
+                    linhas={folhaAtual.conferencia_laminas || []}
+                    registros={folhaAtual.registros || []}
+                    onUpdate={updateConferencia}
+                    onAddLinha={adicionarLinhaConferencia}
+                    bloqueado={bloqueado}
+                />
+            ) : aba === 'largura_umidade' && folhaAtual ? (
+                <TabLarguraUmidade
                     linhas={folhaAtual.conferencia_laminas || []}
                     registros={folhaAtual.registros || []}
                     onUpdate={updateConferencia}
