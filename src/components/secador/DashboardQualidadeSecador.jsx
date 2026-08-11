@@ -1,161 +1,357 @@
-import React, { useState } from 'react';
-import { X, ChevronDown } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { X, ChevronDown, Thermometer, Ruler, Droplets, Gauge as GaugeIcon, Activity, Wind, Layers, Zap, TrendingUp, Clock } from 'lucide-react';
 import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+    LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+    Area, AreaChart, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend
+} from 'recharts';
 
-/* ── Gauge SVG estilo semicírculo ── */
-function Gauge({ label, value, min, max, color = '#3b82f6' }) {
+const SECADORES = ['INDUMEC', 'OMECO 01', 'OMECO 02', 'FEZER'];
+const CORES = {
+    'INDUMEC':   { prim: '#6366f1', sec: '#818cf8', glow: 'rgba(99,102,241,0.35)' },
+    'OMECO 01':  { prim: '#06b6d4', sec: '#22d3ee', glow: 'rgba(6,182,212,0.35)' },
+    'OMECO 02':  { prim: '#f59e0b', sec: '#fbbf24', glow: 'rgba(245,158,11,0.35)' },
+    'FEZER':     { prim: '#ec4899', sec: '#f472b6', glow: 'rgba(236,72,153,0.35)' },
+};
+
+function fmt(v, dec = 1) { return v != null && !isNaN(v) && v > 0 ? Number(v).toFixed(dec) : '—'; }
+
+/* Último registro com dados relevantes de uma folha */
+function ultimoRegistroComDados(folha) {
+    if (!folha?.registros) return null;
+    const regs = [...folha.registros].reverse();
+    return regs.find(r =>
+        r.temp_minima > 0 || r.temp_maxima > 0 ||
+        r.esp_freq > 0 || r.umidade_real > 0 ||
+        r.umidade_predominante > 0 || r.vel_final > 0
+    ) || regs[0] || null;
+}
+
+/* Resumo por secador */
+function resumoSecador(folhas) {
+    return SECADORES.map(nome => {
+        const folha = folhas.find(f => f.secador === nome && f.status === 'em_andamento');
+        const reg = ultimoRegistroComDados(folha);
+        return {
+            nome,
+            ativo: !!folha,
+            folha,
+            reg,
+            turno: folha?.turno || '—',
+            temp: reg ? (reg.temp_minima && reg.temp_maxima ? (reg.temp_minima + reg.temp_maxima) / 2 : reg.temp_maxima || reg.temp_minima || 0) : 0,
+            tempMin: reg?.temp_minima || 0,
+            tempMax: reg?.temp_maxima || 0,
+            esp: reg?.esp_freq || 0,
+            umidade: reg?.umidade_real || reg?.umidade_predominante || 0,
+            vel: reg?.vel_final || reg?.vel_calculada || 0,
+            pacotes: reg?.contagem_pacotes || 0,
+            totalPacotes: (folha?.registros || []).reduce((s, r) => s + (r.contagem_pacotes || 0), 0),
+            totalRegistros: (folha?.registros || []).filter(r => r && (r.temp_minima || r.esp_freq || r.umidade_real)).length,
+        };
+    });
+}
+
+/* Sparkline mini SVG */
+function Sparkline({ data, color, height = 28, width = 90 }) {
+    if (!data || data.length < 2) return <div style={{ height, width }} className="flex items-center justify-center text-[9px] text-slate-600">—</div>;
+    const min = Math.min(...data), max = Math.max(...data);
+    const range = max - min || 1;
+    const pts = data.map((v, i) => `${(i / (data.length - 1)) * width},${height - ((v - min) / range) * (height - 4) - 2}`);
+    const d = 'M ' + pts.join(' L ');
+    const area = d + ` L ${width},${height} L 0,${height} Z`;
+    return (
+        <svg width={width} height={height} className="overflow-visible">
+            <defs>
+                <linearGradient id={`spark-${color.replace('#','')}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={color} stopOpacity="0.4" />
+                    <stop offset="100%" stopColor={color} stopOpacity="0" />
+                </linearGradient>
+            </defs>
+            <path d={area} fill={`url(#spark-${color.replace('#','')})`} />
+            <path d={d} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    );
+}
+
+/* Gauge radial moderno */
+function RadialGauge({ label, value, min, max, unit, color, icon: Icon }) {
     const safeMax = max > min ? max : min + 1;
     const pct = Math.min(1, Math.max(0, (value - min) / (safeMax - min)));
-    const angle = -180 + pct * 180;
+    const angle = pct * 270;
     const toRad = deg => (deg * Math.PI) / 180;
-    const cx = 80, cy = 78, r = 60;
-    const fillEnd = {
-        x: cx + r * Math.cos(toRad(angle)),
-        y: cy + r * Math.sin(toRad(angle)),
+    const r = 52, cx = 60, cy = 60;
+    const startA = 135, endA = 405;
+    const polar = (deg, rad) => ({ x: cx + rad * Math.cos(toRad(deg)), y: cy + rad * Math.sin(toRad(deg)) });
+    const arc = (a0, a1, rad) => {
+        const p0 = polar(a0, rad), p1 = polar(a1, rad);
+        const large = a1 - a0 > 180 ? 1 : 0;
+        return `M ${p0.x} ${p0.y} A ${rad} ${rad} 0 ${large} 1 ${p1.x} ${p1.y}`;
     };
-    const largeArc = pct > 0.5 ? 1 : 0;
-    const fmt = v => v != null && v > 0 ? Number(v).toFixed(1) : '0';
-
     return (
-        <div className="flex flex-col items-center flex-1">
-            <p className="text-[11px] text-white font-bold uppercase tracking-wide text-center leading-tight mb-1">{label}</p>
-            <svg width="160" height="100" viewBox="0 0 160 100" className="w-full" style={{ maxWidth: 160 }}>
-                {/* Track */}
-                <path
-                    d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-                    fill="none" stroke="#2d3a55" strokeWidth="14" strokeLinecap="round"
-                />
-                {/* Fill */}
-                {pct > 0 && (
-                    <path
-                        d={`M ${cx - r} ${cy} A ${r} ${r} 0 ${largeArc} 1 ${fillEnd.x} ${fillEnd.y}`}
-                        fill="none" stroke={color} strokeWidth="14" strokeLinecap="round"
-                    />
-                )}
-                {/* Valor central */}
-                <text x={cx} y={cy - 4} textAnchor="middle" fill="white" fontSize="22" fontWeight="bold">
-                    {fmt(value)}
-                </text>
-                {/* Min / Max */}
-                <text x={cx - r + 4} y={cy + 18} textAnchor="middle" fill="#8899bb" fontSize="11">{fmt(min)}</text>
-                <text x={cx + r - 4} y={cy + 18} textAnchor="middle" fill="#8899bb" fontSize="11">{fmt(max)}</text>
-            </svg>
+        <div className="flex flex-col items-center">
+            <div className="relative" style={{ width: 120, height: 120 }}>
+                <svg width="120" height="120" viewBox="0 0 120 120">
+                    <path d={arc(startA, endA, r)} fill="none" stroke="#2a2d5a" strokeWidth="10" strokeLinecap="round" />
+                    {pct > 0 && (
+                        <motion.path
+                            d={arc(startA, startA + angle, r)} fill="none" stroke={color} strokeWidth="10" strokeLinecap="round"
+                            initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, ease: 'easeOut' }}
+                            style={{ filter: `drop-shadow(0 0 6px ${color}88)` }}
+                        />
+                    )}
+                    <text x={cx} y={cy - 2} textAnchor="middle" fill="white" fontSize="20" fontWeight="800">{fmt(value, 0)}</text>
+                    <text x={cx} y={cy + 14} textAnchor="middle" fill="#8899bb" fontSize="9" fontWeight="600">{unit}</text>
+                </svg>
+                <div className="absolute -top-1 -right-1 p-1 rounded-full" style={{ background: color + '22', border: `1px solid ${color}55` }}>
+                    {Icon && <Icon className="w-3 h-3" style={{ color }} />}
+                </div>
+            </div>
+            <p className="text-[10px] text-slate-300 font-bold uppercase tracking-wide text-center leading-tight mt-1">{label}</p>
         </div>
     );
 }
 
-export default function DashboardQualidadeSecador({ folha, onClose }) {
-    const registros = folha.registros || [];
+function StatPill({ icon: Icon, label, value, sub, color }) {
+    return (
+        <div className="flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: '#1a1d4a', border: `1px solid ${color}33` }}>
+            <div className="p-1.5 rounded-lg" style={{ background: color + '22' }}><Icon className="w-3.5 h-3.5" style={{ color }} /></div>
+            <div>
+                <p className="text-[9px] text-slate-400 uppercase tracking-wider leading-none">{label}</p>
+                <p className="text-sm font-bold text-white leading-tight">{value} <span className="text-[9px] text-slate-400 font-normal">{sub}</span></p>
+            </div>
+        </div>
+    );
+}
 
-    // Datas disponíveis (apenas da folha atual — uma folha = um dia)
-    const dataFolha = folha.data || format(new Date(), 'yyyy-MM-dd');
-    const dataFormatada = (() => {
-        try { return format(new Date(dataFolha + 'T12:00:00'), 'dd/MM/yyyy'); } catch { return dataFolha; }
-    })();
+export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onClose }) {
+    const [secadorSel, setSecadorSel] = useState(folhaAtual?.secador || folhas.find(f => f.status === 'em_andamento')?.secador || 'INDUMEC');
 
-    // Horas com dados relevantes
-    const horasComDados = registros
-        .filter(r =>
-            r.temp_minima > 0 || r.temp_maxima > 0 ||
-            r.esp_freq > 0 || r.esp_minima > 0 || r.esp_maxima > 0
-        )
-        .map(r => r.hora);
+    const resumos = useMemo(() => resumoSecador(folhas), [folhas]);
+    const resumoSel = resumos.find(r => r.nome === secadorSel) || resumos[0];
+    const folhaSel = resumoSel?.folha;
 
-    const todasHoras = registros.map(r => r.hora);
-    const [horaSel, setHoraSel] = useState(horasComDados[0] || todasHoras[0] || '00:00');
+    // Série temporal do secador selecionado
+    const serie = useMemo(() => {
+        if (!folhaSel?.registros) return [];
+        return folhaSel.registros
+            .filter(r => r && r.hora)
+            .map(r => ({
+                hora: r.hora,
+                temp: r.temp_maxima || r.temp_minima || null,
+                tempMin: r.temp_minima || null,
+                umidade: r.umidade_real || r.umidade_predominante || null,
+                espessura: r.esp_freq || null,
+                vel: r.vel_final || r.vel_calculada || null,
+            }));
+    }, [folhaSel]);
 
-    const reg = registros.find(r => r.hora === horaSel) || {};
+    const tempSeries = serie.map(s => s.temp).filter(v => v != null && v > 0);
+    const umidSeries = serie.map(s => s.umidade).filter(v => v != null && v > 0);
+    const velSeries = serie.map(s => s.vel).filter(v => v != null && v > 0);
 
-    // Calcular ranges para os gauges
-    const tempMax = Math.max((reg.temp_maxima || 0) * 2, 50);
-    const espMax = Math.max((reg.esp_maxima || 0) * 2, 4);
+    // Radar data (média por secador)
+    const radarData = useMemo(() => {
+        return resumos.map(r => ({
+            secador: r.nome.split(' ')[0],
+            Temp: r.temp || 0,
+            Umidade: r.umidade || 0,
+            Espessura: r.esp || 0,
+        }));
+    }, [resumos]);
 
-    const grupos = [
-        {
-            titulo: null,
-            gauges: [
-                { label: 'TEMPERATURA MÍNIMA', value: reg.temp_minima || 0, min: 0, max: tempMax, color: '#3b82f6' },
-                { label: 'TEMPERATURA MÁXIMA', value: reg.temp_maxima || 0, min: 0, max: tempMax, color: '#3b82f6' },
-            ]
-        },
-        {
-            titulo: null,
-            gauges: [
-                { label: 'ESPESSURA DESEJADA', value: reg.esp_freq || 0, min: 0, max: espMax, color: '#3b82f6' },
-                { label: 'MAIOR FREQUÊNCIA',   value: reg.esp_freq || 0, min: 0, max: espMax, color: '#3b82f6' },
-            ]
-        },
-        {
-            titulo: null,
-            gauges: [
-                { label: 'ESPESSURA MÍNIMA', value: reg.esp_minima || 0, min: 0, max: espMax, color: '#3b82f6' },
-                { label: 'ESPESSURA MÁXIMA', value: reg.esp_maxima || 0, min: 0, max: espMax, color: '#3b82f6' },
-            ]
-        },
-    ];
+    const cor = CORES[secadorSel] || CORES['INDUMEC'];
+    const dataFormatada = folhaSel?.data ? (() => { try { return format(new Date(folhaSel.data + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR }); } catch { return folhaSel.data; } })() : '—';
+
+    const totalPacotesHoje = resumos.reduce((s, r) => s + (r.totalPacotes || 0), 0);
+    const secadoresAtivos = resumos.filter(r => r.ativo).length;
+    const mediaTemp = resumos.filter(r => r.temp > 0).reduce((s, r) => s + r.temp, 0) / (resumos.filter(r => r.temp > 0).length || 1);
+    const mediaUmid = resumos.filter(r => r.umidade > 0).reduce((s, r) => s + r.umidade, 0) / (resumos.filter(r => r.umidade > 0).length || 1);
 
     return (
-        <div className="fixed inset-0 z-50 flex flex-col overflow-hidden" style={{ background: '#12143a' }}>
+        <div className="fixed inset-0 z-[120] flex flex-col overflow-hidden" style={{ background: 'linear-gradient(160deg,#0b0d2b 0%,#12143a 50%,#0e1030 100%)' }}>
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#2a2d5a]" style={{ background: '#0e1030' }}>
-                <h2 className="text-xl font-black text-white tracking-widest uppercase">
-                    CONTROLE DE QUALIDADE — SECADOR
-                </h2>
+            <div className="flex items-center justify-between px-5 py-3 border-b border-[#2a2d5a]" style={{ background: 'rgba(14,16,48,0.9)', backdropFilter: 'blur(8px)' }}>
+                <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-xl" style={{ background: 'linear-gradient(135deg,#6366f1,#06b6d4)' }}>
+                        <Activity className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                        <h2 className="text-base font-black text-white tracking-widest uppercase leading-none">CENTRAL DE MONITORAMENTO</h2>
+                        <p className="text-[10px] text-slate-400 mt-0.5">Qualidade do Secador · Tempo Real</p>
+                    </div>
+                </div>
                 <div className="flex items-center gap-4">
-                    {/* Seletor Data */}
-                    <div className="flex flex-col items-start">
-                        <span className="text-[10px] text-slate-400 uppercase tracking-widest mb-0.5">DATA</span>
-                        <div className="relative">
-                            <select
-                                value={dataFolha}
-                                disabled
-                                className="appearance-none bg-[#1e2250] text-white text-sm font-semibold px-3 py-1.5 pr-7 rounded border border-[#3a3d7a] cursor-not-allowed"
-                                style={{ minHeight: 'unset' }}
-                            >
-                                <option value={dataFolha}>{dataFormatada}</option>
-                            </select>
-                            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        </div>
+                    <div className="text-right">
+                        <p className="text-[9px] text-slate-400 uppercase tracking-wider">Secadores Ativos</p>
+                        <p className="text-lg font-black text-emerald-400 leading-none">{secadoresAtivos}<span className="text-slate-500 text-sm font-normal">/{SECADORES.length}</span></p>
                     </div>
-                    {/* Seletor Hora */}
-                    <div className="flex flex-col items-start">
-                        <span className="text-[10px] text-slate-400 uppercase tracking-widest mb-0.5">HORA</span>
-                        <div className="relative">
-                            <select
-                                value={horaSel}
-                                onChange={e => setHoraSel(e.target.value)}
-                                className="appearance-none bg-[#1e2250] text-white text-sm font-semibold px-3 py-1.5 pr-7 rounded border border-[#3a3d7a]"
-                                style={{ minHeight: 'unset' }}
-                            >
-                                {todasHoras.map(h => (
-                                    <option key={h} value={h}>{h}</option>
-                                ))}
-                            </select>
-                            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        </div>
+                    <div className="w-px h-8 bg-[#2a2d5a]" />
+                    <div className="text-right">
+                        <p className="text-[9px] text-slate-400 uppercase tracking-wider">Data</p>
+                        <p className="text-sm font-bold text-white leading-none">{dataFormatada}</p>
                     </div>
-                    {/* Fechar */}
                     <button onClick={onClose} style={{ minHeight: 'unset', minWidth: 'unset' }}
-                        className="p-2 rounded-lg bg-red-900/50 hover:bg-red-700/70 text-red-300 ml-2">
+                        className="p-2 rounded-lg bg-red-900/40 hover:bg-red-700/70 text-red-300 transition-colors">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
             </div>
 
-            {/* Gauges */}
-            <div className="flex-1 flex items-center justify-center p-6">
-                <div className="grid grid-cols-3 gap-6 w-full max-w-5xl">
-                    {grupos.map((grupo, gi) => (
-                        <div key={gi}
-                            className="rounded-2xl px-6 py-5 flex flex-col"
-                            style={{ background: '#1a1d4a', border: '1px solid #2a2d6a' }}
+            {/* Tiles dos 4 secadores */}
+            <div className="grid grid-cols-4 gap-3 px-5 pt-4">
+                {resumos.map(r => {
+                    const c = CORES[r.nome];
+                    const sel = r.nome === secadorSel;
+                    return (
+                        <motion.button
+                            key={r.nome}
+                            onClick={() => setSecadorSel(r.nome)}
+                            whileHover={{ scale: 1.02, y: -2 }}
+                            whileTap={{ scale: 0.98 }}
+                            className="relative text-left rounded-2xl p-3 overflow-hidden transition-all"
+                            style={{
+                                background: sel ? `linear-gradient(135deg, ${c.prim}33, ${c.prim}11)` : '#1a1d4a',
+                                border: `1.5px solid ${sel ? c.prim : '#2a2d6a'}`,
+                                boxShadow: sel ? `0 0 24px ${c.glow}` : 'none',
+                            }}
                         >
-                            <div className="flex justify-around gap-2">
-                                {grupo.gauges.map((g, i) => (
-                                    <Gauge key={i} {...g} />
-                                ))}
+                            <div className="flex items-center justify-between mb-2">
+                                <div className="flex items-center gap-1.5">
+                                    <Wind className="w-3.5 h-3.5" style={{ color: c.prim }} />
+                                    <span className="text-xs font-black text-white tracking-wide">{r.nome}</span>
+                                </div>
+                                <span className={`px-1.5 py-0.5 rounded-full text-[8px] font-bold uppercase ${r.ativo ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-slate-700/40 text-slate-500 border border-slate-600'}`}>
+                                    {r.ativo ? '● ATIVO' : '○ PARADO'}
+                                </span>
                             </div>
+                            <div className="flex items-end justify-between">
+                                <div className="space-y-0.5">
+                                    <div className="flex items-center gap-1">
+                                        <Thermometer className="w-3 h-3 text-slate-500" />
+                                        <span className="text-[9px] text-slate-400">Temp</span>
+                                        <span className="text-xs font-bold" style={{ color: c.prim }}>{fmt(r.temp, 0)}°</span>
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                        <Droplets className="w-3 h-3 text-slate-500" />
+                                        <span className="text-[9px] text-slate-400">Umid</span>
+                                        <span className="text-xs font-bold" style={{ color: c.prim }}>{fmt(r.umidade, 1)}%</span>
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                        <Layers className="w-3 h-3 text-slate-500" />
+                                        <span className="text-[9px] text-slate-400">Esp</span>
+                                        <span className="text-xs font-bold" style={{ color: c.prim }}>{fmt(r.esp, 1)}mm</span>
+                                    </div>
+                                </div>
+                                <Sparkline data={r.folha ? r.folha.registros.map(rr => rr.temp_maxima || rr.temp_minima || 0).filter(v => v > 0).slice(-12) : []} color={c.prim} />
+                            </div>
+                            <div className="mt-2 pt-2 border-t border-[#2a2d5a] flex items-center justify-between">
+                                <span className="text-[8px] text-slate-500 uppercase">{r.turno === 'dia' ? '☀ Dia' : r.turno === 'noite' ? '🌙 Noite' : '—'}</span>
+                                <span className="text-[9px] text-slate-400">{r.totalPacotes} pacotes</span>
+                            </div>
+                        </motion.button>
+                    );
+                })}
+            </div>
+
+            {/* Conteúdo principal */}
+            <div className="flex-1 grid grid-cols-12 gap-3 px-5 py-4 overflow-hidden">
+                {/* Coluna esquerda — Gráfico de tendências */}
+                <div className="col-span-8 rounded-2xl p-4 flex flex-col overflow-hidden" style={{ background: '#1a1d4a', border: '1px solid #2a2d6a' }}>
+                    <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-2">
+                            <TrendingUp className="w-4 h-4" style={{ color: cor.prim }} />
+                            <h3 className="text-sm font-bold text-white">Tendência — {secadorSel}</h3>
                         </div>
+                        <div className="flex items-center gap-3 text-[10px]">
+                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#ef4444' }} /> Temp Máx</span>
+                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#3b82f6' }} /> Temp Mín</span>
+                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#22d3ee' }} /> Umidade</span>
+                        </div>
+                    </div>
+                    <div className="flex-1 min-h-0">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart data={serie} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                                <defs>
+                                    <linearGradient id="gTempMax" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#ef4444" stopOpacity="0.5" />
+                                        <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
+                                    </linearGradient>
+                                    <linearGradient id="gUmid" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.4" />
+                                        <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+                                    </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#2a2d5a" />
+                                <XAxis dataKey="hora" stroke="#64748b" fontSize={10} tickLine={false} />
+                                <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
+                                <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} />
+                                <Area type="monotone" dataKey="temp" name="Temp Máx (°C)" stroke="#ef4444" strokeWidth={2} fill="url(#gTempMax)" connectNulls dot={false} />
+                                <Area type="monotone" dataKey="tempMin" name="Temp Mín (°C)" stroke="#3b82f6" strokeWidth={1.5} fill="none" connectNulls dot={false} />
+                                <Area type="monotone" dataKey="umidade" name="Umidade (%)" stroke="#22d3ee" strokeWidth={2} fill="url(#gUmid)" connectNulls dot={false} />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+
+                {/* Coluna direita — Gauges do secador selecionado */}
+                <div className="col-span-4 rounded-2xl p-4 flex flex-col" style={{ background: '#1a1d4a', border: `1px solid ${cor.prim}55` }}>
+                    <div className="flex items-center gap-2 mb-3">
+                        <GaugeIcon className="w-4 h-4" style={{ color: cor.prim }} />
+                        <h3 className="text-sm font-bold text-white">Indicadores Atuais</h3>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 flex-1 content-center">
+                        <RadialGauge label="Temperatura" value={resumoSel?.temp || 0} min={0} max={Math.max((resumoSel?.tempMax || 0) * 1.5, 120)} unit="°C" color="#ef4444" icon={Thermometer} />
+                        <RadialGauge label="Umidade" value={resumoSel?.umidade || 0} min={0} max={20} unit="%" color="#22d3ee" icon={Droplets} />
+                        <RadialGauge label="Espessura" value={resumoSel?.esp || 0} min={0} max={Math.max((resumoSel?.esp || 0) * 2, 4)} unit="mm" color="#a78bfa" icon={Ruler} />
+                        <RadialGauge label="Velocidade" value={resumoSel?.vel || 0} min={0} max={Math.max((resumoSel?.vel || 0) * 1.5, 30)} unit="m/min" color="#f59e0b" icon={Zap} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 mt-3">
+                        <StatPill icon={Layers} label="Pacotes (agora)" value={resumoSel?.pacotes || 0} color={cor.prim} />
+                        <StatPill icon={Activity} label="Total hoje" value={resumoSel?.totalPacotes || 0} color={cor.prim} />
+                    </div>
+                </div>
+            </div>
+
+            {/* Rodapé — Comparativo entre secadores + KPIs globais */}
+            <div className="grid grid-cols-12 gap-3 px-5 pb-4">
+                {/* Radar comparativo */}
+                <div className="col-span-5 rounded-2xl p-3" style={{ background: '#1a1d4a', border: '1px solid #2a2d6a' }}>
+                    <div className="flex items-center gap-2 mb-1">
+                        <Wind className="w-3.5 h-3.5 text-indigo-400" />
+                        <h3 className="text-xs font-bold text-white">Comparativo entre Secadores</h3>
+                    </div>
+                    <ResponsiveContainer width="100%" height={140}>
+                        <RadarChart data={radarData} outerRadius="70%">
+                            <PolarGrid stroke="#2a2d5a" />
+                            <PolarAngleAxis dataKey="secador" tick={{ fill: '#94a3b8', fontSize: 9 }} />
+                            <PolarRadiusAxis tick={false} axisLine={false} />
+                            <Radar name="Temp" dataKey="Temp" stroke="#ef4444" fill="#ef4444" fillOpacity={0.3} strokeWidth={1.5} />
+                            <Radar name="Umidade" dataKey="Umidade" stroke="#22d3ee" fill="#22d3ee" fillOpacity={0.3} strokeWidth={1.5} />
+                            <Legend wrapperStyle={{ fontSize: 9 }} />
+                        </RadarChart>
+                    </ResponsiveContainer>
+                </div>
+                {/* KPIs globais */}
+                <div className="col-span-7 grid grid-cols-4 gap-3">
+                    {[
+                        { icon: Wind, label: 'Secadores Ativos', value: `${secadoresAtivos}/${SECADORES.length}`, color: '#22c55e', sub: 'em operação' },
+                        { icon: Thermometer, label: 'Temp. Média', value: fmt(mediaTemp, 0), color: '#ef4444', sub: '°C' },
+                        { icon: Droplets, label: 'Umid. Média', value: fmt(mediaUmid, 1), color: '#22d3ee', sub: '%' },
+                        { icon: Layers, label: 'Pacotes Hoje', value: totalPacotesHoje, color: '#a78bfa', sub: 'total' },
+                    ].map((k, i) => (
+                        <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}
+                            className="rounded-2xl p-3 flex flex-col justify-between" style={{ background: '#1a1d4a', border: `1px solid ${k.color}33` }}>
+                            <div className="flex items-center justify-between">
+                                <k.icon className="w-4 h-4" style={{ color: k.color }} />
+                                <span className="text-[8px] text-slate-500 uppercase">global</span>
+                            </div>
+                            <div>
+                                <p className="text-2xl font-black text-white leading-none">{k.value}<span className="text-xs text-slate-400 font-medium ml-1">{k.sub}</span></p>
+                                <p className="text-[9px] text-slate-400 uppercase tracking-wider mt-1">{k.label}</p>
+                            </div>
+                        </motion.div>
                     ))}
                 </div>
             </div>

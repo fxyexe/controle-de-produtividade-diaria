@@ -805,8 +805,8 @@ export default function QualidadeSecador() {
             </div>
 
             {/* Dashboard Modal */}
-            {showDashboard && folhaAtual && (
-                <DashboardQualidadeSecador folha={folhaAtual} onClose={() => setShowDashboard(false)} />
+            {showDashboard && (
+                <DashboardQualidadeSecador folhas={folhas} folhaAtual={folhaAtual} onClose={() => setShowDashboard(false)} />
             )}
 
             {/* Modal de assinatura para finalizar */}
