@@ -794,7 +794,7 @@ export default function QualidadeLaminacao() {
 
             {/* Dashboard Modal */}
             {showDashboard && (
-                <DashboardQualidadeLaminacao folhas={folhas} folhaAtual={folhaAtual} onClose={() => setShowDashboard(false)} />
+                <DashboardQualidadeLaminacao folhas={folhasHoje} folhaAtual={folhaAtual} onClose={() => setShowDashboard(false)} />
             )}
 
             {/* Modal de assinatura para finalizar */}
