@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Plus, FileText, AlertCircle, CheckCircle2, Loader2, BarChart2, ChevronDown, X, Trash2 } from 'lucide-react';
-import DashboardQualidade from '@/components/laminacao/DashboardQualidade.jsx';
+import DashboardQualidadeLaminacao from '@/components/laminacao/DashboardQualidadeLaminacao.jsx';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas';
@@ -793,8 +793,8 @@ export default function QualidadeLaminacao() {
             </div>
 
             {/* Dashboard Modal */}
-            {showDashboard && folhaAtual && (
-                <DashboardQualidade folha={folhaAtual} onClose={() => setShowDashboard(false)} />
+            {showDashboard && (
+                <DashboardQualidadeLaminacao folhas={folhas} folhaAtual={folhaAtual} onClose={() => setShowDashboard(false)} />
             )}
 
             {/* Modal de assinatura para finalizar */}
