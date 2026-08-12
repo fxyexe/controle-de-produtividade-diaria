@@ -60,6 +60,7 @@ export default function Layout({ children, currentPageName }) {
     const [isDeleting, setIsDeleting] = React.useState(false);
     const [colagemExpanded, setColagemExpanded] = React.useState(false);
     const [acabamentoExpanded, setAcabamentoExpanded] = React.useState(false);
+    const [pcpExpanded, setPcpExpanded] = React.useState(false);
     const [laminadoraExpanded, setLaminadoraExpanded] = React.useState(false);
     const [secadorExpanded, setSecadorExpanded] = React.useState(false);
     const [rhExpanded, setRhExpanded] = React.useState(false);
@@ -341,8 +342,9 @@ export default function Layout({ children, currentPageName }) {
                                 const isSecador = section.name === 'Secador';
                                 const isRH = section.name === 'RH';
                                 const isLaboratorio = section.name === 'Laboratório';
-                                const expandedState = isColagem ? colagemExpanded : isLaminadora ? laminadoraExpanded : isSecador ? secadorExpanded : isRH ? rhExpanded : isLaboratorio ? laboratorioExpanded : acabamentoExpanded;
-                                const setExpanded = isColagem ? setColagemExpanded : isLaminadora ? setLaminadoraExpanded : isSecador ? setSecadorExpanded : isRH ? setRhExpanded : isLaboratorio ? setLaboratorioExpanded : setAcabamentoExpanded;
+                                const isPCP = section.name === 'PCP';
+                                const expandedState = isColagem ? colagemExpanded : isLaminadora ? laminadoraExpanded : isSecador ? secadorExpanded : isRH ? rhExpanded : isLaboratorio ? laboratorioExpanded : isPCP ? pcpExpanded : acabamentoExpanded;
+                                const setExpanded = isColagem ? setColagemExpanded : isLaminadora ? setLaminadoraExpanded : isSecador ? setSecadorExpanded : isRH ? setRhExpanded : isLaboratorio ? setLaboratorioExpanded : isPCP ? setPcpExpanded : setAcabamentoExpanded;
                                 const isExpanded = expandedState || hasActiveSubmenu;
 
                                 return (
