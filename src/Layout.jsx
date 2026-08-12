@@ -168,7 +168,7 @@ export default function Layout({ children, currentPageName }) {
         // RH é acessível por admin e encarregados
         if (setor === 'rh') return isAdmin || isEncarregadoProducao || isEncarregadoQualidade;
         // Laboratório é acessível por admin e encarregados
-        if (setor === 'laboratorio') return isAdmin || isEncarregadoProducao || isEncarregadoQualidade;
+        if (setor === 'pcp') return true; // PCP acessível a todos logados
         // Todos os outros tipos (encarregados e apontadores) usam setores_permitidos
         return user.setores_permitidos?.includes(setor) || false;
     };
@@ -203,6 +203,14 @@ export default function Layout({ children, currentPageName }) {
             submenu: [
                 { name: 'Produção', href: createPageUrl('Secador'), icon: FileText, active: currentPageName === 'Secador' },
                 { name: 'Qualidade', href: createPageUrl('QualidadeSecador'), icon: Award, active: currentPageName === 'QualidadeSecador' },
+            ]
+        },
+        {
+            name: 'PCP',
+            icon: LayoutDashboard,
+            setor: 'pcp',
+            submenu: [
+                { name: 'Central de Produção', href: createPageUrl('PCP'), icon: LayoutDashboard, active: currentPageName === 'PCP' },
             ]
         },
         {

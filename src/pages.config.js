@@ -1,3 +1,4 @@
+import PCP from './pages/PCP';
 import AAAHome from './pages/AAAHome';
 import Acabamento from './pages/Acabamento';
 import Administracao from './pages/Administracao';
@@ -25,6 +26,7 @@ import Laboratorio from './pages/Laboratorio';
 import __Layout from './Layout.jsx';
 
 export const PAGES = {
+    "PCP": PCP,
     "AAAHome": AAAHome,
     "Acabamento": Acabamento,
     "Administracao": Administracao,

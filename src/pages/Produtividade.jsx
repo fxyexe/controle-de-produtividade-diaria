@@ -5,8 +5,7 @@ import { Package, Archive, PaintBucket, Wind, Layers, Warehouse } from 'lucide-r
 import { motion } from 'framer-motion';
 import MarioGame from '@/components/MarioGame';
 import { base44 } from '@/api/base44Client';
-import DashboardM3 from '@/components/produtividade/DashboardM3';
-import PainelProducaoTornos from '@/components/produtividade/PainelProducaoTornos';
+
 
 const codigoLinhas = [
     'const producao = await base44.entities.FolhaProdutividade.list();',
@@ -115,13 +114,6 @@ export default function Produtividade() {
                     >
                         Planejamento e Controle de Produção
                     </motion.div>
-                </div>
-                {/* Dashboard de M³ em tempo real */}
-                <DashboardM3 />
-
-                {/* Produção Tornos - Laminadora */}
-                <div className="mt-6 w-full flex justify-center px-4">
-                    <PainelProducaoTornos />
                 </div>
             </div>
 
