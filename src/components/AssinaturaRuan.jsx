@@ -1,6 +1,6 @@
 import React from 'react';
 
-const SIGN_URL = 'https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/aeabd5f56_generated_image.png';
+const SIGN_URL = 'https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/1cb5d4707_generated_image.png';
 
 export default function AssinaturaRuan() {
     return (
