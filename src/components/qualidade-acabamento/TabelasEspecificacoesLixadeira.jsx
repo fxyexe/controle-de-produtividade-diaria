@@ -73,7 +73,12 @@ export default function TabelasEspecificacoesLixadeira() {
         </table>
 
         {/* Tabela 3 — EN 315 CE2+ */}
-        <table className="border-collapse flex-1">
+        <table className="border-collapse flex-1 table-fixed">
+          <colgroup>
+            <col style={{ width: '40%' }} />
+            <col style={{ width: '30%' }} />
+            <col style={{ width: '30%' }} />
+          </colgroup>
           <thead>
             <tr>
               <th className={th}>Espessura do painel (EN 315) CE2+</th>
