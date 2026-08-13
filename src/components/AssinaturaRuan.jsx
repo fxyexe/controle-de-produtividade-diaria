@@ -1,20 +1,21 @@
 import React from 'react';
 
-const SIGN_URL = 'https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/1cb5d4707_generated_image.png';
-
 export default function AssinaturaRuan() {
     return (
         <div
-            className="fixed bottom-2 right-2 z-[70] pointer-events-none select-none"
-            style={{ opacity: 0.85 }}
+            className="fixed bottom-3 right-4 z-[70] pointer-events-none select-none"
+            style={{ opacity: 0.9 }}
         >
-            <img
-                src={SIGN_URL}
-                alt="Ruan"
-                className="object-contain"
-                style={{ width: 130, height: 'auto', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))' }}
-                draggable={false}
-            />
+            <span
+                className="font-bold uppercase tracking-wide text-white"
+                style={{
+                    fontSize: '1.6rem',
+                    fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+                    textShadow: '0 2px 6px rgba(0,0,0,0.5)',
+                }}
+            >
+                Ruan
+            </span>
         </div>
     );
 }
