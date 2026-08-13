@@ -73,11 +73,11 @@ export default function TabelasEspecificacoesLixadeira() {
         </table>
 
         {/* Tabela 3 — EN 315 CE2+ */}
-        <table className="border-collapse flex-1 table-fixed">
+        <table className="border-collapse flex-shrink-0 table-fixed">
           <colgroup>
-            <col style={{ width: '40%' }} />
-            <col style={{ width: '30%' }} />
-            <col style={{ width: '30%' }} />
+            <col style={{ width: '45%' }} />
+            <col style={{ width: '27%' }} />
+            <col style={{ width: '28%' }} />
           </colgroup>
           <thead>
             <tr>
