@@ -27,20 +27,6 @@ const td = "border border-slate-500 px-1.5 py-0.5 text-center text-[10px] text-s
 export default function TabelasEspecificacoesLixadeira() {
   return (
     <div className="mb-4 border border-slate-300 rounded-lg p-3 bg-white">
-      {/* Logos */}
-      <div className="flex items-center justify-center gap-6 mb-3 pb-3 border-b border-slate-200">
-        <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/da93a2432_image.png"
-          alt="Madeireira Casagrande"
-          className="h-12 w-auto object-contain"
-        />
-        <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/aec212cac_image.png"
-          alt="Fibranova e Eucatex"
-          className="h-12 w-auto object-contain"
-        />
-      </div>
-
       {/* Três tabelas lado a lado */}
       <div className="flex flex-col lg:flex-row gap-3 items-start">
         {/* Tabela 1 — PS1-22 */}
