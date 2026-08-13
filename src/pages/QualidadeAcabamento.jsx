@@ -18,6 +18,7 @@ import FolhaLixadeiraV2 from '@/components/qualidade-acabamento/FolhaLixadeiraV2
 import FolhaFormaoV2 from '@/components/qualidade-acabamento/FolhaFormaoV2.jsx';
 import FolhaPrensasV2 from '@/components/qualidade-acabamento/FolhaPrensasV2.jsx';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
+import TabelasEspecificacoesLixadeira from '@/components/qualidade-acabamento/TabelasEspecificacoesLixadeira';
 import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 
@@ -566,26 +567,8 @@ export default function QualidadeAcabamento() {
                 </div>
               </div>
 
-              {/* Logos adicionais — apenas Lixadeira (RQ-11) */}
-              {tipoAtivo === 'lixadeira' && (
-                <div className="flex items-center justify-center gap-4 mb-4 border border-slate-300 rounded-lg p-3 bg-white">
-                  <img
-                    src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/da93a2432_image.png"
-                    alt="Madeireira Casagrande"
-                    className="h-14 w-auto object-contain"
-                  />
-                  <img
-                    src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/aec212cac_image.png"
-                    alt="Fibranova e Eucatex"
-                    className="h-14 w-auto object-contain"
-                  />
-                  <img
-                    src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/f275883bb_image.png"
-                    alt="Tabela de tolerâncias EN 315"
-                    className="h-20 w-auto object-contain"
-                  />
-                </div>
-              )}
+              {/* Tabelas de especificações — apenas Lixadeira (RQ-11) */}
+              {tipoAtivo === 'lixadeira' && <TabelasEspecificacoesLixadeira />}
 
               {/* Data e Responsável */}
               <div className="flex items-center gap-6 mb-4 p-2 border border-slate-200 rounded-lg bg-slate-50/50">
