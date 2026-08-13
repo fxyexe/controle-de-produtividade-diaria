@@ -50,7 +50,7 @@ import AtualizacaoOverlay from '@/components/AtualizacaoOverlay';
 import GifUploadInitial from '@/components/GifUploadInitial';
 import NotificacaoFlutuante from '@/components/NotificacaoFlutuante';
 import PainelNotificacoes from '@/components/PainelNotificacoes';
-import AssinaturaRuan from '@/components/AssinaturaRuan';
+
 
 export default function Layout({ children, currentPageName }) {
     const location = useLocation();
@@ -676,9 +676,6 @@ export default function Layout({ children, currentPageName }) {
 
             {/* Notificações flutuantes em tempo real para todos */}
             <NotificacaoFlutuante />
-
-            {/* Assinatura Ruan - canto inferior direito */}
-            <AssinaturaRuan />
 
             </div>
             );
