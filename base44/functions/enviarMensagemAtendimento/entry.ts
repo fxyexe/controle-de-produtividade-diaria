@@ -6,20 +6,28 @@ Deno.serve(async (req) => {
         const user = await base44.auth.me();
         if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-        const { nome, setor, mensagem, dataHora } = await req.json();
+        const { setor, mensagem, dataHora } = await req.json();
 
-        if (!nome || !setor || !mensagem) {
-            return Response.json(
-                { error: 'Nome, setor e mensagem são obrigatórios' },
-                { status: 400 }
-            );
+        const setoresValidos = ['colagem', 'acabamento', 'secador', 'laminadora', 'estoque'];
+        if (!setor || !setoresValidos.includes(setor)) {
+            return Response.json({ error: 'Setor inválido' }, { status: 400 });
+        }
+        if (!mensagem) {
+            return Response.json({ error: 'Mensagem é obrigatória' }, { status: 400 });
+        }
+
+        // Identidade verificada: usa o nome do usuário autenticado, não o campo do cliente,
+        // impedindo impessoção (enviar mensagens em nome de outro usuário).
+        const nomeUsuario = user.full_name || user.email;
+        if (!nomeUsuario) {
+            return Response.json({ error: 'Não foi possível identificar o usuário' }, { status: 400 });
         }
 
         const hora = new Date(dataHora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
         // Procura conversa existente
         const conversas = await base44.asServiceRole.entities.Atendimento.filter({
-            nome_usuario: nome,
+            nome_usuario: nomeUsuario,
             setor: setor
         });
 
@@ -42,7 +50,7 @@ Deno.serve(async (req) => {
         } else {
             // Cria nova conversa
             const novaConversa = await base44.asServiceRole.entities.Atendimento.create({
-                nome_usuario: nome,
+                nome_usuario: nomeUsuario,
                 setor: setor,
                 mensagens: [novaMensagem],
                 lido: false,

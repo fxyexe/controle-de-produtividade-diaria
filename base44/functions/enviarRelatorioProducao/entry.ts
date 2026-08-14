@@ -1,5 +1,16 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
+// Escape de entidades HTML para evitar injeção de HTML no corpo do e-mail.
+function esc(v) {
+    if (v == null) return '';
+    return String(v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
@@ -56,10 +67,10 @@ Deno.serve(async (req) => {
                     <h3 style="color: #374151;">Detalhamento por Folha</h3>
                     ${folhas.map((folha, idx) => `
                         <div style="border-left: 3px solid #3b82f6; padding-left: 15px; margin: 15px 0;">
-                            <h4 style="margin: 5px 0; color: #1f2937;">Folha ${idx + 1} - ${folha.descricao || 'Sem descrição'}</h4>
+                            <h4 style="margin: 5px 0; color: #1f2937;">Folha ${idx + 1} - ${esc(folha.descricao) || 'Sem descrição'}</h4>
                             <p style="margin: 5px 0;"><strong>Turno:</strong> ${folha.turno === 'dia' ? 'Dia' : 'Noite'}</p>
-                            <p style="margin: 5px 0;"><strong>Qualidade:</strong> ${folha.qualidade || '-'}</p>
-                            <p style="margin: 5px 0;"><strong>Contrato:</strong> ${folha.contrato || '-'}</p>
+                            <p style="margin: 5px 0;"><strong>Qualidade:</strong> ${esc(folha.qualidade) || '-'}</p>
+                            <p style="margin: 5px 0;"><strong>Contrato:</strong> ${esc(folha.contrato) || '-'}</p>
                             ${folha.totalM3Mesclado?.total ? `<p style="margin: 5px 0;"><strong>Volume:</strong> ${folha.totalM3Mesclado.total.toFixed(3)} m³</p>` : ''}
                         </div>
                     `).join('')}

@@ -7,10 +7,33 @@ import CabecalhoDocumento from './CabecalhoDocumento';
 import DraggableImage from './DraggableImage';
 import 'react-quill/dist/quill.snow.css';
 
+// Sanitiza HTML do documento: remove elementos perigosos e atributos de evento
+// (on*) e URIs javascript:, evitando XSS armazenado via innerHTML.
+function sanitizeHtml(html) {
+    if (!html) return '';
+    // <template>.innerHTML é inerte: não executa scripts nem carrega imagens.
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    const root = tpl.content;
+    root.querySelectorAll('script, iframe, object, embed, base, meta, link').forEach(el => el.remove());
+    root.querySelectorAll('*').forEach(el => {
+        Array.from(el.attributes).forEach(attr => {
+            const name = (attr.name || '').toLowerCase();
+            const val = attr.value || '';
+            if (name.startsWith('on')) {
+                el.removeAttribute(attr.name);
+            } else if ((name === 'href' || name === 'src' || name === 'xlink:href') && /^\s*javascript:/i.test(val)) {
+                el.removeAttribute(attr.name);
+            }
+        });
+    });
+    return root.innerHTML;
+}
+
 function parseContent(html) {
     if (!html) return { textHtml: '', images: [] };
     const div = document.createElement('div');
-    div.innerHTML = html;
+    div.innerHTML = sanitizeHtml(html);
     const images = [];
     div.querySelectorAll('img').forEach((img, i) => {
         const style = img.getAttribute('style') || '';
