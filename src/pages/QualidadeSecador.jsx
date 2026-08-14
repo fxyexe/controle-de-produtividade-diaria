@@ -894,6 +894,23 @@ export default function QualidadeSecador() {
 // Campos de ESPESSURA comparados com o alvo da descrição do material
 const CAMPOS_ESPESSURA = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
 
+// Colunas de umidade da aba Largura/Umidade usadas como base para UMIDADE REAL e PREDOMINANTE
+const UMIDADE_CONF_KEYS = Array.from({ length: 10 }, (_, i) => `umidade_${String(i + 1).padStart(2, '0')}`);
+
+// Calcula mínima, máxima e predominante (moda) a partir das umidade_01..umidade_10 da linha
+function calcularUmidades(confRow) {
+    const vals = UMIDADE_CONF_KEYS.map(k => parseFloat(confRow?.[k] ?? 0)).filter(v => v > 0);
+    if (vals.length === 0) return { umidade_real: 0, umidade_real_2: 0, umidade_predominante: 0 };
+    const contagem = {};
+    vals.forEach(v => { const key = v.toFixed(2); contagem[key] = (contagem[key] || 0) + 1; });
+    const predominante = parseFloat(Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0]);
+    return {
+        umidade_real: Math.min(...vals),
+        umidade_real_2: Math.max(...vals),
+        umidade_predominante: predominante
+    };
+}
+
 // Extrai a espessura-alvo (mm) da descrição do material. Ex.: "3,1mm COMPENSADO" -> 3.1
 function extrairEspessuraAlvo(materiais_clientes) {
     if (!Array.isArray(materiais_clientes)) return null;
@@ -1034,7 +1051,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                                 <th colSpan={3} className="px-2 py-1 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap">VARIAÇÃO/LARGURA</th>
                                 <th rowSpan={2} colSpan={2} className="px-1 py-2 text-center bg-slate-100 border border-black text-black font-bold whitespace-nowrap text-[10px]">VARIAÇÃO ESQUADRO</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]">UMIDADES</th>
-                                <th rowSpan={2} colSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE REAL</th>
+                                <th colSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE REAL</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]" style={{ backgroundColor: '#D9E2F3' }}>UMIDADE PREDOMINANTE</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]">VEL CALCULADA</th>
                                 <th rowSpan={2} className="px-1 py-2 text-center text-black border border-black font-bold whitespace-nowrap text-[10px]">VEL FINAL</th>
@@ -1051,12 +1068,24 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                                 <th className="px-1 py-1 border border-black text-black">Maior Frequência</th>
                                 <th className="px-1 py-1 border border-black text-black">Mín.</th>
                                 <th className="px-1 py-1 border border-black text-black">Máx.</th>
+                                <th className="px-1 py-1 border border-black text-black" style={{ backgroundColor: '#D9E2F3' }}>Mín.</th>
+                                <th className="px-1 py-1 border border-black text-black" style={{ backgroundColor: '#D9E2F3' }}>Máx.</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {folha.registros.map((reg, idx) => (
-                                <LinhaRegistro key={reg.hora} reg={reg} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} celulasEditadas={celulasEditadas} editadoPor={editadoPor} espessuraAlvo={espessuraAlvo} />
-                            ))}
+                            {folha.registros.map((reg, idx) => {
+                                const confRow = (folha.conferencia_laminas || [])[idx] || {};
+                                const umidComp = calcularUmidades(confRow);
+                                const regComputado = {
+                                    ...reg,
+                                    umidade_real: umidComp.umidade_real,
+                                    umidade_real_2: umidComp.umidade_real_2,
+                                    umidade_predominante: umidComp.umidade_predominante
+                                };
+                                return (
+                                    <LinhaRegistro key={reg.hora} reg={regComputado} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} celulasEditadas={celulasEditadas} editadoPor={editadoPor} espessuraAlvo={espessuraAlvo} />
+                                );
+                            })}
                         </tbody>
                     </table>
             </div>
@@ -1118,6 +1147,7 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
         'contagem_pacotes', 'contagem_pacotes_2',
     ];
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
+    const camposUmidadeAuto = new Set(['umidade_real', 'umidade_real_2', 'umidade_predominante']);
     const camposAzul = new Set(['umidade_real', 'umidade_real_2', 'umidade_predominante']);
 
     return (
@@ -1130,11 +1160,12 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
                 const corEditado = editado ? corPorUsuario(editadoPor) : '';
                 const corEsp = CAMPOS_ESPESSURA.has(campo) ? corEspessuraVsAlvo(reg[campo], espessuraAlvo) : '';
                 const bgBase = camposAzul.has(campo) ? 'bg-[#D9E2F3]' : (corEsp || 'bg-white');
+                const isReadOnly = camposReadOnly.has(campo) || camposUmidadeAuto.has(campo);
                 return (
                     <td key={campo} className={`border border-black p-0 ${bgBase} ${corEditado}`}>
-                        {camposReadOnly.has(campo) ? (
+                        {isReadOnly ? (
                             <span className="block text-center text-black font-bold text-xs px-1 py-1">
-                                {reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—'}
+                                {reg[campo] > 0 ? (camposUmidadeAuto.has(campo) ? Number(reg[campo]) : Number(reg[campo]).toFixed(2)) : '—'}
                             </span>
                         ) : (
                             <NumInput

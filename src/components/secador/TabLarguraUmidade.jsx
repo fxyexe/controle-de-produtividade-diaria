@@ -64,7 +64,7 @@ export default function TabLarguraUmidade({ linhas, registros = [], onUpdate, on
                             ))}
                             {UMIDADE_KEYS.map((_, i) => (
                                 <th key={`u${i}`} className="px-1 py-2 text-center border border-slate-300 text-amber-700 bg-amber-50 whitespace-nowrap">
-                                    UMIDADE {String(i + 11).padStart(2, '0')}
+                                    UMIDADE {String(i + 1).padStart(2, '0')}
                                 </th>
                             ))}
                         </tr>
