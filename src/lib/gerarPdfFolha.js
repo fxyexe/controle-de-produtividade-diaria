@@ -20,6 +20,27 @@ export async function gerarPdfFolha(elemento, nomeArquivo = 'folha.pdf') {
     }
   });
 
+  // html2canvas não renderiza o valor atual de <input>/<textarea>/<select> (lê o
+  // atributo, não a propriedade). Reflete os valores atuais nos atributos antes de
+  // capturar e restaura depois, para o PDF sair com todos os dados lançados.
+  const restaurarInputs = [];
+  elemento.querySelectorAll('input, textarea, select').forEach(el => {
+    if (el.tagName === 'TEXTAREA') {
+      restaurarInputs.push({ el, tipo: 'textarea', tc: el.textContent });
+      el.textContent = el.value;
+    } else if (el.tagName === 'SELECT') {
+      const opt = Array.from(el.options).find(o => o.selected);
+      restaurarInputs.push({ el, tipo: 'select', val: el.getAttribute('value') });
+      if (opt) el.setAttribute('value', opt.text);
+    } else if (el.type === 'checkbox' || el.type === 'radio') {
+      restaurarInputs.push({ el, tipo: 'checked', attr: el.getAttribute('checked') });
+      if (el.checked) el.setAttribute('checked', 'checked'); else el.removeAttribute('checked');
+    } else {
+      restaurarInputs.push({ el, tipo: 'value', attr: el.getAttribute('value') });
+      el.setAttribute('value', el.value);
+    }
+  });
+
   await new Promise(r => setTimeout(r, 120));
 
   let canvas;
@@ -38,6 +59,12 @@ export async function gerarPdfFolha(elemento, nomeArquivo = 'folha.pdf') {
     alterados.forEach(({ el, ov, ma }) => {
       el.style.overflow = ov;
       el.style.maxHeight = ma;
+    });
+    restaurarInputs.forEach(r => {
+      if (r.tipo === 'textarea') { r.el.textContent = r.tc; }
+      else if (r.tipo === 'select') { if (r.val == null) r.el.removeAttribute('value'); else r.el.setAttribute('value', r.val); }
+      else if (r.tipo === 'checked') { if (r.attr == null) r.el.removeAttribute('checked'); else r.el.setAttribute('checked', r.attr); }
+      else { if (r.attr == null) r.el.removeAttribute('value'); else r.el.setAttribute('value', r.attr); }
     });
   }
 
