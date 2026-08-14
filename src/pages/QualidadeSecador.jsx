@@ -1087,17 +1087,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                             {folha.registros.map((reg, idx) => {
                                 const confRow = (folha.conferencia_laminas || [])[idx] || {};
                                 const deriv = calcularDerivados(confRow);
-                                const regComputado = {
-                                    ...reg,
-                                    larg_freq: deriv.larg_freq,
-                                    larg_minima: deriv.larg_minima,
-                                    larg_maxima: deriv.larg_maxima,
-                                    umidade_real: deriv.umidade_real,
-                                    umidade_real_2: deriv.umidade_real_2,
-                                    umidade_predominante: deriv.umidade_predominante
-                                };
                                 return (
-                                    <LinhaRegistro key={reg.hora} reg={regComputado} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} celulasEditadas={celulasEditadas} editadoPor={editadoPor} espessuraAlvo={espessuraAlvo} />
+                                    <LinhaRegistro key={reg.hora} reg={reg} idx={idx} deriv={deriv} onUpdate={onUpdateRegistro} bloqueado={bloqueado} celulasEditadas={celulasEditadas} editadoPor={editadoPor} espessuraAlvo={espessuraAlvo} />
                                 );
                             })}
                         </tbody>
@@ -1136,7 +1127,7 @@ const HORARIOS_OBS = (() => {
     return h;
 })();
 
-function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], editadoPor = '', espessuraAlvo = null }) {
+function LinhaRegistro({ reg, idx, deriv = {}, onUpdate, bloqueado, celulasEditadas = [], editadoPor = '', espessuraAlvo = null }) {
     const campos = [
         'esp_freq', 'esp_minima', 'esp_maxima',
         'comp', 'comp2',
@@ -1147,7 +1138,6 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
         'contagem_pacotes', 'contagem_pacotes_2',
     ];
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
-    const camposAutoNatural = new Set(['larg_freq', 'larg_minima', 'larg_maxima', 'umidade_real', 'umidade_real_2', 'umidade_predominante']);
     const camposAzul = new Set(['umidade_real', 'umidade_real_2', 'umidade_predominante']);
 
     return (
@@ -1160,12 +1150,15 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
                 const corEditado = editado ? corPorUsuario(editadoPor) : '';
                 const corEsp = CAMPOS_ESPESSURA.has(campo) ? corEspessuraVsAlvo(reg[campo], espessuraAlvo) : '';
                 const bgBase = camposAzul.has(campo) ? 'bg-[#D9E2F3]' : (corEsp || 'bg-white');
-                const isReadOnly = camposReadOnly.has(campo) || camposAutoNatural.has(campo);
+                // Auto-preenchido da aba Largura/Umidade quando há dados (deriv > 0); senão, editável com o valor salvo.
+                const derivVal = deriv[campo];
+                const isAuto = derivVal !== undefined && derivVal > 0;
+                const isReadOnly = camposReadOnly.has(campo) || isAuto;
                 return (
                     <td key={campo} className={`border border-black p-0 ${bgBase} ${corEditado}`}>
                         {isReadOnly ? (
                             <span className="block text-center text-black font-bold text-xs px-1 py-1">
-                                {reg[campo] > 0 ? (camposAutoNatural.has(campo) ? Number(reg[campo]) : Number(reg[campo]).toFixed(2)) : '—'}
+                                {isAuto ? Number(derivVal) : (reg[campo] > 0 ? Number(reg[campo]).toFixed(2) : '—')}
                             </span>
                         ) : (
                             <NumInput
