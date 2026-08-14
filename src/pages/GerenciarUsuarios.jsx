@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Plus, Trash2, Edit2, Loader2, Eye, EyeOff, Save, X } from "lucide-react";
+import { Plus, Trash2, Edit2, Loader2, Eye, EyeOff, Save, X, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import {
     Dialog,
@@ -25,6 +25,9 @@ export default function GerenciarUsuarios() {
     const [showDialog, setShowDialog] = useState(false);
     const [editando, setEditando] = useState(null);
     const [mostrarSenha, setMostrarSenha] = useState(false);
+    const [resetando, setResetando] = useState(null);
+    const [novaSenha, setNovaSenha] = useState('');
+    const [mostrarNovaSenha, setMostrarNovaSenha] = useState(false);
     
     const [form, setForm] = useState({
         usuario: '',
@@ -93,6 +96,43 @@ export default function GerenciarUsuarios() {
             toast.success('Usuário removido!');
         }
     });
+
+    const resetSenhaMutation = useMutation({
+        mutationFn: ({ id, dados }) => base44.functions.invoke('salvarUsuarioLogin', { id, ...dados }).then(r => r.data),
+        onSuccess: () => {
+            queryClient.invalidateQueries(['login-usuarios']);
+            setResetando(null);
+            setNovaSenha('');
+            setMostrarNovaSenha(false);
+            toast.success('Senha redefinida! O usuário usa a nova senha no próximo login (sessões ativas continuam valendo).');
+        }
+    });
+
+    const abrirResetSenha = (usuario) => {
+        setResetando(usuario);
+        setNovaSenha('');
+        setMostrarNovaSenha(false);
+    };
+
+    const confirmarResetSenha = () => {
+        if (!resetando) return;
+        if (!novaSenha || novaSenha.trim() === '') {
+            toast.error('Digite a nova senha');
+            return;
+        }
+        resetSenhaMutation.mutate({
+            id: resetando.id,
+            dados: {
+                usuario: resetando.usuario,
+                nome_completo: resetando.nome_completo,
+                tipo: resetando.tipo,
+                setores_permitidos: resetando.setores_permitidos || [],
+                secador_vinculado: resetando.secador_vinculado || '',
+                ativo: resetando.ativo,
+                senha: novaSenha
+            }
+        });
+    };
 
     const limparForm = () => {
         setForm({
@@ -244,13 +284,22 @@ export default function GerenciarUsuarios() {
                                             <button
                                                 onClick={() => handleEditar(usuario)}
                                                 className="text-blue-600 hover:text-blue-800"
+                                                title="Editar"
                                             >
                                                 <Edit2 className="w-4 h-4" />
+                                            </button>
+                                            <button
+                                                onClick={() => abrirResetSenha(usuario)}
+                                                className="text-amber-600 hover:text-amber-800"
+                                                title="Redefinir senha"
+                                            >
+                                                <KeyRound className="w-4 h-4" />
                                             </button>
                                             <button
                                                 onClick={() => removerMutation.mutate(usuario.id)}
                                                 disabled={removerMutation.isPending}
                                                 className="text-red-600 hover:text-red-800"
+                                                title="Remover"
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -401,6 +450,63 @@ export default function GerenciarUsuarios() {
                                     limparForm();
                                     setShowDialog(false);
                                 }}
+                            >
+                                <X className="w-4 h-4 mr-2" />
+                                Cancelar
+                            </Button>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog Redefinir Senha */}
+            <Dialog open={!!resetando} onOpenChange={(o) => { if (!o) { setResetando(null); setNovaSenha(''); } }}>
+                <DialogContent className="max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Redefinir Senha</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                        <p className="text-sm text-gray-600">
+                            Defina uma nova senha temporária para <span className="font-semibold">{resetando?.nome_completo}</span> (<span className="font-mono">@{resetando?.usuario}</span>).
+                        </p>
+                        <div>
+                            <label className="block text-sm font-medium mb-2">Nova senha</label>
+                            <div className="relative">
+                                <Input
+                                    type={mostrarNovaSenha ? "text" : "password"}
+                                    value={novaSenha}
+                                    onChange={(e) => setNovaSenha(e.target.value)}
+                                    placeholder="Digite a nova senha"
+                                    autoFocus
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setMostrarNovaSenha(!mostrarNovaSenha)}
+                                    className="absolute right-2 top-2"
+                                >
+                                    {mostrarNovaSenha ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                </button>
+                            </div>
+                            <p className="text-xs text-gray-500 mt-2">
+                                ℹ️ Os usuários já logados <strong>não serão desconectados</strong> — a nova senha vale apenas no próximo login.
+                            </p>
+                        </div>
+                        <div className="flex gap-3 pt-2">
+                            <Button
+                                onClick={confirmarResetSenha}
+                                disabled={resetSenhaMutation.isPending}
+                                className="bg-amber-600 hover:bg-amber-700"
+                            >
+                                {resetSenhaMutation.isPending ? (
+                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                ) : (
+                                    <KeyRound className="w-4 h-4 mr-2" />
+                                )}
+                                Redefinir
+                            </Button>
+                            <Button
+                                variant="outline"
+                                onClick={() => { setResetando(null); setNovaSenha(''); }}
                             >
                                 <X className="w-4 h-4 mr-2" />
                                 Cancelar
