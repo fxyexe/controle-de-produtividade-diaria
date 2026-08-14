@@ -7,6 +7,7 @@ import { ptBR } from 'date-fns/locale';
 import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas';
 import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
+import BotaoGerarPdf from '@/components/BotaoGerarPdf';
 
 const TORNOS = ['BENECK 1', 'BENECK 2', 'PET 1', 'PET 2', 'PET 5', 'TORNO 6'];
 const BACKUP_PREFIX = 'laminacao_backup_';
@@ -1264,6 +1265,7 @@ function corPorUsuario(nome) {
 
 function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQualidade, user, onExcluir }) {
     const podeEditar = isAdmin || isEncarregadoQualidade;
+    const detalheRef = useRef(null);
     const [tornoAberto, setTornoAberto] = useState(null);
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
     const [abaDetalhe, setAbaDetalhe] = useState('principal');
@@ -1366,6 +1368,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQua
                             ← Voltar
                         </button>
                         <div className="flex items-center gap-2">
+                            <BotaoGerarPdf targetRef={detalheRef} fileName={`Laminacao_${folhaSelecionada.torno}_${folhaSelecionada.data}.pdf`} />
                             {podeEditar && !modoEdicao && (
                                 <button onClick={entrarModoEdicao} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-xs text-white font-semibold transition-colors h-8">
                                     ✏️ Editar
@@ -1432,6 +1435,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQua
                         ))}
                     </div>
 
+                    <div ref={detalheRef}>
                     {abaDetalhe === 'principal' ? (
                         <TabelaPrincipal folha={montarFolha(folhaSelecionada, folhaSelecionada.turno || 'dia')} onUpdateRegistro={modoEdicao ? updateRegistroArquivo : () => {}} onUpdateFolha={modoEdicao ? updateFolhaSelecionada : () => {}} bloqueado={!modoEdicao} celulasEditadas={folhaSelecionada.celulas_editadas || []} editadoPor={folhaSelecionada.editado_por || ''} />
                     ) : (
@@ -1445,6 +1449,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQua
                             setFolhaSelecionada(prev => ({ ...prev, conferencia_laminas: [...(prev.conferencia_laminas || []), criarLinhaLamina()] }));
                         } : () => {}} bloqueado={!modoEdicao} />
                     )}
+                    </div>
                 </div>
             ) : (
                 <>

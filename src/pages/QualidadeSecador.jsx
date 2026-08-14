@@ -8,6 +8,7 @@ import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas'
 import TabLarguraUmidade from '@/components/secador/TabLarguraUmidade';
 import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
+import BotaoGerarPdf from '@/components/BotaoGerarPdf';
 
 const SECADORES = ['INDUMEC', 'OMECO 01', 'OMECO 02', 'FEZER'];
 const BACKUP_PREFIX = 'secador_qualidade_backup_';
@@ -1282,6 +1283,7 @@ function corPorUsuario(nome) {
 
 function ArquivoMortoSecador({ folhas, folhaAtualId, isAdmin, isEncarregadoQualidade, user, onExcluir }) {
     const podeEditar = isAdmin || isEncarregadoQualidade;
+    const detalheRef = useRef(null);
     const [secadorAberto, setSecadorAberto] = useState(null);
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
     const [abaDetalhe, setAbaDetalhe] = useState('principal');
@@ -1384,6 +1386,7 @@ function ArquivoMortoSecador({ folhas, folhaAtualId, isAdmin, isEncarregadoQuali
                             ← Voltar
                         </button>
                         <div className="flex items-center gap-2">
+                            <BotaoGerarPdf targetRef={detalheRef} fileName={`Secador_${folhaSelecionada.secador}_${folhaSelecionada.data}.pdf`} />
                             {podeEditar && !modoEdicao && (
                                 <button onClick={entrarModoEdicao} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-xs text-white font-semibold transition-colors h-8">
                                     ✏️ Editar
@@ -1450,6 +1453,7 @@ function ArquivoMortoSecador({ folhas, folhaAtualId, isAdmin, isEncarregadoQuali
                         ))}
                     </div>
 
+                    <div ref={detalheRef}>
                     {abaDetalhe === 'principal' ? (
                         <TabelaPrincipal folha={montarFolha(folhaSelecionada, folhaSelecionada.turno || 'dia')} onUpdateRegistro={modoEdicao ? updateRegistroArquivo : () => {}} onUpdateFolha={modoEdicao ? updateFolhaSelecionada : () => {}} bloqueado={!modoEdicao} celulasEditadas={folhaSelecionada.celulas_editadas || []} editadoPor={folhaSelecionada.editado_por || ''} />
                     ) : (
@@ -1463,6 +1467,7 @@ function ArquivoMortoSecador({ folhas, folhaAtualId, isAdmin, isEncarregadoQuali
                             setFolhaSelecionada(prev => ({ ...prev, conferencia_laminas: [...(prev.conferencia_laminas || []), criarLinhaLamina()] }));
                         } : () => {}} bloqueado={!modoEdicao} />
                     )}
+                    </div>
                 </div>
             ) : (
                 <>
