@@ -127,6 +127,9 @@ function criarRegistroVazio(hora) {
 function criarLinhaLamina(hora, data_registro) {
     const obj = { responsavel: 'N/D', material: 'N/D', contrato: 'N/D', hora: hora || '', data_registro: data_registro || '' };
     for (let i = 1; i <= 20; i++) obj[`lamina_${String(i).padStart(2, '0')}`] = 0;
+    // Campos independentes da aba Largura/Umidade
+    for (let i = 1; i <= 10; i++) obj[`largura_${String(i).padStart(2, '0')}`] = 0;
+    for (let i = 1; i <= 10; i++) obj[`umidade_${String(i).padStart(2, '0')}`] = 0;
     return obj;
 }
 

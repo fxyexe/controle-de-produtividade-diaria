@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 
-// 20 pontos: 01-10 = LARGURA, 11-20 = UMIDADE (mesmos campos lamina_01..lamina_20)
-const LARGURA_KEYS = Array.from({ length: 10 }, (_, i) => `lamina_${String(i + 1).padStart(2, '0')}`);
-const UMIDADE_KEYS = Array.from({ length: 10 }, (_, i) => `lamina_${String(i + 11).padStart(2, '0')}`);
+// 20 pontos independentes da aba Conf. Lâminas: 10 LARGURA + 10 UMIDADE
+const LARGURA_KEYS = Array.from({ length: 10 }, (_, i) => `largura_${String(i + 1).padStart(2, '0')}`);
+const UMIDADE_KEYS = Array.from({ length: 10 }, (_, i) => `umidade_${String(i + 1).padStart(2, '0')}`);
 const TODAS = [...LARGURA_KEYS, ...UMIDADE_KEYS];
 
 function NumCell({ value, onChange, disabled }) {
@@ -93,7 +93,7 @@ export default function TabLarguraUmidade({ linhas, registros = [], onUpdate, on
                     </tbody>
                 </table>
             </div>
-            <p className="text-xs text-slate-400 mt-2">* LARGURA 01–10 e UMIDADE 11–20 compartilham os mesmos pontos da aba Conf. Lâminas.</p>
+            <p className="text-xs text-slate-400 mt-2">* LARGURA 01–10 e UMIDADE 01–10 são independentes da aba Conf. Lâminas.</p>
         </div>
     );
 }
