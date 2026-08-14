@@ -1426,18 +1426,10 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQua
                         )}
                     </div>
 
-                    <div className="flex gap-2 mb-4">
-                        {['principal', 'laminas'].map(a => (
-                            <button key={a} onClick={() => setAbaDetalhe(a)} style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${abaDetalhe === a ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
-                                {a === 'principal' ? 'Controle Principal' : 'Conf. Lâminas'}
-                            </button>
-                        ))}
-                    </div>
-
-                    {abaDetalhe === 'principal' ? (
+                    <div ref={pdfRef}>
                         <TabelaPrincipal folha={montarFolha(folhaSelecionada, folhaSelecionada.turno || 'dia')} onUpdateRegistro={modoEdicao ? updateRegistroArquivo : () => {}} onUpdateFolha={modoEdicao ? updateFolhaSelecionada : () => {}} bloqueado={!modoEdicao} celulasEditadas={folhaSelecionada.celulas_editadas || []} editadoPor={folhaSelecionada.editado_por || ''} />
-                    ) : (
+
+                        <h3 className="text-sm font-bold text-slate-700 mt-6 mb-2 px-1">Conf. Lâminas</h3>
                         <TabConferenciaLaminas linhas={folhaSelecionada.conferencia_laminas || []} registros={folhaSelecionada.registros || []} onUpdate={modoEdicao ? (idx, campo, valor) => {
                             setFolhaSelecionada(prev => {
                                 const novaConf = [...prev.conferencia_laminas];
@@ -1447,14 +1439,6 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQua
                         } : () => {}} onAddLinha={modoEdicao ? () => {
                             setFolhaSelecionada(prev => ({ ...prev, conferencia_laminas: [...(prev.conferencia_laminas || []), criarLinhaLamina()] }));
                         } : () => {}} bloqueado={!modoEdicao} />
-                    )}
-                    <div ref={pdfRef} aria-hidden="true" style={{ position: 'absolute', left: '-99999px', top: 0, background: '#ffffff', width: 'max-content', maxWidth: '3200px' }}>
-                        <div className="pdf-folha" style={{ padding: '16px' }}>
-                            <TabelaPrincipal folha={montarFolha(folhaSelecionada, folhaSelecionada.turno || 'dia')} onUpdateRegistro={() => {}} onUpdateFolha={() => {}} bloqueado celulasEditadas={folhaSelecionada.celulas_editadas || []} editadoPor={folhaSelecionada.editado_por || ''} />
-                        </div>
-                        <div className="pdf-folha" style={{ padding: '16px' }}>
-                            <TabConferenciaLaminas linhas={folhaSelecionada.conferencia_laminas || []} registros={folhaSelecionada.registros || []} onUpdate={() => {}} onAddLinha={() => {}} bloqueado />
-                        </div>
                     </div>
                 </div>
             ) : (
