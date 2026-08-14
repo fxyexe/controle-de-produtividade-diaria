@@ -133,19 +133,23 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
     const resumoSel = resumos.find(r => r.nome === secadorSel) || resumos[0];
     const folhaSel = resumoSel?.folha;
 
-    // Série temporal do secador selecionado
+    // Série temporal do secador selecionado — variação (máx−mín) por hora a partir
+    // dos pontos da aba de conferência: espessura (20 lâminas), umidade (10) e largura (10)
     const serie = useMemo(() => {
-        if (!folhaSel?.registros) return [];
-        return folhaSel.registros
-            .filter(r => r && r.hora)
-            .map(r => ({
-                hora: r.hora,
-                temp: r.temp_maxima || r.temp_minima || null,
-                tempMin: r.temp_minima || null,
-                umidade: r.umidade_real || r.umidade_predominante || null,
-                espessura: r.esp_freq || null,
-                vel: r.vel_final || r.vel_calculada || null,
-            }));
+        if (!folhaSel?.conferencia_laminas) return [];
+        return folhaSel.conferencia_laminas
+            .filter(c => c && c.hora)
+            .map(c => {
+                const lams = Array.from({ length: 20 }, (_, i) => c[`lamina_${String(i + 1).padStart(2, '0')}`]).filter(v => v > 0);
+                const umids = Array.from({ length: 10 }, (_, i) => c[`umidade_${String(i + 1).padStart(2, '0')}`]).filter(v => v > 0);
+                const largs = Array.from({ length: 10 }, (_, i) => c[`largura_${String(i + 1).padStart(2, '0')}`]).filter(v => v > 0);
+                return {
+                    hora: c.hora,
+                    espessura: lams.length >= 2 ? Math.max(...lams) - Math.min(...lams) : null,
+                    umidade: umids.length >= 2 ? Math.max(...umids) - Math.min(...umids) : null,
+                    largura: largs.length >= 2 ? Math.max(...largs) - Math.min(...largs) : null,
+                };
+            });
     }, [folhaSel]);
 
     const tempSeries = serie.map(s => s.temp).filter(v => v != null && v > 0);
@@ -266,31 +270,35 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                             <h3 className="text-sm font-bold text-white">Tendência — {secadorSel}</h3>
                         </div>
                         <div className="flex items-center gap-3 text-[10px]">
-                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#ef4444' }} /> Temp Máx</span>
-                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#3b82f6' }} /> Temp Mín</span>
+                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#a78bfa' }} /> Espessura</span>
                             <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#22d3ee' }} /> Umidade</span>
+                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#f59e0b' }} /> Largura</span>
                         </div>
                     </div>
                     <div className="flex-1 min-h-0">
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={serie} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                                 <defs>
-                                    <linearGradient id="gTempMax" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor="#ef4444" stopOpacity="0.5" />
-                                        <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
+                                    <linearGradient id="gEsp" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.5" />
+                                        <stop offset="100%" stopColor="#a78bfa" stopOpacity="0" />
                                     </linearGradient>
-                                    <linearGradient id="gUmid" x1="0" y1="0" x2="0" y2="1">
+                                    <linearGradient id="gUmidVar" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.4" />
                                         <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+                                    </linearGradient>
+                                    <linearGradient id="gLarg" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.4" />
+                                        <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#2a2d5a" />
                                 <XAxis dataKey="hora" stroke="#64748b" fontSize={10} tickLine={false} />
                                 <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
                                 <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} />
-                                <Area type="monotone" dataKey="temp" name="Temp Máx (°C)" stroke="#ef4444" strokeWidth={2} fill="url(#gTempMax)" connectNulls dot={false} />
-                                <Area type="monotone" dataKey="tempMin" name="Temp Mín (°C)" stroke="#3b82f6" strokeWidth={1.5} fill="none" connectNulls dot={false} />
-                                <Area type="monotone" dataKey="umidade" name="Umidade (%)" stroke="#22d3ee" strokeWidth={2} fill="url(#gUmid)" connectNulls dot={false} />
+                                <Area type="monotone" dataKey="espessura" name="Variação Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="url(#gEsp)" connectNulls dot={false} />
+                                <Area type="monotone" dataKey="umidade" name="Variação Umidade (%)" stroke="#22d3ee" strokeWidth={2} fill="url(#gUmidVar)" connectNulls dot={false} />
+                                <Area type="monotone" dataKey="largura" name="Variação Largura (mm)" stroke="#f59e0b" strokeWidth={2} fill="url(#gLarg)" connectNulls dot={false} />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
