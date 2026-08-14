@@ -894,21 +894,32 @@ export default function QualidadeSecador() {
 // Campos de ESPESSURA comparados com o alvo da descrição do material
 const CAMPOS_ESPESSURA = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
 
-// Colunas de umidade da aba Largura/Umidade usadas como base para UMIDADE REAL e PREDOMINANTE
+// Colunas da aba Largura/Umidade usadas como base para VARIAÇÃO/LARGURA e UMIDADE REAL/PREDOMINANTE
+const LARGURA_CONF_KEYS = Array.from({ length: 10 }, (_, i) => `largura_${String(i + 1).padStart(2, '0')}`);
 const UMIDADE_CONF_KEYS = Array.from({ length: 10 }, (_, i) => `umidade_${String(i + 1).padStart(2, '0')}`);
 
-// Calcula mínima, máxima e predominante (moda) a partir das umidade_01..umidade_10 da linha
-function calcularUmidades(confRow) {
-    const vals = UMIDADE_CONF_KEYS.map(k => parseFloat(confRow?.[k] ?? 0)).filter(v => v > 0);
-    if (vals.length === 0) return { umidade_real: 0, umidade_real_2: 0, umidade_predominante: 0 };
+function moda(vals) {
     const contagem = {};
     vals.forEach(v => { const key = v.toFixed(2); contagem[key] = (contagem[key] || 0) + 1; });
-    const predominante = parseFloat(Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0]);
-    return {
-        umidade_real: Math.min(...vals),
-        umidade_real_2: Math.max(...vals),
-        umidade_predominante: predominante
-    };
+    return parseFloat(Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0]);
+}
+
+// Calcula derivados a partir das colunas largura_01..10 e umidade_01..10 da aba Largura/Umidade
+function calcularDerivados(confRow) {
+    const result = { larg_freq: 0, larg_minima: 0, larg_maxima: 0, umidade_real: 0, umidade_real_2: 0, umidade_predominante: 0 };
+    const largVals = LARGURA_CONF_KEYS.map(k => parseFloat(confRow?.[k] ?? 0)).filter(v => v > 0);
+    if (largVals.length > 0) {
+        result.larg_freq = moda(largVals);
+        result.larg_minima = Math.min(...largVals);
+        result.larg_maxima = Math.max(...largVals);
+    }
+    const umidVals = UMIDADE_CONF_KEYS.map(k => parseFloat(confRow?.[k] ?? 0)).filter(v => v > 0);
+    if (umidVals.length > 0) {
+        result.umidade_real = Math.min(...umidVals);
+        result.umidade_real_2 = Math.max(...umidVals);
+        result.umidade_predominante = moda(umidVals);
+    }
+    return result;
 }
 
 // Extrai a espessura-alvo (mm) da descrição do material. Ex.: "3,1mm COMPENSADO" -> 3.1
@@ -1075,12 +1086,15 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                         <tbody>
                             {folha.registros.map((reg, idx) => {
                                 const confRow = (folha.conferencia_laminas || [])[idx] || {};
-                                const umidComp = calcularUmidades(confRow);
+                                const deriv = calcularDerivados(confRow);
                                 const regComputado = {
                                     ...reg,
-                                    umidade_real: umidComp.umidade_real,
-                                    umidade_real_2: umidComp.umidade_real_2,
-                                    umidade_predominante: umidComp.umidade_predominante
+                                    larg_freq: deriv.larg_freq,
+                                    larg_minima: deriv.larg_minima,
+                                    larg_maxima: deriv.larg_maxima,
+                                    umidade_real: deriv.umidade_real,
+                                    umidade_real_2: deriv.umidade_real_2,
+                                    umidade_predominante: deriv.umidade_predominante
                                 };
                                 return (
                                     <LinhaRegistro key={reg.hora} reg={regComputado} idx={idx} onUpdate={onUpdateRegistro} bloqueado={bloqueado} celulasEditadas={celulasEditadas} editadoPor={editadoPor} espessuraAlvo={espessuraAlvo} />
@@ -1147,7 +1161,7 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
         'contagem_pacotes', 'contagem_pacotes_2',
     ];
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
-    const camposUmidadeAuto = new Set(['umidade_real', 'umidade_real_2', 'umidade_predominante']);
+    const camposAutoNatural = new Set(['larg_freq', 'larg_minima', 'larg_maxima', 'umidade_real', 'umidade_real_2', 'umidade_predominante']);
     const camposAzul = new Set(['umidade_real', 'umidade_real_2', 'umidade_predominante']);
 
     return (
@@ -1160,12 +1174,12 @@ function LinhaRegistro({ reg, idx, onUpdate, bloqueado, celulasEditadas = [], ed
                 const corEditado = editado ? corPorUsuario(editadoPor) : '';
                 const corEsp = CAMPOS_ESPESSURA.has(campo) ? corEspessuraVsAlvo(reg[campo], espessuraAlvo) : '';
                 const bgBase = camposAzul.has(campo) ? 'bg-[#D9E2F3]' : (corEsp || 'bg-white');
-                const isReadOnly = camposReadOnly.has(campo) || camposUmidadeAuto.has(campo);
+                const isReadOnly = camposReadOnly.has(campo) || camposAutoNatural.has(campo);
                 return (
                     <td key={campo} className={`border border-black p-0 ${bgBase} ${corEditado}`}>
                         {isReadOnly ? (
                             <span className="block text-center text-black font-bold text-xs px-1 py-1">
-                                {reg[campo] > 0 ? (camposUmidadeAuto.has(campo) ? Number(reg[campo]) : Number(reg[campo]).toFixed(2)) : '—'}
+                                {reg[campo] > 0 ? (camposAutoNatural.has(campo) ? Number(reg[campo]) : Number(reg[campo]).toFixed(2)) : '—'}
                             </span>
                         ) : (
                             <NumInput
