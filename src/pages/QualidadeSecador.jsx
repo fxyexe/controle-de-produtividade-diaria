@@ -9,6 +9,7 @@ import TabLarguraUmidade from '@/components/secador/TabLarguraUmidade';
 import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 import BotaoGerarPdf from '@/components/BotaoGerarPdf';
+import CabecalhoPdfSecador from '@/components/secador/CabecalhoPdfSecador.jsx';
 
 const SECADORES = ['INDUMEC', 'OMECO 01', 'OMECO 02', 'FEZER'];
 const BACKUP_PREFIX = 'secador_qualidade_backup_';
@@ -1444,7 +1445,8 @@ function ArquivoMortoSecador({ folhas, folhaAtualId, isAdmin, isEncarregadoQuali
                         )}
                     </div>
 
-                    <div ref={pdfRef}>
+                    <div ref={pdfRef} className="bg-white p-2">
+                        <CabecalhoPdfSecador folha={folhaSelecionada} />
                         <TabelaPrincipal folha={montarFolha(folhaSelecionada, folhaSelecionada.turno || 'dia')} onUpdateRegistro={modoEdicao ? updateRegistroArquivo : () => {}} onUpdateFolha={modoEdicao ? updateFolhaSelecionada : () => {}} bloqueado={!modoEdicao} celulasEditadas={folhaSelecionada.celulas_editadas || []} editadoPor={folhaSelecionada.editado_por || ''} />
 
                         <h3 className="text-sm font-bold text-slate-700 mt-6 mb-2 px-1">Largura / Umidade</h3>
@@ -1468,6 +1470,21 @@ function ArquivoMortoSecador({ folhas, folhaAtualId, isAdmin, isEncarregadoQuali
                         } : () => {}} onAddLinha={modoEdicao ? () => {
                             setFolhaSelecionada(prev => ({ ...prev, conferencia_laminas: [...(prev.conferencia_laminas || []), criarLinhaLamina()] }));
                         } : () => {}} bloqueado={!modoEdicao} />
+
+                        <div className="flex justify-end mt-6 pr-8">
+                            {folhaSelecionada.assinatura_url ? (
+                                <div className="inline-block">
+                                    <img src={folhaSelecionada.assinatura_url} alt="Assinatura" className="h-20 object-contain mx-auto" />
+                                    <div className="border-t-2 border-slate-500 pt-1 mt-1">
+                                        <p className="text-xs text-slate-600">Assinatura responsável do setor</p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="inline-block border-t-2 border-slate-500 pt-1 px-16">
+                                    <p className="text-xs text-slate-600">Assinatura responsável do setor</p>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
             ) : (
