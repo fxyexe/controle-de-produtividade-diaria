@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FileDown, Loader2 } from 'lucide-react';
-import { gerarPdfFolha } from '@/lib/gerarPdfFolha';
+import { gerarPdfFolhas } from '@/lib/gerarPdfFolha';
 
 export default function BotaoGerarPdf({ targetRef, fileName = 'folha.pdf' }) {
   const [gerando, setGerando] = useState(false);
@@ -9,7 +9,7 @@ export default function BotaoGerarPdf({ targetRef, fileName = 'folha.pdf' }) {
     if (!targetRef?.current || gerando) return;
     setGerando(true);
     try {
-      await gerarPdfFolha(targetRef.current, fileName);
+      await gerarPdfFolhas(targetRef.current, fileName);
     } catch (e) {
       console.error('Erro ao gerar PDF:', e);
     } finally {
