@@ -66,7 +66,7 @@ export default function GerenciarUsuarios() {
     });
 
     const criarMutation = useMutation({
-        mutationFn: (dados) => base44.entities.LoginUsuario.create(dados),
+        mutationFn: (dados) => base44.functions.invoke('salvarUsuarioLogin', dados).then(r => r.data),
         onSuccess: () => {
             queryClient.invalidateQueries(['login-usuarios']);
             limparForm();
@@ -76,7 +76,7 @@ export default function GerenciarUsuarios() {
     });
 
     const atualizarMutation = useMutation({
-        mutationFn: ({ id, dados }) => base44.entities.LoginUsuario.update(id, dados),
+        mutationFn: ({ id, dados }) => base44.functions.invoke('salvarUsuarioLogin', { id, ...dados }).then(r => r.data),
         onSuccess: () => {
             queryClient.invalidateQueries(['login-usuarios']);
             limparForm();
@@ -109,8 +109,12 @@ export default function GerenciarUsuarios() {
     };
 
     const handleSubmit = () => {
-        if (!form.usuario || !form.senha || !form.nome_completo) {
-            toast.error('Preencha todos os campos obrigatórios');
+        if (!form.usuario || !form.nome_completo) {
+            toast.error('Preencha usuário e nome completo');
+            return;
+        }
+        if (!editando && !form.senha) {
+            toast.error('Digite a senha para o novo usuário');
             return;
         }
 
@@ -124,7 +128,7 @@ export default function GerenciarUsuarios() {
     const handleEditar = (usuario) => {
         setForm({
             usuario: usuario.usuario,
-            senha: usuario.senha,
+            senha: '',
             nome_completo: usuario.nome_completo,
             tipo: usuario.tipo,
             setores_permitidos: usuario.setores_permitidos || [],
@@ -276,13 +280,13 @@ export default function GerenciarUsuarios() {
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-2">Senha *</label>
+                                <label className="block text-sm font-medium mb-2">{editando ? 'Senha (deixe em branco para manter a atual)' : 'Senha *'}</label>
                                 <div className="relative">
                                     <Input
                                         type={mostrarSenha ? "text" : "password"}
                                         value={form.senha}
                                         onChange={(e) => setForm({...form, senha: e.target.value})}
-                                        placeholder="Digite a senha"
+                                        placeholder={editando ? "Manter senha atual" : "Digite a senha"}
                                     />
                                     <button
                                         type="button"

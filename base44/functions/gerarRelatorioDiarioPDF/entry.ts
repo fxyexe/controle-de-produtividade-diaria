@@ -4,6 +4,9 @@ import { jsPDF } from 'npm:jspdf@2.5.2';
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     // Data alvo: parametro ou ontem (para rodar diario as 07h pegando dia anterior completo)
     const body = await req.json().catch(() => ({}));

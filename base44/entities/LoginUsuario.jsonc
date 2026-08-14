@@ -8,7 +8,7 @@
     },
     "senha": {
       "type": "string",
-      "description": "Senha do usu\u00e1rio"
+      "description": "Hash da senha (PBKDF2). Nunca texto plano."
     },
     "nome_completo": {
       "type": "string",
@@ -63,12 +63,12 @@
     "nome_completo"
   ],
   "rls": {
-    "create": {
+    "read": {
       "user_condition": {
         "role": "admin"
       }
     },
-    "read": {
+    "create": {
       "user_condition": {
         "role": "admin"
       }

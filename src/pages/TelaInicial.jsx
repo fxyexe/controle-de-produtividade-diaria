@@ -29,22 +29,18 @@ export default function TelaInicial() {
         setLoading(true);
 
         try {
-            const todosUsuarios = await base44.entities.LoginUsuario.list();
-            
-            const usuarioEncontrado = todosUsuarios.find(u => 
-                u.usuario === usuario && 
-                u.senha === senha && 
-                u.ativo === true
-            );
+            const response = await base44.functions.invoke('autenticarLogin', { usuario, senha });
+            const usuarioEncontrado = response.data;
 
-            if (usuarioEncontrado) {
+            if (usuarioEncontrado && usuarioEncontrado.id) {
                 setErroLogin(false);
                 localStorage.setItem('usuarioLogado', JSON.stringify({
                     id: usuarioEncontrado.id,
                     usuario: usuarioEncontrado.usuario,
                     nome_completo: usuarioEncontrado.nome_completo,
                     tipo: usuarioEncontrado.tipo,
-                    setores_permitidos: usuarioEncontrado.setores_permitidos || []
+                    setores_permitidos: usuarioEncontrado.setores_permitidos || [],
+                    secador_vinculado: usuarioEncontrado.secador_vinculado || ''
                 }));
                 toast.success('Login realizado com sucesso!');
                 navigate(createPageUrl('Produtividade'));
@@ -52,8 +48,13 @@ export default function TelaInicial() {
                 setErroLogin(true);
             }
         } catch (error) {
-            toast.error('Erro ao fazer login: ' + error.message);
-            console.error(error);
+            const status = error?.response?.status || error?.status;
+            if (status === 401) {
+                setErroLogin(true);
+            } else {
+                toast.error('Erro ao fazer login: ' + (error?.message || ''));
+                console.error(error);
+            }
         } finally {
             setLoading(false);
         }
