@@ -1049,7 +1049,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                             <col style={{ width: '70px' }} />
                             <col style={{ width: '75px' }} /><col style={{ width: '75px' }} />
                             <col style={{ width: '120px' }} />
-                            <col />
+                            <col style={{ width: '180px' }} />
                             <col style={{ width: '100px' }} />
                             <col style={{ width: '100px' }} />
                         </colgroup>
@@ -1102,20 +1102,6 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                             })}
                         </tbody>
                     </table>
-            </div>
-
-            {/* Campo de Observação Geral */}
-            <div className={`mt-4 border border-slate-300 rounded-lg p-3 bg-white ${modoTablet ? 'mx-1' : ''}`}>
-                <div className="text-sm font-semibold text-slate-700 mb-1">OBS:</div>
-                <textarea
-                    value={folha.obs_geral || ''}
-                    onChange={e => onUpdateFolha({ obs_geral: e.target.value })}
-                    disabled={bloqueado}
-                    placeholder="Observações..."
-                    rows={3}
-                    className="w-full text-sm border border-slate-200 rounded p-2 resize-none focus:outline-none focus:ring-1 focus:ring-blue-400"
-                    style={{ minHeight: 'unset', minWidth: 'unset' }}
-                />
             </div>
 
             {/* Assinatura */}
