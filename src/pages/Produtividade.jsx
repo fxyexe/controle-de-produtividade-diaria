@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { Package, Archive, PaintBucket, Wind, Layers, Warehouse } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MarioGame from '@/components/MarioGame';
-import BotaoPublicar from '@/components/BotaoPublicar';
+import PreviewBotaoPublicar from '@/components/PreviewBotaoPublicar';
 import { base44 } from '@/api/base44Client';
 
 
@@ -141,7 +141,7 @@ export default function Produtividade() {
             {isAdmin && (
                 <div className="fixed top-4 right-4 z-50 bg-white/95 backdrop-blur-sm border border-white/40 rounded-xl shadow-2xl p-3 w-64">
                     <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-2">Preview — Botão Publicar</p>
-                    <BotaoPublicar />
+                    <PreviewBotaoPublicar />
                 </div>
             )}
 
