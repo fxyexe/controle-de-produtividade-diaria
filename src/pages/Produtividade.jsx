@@ -4,6 +4,7 @@ import { createPageUrl } from '@/utils';
 import { Package, Archive, PaintBucket, Wind, Layers, Warehouse } from 'lucide-react';
 import { motion } from 'framer-motion';
 import MarioGame from '@/components/MarioGame';
+import BotaoPublicar from '@/components/BotaoPublicar';
 import { base44 } from '@/api/base44Client';
 
 
@@ -26,6 +27,15 @@ export default function Produtividade() {
     const [cliquesSecretos, setCliquesSecretos] = useState(0);
     const [mostrarJogo, setMostrarJogo] = useState(false);
     const [gifUrl, setGifUrl] = useState('');
+    const [isAdmin, setIsAdmin] = useState(false);
+
+    useEffect(() => {
+        const u = localStorage.getItem('usuarioLogado');
+        if (u) {
+            const parsed = JSON.parse(u);
+            setIsAdmin(parsed?.tipo === 'admin');
+        }
+    }, []);
 
     useEffect(() => {
         const carregarGif = async () => {
@@ -126,6 +136,14 @@ export default function Produtividade() {
 
             {/* Jogo */}
             {mostrarJogo && <MarioGame onClose={() => setMostrarJogo(false)} />}
+
+            {/* Preview do botão Publicar (admin) */}
+            {isAdmin && (
+                <div className="fixed top-4 right-4 z-50 bg-white/95 backdrop-blur-sm border border-white/40 rounded-xl shadow-2xl p-3 w-64">
+                    <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-2">Preview — Botão Publicar</p>
+                    <BotaoPublicar />
+                </div>
+            )}
 
             {/* Rodapé com Política de Privacidade */}
             <div className="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-center gap-4 py-3 bg-black/40 backdrop-blur-sm">
