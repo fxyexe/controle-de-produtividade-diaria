@@ -230,6 +230,8 @@ export default function QualidadeLaminacao() {
     const [confirmarExclusao, setConfirmarExclusao] = useState(false);
     const [showAssinatura, setShowAssinatura] = useState(false);
     const [user, setUser] = useState(null);
+    const [turnoAtivo, setTurnoAtivo] = useState(null);
+    const [tornoEscolha, setTornoEscolha] = useState(null);
     const saveTimeouts = useRef(new Map());
     // Ref para sempre ter acesso à folhaAtual mais recente dentro do debounce
     const folhaAtualRef = useRef(null);
@@ -361,8 +363,13 @@ export default function QualidadeLaminacao() {
     // Sincroniza folhaAtual com folhas — reage tanto à troca de torno quanto ao carregamento/atualização de folhas
     useEffect(() => {
         const datasAtivas = getDatasAtivas();
-        const folhaDoTorno = folhas.find(f => datasAtivas.includes(f.data) && f.torno === tornoAtivo && f.status === 'em_andamento');
+        const candidatas = folhas.filter(f => datasAtivas.includes(f.data) && f.torno === tornoAtivo && f.status === 'em_andamento');
+        const folhaDoTorno = turnoAtivo
+            ? (candidatas.find(f => f.turno === turnoAtivo) || candidatas[0])
+            : candidatas[0];
         if (folhaDoTorno) {
+            // Sincroniza turnoAtivo com a folha realmente aberta (destaca o pill correto)
+            if (folhaDoTorno.turno !== turnoAtivo) setTurnoAtivo(folhaDoTorno.turno);
             setFolhaAtual(prev => {
                 // Se já está editando essa folha, NÃO substitui (preserva edições locais)
                 if (prev && prev.id === folhaDoTorno.id) return prev;
@@ -383,13 +390,13 @@ export default function QualidadeLaminacao() {
             });
         } else {
             setFolhaAtual(prev => {
-                // Se não achou folha, mas já existe folhaAtual que casa com o torno ativo (ex: durante salvamento),
+                // Se não achou folha, mas já existe folhaAtual que casa com o torno/turno ativo (ex: durante salvamento),
                 // mantém a folha atual em vez de mostrar "Sem folha aberta"
-                if (prev && prev.torno === tornoAtivo && prev.status === 'em_andamento') return prev;
+                if (prev && prev.torno === tornoAtivo && prev.status === 'em_andamento' && (!turnoAtivo || prev.turno === turnoAtivo)) return prev;
                 return null;
             });
         }
-    }, [tornoAtivo, folhas]);
+    }, [tornoAtivo, folhas, turnoAtivo]);
 
     const criarNovaFolha = async (torno, turno) => {
         const hoje = getDataProducaoHoje();
@@ -409,6 +416,7 @@ export default function QualidadeLaminacao() {
         const novaCompleta = montarFolha({ ...nova, torno, turno }, turno);
         setFolhas(prev => [novaCompleta, ...prev]);
         setTornoAtivo(torno);
+        setTurnoAtivo(turno);
         setShowNovaFolha(false);
         setAba('principal');
     };
@@ -742,29 +750,65 @@ export default function QualidadeLaminacao() {
                     {/* Seletor de Tornos */}
                     <div className="flex gap-1.5 mt-3 flex-wrap">
                         {TORNOS.map(torno => {
-                            const temFolha = tornosComFolha.includes(torno);
-                            const folhaTorno = folhasHoje.find(f => f.torno === torno);
+                            const folhasDoTorno = folhasHoje.filter(f => f.torno === torno);
+                            const temFolha = folhasDoTorno.length > 0;
+                            const temDuas = folhasDoTorno.length >= 2;
                             const isAtivo = torno === tornoAtivo;
+                            const folhaDia = folhasDoTorno.find(f => f.turno === 'dia');
+                            const folhaNoite = folhasDoTorno.find(f => f.turno === 'noite');
                             return (
-                                <button
-                                    key={torno}
-                                    onClick={() => { setTornoAtivo(torno); setAba('principal'); }}
-                                    style={{ minHeight: 'unset', minWidth: 'unset' }}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 border ${
-                                        isAtivo
-                                            ? 'bg-slate-900 text-white border-slate-900 shadow-md'
-                                            : temFolha
-                                                ? 'bg-white text-green-700 border-green-300 hover:bg-green-50'
-                                                : 'bg-white text-slate-400 border-slate-200 hover:bg-slate-50'
-                                    }`}
-                                >
-                                    {torno}
-                                    {temFolha && (
-                                        <span className={`ml-1.5 text-[9px] ${folhaTorno?.turno === 'noite' ? 'text-slate-700' : 'text-amber-600'}`}>
-                                            {folhaTorno?.turno === 'noite' ? '🌙' : '☀️'}
-                                        </span>
+                                <div key={torno} className="relative">
+                                    <button
+                                        onClick={() => {
+                                            if (temDuas) {
+                                                setTornoEscolha(tornoEscolha === torno ? null : torno);
+                                            } else {
+                                                setTornoAtivo(torno);
+                                                setTurnoAtivo(temFolha ? folhasDoTorno[0].turno : null);
+                                                setAba('principal');
+                                                setTornoEscolha(null);
+                                            }
+                                        }}
+                                        style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 border ${
+                                            isAtivo
+                                                ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                                                : temFolha
+                                                    ? 'bg-white text-green-700 border-green-300 hover:bg-green-50'
+                                                    : 'bg-white text-slate-400 border-slate-200 hover:bg-slate-50'
+                                        }`}
+                                    >
+                                        {torno}
+                                        {temFolha && !temDuas && (
+                                            <span className={`ml-1.5 text-[9px] ${folhasDoTorno[0].turno === 'noite' ? 'text-slate-700' : 'text-amber-600'}`}>
+                                                {folhasDoTorno[0].turno === 'noite' ? '🌙' : '☀️'}
+                                            </span>
+                                        )}
+                                        {temDuas && <span className="ml-1.5 text-[9px]">☀️🌙</span>}
+                                    </button>
+                                    {tornoEscolha === torno && temDuas && (
+                                        <div className="absolute left-0 top-full mt-1 bg-white border border-slate-300 rounded-lg shadow-2xl z-50 min-w-[150px] overflow-hidden">
+                                            {folhaDia && (
+                                                <button
+                                                    onClick={() => { setTornoAtivo(torno); setTurnoAtivo('dia'); setAba('principal'); setTornoEscolha(null); }}
+                                                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                                    className={`w-full text-left px-3 py-2 text-xs hover:bg-amber-50 ${turnoAtivo === 'dia' ? 'bg-amber-100 text-amber-800 font-bold' : 'text-slate-700'}`}
+                                                >
+                                                    ☀️ Turno Dia
+                                                </button>
+                                            )}
+                                            {folhaNoite && (
+                                                <button
+                                                    onClick={() => { setTornoAtivo(torno); setTurnoAtivo('noite'); setAba('principal'); setTornoEscolha(null); }}
+                                                    style={{ minHeight: 'unset', minWidth: 'unset' }}
+                                                    className={`w-full text-left px-3 py-2 text-xs hover:bg-slate-50 border-t border-slate-100 ${turnoAtivo === 'noite' ? 'bg-slate-200 text-slate-800 font-bold' : 'text-slate-700'}`}
+                                                >
+                                                    🌙 Turno Noite
+                                                </button>
+                                            )}
+                                        </div>
                                     )}
-                                </button>
+                                </div>
                             );
                         })}
                     </div>
@@ -809,6 +853,9 @@ export default function QualidadeLaminacao() {
             {/* Fechar dropdown ao clicar fora */}
             {showNovaFolha && (
                 <div className="fixed inset-0 z-40" onClick={() => setShowNovaFolha(false)} />
+            )}
+            {tornoEscolha && (
+                <div className="fixed inset-0 z-40" onClick={() => setTornoEscolha(null)} />
             )}
 
             {/* Modal confirmar exclusão */}
