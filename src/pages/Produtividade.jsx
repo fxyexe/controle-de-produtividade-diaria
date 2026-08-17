@@ -137,13 +137,11 @@ export default function Produtividade() {
             {/* Jogo */}
             {mostrarJogo && <MarioGame onClose={() => setMostrarJogo(false)} />}
 
-            {/* Preview do botão Publicar (admin) */}
-            {isAdmin && (
-                <div className="fixed top-4 right-4 z-50 bg-white/95 backdrop-blur-sm border border-white/40 rounded-xl shadow-2xl p-3 w-64">
-                    <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-2">Preview — Botão Publicar</p>
-                    <PreviewBotaoPublicar />
-                </div>
-            )}
+            {/* Preview do botão Publicar */}
+            <div className="fixed top-4 right-4 z-50 bg-white/95 backdrop-blur-sm border border-white/40 rounded-xl shadow-2xl p-3 w-64">
+                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-2">Preview — Botão Publicar</p>
+                <PreviewBotaoPublicar />
+            </div>
 
             {/* Rodapé com Política de Privacidade */}
             <div className="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-center gap-4 py-3 bg-black/40 backdrop-blur-sm">
