@@ -399,6 +399,68 @@
           },
           "lamina_20": {
             "type": "number"
+          },
+          "largura_01": {
+            "type": "number",
+            "description": "Largura ponto 01 (aba Largura/Umidade)"
+          },
+          "largura_02": {
+            "type": "number"
+          },
+          "largura_03": {
+            "type": "number"
+          },
+          "largura_04": {
+            "type": "number"
+          },
+          "largura_05": {
+            "type": "number"
+          },
+          "largura_06": {
+            "type": "number"
+          },
+          "largura_07": {
+            "type": "number"
+          },
+          "largura_08": {
+            "type": "number"
+          },
+          "largura_09": {
+            "type": "number"
+          },
+          "largura_10": {
+            "type": "number"
+          },
+          "umidade_01": {
+            "type": "number",
+            "description": "Umidade ponto 01 (aba Largura/Umidade)"
+          },
+          "umidade_02": {
+            "type": "number"
+          },
+          "umidade_03": {
+            "type": "number"
+          },
+          "umidade_04": {
+            "type": "number"
+          },
+          "umidade_05": {
+            "type": "number"
+          },
+          "umidade_06": {
+            "type": "number"
+          },
+          "umidade_07": {
+            "type": "number"
+          },
+          "umidade_08": {
+            "type": "number"
+          },
+          "umidade_09": {
+            "type": "number"
+          },
+          "umidade_10": {
+            "type": "number"
           }
         }
       }
