@@ -17,6 +17,8 @@ export default function BotaoPublicar({ collapsed }) {
   const [configId, setConfigId] = useState(null);
   const [modalAberto, setModalAberto] = useState(false);
   const [testando, setTestando] = useState(false);
+  const [versaoTeste, setVersaoTeste] = useState('');
+  const [progressoTeste, setProgressoTeste] = useState(0);
 
   useEffect(() => {
     base44.entities.ConfigSistema.list().then((configs) => {
@@ -59,15 +61,32 @@ export default function BotaoPublicar({ collapsed }) {
     }, 4000);
   };
 
-  // Teste: atualiza apenas para o IT Developer (usuário atual admin)
+  // Teste: atualiza apenas para o IT Developer (usuário atual admin).
+  // Mostra a tela de carregamento localmente e recarrega esta aba.
   const publicarTeste = async () => {
     setTestando(true);
     setModalAberto(false);
-    // Aguarda um instante para feedback visual e recarrega apenas esta aba
-    setTimeout(() => {
-      window.location.reload();
-    }, 600);
+    const novaVersao = proximaVersao(versaoAtual);
+    setVersaoTeste(novaVersao);
+    setProgressoTeste(0);
   };
+
+  // Anima a barra de progresso no modo teste e recarrega ao chegar em 100%
+  useEffect(() => {
+    if (!testando) return;
+    setProgressoTeste(0);
+    const interval = setInterval(() => {
+      setProgressoTeste(prev => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          setTimeout(() => window.location.reload(), 500);
+          return 100;
+        }
+        return prev + Math.random() * 12;
+      });
+    }, 200);
+    return () => clearInterval(interval);
+  }, [testando]);
 
   const emAndamento = publicando || testando;
 
@@ -143,6 +162,50 @@ export default function BotaoPublicar({ collapsed }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Overlay de carregamento no modo Teste (apenas para o IT Developer) */}
+      {testando && (
+        <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-900 text-white">
+          <div className="flex flex-col items-center gap-8 max-w-md w-full px-8">
+            <div className="bg-white rounded-xl px-6 py-4 shadow-2xl">
+              <img
+                src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/3e79133bd_lintrax2.jpg"
+                alt="LINTRAX ERP"
+                className="h-20 w-auto object-contain"
+              />
+            </div>
+            <div className="text-center">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-orange-500/20 border border-orange-500/40 rounded-full text-orange-300 text-sm font-mono mb-4">
+                Teste · Versão {versaoTeste}
+              </div>
+              <h1 className="text-2xl font-bold text-white">Instalando nova atualização</h1>
+              <p className="text-slate-400 mt-2 text-sm">Modo teste — recarregando apenas este dispositivo.</p>
+              <p className="text-green-300 mt-3 text-sm font-medium bg-green-500/10 border border-green-500/30 rounded-lg px-4 py-2 text-center">Fique calmo, as informações que estão sendo preenchidas não serão perdidas.</p>
+            </div>
+            <div className="w-full">
+              <div className="flex justify-between text-xs text-slate-400 mb-2">
+                <span>Atualizando...</span>
+                <span>{Math.round(Math.min(progressoTeste, 100))}%</span>
+              </div>
+              <div className="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-orange-500 rounded-full transition-all duration-300"
+                  style={{ width: `${Math.min(progressoTeste, 100)}%` }}
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              {[0, 1, 2].map(i => (
+                <div
+                  key={i}
+                  className="w-2 h-2 bg-orange-400 rounded-full animate-bounce"
+                  style={{ animationDelay: `${i * 0.15}s` }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
