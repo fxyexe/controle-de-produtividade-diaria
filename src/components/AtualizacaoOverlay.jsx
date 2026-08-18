@@ -71,6 +71,7 @@ export default function AtualizacaoOverlay() {
           </div>
           <h1 className="text-2xl font-bold text-white">Instalando nova atualização</h1>
           <p className="text-slate-400 mt-2 text-sm">Por favor, aguarde. O sistema será recarregado em instantes.</p>
+          <p className="text-green-300 mt-3 text-sm font-medium bg-green-500/10 border border-green-500/30 rounded-lg px-4 py-2 text-center">Fique calmo, as informações que estão sendo preenchidas não serão perdidas.</p>
         </div>
 
         {/* Barra de progresso */}
