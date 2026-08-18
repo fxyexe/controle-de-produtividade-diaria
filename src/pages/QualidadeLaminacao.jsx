@@ -1351,17 +1351,26 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQua
             });
         }
 
-        await base44.entities.FolhaQualidadeLaminacao.update(folhaSelecionada.id, {
-            registros: registrosNorm,
-            conferencia_laminas: folhaSelecionada.conferencia_laminas,
-            nome_inspector: folhaSelecionada.nome_inspector,
-            materiais_clientes: folhaSelecionada.materiais_clientes,
-            editado_por: user?.nome_completo || user?.usuario || 'Encarregado',
-            celulas_editadas: [...novasEditadas],
-        });
-        setSalvandoEdicao(false);
-        setModoEdicao(false);
-        setFolhaOriginal(null);
+        try {
+            // Usa função backend (service role) — o RLS da entidade bloqueia update
+            // para não-criadores/não-admin no Base44, o que impedia o Encarregado de
+            // Qualidade de salvar edições no Arquivo Morto.
+            await base44.functions.invoke('salvarEdicaoFolhaLaminacao', {
+                folhaId: folhaSelecionada.id,
+                registros: registrosNorm,
+                conferencia_laminas: folhaSelecionada.conferencia_laminas,
+                nome_inspector: folhaSelecionada.nome_inspector,
+                materiais_clientes: folhaSelecionada.materiais_clientes,
+                editado_por: user?.nome_completo || user?.usuario || 'Encarregado',
+                celulas_editadas: [...novasEditadas],
+            });
+            setModoEdicao(false);
+            setFolhaOriginal(null);
+        } catch (e) {
+            console.error('Erro ao salvar edição do arquivo morto:', e);
+        } finally {
+            setSalvandoEdicao(false);
+        }
     };
 
     const updateFolhaSelecionada = (changes) => {
