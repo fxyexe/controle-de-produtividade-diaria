@@ -106,12 +106,16 @@ export default function Layout({ children, currentPageName }) {
                 // Define o usuário imediatamente com os dados do localStorage
                 setUser(userData);
 
-                // Recarregar dados atualizados do banco em background
+                // Recarregar dados atualizados do banco em background.
+                // Usa função backend (service role) pois LoginUsuario tem RLS
+                // admin-only — base44.entities.LoginUsuario.list() falha para
+                // não-admins, deixando setores_permitidos desatualizados no
+                // localStorage (causa de bloqueio de acesso a setores).
                 try {
-                    const usuariosAtualizados = await base44.entities.LoginUsuario.list();
-                    const usuarioAtualizado = usuariosAtualizados.find(u => u.id === userData.id);
+                    const response = await base44.functions.invoke('buscarMeuLogin', { id: userData.id });
+                    const usuarioAtualizado = response.data;
 
-                    if (usuarioAtualizado) {
+                    if (usuarioAtualizado && usuarioAtualizado.id) {
                         const dadosAtualizados = {
                             id: usuarioAtualizado.id,
                             usuario: usuarioAtualizado.usuario,

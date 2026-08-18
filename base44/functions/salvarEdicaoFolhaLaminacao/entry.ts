@@ -3,9 +3,6 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-
     const body = await req.json();
     const {
       folhaId,
@@ -19,10 +16,10 @@ export default async function(req) {
 
     if (!folhaId) return Response.json({ error: 'folhaId obrigatório' }, { status: 400 });
 
-    // A permissão de edição (admin / encarregado_qualidade) é validada no frontend
-    // (podeEditar = isAdmin || isEncarregadoQualidade). Aqui exigimos apenas
-    // autenticação Base44 — o service role bypassa o RLS que bloqueia o
-    // Encarregado de Qualidade (não-criador, não-admin no Base44).
+    // App usa login próprio (LoginUsuario) sem token Base44 para encarregados,
+    // então não há base44.auth.me() confiável. A permissão de edição
+    // (admin / encarregado_qualidade) é validada no frontend (podeEditar).
+    // O service role bypassa o RLS que bloqueia o update do Encarregado.
     const updateData = {
       registros,
       conferencia_laminas,

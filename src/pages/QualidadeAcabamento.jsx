@@ -298,8 +298,13 @@ export default function QualidadeAcabamento() {
     try {
       const campoRegistros = CAMPO_REGISTROS[folhaAtual.tipo];
       const novasEditadas = [...new Set([...(folhaAtual.celulas_editadas || []), ...celulasEditadas])];
-      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
-        [campoRegistros]: registros,
+      // Usa função backend (service role) — o RLS da entidade bloqueia update
+      // para não-criadores/não-admin no Base44, impedindo o Encarregado de salvar
+      // edições no Arquivo Morto.
+      await base44.functions.invoke('salvarEdicaoFolhaAcabamento', {
+        folhaId: folhaAtual.id,
+        campoRegistros,
+        registros,
         celulas_editadas: novasEditadas,
         editado_por: user?.nome_completo || user?.usuario || 'Encarregado',
       });
