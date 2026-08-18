@@ -57,12 +57,14 @@ export default function AtualizacaoOverlay() {
   return (
     <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-900 text-white">
       <div className="flex flex-col items-center gap-8 max-w-md w-full px-8">
-        {/* Logo */}
-        <img
-          src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
-          alt="Brasnile"
-          className="h-16 w-auto object-contain brightness-0 invert opacity-90"
-        />
+        {/* Logo LINTRAX */}
+        <div className="bg-white rounded-xl px-6 py-4 shadow-2xl">
+          <img
+            src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/3e79133bd_lintrax2.jpg"
+            alt="LINTRAX ERP"
+            className="h-20 w-auto object-contain"
+          />
+        </div>
 
         {/* Versão */}
         <div className="text-center">
