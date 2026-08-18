@@ -1,11 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Upload, Loader2 } from 'lucide-react';
+import { Upload, Loader2, FlaskConical, Rocket } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 export default function BotaoPublicar({ collapsed }) {
   const [publicando, setPublicando] = useState(false);
   const [versaoAtual, setVersaoAtual] = useState('1.0');
   const [configId, setConfigId] = useState(null);
+  const [modalAberto, setModalAberto] = useState(false);
+  const [testando, setTestando] = useState(false);
 
   useEffect(() => {
     base44.entities.ConfigSistema.list().then((configs) => {
@@ -24,8 +35,10 @@ export default function BotaoPublicar({ collapsed }) {
     return `${major}.${minor + 1}`;
   };
 
-  const publicar = async () => {
+  // Publicar nova versão: atualiza para todos os usuários (comportamento atual)
+  const publicarNovaVersao = async () => {
     setPublicando(true);
+    setModalAberto(false);
     const novaVersao = versaoAtual === '1.0' && !configId ? '1.0' : proximaVersao(versaoAtual);
     const payload = { atualizando: true, versao: novaVersao };
 
@@ -40,32 +53,96 @@ export default function BotaoPublicar({ collapsed }) {
 
     setVersaoAtual(novaVersao);
 
-    // After 4s, turn off the overlay for everyone — AtualizacaoOverlay handles reload for all
     setTimeout(async () => {
       await base44.entities.ConfigSistema.update(id, { atualizando: false });
       setPublicando(false);
     }, 4000);
   };
 
+  // Teste: atualiza apenas para o IT Developer (usuário atual admin)
+  const publicarTeste = async () => {
+    setTestando(true);
+    setModalAberto(false);
+    // Aguarda um instante para feedback visual e recarrega apenas esta aba
+    setTimeout(() => {
+      window.location.reload();
+    }, 600);
+  };
+
+  const emAndamento = publicando || testando;
+
   return (
-    <button
-      onClick={publicar}
-      disabled={publicando}
-      title={collapsed ? `Publicar v${versaoAtual}` : ''}
-      className={`w-full flex items-center rounded-lg font-medium transition-colors text-sm
-        ${collapsed ? 'justify-center p-3' : 'gap-3 px-4 py-3'}
-        ${publicando
-          ? 'bg-green-400 cursor-not-allowed text-white'
-          : 'bg-green-600 hover:bg-green-700 text-white'
-        }`}
-    >
-      {publicando
-        ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
-        : <Upload className="w-4 h-4 shrink-0" />
-      }
-      {!collapsed && (
-        <span>{publicando ? 'Publicando...' : `Publicar v${proximaVersao(versaoAtual)}`}</span>
-      )}
-    </button>
+    <>
+      <button
+        onClick={() => setModalAberto(true)}
+        disabled={emAndamento}
+        title={collapsed ? `Publicar v${versaoAtual}` : ''}
+        className={`w-full flex items-center rounded-lg font-medium transition-colors text-sm
+          ${collapsed ? 'justify-center p-3' : 'gap-3 px-4 py-3'}
+          ${emAndamento
+            ? 'bg-green-400 cursor-not-allowed text-white'
+            : 'bg-green-600 hover:bg-green-700 text-white'
+          }`}
+      >
+        {emAndamento
+          ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+          : <Upload className="w-4 h-4 shrink-0" />
+        }
+        {!collapsed && (
+          <span>{emAndamento ? 'Publicando...' : `Publicar v${proximaVersao(versaoAtual)}`}</span>
+        )}
+      </button>
+
+      <Dialog open={modalAberto} onOpenChange={setModalAberto}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Publicar atualização</DialogTitle>
+            <DialogDescription>
+              Escolha como deseja publicar a versão {proximaVersao(versaoAtual)}.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-3 py-2">
+            {/* Opção Teste */}
+            <button
+              onClick={publicarTeste}
+              className="flex items-start gap-3 p-4 rounded-lg border-2 border-orange-300 bg-orange-50 hover:bg-orange-100 hover:border-orange-400 transition-colors text-left"
+            >
+              <div className="w-10 h-10 rounded-lg bg-orange-500 flex items-center justify-center shrink-0">
+                <FlaskConical className="w-5 h-5 text-white" />
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-slate-800">Teste</p>
+                <p className="text-sm text-slate-500 mt-0.5">
+                  Atualiza apenas para você (IT Developer). Recarrega esta aba para validar as mudanças antes de liberar para todos.
+                </p>
+              </div>
+            </button>
+
+            {/* Opção Publicar nova versão */}
+            <button
+              onClick={publicarNovaVersao}
+              className="flex items-start gap-3 p-4 rounded-lg border-2 border-blue-300 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 transition-colors text-left"
+            >
+              <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
+                <Rocket className="w-5 h-5 text-white" />
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-slate-800">Publicar nova versão</p>
+                <p className="text-sm text-slate-500 mt-0.5">
+                  Libera a atualização para todos os usuários. O sistema será recarregado em todos os dispositivos.
+                </p>
+              </div>
+            </button>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setModalAberto(false)}>
+              Cancelar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
