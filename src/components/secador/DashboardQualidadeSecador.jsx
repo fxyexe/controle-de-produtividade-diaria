@@ -278,7 +278,6 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                         <div className="flex items-center gap-3 text-[10px]">
                             <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#a78bfa' }} /> Espessura</span>
                             <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#22d3ee' }} /> Umidade</span>
-                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#f59e0b' }} /> Largura</span>
                         </div>
                     </div>
                     <div className="flex-1 min-h-0">
@@ -310,7 +309,6 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                                     }}
                                 />
                                 <Area type="monotone" dataKey="umidade" name="Umidade (%)" stroke="#22d3ee" strokeWidth={2} fill="url(#gUmidVar)" connectNulls dot={false} />
-                                <Area type="monotone" dataKey="largura" name="Largura (mm)" stroke="#f59e0b" strokeWidth={2} fill="url(#gLarg)" connectNulls dot={false} />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
