@@ -228,7 +228,7 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                             <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-1.5">
                                     <Wind className="w-3.5 h-3.5" style={{ color: c.prim }} />
-                                    <span className="text-xs font-black text-white tracking-wide">{r.nome}</span>
+                                    <span className="text-base font-black text-white tracking-wide">{r.nome}</span>
                                 </div>
                                 <span className={`px-1.5 py-0.5 rounded-full text-[8px] font-bold uppercase ${r.ativo ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-slate-700/40 text-slate-500 border border-slate-600'}`}>
                                     {r.ativo ? '● ATIVO' : '○ PARADO'}
@@ -277,7 +277,6 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                         </div>
                         <div className="flex items-center gap-3 text-[10px]">
                             <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#a78bfa' }} /> Espessura</span>
-                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#22d3ee' }} /> Umidade</span>
                         </div>
                     </div>
                     <div className="flex-1 min-h-0">
@@ -308,7 +307,6 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                                         return <text x={x} y={y - 6} fill="#fff" fontSize={9} fontWeight={700} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}</text>;
                                     }}
                                 />
-                                <Area type="monotone" dataKey="umidade" name="Umidade (%)" stroke="#22d3ee" strokeWidth={2} fill="url(#gUmidVar)" connectNulls dot={false} />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
