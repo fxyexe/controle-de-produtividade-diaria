@@ -271,8 +271,8 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                         <div className="flex items-center gap-2">
                             <TrendingUp className="w-4 h-4" style={{ color: cor.prim }} />
                             <div>
-                                <h3 className="text-sm font-bold text-white leading-none">Tendência — {secadorSel}</h3>
-                                <p className="text-[9px] text-slate-500 mt-0.5">Config. Lâminas · 20 pontos · linha reta = frequência boa</p>
+                                <h3 className="text-base font-bold text-white leading-none">Tendência — {secadorSel}</h3>
+                                <p className="text-[11px] text-slate-400 mt-0.5">Config. Lâminas · 20 pontos · linha reta = frequência boa</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3 text-[10px]">
@@ -281,7 +281,7 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                     </div>
                     <div className="flex-1 min-h-0">
                         <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={serie} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                            <AreaChart data={serie} margin={{ top: 22, right: 10, left: -20, bottom: 0 }}>
                                 <defs>
                                     <linearGradient id="gEsp" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.5" />
@@ -298,7 +298,7 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#2a2d5a" />
                                 <XAxis dataKey="ponto" stroke="#64748b" fontSize={9} tickLine={false} unit="ª" />
-                                <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
+                                <YAxis stroke="#64748b" fontSize={10} tickLine={false} padding={{ top: 18, bottom: 8 }} />
                                 <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} labelFormatter={(v) => `Ponto ${v}`} />
                                 <Area type="linear" dataKey="espessura" name="Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="url(#gEsp)" connectNulls dot={false}
                                     label={(props) => {
