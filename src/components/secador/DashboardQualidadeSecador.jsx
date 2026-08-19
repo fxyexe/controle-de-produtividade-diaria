@@ -133,23 +133,26 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
     const resumoSel = resumos.find(r => r.nome === secadorSel) || resumos[0];
     const folhaSel = resumoSel?.folha;
 
-    // Série temporal do secador selecionado — variação (máx−mín) por hora a partir
-    // dos pontos da aba de conferência: espessura (20 lâminas), umidade (10) e largura (10)
+    // Série da última conferência da aba Config. Lâminas: plota os 20 pontos
+    // individuais de espessura (lâminas) + 10 de umidade + 10 de largura.
+    // Efeito "batimento cardíaco": linha o mais reta possível = boa frequência.
     const serie = useMemo(() => {
         if (!folhaSel?.conferencia_laminas) return [];
-        return folhaSel.conferencia_laminas
-            .filter(c => c && c.hora)
-            .map(c => {
-                const lams = Array.from({ length: 20 }, (_, i) => c[`lamina_${String(i + 1).padStart(2, '0')}`]).filter(v => v > 0);
-                const umids = Array.from({ length: 10 }, (_, i) => c[`umidade_${String(i + 1).padStart(2, '0')}`]).filter(v => v > 0);
-                const largs = Array.from({ length: 10 }, (_, i) => c[`largura_${String(i + 1).padStart(2, '0')}`]).filter(v => v > 0);
-                return {
-                    hora: c.hora,
-                    espessura: lams.length >= 2 ? Math.max(...lams) - Math.min(...lams) : null,
-                    umidade: umids.length >= 2 ? Math.max(...umids) - Math.min(...umids) : null,
-                    largura: largs.length >= 2 ? Math.max(...largs) - Math.min(...largs) : null,
-                };
-            });
+        const entradas = [...folhaSel.conferencia_laminas].reverse();
+        const entry = entradas.find(c => c && Array.from({ length: 20 }, (_, i) => c[`lamina_${String(i + 1).padStart(2, '0')}`]).some(v => v > 0)) || entradas[0];
+        if (!entry) return [];
+        return Array.from({ length: 20 }, (_, i) => {
+            const idx = String(i + 1).padStart(2, '0');
+            const esp = entry[`lamina_${idx}`];
+            const umid = i < 10 ? entry[`umidade_${idx}`] : null;
+            const larg = i < 10 ? entry[`largura_${idx}`] : null;
+            return {
+                ponto: String(i + 1),
+                espessura: esp > 0 ? esp : null,
+                umidade: umid > 0 ? umid : null,
+                largura: larg > 0 ? larg : null,
+            };
+        });
     }, [folhaSel]);
 
     const tempSeries = serie.map(s => s.temp).filter(v => v != null && v > 0);
@@ -267,7 +270,10 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                     <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2">
                             <TrendingUp className="w-4 h-4" style={{ color: cor.prim }} />
-                            <h3 className="text-sm font-bold text-white">Tendência — {secadorSel}</h3>
+                            <div>
+                                <h3 className="text-sm font-bold text-white leading-none">Tendência — {secadorSel}</h3>
+                                <p className="text-[9px] text-slate-500 mt-0.5">Config. Lâminas · 20 pontos · linha reta = frequência boa</p>
+                            </div>
                         </div>
                         <div className="flex items-center gap-3 text-[10px]">
                             <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#a78bfa' }} /> Espessura</span>
@@ -293,12 +299,12 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#2a2d5a" />
-                                <XAxis dataKey="hora" stroke="#64748b" fontSize={10} tickLine={false} />
+                                <XAxis dataKey="ponto" stroke="#64748b" fontSize={9} tickLine={false} unit="ª" />
                                 <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
-                                <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} />
-                                <Area type="monotone" dataKey="espessura" name="Variação Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="url(#gEsp)" connectNulls dot={false} />
-                                <Area type="monotone" dataKey="umidade" name="Variação Umidade (%)" stroke="#22d3ee" strokeWidth={2} fill="url(#gUmidVar)" connectNulls dot={false} />
-                                <Area type="monotone" dataKey="largura" name="Variação Largura (mm)" stroke="#f59e0b" strokeWidth={2} fill="url(#gLarg)" connectNulls dot={false} />
+                                <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} labelFormatter={(v) => `Ponto ${v}`} />
+                                <Area type="linear" dataKey="espessura" name="Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="url(#gEsp)" connectNulls dot={false} />
+                                <Area type="monotone" dataKey="umidade" name="Umidade (%)" stroke="#22d3ee" strokeWidth={2} fill="url(#gUmidVar)" connectNulls dot={false} />
+                                <Area type="monotone" dataKey="largura" name="Largura (mm)" stroke="#f59e0b" strokeWidth={2} fill="url(#gLarg)" connectNulls dot={false} />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
