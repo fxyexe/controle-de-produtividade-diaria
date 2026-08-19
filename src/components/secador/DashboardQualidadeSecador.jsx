@@ -302,7 +302,13 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                                 <XAxis dataKey="ponto" stroke="#64748b" fontSize={9} tickLine={false} unit="ª" />
                                 <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
                                 <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} labelFormatter={(v) => `Ponto ${v}`} />
-                                <Area type="linear" dataKey="espessura" name="Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="url(#gEsp)" connectNulls dot={false} />
+                                <Area type="linear" dataKey="espessura" name="Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="url(#gEsp)" connectNulls dot={false}
+                                    label={(props) => {
+                                        const { x, y, value } = props;
+                                        if (value == null) return null;
+                                        return <text x={x} y={y - 6} fill="#fff" fontSize={9} fontWeight={700} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}</text>;
+                                    }}
+                                />
                                 <Area type="monotone" dataKey="umidade" name="Umidade (%)" stroke="#22d3ee" strokeWidth={2} fill="url(#gUmidVar)" connectNulls dot={false} />
                                 <Area type="monotone" dataKey="largura" name="Largura (mm)" stroke="#f59e0b" strokeWidth={2} fill="url(#gLarg)" connectNulls dot={false} />
                             </AreaChart>
