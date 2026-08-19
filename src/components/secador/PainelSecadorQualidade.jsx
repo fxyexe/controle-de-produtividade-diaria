@@ -69,17 +69,14 @@ export default function PainelSecadorQualidade() {
         const materiais = new Set();
         if (folha?.materiais_clientes) {
             folha.materiais_clientes.forEach(mc => {
-                if (mc.material && mc.material !== 'N/D') materiais.add(mc.material);
+                if (mc.material && mc.material !== 'N/D' && mc.material.trim() !== '') materiais.add(mc.material.trim());
             });
         }
-        (folha?.registros || []).forEach(r => {
-            if (r.material && r.material !== 'N/D') materiais.add(r.material);
-        });
         return {
             nome,
             ativo: !!folha,
             turno: folha?.turno || '—',
-            material: materiais.size > 0 ? Array.from(materiais).join(' • ') : (reg?.material && reg.material !== 'N/D' ? reg.material : ''),
+            material: materiais.size > 0 ? Array.from(materiais).join(' • ') : '',
             tempMin: reg?.temp_minima || 0,
             tempMax: reg?.temp_maxima || 0,
             umidade: reg?.umidade_real || reg?.umidade_predominante || 0,
