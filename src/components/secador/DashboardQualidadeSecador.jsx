@@ -45,11 +45,18 @@ function resumoSecador(folhas) {
             tempMin: reg?.temp_minima || 0,
             tempMax: reg?.temp_maxima || 0,
             esp: reg?.esp_freq || 0,
+            espFreq: reg?.esp_freq || 0,
+            comp: reg?.comp || 0,
+            comp2: reg?.comp2 || 0,
             umidade: reg?.umidade_real || reg?.umidade_predominante || 0,
             vel: reg?.vel_final || reg?.vel_calculada || 0,
             pacotes: reg?.contagem_pacotes || 0,
             totalPacotes: (folha?.registros || []).reduce((s, r) => s + (r.contagem_pacotes || 0), 0),
             totalRegistros: (folha?.registros || []).filter(r => r && (r.temp_minima || r.esp_freq || r.umidade_real)).length,
+            mediaUmidades: (() => {
+                const vals = (folha?.registros || []).filter(r => r && r.umidades > 0).map(r => r.umidades);
+                return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : 0;
+            })(),
         };
     });
 }
@@ -77,7 +84,7 @@ function Sparkline({ data, color, height = 28, width = 90 }) {
 }
 
 /* Gauge radial moderno */
-function RadialGauge({ label, value, min, max, unit, color, icon: Icon }) {
+function RadialGauge({ label, value, min, max, unit, color, icon: Icon, dec = 0, comma = false }) {
     const safeMax = max > min ? max : min + 1;
     const pct = Math.min(1, Math.max(0, (value - min) / (safeMax - min)));
     const angle = pct * 270;
@@ -102,7 +109,7 @@ function RadialGauge({ label, value, min, max, unit, color, icon: Icon }) {
                             style={{ filter: `drop-shadow(0 0 6px ${color}88)` }}
                         />
                     )}
-                    <text x={cx} y={cy - 2} textAnchor="middle" fill="white" fontSize="20" fontWeight="800">{fmt(value, 0)}</text>
+                    <text x={cx} y={cy - 2} textAnchor="middle" fill="white" fontSize="20" fontWeight="800">{comma ? fmt(value, dec).replace('.', ',') : fmt(value, dec)}</text>
                     <text x={cx} y={cy + 14} textAnchor="middle" fill="#8899bb" fontSize="9" fontWeight="600">{unit}</text>
                 </svg>
                 <div className="absolute -top-1 -right-1 p-1 rounded-full" style={{ background: color + '22', border: `1px solid ${color}55` }}>
@@ -319,10 +326,10 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                         <h3 className="text-sm font-bold text-white">Indicadores Atuais</h3>
                     </div>
                     <div className="grid grid-cols-2 gap-2 flex-1 content-center">
-                        <RadialGauge label="Temperatura" value={resumoSel?.temp || 0} min={0} max={Math.max((resumoSel?.tempMax || 0) * 1.5, 120)} unit="°C" color="#ef4444" icon={Thermometer} />
-                        <RadialGauge label="Umidade" value={resumoSel?.umidade || 0} min={0} max={20} unit="%" color="#22d3ee" icon={Droplets} />
-                        <RadialGauge label="Espessura" value={resumoSel?.esp || 0} min={0} max={Math.max((resumoSel?.esp || 0) * 2, 4)} unit="mm" color="#a78bfa" icon={Ruler} />
-                        <RadialGauge label="Velocidade" value={resumoSel?.vel || 0} min={0} max={Math.max((resumoSel?.vel || 0) * 1.5, 30)} unit="m/min" color="#f59e0b" icon={Zap} />
+                        <RadialGauge label="Var. Comprimento" value={resumoSel?.comp || 0} min={0} max={Math.max((resumoSel?.comp || 0) * 1.2, 2600)} unit="mm" color="#ef4444" icon={Ruler} />
+                        <RadialGauge label="Var. Comprimento" value={resumoSel?.comp2 || 0} min={0} max={Math.max((resumoSel?.comp2 || 0) * 1.2, 2600)} unit="mm" color="#22d3ee" icon={Ruler} />
+                        <RadialGauge label="Freq. Espessura" value={resumoSel?.espFreq || 0} min={0} max={Math.max((resumoSel?.espFreq || 0) * 2, 4)} unit="mm" color="#a78bfa" icon={Ruler} dec={2} comma />
+                        <RadialGauge label="Umidades" value={resumoSel?.mediaUmidades || 0} min={0} max={20} unit="%" color="#f59e0b" icon={Droplets} dec={1} comma />
                     </div>
                     <div className="grid grid-cols-2 gap-2 mt-3">
                         <StatPill icon={Layers} label="Pacotes (agora)" value={resumoSel?.pacotes || 0} color={cor.prim} />
