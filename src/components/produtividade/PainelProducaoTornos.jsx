@@ -84,26 +84,14 @@ export default function PainelProducaoTornos() {
         const torno = folha.torno;
         if (!torno || !data[torno]) return;
 
+        // Puxa apenas os materiais definidos no cabeçalho da folha
+        // (Material 1 / Material 2 / Material 3), nunca das colunas por linha.
         const descricoes = new Set();
-        (folha.registros || []).forEach((reg) => {
-          const comp = parseFloat(reg.comp) || 0;
-          const larg = parseFloat(reg.larg_freq) || 0;
-          const esp = parseFloat(reg.esp_freq) || 0;
-          const matText = reg.material || '';
-          if (comp > 0 && larg > 0) {
-            const desc = classificarMaterial(comp, larg, esp, matText);
-            if (desc) descricoes.add(desc);
+        (folha.materiais_clientes || []).forEach((mc) => {
+          if (mc.material && mc.material !== 'N/D' && mc.material.trim() !== '') {
+            descricoes.add(mc.material.trim());
           }
         });
-
-        // Fallback: materiais_clientes do cabeçalho da folha
-        if (descricoes.size === 0 && folha.materiais_clientes) {
-          (folha.materiais_clientes || []).forEach((mc) => {
-            if (mc.material && mc.material !== 'N/D') {
-              descricoes.add(mc.material.toUpperCase());
-            }
-          });
-        }
 
         if (descricoes.size > 0) {
           data[torno] = Array.from(descricoes);
