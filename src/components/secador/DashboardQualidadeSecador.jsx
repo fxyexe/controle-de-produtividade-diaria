@@ -179,6 +179,29 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
     const cor = CORES[secadorSel] || CORES['INDUMEC'];
     const dataFormatada = folhaSel?.data ? (() => { try { return format(new Date(folhaSel.data + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR }); } catch { return folhaSel.data; } })() : '—';
 
+    // Espessura-alvo (mm) extraída da descrição do material — usada para colorir os pontos do gráfico
+    const espessuraAlvo = (() => {
+        const mcs = folhaSel?.materiais_clientes;
+        if (!Array.isArray(mcs)) return null;
+        for (const mc of mcs) {
+            const txt = mc?.material || '';
+            if (!txt) continue;
+            const m = txt.match(/(\d+(?:[.,]\d+)?)\s*mm/i);
+            if (m) {
+                const v = parseFloat(m[1].replace(',', '.'));
+                if (!isNaN(v) && v > 0) return v;
+            }
+        }
+        return null;
+    })();
+    const corEspGrafico = (v) => {
+        if (!espessuraAlvo || !v || v <= 0) return '#cbd5e1';
+        const diff = Math.abs(v - espessuraAlvo);
+        if (diff < 0.05) return '#22c55e';
+        if (diff < 0.15) return '#eab308';
+        return '#ef4444';
+    };
+
     const totalPacotesHoje = resumos.reduce((s, r) => s + (r.totalPacotes || 0), 0);
     const secadoresAtivos = resumos.filter(r => r.ativo).length;
     const mediaTemp = resumos.filter(r => r.temp > 0).reduce((s, r) => s + r.temp, 0) / (resumos.filter(r => r.temp > 0).length || 1);
@@ -307,11 +330,13 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                                 <XAxis dataKey="ponto" stroke="#64748b" fontSize={9} tickLine={false} unit="ª" />
                                 <YAxis stroke="#64748b" fontSize={10} tickLine={false} padding={{ top: 18, bottom: 8 }} />
                                 <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} labelFormatter={(v) => `Ponto ${v}`} />
-                                <Area type="linear" dataKey="espessura" name="Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="url(#gEsp)" connectNulls dot={false}
+                                <Area type="linear" dataKey="espessura" name="Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="url(#gEsp)" connectNulls
+                                    dot={{ r: 3, fill: '#a78bfa' }}
+                                    activeDot={{ r: 5 }}
                                     label={(props) => {
                                         const { x, y, value } = props;
                                         if (value == null) return null;
-                                        return <text x={x} y={y - 6} fill="#fff" fontSize={9} fontWeight={700} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}</text>;
+                                        return <text x={x} y={y - 8} fill={corEspGrafico(value)} fontSize={13} fontWeight={800} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}</text>;
                                     }}
                                 />
                             </AreaChart>
