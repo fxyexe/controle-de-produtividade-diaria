@@ -336,7 +336,7 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                                     label={(props) => {
                                         const { x, y, value } = props;
                                         if (value == null) return null;
-                                        return <text x={x} y={y - 8} fill={corEspGrafico(value)} fontSize={13} fontWeight={800} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}</text>;
+                                        return <text x={x} y={y - 8} fill={corEspGrafico(value)} fontSize={16} fontWeight={800} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}</text>;
                                     }}
                                 />
                             </AreaChart>
