@@ -939,13 +939,13 @@ function extrairEspessuraAlvo(materiais_clientes) {
     return null;
 }
 
-// Verde (no alvo), amarelo (até 0,2mm), vermelho (a partir de 0,3mm)
+// Verde (no alvo), amarelo (desvio de 0,1mm), vermelho (desvio de 0,2mm ou mais)
 function corEspessuraVsAlvo(valor, alvo) {
     if (!alvo || !valor || valor <= 0) return '';
     const diff = Math.abs(valor - alvo);
-    if (diff < 0.001) return 'bg-green-300';
-    if (diff < 0.3) return 'bg-yellow-200';
-    return 'bg-red-200';
+    if (diff < 0.05) return 'bg-green-300';
+    if (diff < 0.15) return 'bg-yellow-200';
+    return 'bg-red-300';
 }
 
 function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, celulasEditadas = [], editadoPor = '' }) {
