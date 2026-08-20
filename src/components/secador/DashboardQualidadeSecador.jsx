@@ -309,38 +309,67 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                             <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#a78bfa' }} /> Espessura</span>
                         </div>
                     </div>
-                    <div className="flex-1 min-h-0">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={serie} margin={{ top: 22, right: 10, left: -20, bottom: 0 }}>
-                                <defs>
-                                    <linearGradient id="gEsp" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.5" />
-                                        <stop offset="100%" stopColor="#a78bfa" stopOpacity="0" />
-                                    </linearGradient>
-                                    <linearGradient id="gUmidVar" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.4" />
-                                        <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
-                                    </linearGradient>
-                                    <linearGradient id="gLarg" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.4" />
-                                        <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#2a2d5a" />
-                                <XAxis dataKey="ponto" stroke="#64748b" fontSize={9} tickLine={false} unit="ª" />
-                                <YAxis stroke="#64748b" fontSize={10} tickLine={false} padding={{ top: 18, bottom: 8 }} />
-                                <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} labelFormatter={(v) => `Ponto ${v}`} />
-                                <Area type="linear" dataKey="espessura" name="Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="url(#gEsp)" connectNulls
-                                    dot={{ r: 3, fill: '#a78bfa' }}
-                                    activeDot={{ r: 5 }}
-                                    label={(props) => {
-                                        const { x, y, value } = props;
-                                        if (value == null) return null;
-                                        return <text x={x} y={y - 8} fill={corEspGrafico(value)} fontSize={16} fontWeight={800} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}</text>;
-                                    }}
-                                />
-                            </AreaChart>
-                        </ResponsiveContainer>
+                    <div className="flex-1 min-h-0 flex flex-col gap-2">
+                        {/* Gráfico de Espessura */}
+                        <div className="flex-1 min-h-0">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <AreaChart data={serie} margin={{ top: 22, right: 10, left: -20, bottom: 0 }}>
+                                    <defs>
+                                        <linearGradient id="gEsp" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.5" />
+                                            <stop offset="100%" stopColor="#a78bfa" stopOpacity="0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="#2a2d5a" />
+                                    <XAxis dataKey="ponto" stroke="#64748b" fontSize={9} tickLine={false} unit="ª" />
+                                    <YAxis stroke="#64748b" fontSize={10} tickLine={false} padding={{ top: 18, bottom: 8 }} />
+                                    <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} labelFormatter={(v) => `Ponto ${v}`} />
+                                    <Area type="linear" dataKey="espessura" name="Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="url(#gEsp)" connectNulls
+                                        dot={{ r: 3, fill: '#a78bfa' }}
+                                        activeDot={{ r: 5 }}
+                                        label={(props) => {
+                                            const { x, y, value } = props;
+                                            if (value == null) return null;
+                                            return <text x={x} y={y - 8} fill={corEspGrafico(value)} fontSize={16} fontWeight={800} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}</text>;
+                                        }}
+                                    />
+                                </AreaChart>
+                            </ResponsiveContainer>
+                        </div>
+
+                        {/* Gráfico de Umidade */}
+                        <div className="flex-1 min-h-0">
+                            <div className="flex items-center gap-2 mb-1">
+                                <Droplets className="w-3.5 h-3.5 text-cyan-400" />
+                                <h4 className="text-xs font-bold text-white leading-none">Umidade — {secadorSel}</h4>
+                                <p className="text-[10px] text-slate-400">10 pontos</p>
+                            </div>
+                            <div className="h-[calc(100%-1.25rem)]">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <AreaChart data={serie} margin={{ top: 18, right: 10, left: -20, bottom: 0 }}>
+                                        <defs>
+                                            <linearGradient id="gUmid" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.45" />
+                                                <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+                                            </linearGradient>
+                                        </defs>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#2a2d5a" />
+                                        <XAxis dataKey="ponto" stroke="#64748b" fontSize={9} tickLine={false} unit="ª" />
+                                        <YAxis stroke="#64748b" fontSize={10} tickLine={false} padding={{ top: 14, bottom: 8 }} />
+                                        <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} labelFormatter={(v) => `Ponto ${v}`} />
+                                        <Area type="linear" dataKey="umidade" name="Umidade (%)" stroke="#22d3ee" strokeWidth={2} fill="url(#gUmid)" connectNulls
+                                            dot={{ r: 3, fill: '#22d3ee' }}
+                                            activeDot={{ r: 5 }}
+                                            label={(props) => {
+                                                const { x, y, value } = props;
+                                                if (value == null) return null;
+                                                return <text x={x} y={y - 7} fill="#67e8f9" fontSize={14} fontWeight={800} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}%</text>;
+                                            }}
+                                        />
+                                    </AreaChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
