@@ -444,8 +444,8 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                         );
                     })()}
                     <div className="grid grid-cols-2 gap-2 flex-1 content-center">
-                        <RadialGauge label="Var. Comprimento" value={resumoSel?.comp || 0} min={0} max={Math.max((resumoSel?.comp || 0) * 1.2, 2600)} unit="mm" color="#ef4444" icon={Ruler} />
-                        <RadialGauge label="Var. Comprimento" value={resumoSel?.comp2 || 0} min={0} max={Math.max((resumoSel?.comp2 || 0) * 1.2, 2600)} unit="mm" color="#22d3ee" icon={Ruler} />
+                        <RadialGauge label="Var. Comprimento" value={resumoSel?.comp || 0} min={0} max={Math.max((resumoSel?.comp || 0) * 1.2, 2600)} unit="mm" color="#ef4444" icon={Ruler} dec={3} comma />
+                        <RadialGauge label="Var. Comprimento" value={resumoSel?.comp2 || 0} min={0} max={Math.max((resumoSel?.comp2 || 0) * 1.2, 2600)} unit="mm" color="#22d3ee" icon={Ruler} dec={3} comma />
                         <RadialGauge label="Freq. Espessura" value={resumoSel?.espFreq || 0} min={0} max={Math.max((resumoSel?.espFreq || 0) * 2, 4)} unit="mm" color="#a78bfa" icon={Ruler} dec={2} comma />
                         <RadialGauge label="Umidades" value={resumoSel?.mediaUmidades || 0} min={0} max={20} unit="%" color="#f59e0b" icon={Droplets} dec={1} comma />
                     </div>
