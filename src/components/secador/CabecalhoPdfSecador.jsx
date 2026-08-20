@@ -33,7 +33,7 @@ export default function CabecalhoPdfSecador({ folha }) {
             <p className="text-lg font-bold text-slate-800">{dataFmt}</p>
           </div>
           <div className="text-right">
-            <p className="text-[10px] text-slate-500 font-medium">RQ-04 · Revisão: 05</p>
+            <p className="text-[10px] text-slate-500 font-medium">RQ-05 · Revisão: 06 · Data: 14/08/2024 · Aprovado: Tayrine</p>
             <p className="text-[10px] text-slate-500">Inspetor: {folha?.nome_inspector || '—'}</p>
           </div>
         </div>
