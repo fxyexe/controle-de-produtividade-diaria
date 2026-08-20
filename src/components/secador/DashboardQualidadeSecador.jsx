@@ -438,7 +438,7 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                                 <span className="text-lg font-black uppercase tracking-widest leading-none" style={{ color: corTipo }}>
                                     {cls.tipo}
                                 </span>
-                                <span className="text-xs font-semibold text-white tracking-wide text-center">{cls.texto}</span>
+                                <span className="text-base font-bold text-white tracking-wide text-center">{cls.texto}</span>
                             </div>
                         );
                     })()}
