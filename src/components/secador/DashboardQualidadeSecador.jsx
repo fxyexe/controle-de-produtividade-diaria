@@ -78,6 +78,9 @@ function resumoSecador(folhas) {
             espFreq: reg?.esp_freq || 0,
             comp: reg?.comp || 0,
             comp2: reg?.comp2 || 0,
+            largFreq: reg?.larg_freq || 0,
+            largMin: reg?.larg_minima || 0,
+            largMax: reg?.larg_maxima || 0,
             umidade: reg?.umidade_real || reg?.umidade_predominante || 0,
             vel: reg?.vel_final || reg?.vel_calculada || 0,
             pacotes: reg?.contagem_pacotes || 0,
@@ -444,9 +447,9 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                         );
                     })()}
                     <div className="grid grid-cols-2 gap-2 flex-1 content-center">
-                        <RadialGauge label="Var. Comprimento" value={resumoSel?.comp || 0} min={0} max={Math.max((resumoSel?.comp || 0) * 1.2, 2600)} unit="mm" color="#ef4444" icon={Ruler} dec={3} comma />
-                        <RadialGauge label="Var. Comprimento" value={resumoSel?.comp2 || 0} min={0} max={Math.max((resumoSel?.comp2 || 0) * 1.2, 2600)} unit="mm" color="#22d3ee" icon={Ruler} dec={3} comma />
-                        <RadialGauge label="Freq. Espessura" value={resumoSel?.espFreq || 0} min={0} max={Math.max((resumoSel?.espFreq || 0) * 2, 4)} unit="mm" color="#a78bfa" icon={Ruler} dec={2} comma />
+                        <RadialGauge label="Freq. Largura" value={resumoSel?.largFreq || 0} min={0} max={Math.max((resumoSel?.largFreq || 0) * 1.2, 2600)} unit="mm" color="#ef4444" icon={Ruler} dec={3} comma />
+                        <RadialGauge label="Largura Mín" value={resumoSel?.largMin || 0} min={0} max={Math.max((resumoSel?.largMax || 0) * 1.05, 2600)} unit="mm" color="#22d3ee" icon={Ruler} dec={3} comma />
+                        <RadialGauge label="Largura Máx" value={resumoSel?.largMax || 0} min={0} max={Math.max((resumoSel?.largMax || 0) * 1.05, 2600)} unit="mm" color="#a78bfa" icon={Ruler} dec={3} comma />
                         <RadialGauge label="Umidades" value={resumoSel?.mediaUmidades || 0} min={0} max={20} unit="%" color="#f59e0b" icon={Droplets} dec={1} comma />
                     </div>
                     <div className="grid grid-cols-2 gap-2 mt-3">
