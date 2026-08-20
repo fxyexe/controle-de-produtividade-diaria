@@ -1,0 +1,15 @@
+{
+  "hash": "5533ce8a",
+  "configHash": "16a1459d",
+  "lockfileHash": "ec71f0f7",
+  "browserHash": "bee1fc37",
+  "optimized": {
+    "@base44/sdk": {
+      "src": "../../node_modules/@base44/sdk/dist/index.js",
+      "file": "@base44_sdk.js",
+      "fileHash": "ca3d3fc1",
+      "needsInterop": false
+    }
+  },
+  "chunks": {}
+}
