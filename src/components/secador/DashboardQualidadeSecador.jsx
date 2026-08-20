@@ -27,6 +27,18 @@ function extrairEspessuraAlvoMaterial(txt) {
     }
     return null;
 }
+
+/* Classifica o material como CAPA ou MIOLO COLA a partir do primeiro valor
+   (largura) da descrição. Ex.: "2,52x1,28x3,1mm" -> CAPA; "1,28x1,26x3,1mm" -> MIOLO COLA. */
+function classificarMaterial(material) {
+    if (!material) return null;
+    const partes = String(material).split(/\s*x\s*/i);
+    if (partes.length === 0) return null;
+    const larg = parseFloat(partes[0].replace(',', '.').trim());
+    if (isNaN(larg) || larg <= 0) return null;
+    const tipo = larg >= 1.8 ? 'CAPA' : 'MIOLO COLA';
+    return { tipo, texto: String(material).trim().toUpperCase() };
+}
 const CORES = {
     'INDUMEC':   { prim: '#6366f1', sec: '#818cf8', glow: 'rgba(99,102,241,0.35)' },
     'OMECO 01':  { prim: '#06b6d4', sec: '#22d3ee', glow: 'rgba(6,182,212,0.35)' },
@@ -413,6 +425,22 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                         <GaugeIcon className="w-4 h-4" style={{ color: cor.prim }} />
                         <h3 className="text-sm font-bold text-white">Indicadores Atuais</h3>
                     </div>
+                    {/* Medida do material da conferência (CAPA / MIOLO COLA) */}
+                    {(() => {
+                        const mat = conferenciaEntry?.material
+                            || (Array.isArray(folhaSel?.materiais_clientes) && (folhaSel.materiais_clientes.find(mc => mc?.material)?.material));
+                        const cls = classificarMaterial(mat);
+                        if (!cls) return null;
+                        const corTipo = cls.tipo === 'CAPA' ? '#a78bfa' : '#22d3ee';
+                        return (
+                            <div className="mb-3 rounded-lg px-3 py-2 flex items-center gap-2"
+                                style={{ background: corTipo + '18', border: `1px solid ${corTipo}55` }}>
+                                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md"
+                                    style={{ background: corTipo + '33', color: corTipo }}>{cls.tipo}</span>
+                                <span className="text-xs font-bold text-white tracking-wide">{cls.texto}</span>
+                            </div>
+                        );
+                    })()}
                     <div className="grid grid-cols-2 gap-2 flex-1 content-center">
                         <RadialGauge label="Var. Comprimento" value={resumoSel?.comp || 0} min={0} max={Math.max((resumoSel?.comp || 0) * 1.2, 2600)} unit="mm" color="#ef4444" icon={Ruler} />
                         <RadialGauge label="Var. Comprimento" value={resumoSel?.comp2 || 0} min={0} max={Math.max((resumoSel?.comp2 || 0) * 1.2, 2600)} unit="mm" color="#22d3ee" icon={Ruler} />
