@@ -924,17 +924,29 @@ function calcularDerivados(confRow) {
     return result;
 }
 
+// Extrai a espessura-alvo (mm) de um texto de material.
+// Aceita "3,1mm COMPENSADO" e o formato "LARG x COMP x ESP" (ex.: 1,28x1,26x3,1).
+function extrairEspessuraAlvoTexto(txt) {
+    if (!txt) return null;
+    let m = String(txt).match(/(\d+(?:[.,]\d+)?)\s*mm/i);
+    if (m) {
+        const v = parseFloat(m[1].replace(',', '.'));
+        if (!isNaN(v) && v > 0) return v;
+    }
+    const partes = String(txt).split(/\s*x\s*/i);
+    if (partes.length >= 3) {
+        const v = parseFloat(partes[2].replace(',', '.').trim());
+        if (!isNaN(v) && v > 0) return v;
+    }
+    return null;
+}
+
 // Extrai a espessura-alvo (mm) da descrição do material. Ex.: "3,1mm COMPENSADO" -> 3.1
 function extrairEspessuraAlvo(materiais_clientes) {
     if (!Array.isArray(materiais_clientes)) return null;
     for (const mc of materiais_clientes) {
-        const txt = mc?.material || '';
-        if (!txt) continue;
-        const m = txt.match(/(\d+(?:[.,]\d+)?)\s*mm/i);
-        if (m) {
-            const v = parseFloat(m[1].replace(',', '.'));
-            if (!isNaN(v) && v > 0) return v;
-        }
+        const v = extrairEspessuraAlvoTexto(mc?.material);
+        if (v) return v;
     }
     return null;
 }
@@ -1141,6 +1153,8 @@ function LinhaRegistro({ reg, idx, deriv = {}, onUpdate, bloqueado, celulasEdita
     ];
     const camposReadOnly = new Set(['esp_freq', 'esp_minima', 'esp_maxima']);
     const camposAzul = new Set(['umidade_real', 'umidade_real_2', 'umidade_predominante']);
+    // Alvo da linha: lê do material preenchido na própria linha; se vazio, usa o do cabeçalho.
+    const alvoLinha = extrairEspessuraAlvoTexto(reg.material) || espessuraAlvo;
 
     return (
         <tr className="bg-white hover:bg-slate-50 transition-colors">
@@ -1150,7 +1164,7 @@ function LinhaRegistro({ reg, idx, deriv = {}, onUpdate, bloqueado, celulasEdita
                 const chave = `${idx}:${campo}`;
                 const editado = celulasEditadas.includes(chave);
                 const corEditado = editado ? corPorUsuario(editadoPor) : '';
-                const corEsp = CAMPOS_ESPESSURA.has(campo) ? corEspessuraVsAlvo(reg[campo], espessuraAlvo) : '';
+                const corEsp = CAMPOS_ESPESSURA.has(campo) ? corEspessuraVsAlvo(reg[campo], alvoLinha) : '';
                 const bgBase = camposAzul.has(campo) ? 'bg-[#D9E2F3]' : (corEsp || 'bg-white');
                 // Auto-preenchido da aba Largura/Umidade quando há dados (deriv > 0); senão, editável com o valor salvo.
                 const derivVal = deriv[campo];

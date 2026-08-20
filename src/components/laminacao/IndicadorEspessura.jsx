@@ -1,16 +1,28 @@
 import React from 'react';
 
+// Extrai a espessura-alvo (mm) de um texto de material.
+// Aceita "3,1mm COMPENSADO" e o formato "LARG x COMP x ESP" (ex.: 1,28x1,26x3,1).
+function extrairEspessuraAlvoTexto(txt) {
+    if (!txt) return null;
+    let m = String(txt).match(/(\d+(?:[.,]\d+)?)\s*mm/i);
+    if (m) {
+        const v = parseFloat(m[1].replace(',', '.'));
+        if (!isNaN(v) && v > 0) return v;
+    }
+    const partes = String(txt).split(/\s*x\s*/i);
+    if (partes.length >= 3) {
+        const v = parseFloat(partes[2].replace(',', '.').trim());
+        if (!isNaN(v) && v > 0) return v;
+    }
+    return null;
+}
+
 // Extrai a espessura-alvo (mm) da descrição do material. Ex.: "3,1mm COMPENSADO" -> 3.1
 function extrairEspessuraAlvo(materiais_clientes) {
     if (!Array.isArray(materiais_clientes)) return null;
     for (const mc of materiais_clientes) {
-        const txt = mc?.material || '';
-        if (!txt) continue;
-        const m = txt.match(/(\d+(?:[.,]\d+)?)\s*mm/i);
-        if (m) {
-            const v = parseFloat(m[1].replace(',', '.'));
-            if (!isNaN(v) && v > 0) return v;
-        }
+        const v = extrairEspessuraAlvoTexto(mc?.material);
+        if (v) return v;
     }
     return null;
 }

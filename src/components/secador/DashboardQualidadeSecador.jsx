@@ -10,6 +10,23 @@ import {
 } from 'recharts';
 
 const SECADORES = ['INDUMEC', 'OMECO 01', 'OMECO 02', 'FEZER'];
+
+/* Extrai a espessura-alvo (mm) da descrição do material.
+   Aceita "3,1mm COMPENSADO" e o formato "LARG x COMP x ESP" (ex.: 1,28x1,26x3,1). */
+function extrairEspessuraAlvoMaterial(txt) {
+    if (!txt) return null;
+    let m = txt.match(/(\d+(?:[.,]\d+)?)\s*mm/i);
+    if (m) {
+        const v = parseFloat(m[1].replace(',', '.'));
+        if (!isNaN(v) && v > 0) return v;
+    }
+    const partes = String(txt).split(/\s*x\s*/i);
+    if (partes.length >= 3) {
+        const v = parseFloat(partes[2].replace(',', '.').trim());
+        if (!isNaN(v) && v > 0) return v;
+    }
+    return null;
+}
 const CORES = {
     'INDUMEC':   { prim: '#6366f1', sec: '#818cf8', glow: 'rgba(99,102,241,0.35)' },
     'OMECO 01':  { prim: '#06b6d4', sec: '#22d3ee', glow: 'rgba(6,182,212,0.35)' },
@@ -140,13 +157,19 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
     const resumoSel = resumos.find(r => r.nome === secadorSel) || resumos[0];
     const folhaSel = resumoSel?.folha;
 
+    // Entrada da conferência (última com lâminas preenchidas) — material da linha
+    // define a espessura-alvo para o colorimetro do gráfico (verde/amarelo/vermelho).
+    const conferenciaEntry = useMemo(() => {
+        if (!folhaSel?.conferencia_laminas) return null;
+        const entradas = [...folhaSel.conferencia_laminas].reverse();
+        return entradas.find(c => c && Array.from({ length: 20 }, (_, i) => c[`lamina_${String(i + 1).padStart(2, '0')}`]).some(v => v > 0)) || entradas[0] || null;
+    }, [folhaSel]);
+
     // Série da última conferência da aba Config. Lâminas: plota os 20 pontos
     // individuais de espessura (lâminas) + 10 de umidade + 10 de largura.
     // Efeito "batimento cardíaco": linha o mais reta possível = boa frequência.
     const serie = useMemo(() => {
-        if (!folhaSel?.conferencia_laminas) return [];
-        const entradas = [...folhaSel.conferencia_laminas].reverse();
-        const entry = entradas.find(c => c && Array.from({ length: 20 }, (_, i) => c[`lamina_${String(i + 1).padStart(2, '0')}`]).some(v => v > 0)) || entradas[0];
+        const entry = conferenciaEntry;
         if (!entry) return [];
         return Array.from({ length: 20 }, (_, i) => {
             const idx = String(i + 1).padStart(2, '0');
@@ -160,7 +183,7 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                 largura: larg > 0 ? larg : null,
             };
         });
-    }, [folhaSel]);
+    }, [conferenciaEntry]);
 
     const tempSeries = serie.map(s => s.temp).filter(v => v != null && v > 0);
     const umidSeries = serie.map(s => s.umidade).filter(v => v != null && v > 0);
@@ -191,17 +214,16 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
     const cor = CORES[secadorSel] || CORES['INDUMEC'];
     const dataFormatada = folhaSel?.data ? (() => { try { return format(new Date(folhaSel.data + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR }); } catch { return folhaSel.data; } })() : '—';
 
-    // Espessura-alvo (mm) extraída da descrição do material — usada para colorir os pontos do gráfico
+    // Espessura-alvo (mm) — lê do material da linha da conferência plotada;
+    // se a linha não tiver material, cai no Material 1 do cabeçalho da folha.
     const espessuraAlvo = (() => {
+        const alvoLinha = extrairEspessuraAlvoMaterial(conferenciaEntry?.material);
+        if (alvoLinha) return alvoLinha;
         const mcs = folhaSel?.materiais_clientes;
-        if (!Array.isArray(mcs)) return null;
-        for (const mc of mcs) {
-            const txt = mc?.material || '';
-            if (!txt) continue;
-            const m = txt.match(/(\d+(?:[.,]\d+)?)\s*mm/i);
-            if (m) {
-                const v = parseFloat(m[1].replace(',', '.'));
-                if (!isNaN(v) && v > 0) return v;
+        if (Array.isArray(mcs)) {
+            for (const mc of mcs) {
+                const v = extrairEspessuraAlvoMaterial(mc?.material);
+                if (v) return v;
             }
         }
         return null;
