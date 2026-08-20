@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 
 // Extrai a espessura-alvo (mm) de um texto de material.
 // Aceita "3,1mm COMPENSADO" e o formato "LARG x COMP x ESP" (ex.: 1,28x1,26x3,1).
@@ -53,11 +53,48 @@ function corStatus(valor, alvo) {
     return { hex: '#ef4444', nome: 'fora' };
 }
 
-export default function IndicadorEspessura({ folha }) {
-    const alvo = extrairEspessuraAlvo(folha?.materiais_clientes);
-    const max = valorMaisFrequente(folha?.registros, 'esp_maxima');
-    const freq = valorMaisFrequente(folha?.registros, 'esp_freq');
-    const min = valorMaisFrequente(folha?.registros, 'esp_minima');
+// Calcula máximo/frequente/mínimo a partir das 20 lâminas da entrada da conferência
+// (mesma fonte usada pelos gráficos de espessura e umidade do dashboard).
+function statsLaminas(entry) {
+    if (!entry) return null;
+    const vals = Array.from({ length: 20 }, (_, i) => {
+        const v = parseFloat(entry[`lamina_${String(i + 1).padStart(2, '0')}`]);
+        return isNaN(v) ? 0 : v;
+    }).filter(v => v > 0);
+    if (vals.length === 0) return null;
+
+    const contagem = {};
+    vals.forEach(v => { const k = v.toFixed(2); contagem[k] = (contagem[k] || 0) + 1; });
+    const freqEntry = Object.entries(contagem).sort((a, b) => b[1] - a[1])[0];
+    const freqVal = parseFloat(freqEntry[0]);
+
+    const maxVal = Math.max(...vals);
+    const minVal = Math.min(...vals);
+    return {
+        max: { valor: maxVal, count: vals.filter(v => Number(v.toFixed(2)) === Number(maxVal.toFixed(2))).length },
+        freq: { valor: freqVal, count: freqEntry[1] },
+        min: { valor: minVal, count: vals.filter(v => Number(v.toFixed(2)) === Number(minVal.toFixed(2))).length },
+    };
+}
+
+export default function IndicadorEspessura({ folha, entry }) {
+    // Alvo: prioriza o material da linha da conferência (entry), senão do cabeçalho da folha
+    const alvo = extrairEspessuraAlvoTexto(entry?.material) || extrairEspessuraAlvo(folha?.materiais_clientes);
+
+    // Estatísticas: usam as 20 lâminas da mesma entrada da conferência plotada nos gráficos.
+    // Se não houver entry/lâminas, cai no comportamento legado (tabela principal).
+    const stats = useMemo(() => statsLaminas(entry), [entry]);
+
+    let max, freq, min;
+    if (stats) {
+        max = stats.max;
+        freq = stats.freq;
+        min = stats.min;
+    } else {
+        max = valorMaisFrequente(folha?.registros, 'esp_maxima');
+        freq = valorMaisFrequente(folha?.registros, 'esp_freq');
+        min = valorMaisFrequente(folha?.registros, 'esp_minima');
+    }
 
     const linhas = [
         { label: 'MÁXIMA', valor: max.valor, count: max.count, ...corStatus(max.valor, alvo) },

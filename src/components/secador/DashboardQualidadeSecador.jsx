@@ -446,7 +446,7 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                     </ResponsiveContainer>
                 </div>
                 <div className="col-span-3">
-                    <IndicadorEspessura folha={folhaSel} />
+                    <IndicadorEspessura folha={folhaSel} entry={conferenciaEntry} />
                 </div>
                 {/* KPIs globais */}
                 <div className="col-span-5 grid grid-cols-2 gap-3">
