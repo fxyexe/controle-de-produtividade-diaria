@@ -55,7 +55,8 @@ function ultimoRegistroComDados(folha) {
     return regs.find(r =>
         r.temp_minima > 0 || r.temp_maxima > 0 ||
         r.esp_freq > 0 || r.umidade_real > 0 ||
-        r.umidade_predominante > 0 || r.vel_final > 0
+        r.umidade_predominante > 0 || r.vel_final > 0 ||
+        r.comp > 0 || r.comp2 > 0
     ) || regs[0] || null;
 }
 
