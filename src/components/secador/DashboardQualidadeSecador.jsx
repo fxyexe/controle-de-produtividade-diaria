@@ -353,7 +353,7 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                         <div className="flex-1 min-h-0">
                             <div className="flex items-center gap-2 mb-1">
                                 <Droplets className="w-3.5 h-3.5 text-cyan-400" />
-                                <h4 className="text-xs font-bold text-white leading-none">Análise da Variação de Umidade - SECADOR {secadorSel}</h4>
+                                <h4 className="text-base font-bold text-white leading-none">Monitoramento da Umidade</h4>
                                 <p className="text-[10px] text-slate-400">mesmos 20 pontos</p>
                             </div>
                             <div className="h-[calc(100%-1.25rem)]">
