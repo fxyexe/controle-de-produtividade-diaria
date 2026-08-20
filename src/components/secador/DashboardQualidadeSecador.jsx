@@ -166,6 +166,18 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
     const umidSeries = serie.map(s => s.umidade).filter(v => v != null && v > 0);
     const velSeries = serie.map(s => s.vel).filter(v => v != null && v > 0);
 
+    // Série de umidade espalhada nos mesmos 20 pontos do gráfico de espessura
+    // (cada leitura de umidade é duplicada em 2 pontos consecutivos) para que o
+    // gráfico de umidade fique com a mesma largura/proporção do de espessura.
+    const umidadeSerie = useMemo(() => {
+        const vals = serie.map(s => s.umidade).filter(v => v != null && v > 0);
+        if (!vals.length) return [];
+        return Array.from({ length: 20 }, (_, i) => {
+            const idx = Math.min(Math.floor(i / 2), vals.length - 1);
+            return { ponto: String(i + 1), umidade: vals[idx] };
+        });
+    }, [serie]);
+
     // Radar data (média por secador)
     const radarData = useMemo(() => {
         return resumos.map(r => ({
@@ -342,11 +354,11 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                             <div className="flex items-center gap-2 mb-1">
                                 <Droplets className="w-3.5 h-3.5 text-cyan-400" />
                                 <h4 className="text-xs font-bold text-white leading-none">Umidade — {secadorSel}</h4>
-                                <p className="text-[10px] text-slate-400">10 pontos</p>
+                                <p className="text-[10px] text-slate-400">mesmos 20 pontos</p>
                             </div>
                             <div className="h-[calc(100%-1.25rem)]">
                                 <ResponsiveContainer width="100%" height="100%">
-                                    <AreaChart data={serie} margin={{ top: 18, right: 10, left: -20, bottom: 0 }}>
+                                    <AreaChart data={umidadeSerie} margin={{ top: 18, right: 10, left: -20, bottom: 0 }}>
                                         <defs>
                                             <linearGradient id="gUmid" x1="0" y1="0" x2="0" y2="1">
                                                 <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.45" />
@@ -357,13 +369,13 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                                         <XAxis dataKey="ponto" stroke="#64748b" fontSize={9} tickLine={false} unit="ª" />
                                         <YAxis stroke="#64748b" fontSize={10} tickLine={false} padding={{ top: 14, bottom: 8 }} />
                                         <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} labelFormatter={(v) => `Ponto ${v}`} />
-                                        <Area type="linear" dataKey="umidade" name="Umidade (%)" stroke="#22d3ee" strokeWidth={2} fill="url(#gUmid)" connectNulls
-                                            dot={{ r: 3, fill: '#22d3ee' }}
+                                        <Area type="linear" dataKey="umidade" name="Umidade" stroke="#22d3ee" strokeWidth={2} fill="url(#gUmid)" connectNulls
+                                            dot={false}
                                             activeDot={{ r: 5 }}
                                             label={(props) => {
-                                                const { x, y, value } = props;
-                                                if (value == null) return null;
-                                                return <text x={x} y={y - 7} fill="#67e8f9" fontSize={14} fontWeight={800} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}%</text>;
+                                                const { x, y, value, index } = props;
+                                                if (value == null || index % 2 !== 0) return null;
+                                                return <text x={x} y={y - 7} fill="#67e8f9" fontSize={14} fontWeight={800} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}</text>;
                                             }}
                                         />
                                     </AreaChart>
