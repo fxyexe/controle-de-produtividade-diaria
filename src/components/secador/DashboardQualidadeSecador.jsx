@@ -433,11 +433,12 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                         if (!cls) return null;
                         const corTipo = cls.tipo === 'CAPA' ? '#a78bfa' : '#22d3ee';
                         return (
-                            <div className="mb-3 rounded-lg px-3 py-2 flex items-center gap-2"
+                            <div className="mb-3 rounded-lg px-3 py-2.5 flex flex-col items-center justify-center gap-1"
                                 style={{ background: corTipo + '18', border: `1px solid ${corTipo}55` }}>
-                                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md"
-                                    style={{ background: corTipo + '33', color: corTipo }}>{cls.tipo}</span>
-                                <span className="text-xs font-bold text-white tracking-wide">{cls.texto}</span>
+                                <span className="text-lg font-black uppercase tracking-widest leading-none" style={{ color: corTipo }}>
+                                    {cls.tipo}
+                                </span>
+                                <span className="text-xs font-semibold text-white tracking-wide text-center">{cls.texto}</span>
                             </div>
                         );
                     })()}
