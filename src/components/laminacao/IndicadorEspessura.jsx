@@ -32,12 +32,12 @@ function valorMaisFrequente(registros, campo) {
     return { valor: best, count: bestCount };
 }
 
-// Mesma lógica da tabela: verde (no alvo), amarelo (até 0,2mm), vermelho (a partir de 0,3mm)
+// Mesma lógica da tabela: verde (no alvo), amarelo (desvio 0,1mm), vermelho (desvio 0,2mm+)
 function corStatus(valor, alvo) {
     if (!alvo || !valor || valor <= 0) return { hex: '#64748b', nome: 'sem dados' };
     const diff = Math.abs(valor - alvo);
-    if (diff < 0.001) return { hex: '#22c55e', nome: 'no alvo' };
-    if (diff < 0.3) return { hex: '#eab308', nome: 'próximo' };
+    if (diff < 0.05) return { hex: '#22c55e', nome: 'no alvo' };
+    if (diff < 0.15) return { hex: '#eab308', nome: 'próximo' };
     return { hex: '#ef4444', nome: 'fora' };
 }
 

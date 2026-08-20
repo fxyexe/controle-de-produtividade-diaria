@@ -940,14 +940,15 @@ function extrairEspessuraAlvo(materiais_clientes) {
 }
 
 // Retorna classe de cor conforme a diferença |valor - alvo|:
-//   <= 0.2mm  -> amarelo
-//   >  0.2mm  -> vermelho
+//   ~0       -> verde (valor == alvo)
+//   até 0,1  -> amarelo (desvio de 0,1mm)
+//   >= 0,2   -> vermelho (desvio de 0,2mm ou mais)
 function corEspessuraVsAlvo(valor, alvo) {
     if (!alvo || !valor || valor <= 0) return '';
     const diff = Math.abs(valor - alvo);
-    if (diff < 0.001) return 'bg-green-300';   // valor == alvo
-    if (diff < 0.3) return 'bg-yellow-200';     // até 0,2mm de desvio
-    return 'bg-red-200';                        // a partir de 0,3mm
+    if (diff < 0.05) return 'bg-green-300';   // valor == alvo
+    if (diff < 0.15) return 'bg-yellow-200';   // desvio de 0,1mm
+    return 'bg-red-300';                        // desvio de 0,2mm ou mais
 }
 
 function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, celulasEditadas = [], editadoPor = '' }) {
