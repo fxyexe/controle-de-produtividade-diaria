@@ -65,9 +65,10 @@ function ultimoRegistroComDados(folha) {
 }
 
 /* Resumo por secador */
-function resumoSecador(folhas) {
+function resumoSecador(folhas, folhaAtual) {
     return SECADORES.map(nome => {
-        const folha = folhas.find(f => f.secador === nome && f.status === 'em_andamento');
+        const folha = folhas.find(f => f.secador === nome && f.status === 'em_andamento')
+            || (folhaAtual && folhaAtual.secador === nome ? folhaAtual : undefined);
         const reg = ultimoRegistroComDados(folha);
         // Último registro com largura preenchida (pode ser diferente do último com temp/umidade)
         const regLarg = (folha?.registros || []).slice().reverse().find(r => r && (r.larg_freq > 0 || r.larg_minima > 0 || r.larg_maxima > 0)) || reg;
@@ -179,7 +180,7 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
     // Reset do horário selecionado ao trocar de secador
     useEffect(() => { setHoraSel(null); }, [secadorSel]);
 
-    const resumos = useMemo(() => resumoSecador(folhas), [folhas]);
+    const resumos = useMemo(() => resumoSecador(folhas, folhaAtual), [folhas, folhaAtual]);
     const resumoSel = resumos.find(r => r.nome === secadorSel) || resumos[0];
     const folhaSel = resumoSel?.folha;
 

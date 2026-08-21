@@ -1306,6 +1306,7 @@ function ArquivoMortoSecador({ folhas, folhaAtualId, isAdmin, isEncarregadoQuali
     const [modoEdicao, setModoEdicao] = useState(false);
     const [salvandoEdicao, setSalvandoEdicao] = useState(false);
     const [folhaOriginal, setFolhaOriginal] = useState(null); // snapshot antes da edição
+    const [showDashboardArq, setShowDashboardArq] = useState(false);
 
     const entrarModoEdicao = () => {
         setFolhaOriginal(JSON.parse(JSON.stringify(folhaSelecionada))); // deep copy
@@ -1402,6 +1403,9 @@ function ArquivoMortoSecador({ folhas, folhaAtualId, isAdmin, isEncarregadoQuali
                         </button>
                         <div className="flex items-center gap-2">
                             <BotaoGerarPdf targetRef={pdfRef} fileName={`Secador_${folhaSelecionada.secador}_${folhaSelecionada.data}.pdf`} />
+                            <button onClick={() => setShowDashboardArq(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 rounded-lg text-xs text-white font-semibold transition-colors h-8">
+                                <BarChart2 className="w-3 h-3" /> Dashboard
+                            </button>
                             {podeEditar && !modoEdicao && (
                                 <button onClick={entrarModoEdicao} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-xs text-white font-semibold transition-colors h-8">
                                     ✏️ Editar
@@ -1500,6 +1504,15 @@ function ArquivoMortoSecador({ folhas, folhaAtualId, isAdmin, isEncarregadoQuali
                             )}
                         </div>
                     </div>
+
+                    {/* Dashboard com gráficos da folha arquivada */}
+                    {showDashboardArq && (
+                        <DashboardQualidadeSecador
+                            folhas={[folhaSelecionada]}
+                            folhaAtual={folhaSelecionada}
+                            onClose={() => setShowDashboardArq(false)}
+                        />
+                    )}
                 </div>
             ) : (
                 <>
