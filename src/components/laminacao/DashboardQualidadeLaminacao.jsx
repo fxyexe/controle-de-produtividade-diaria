@@ -402,12 +402,9 @@ export default function DashboardQualidadeLaminacao({ folhas = [], folhaAtual, o
                         return (
                             <div className="mb-3 rounded-lg px-3 py-2.5 flex flex-col items-center justify-center gap-1"
                                 style={{ background: corTipo + '18', border: `1px solid ${corTipo}55` }}>
-                                {cls && (
-                                    <span className="text-lg font-black uppercase tracking-widest leading-none" style={{ color: corTipo }}>
-                                        {cls.tipo}
-                                    </span>
-                                )}
-                                <span className="text-base font-bold text-white tracking-wide text-center leading-tight">{String(mat).trim().toUpperCase()}</span>
+                                <span className="text-base font-black uppercase tracking-wide leading-none text-center" style={{ color: corTipo }}>
+                                    {cls ? `${cls.tipo} · ` : ''}{String(mat).trim().toUpperCase()}
+                                </span>
                                 {contrato ? (
                                     <span className="text-xs font-semibold text-slate-300 tracking-wide text-center mt-0.5">
                                         Contrato: <span className="text-white">{String(contrato).toUpperCase()}</span>
