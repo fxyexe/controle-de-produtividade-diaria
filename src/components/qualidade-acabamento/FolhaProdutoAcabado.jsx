@@ -139,21 +139,21 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
         {/* Carimbo CE4 */}
         <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/b4522d594_image.png"
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/54416a71b_image.png"
           alt="Carimbo CE4"
           style={{ height: 280, width: 'auto', objectFit: 'contain' }}
         />
 
         {/* Carimbo CE2+ + UKCA */}
         <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/26285fd38_image.png"
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/9238cebca_image.png"
           alt="Carimbo CE2+ UKCA"
           style={{ height: 280, width: 'auto', objectFit: 'contain' }}
         />
 
         {/* Carimbo CE2+ */}
         <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/621e6debc_image.png"
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/9d5b18c81_image.png"
           alt="Carimbo CE2+"
           style={{ height: 280, width: 'auto', objectFit: 'contain' }}
         />
