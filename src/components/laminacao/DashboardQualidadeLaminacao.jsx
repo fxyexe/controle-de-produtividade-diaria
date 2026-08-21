@@ -182,7 +182,8 @@ export default function DashboardQualidadeLaminacao({ folhas = [], folhaAtual, o
     }, [conferenciaEntry]);
 
     // Espessura-alvo (mm) — lê do material da linha da conferência plotada;
-    // se a linha não tiver material, cai no Material 1 do cabeçalho da folha.
+    // se a linha não tiver material, cai no Material 1 do cabeçalho da folha;
+    // se ainda assim não houver, usa o valor mais frequente dos próprios pontos.
     const espessuraAlvo = (() => {
         const alvoLinha = extrairEspessuraAlvoMaterial(conferenciaEntry?.material);
         if (alvoLinha) return alvoLinha;
@@ -193,7 +194,13 @@ export default function DashboardQualidadeLaminacao({ folhas = [], folhaAtual, o
                 if (v) return v;
             }
         }
-        return null;
+        // Fallback: moda dos pontos de lâmina (valor arredondado a 0,1mm mais comum)
+        const vals = serie.map(s => s.espessura).filter(v => v != null && v > 0);
+        if (!vals.length) return null;
+        const freq = {};
+        vals.forEach(v => { const k = Math.round(v * 10) / 10; freq[k] = (freq[k] || 0) + 1; });
+        const moda = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
+        return moda ? parseFloat(moda[0]) : null;
     })();
     const corEspGrafico = (v) => {
         if (!espessuraAlvo || !v || v <= 0) return '#cbd5e1';
