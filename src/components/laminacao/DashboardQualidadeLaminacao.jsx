@@ -392,19 +392,22 @@ export default function DashboardQualidadeLaminacao({ folhas = [], folhaAtual, o
                     {/* Medida do material da conferência (CAPA / MIOLO COLA) + contrato */}
                     {(() => {
                         const mat = conferenciaEntry?.material
+                            || resumoSel?.reg?.material
                             || (Array.isArray(folhaSel?.materiais_clientes) && (folhaSel.materiais_clientes.find(mc => mc?.material)?.material));
                         const cls = classificarMaterial(mat);
-                        if (!cls) return null;
-                        const corTipo = cls.tipo === 'CAPA' ? '#a78bfa' : '#22d3ee';
+                        if (!mat && !cls) return null;
+                        const corTipo = cls ? (cls.tipo === 'CAPA' ? '#a78bfa' : '#22d3ee') : '#94a3b8';
                         const contrato = conferenciaEntry?.contrato
                             || (Array.isArray(folhaSel?.materiais_clientes) && (folhaSel.materiais_clientes.find(mc => mc?.cliente)?.cliente));
                         return (
                             <div className="mb-3 rounded-lg px-3 py-2.5 flex flex-col items-center justify-center gap-1"
                                 style={{ background: corTipo + '18', border: `1px solid ${corTipo}55` }}>
-                                <span className="text-lg font-black uppercase tracking-widest leading-none" style={{ color: corTipo }}>
-                                    {cls.tipo}
-                                </span>
-                                <span className="text-base font-bold text-white tracking-wide text-center leading-tight">{cls.texto}</span>
+                                {cls && (
+                                    <span className="text-lg font-black uppercase tracking-widest leading-none" style={{ color: corTipo }}>
+                                        {cls.tipo}
+                                    </span>
+                                )}
+                                <span className="text-base font-bold text-white tracking-wide text-center leading-tight">{String(mat).trim().toUpperCase()}</span>
                                 {contrato ? (
                                     <span className="text-xs font-semibold text-slate-300 tracking-wide text-center mt-0.5">
                                         Contrato: <span className="text-white">{String(contrato).toUpperCase()}</span>
