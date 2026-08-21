@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { X, Thermometer, Ruler, Maximize2, Spline, Activity, Gauge as GaugeIcon, TrendingUp, Layers, Cog } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { X, Thermometer, Ruler, Maximize2, Spline, Activity, Gauge as GaugeIcon, TrendingUp, Layers, Cog, Clock } from 'lucide-react';
 import IndicadorEspessura from './IndicadorEspessura';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -27,9 +27,27 @@ function ultimoRegistroComDados(folha) {
     return regs.find(r => r.temp_minima > 0 || r.temp_maxima > 0 || r.esp_freq > 0 || r.larg_freq > 0) || regs[0] || null;
 }
 
-function resumoTorno(folhas) {
+/* Extrai a espessura-alvo (mm) da descrição do material.
+   Aceita "3,1mm COMPENSADO" e o formato "LARG x COMP x ESP" (ex.: 1,28x1,26x3,1). */
+function extrairEspessuraAlvoMaterial(txt) {
+    if (!txt) return null;
+    let m = txt.match(/(\d+(?:[.,]\d+)?)\s*mm/i);
+    if (m) {
+        const v = parseFloat(m[1].replace(',', '.'));
+        if (!isNaN(v) && v > 0) return v;
+    }
+    const partes = String(txt).split(/\s*x\s*/i);
+    if (partes.length >= 3) {
+        const v = parseFloat(partes[2].replace(',', '.').trim());
+        if (!isNaN(v) && v > 0) return v;
+    }
+    return null;
+}
+
+function resumoTorno(folhas, folhaAtual) {
     return TORNOS.map(nome => {
-        const folha = folhas.find(f => f.torno === nome && f.status === 'em_andamento');
+        const folha = folhas.find(f => f.torno === nome && f.status === 'em_andamento')
+            || (folhaAtual && folhaAtual.torno === nome ? folhaAtual : undefined);
         const reg = ultimoRegistroComDados(folha);
         return {
             nome,
@@ -121,21 +139,69 @@ function StatPill({ icon: Icon, label, value, sub, color }) {
 export default function DashboardQualidadeLaminacao({ folhas = [], folhaAtual, onClose }) {
     const [tornoSel, setTornoSel] = useState(folhaAtual?.torno || folhas.find(f => f.status === 'em_andamento')?.torno || 'BENECK 1');
 
-    const resumos = useMemo(() => resumoTorno(folhas), [folhas]);
+    const resumos = useMemo(() => resumoTorno(folhas, folhaAtual), [folhas, folhaAtual]);
     const resumoSel = resumos.find(r => r.nome === tornoSel) || resumos[0];
     const folhaSel = resumoSel?.folha;
 
-    const serie = useMemo(() => {
-        if (!folhaSel?.registros) return [];
-        return folhaSel.registros.filter(r => r && r.hora).map(r => ({
-            hora: r.hora,
-            temp: r.temp_maxima || r.temp_minima || null,
-            tempMin: r.temp_minima || null,
-            espessura: r.esp_freq || null,
-            largura: r.larg_freq || null,
-            esquadro: r.esquadro || null,
-        }));
+    const [horaSel, setHoraSel] = useState(null);
+    useEffect(() => { setHoraSel(null); }, [tornoSel]);
+
+    // Conferências com lâminas preenchidas (para o seletor suspenso)
+    const conferenciasComHora = useMemo(() => {
+        if (!folhaSel?.conferencia_laminas) return [];
+        return folhaSel.conferencia_laminas
+            .map((c, i) => {
+                const temDados = c && Array.from({ length: 20 }, (_, k) => c[`lamina_${String(k + 1).padStart(2, '0')}`]).some(v => v > 0);
+                return { i, hora: c?.hora || `Entrada ${i + 1}`, temDados };
+            })
+            .filter(x => x.temDados);
     }, [folhaSel]);
+
+    // Entrada da conferência: selecionada pelo horário (dropdown) ou a mais recente
+    const conferenciaEntry = useMemo(() => {
+        if (!folhaSel?.conferencia_laminas) return null;
+        const entradas = folhaSel.conferencia_laminas;
+        const idxComDados = conferenciasComHora.map(x => x.i);
+        if (!idxComDados.length) return entradas[entradas.length - 1] || null;
+        if (horaSel != null) {
+            const idx = parseInt(horaSel, 10);
+            if (!isNaN(idx) && entradas[idx]) return entradas[idx];
+        }
+        return entradas[idxComDados[idxComDados.length - 1]] || null;
+    }, [folhaSel, conferenciasComHora, horaSel]);
+
+    // Série dos 20 pontos de lâmina (Config. Lâminas) — efeito "batimento cardíaco"
+    const serie = useMemo(() => {
+        const entry = conferenciaEntry;
+        if (!entry) return [];
+        return Array.from({ length: 20 }, (_, i) => {
+            const idx = String(i + 1).padStart(2, '0');
+            const esp = entry[`lamina_${idx}`];
+            return { ponto: String(i + 1), espessura: esp > 0 ? esp : null };
+        });
+    }, [conferenciaEntry]);
+
+    // Espessura-alvo (mm) — lê do material da linha da conferência plotada;
+    // se a linha não tiver material, cai no Material 1 do cabeçalho da folha.
+    const espessuraAlvo = (() => {
+        const alvoLinha = extrairEspessuraAlvoMaterial(conferenciaEntry?.material);
+        if (alvoLinha) return alvoLinha;
+        const mcs = folhaSel?.materiais_clientes;
+        if (Array.isArray(mcs)) {
+            for (const mc of mcs) {
+                const v = extrairEspessuraAlvoMaterial(mc?.material);
+                if (v) return v;
+            }
+        }
+        return null;
+    })();
+    const corEspGrafico = (v) => {
+        if (!espessuraAlvo || !v || v <= 0) return '#cbd5e1';
+        const diff = Math.abs(v - espessuraAlvo);
+        if (diff < 0.05) return '#22c55e';
+        if (diff < 0.15) return '#eab308';
+        return '#ef4444';
+    };
 
     const radarData = useMemo(() => resumos.map(r => ({
         torno: r.nome.split(' ')[0],
@@ -240,37 +306,57 @@ export default function DashboardQualidadeLaminacao({ folhas = [], folhaAtual, o
 
             {/* Conteúdo principal */}
             <div className="flex-1 grid grid-cols-12 gap-3 px-5 py-4 overflow-hidden">
-                {/* Tendências */}
+                {/* Config. Lâminas — 20 pontos individuais de espessura */}
                 <div className="col-span-8 rounded-2xl p-4 flex flex-col overflow-hidden" style={{ background: '#1a1d4a', border: '1px solid #2a2d6a' }}>
                     <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2">
                             <TrendingUp className="w-4 h-4" style={{ color: cor.prim }} />
-                            <h3 className="text-sm font-bold text-white">Tendência — {tornoSel}</h3>
+                            <div>
+                                <h3 className="text-base font-bold text-white leading-none">Análise da Variação de Espessura - TORNO {tornoSel}</h3>
+                                <p className="text-[11px] text-slate-400 mt-0.5">Conf. Lâminas · 20 pontos · linha reta = frequência boa</p>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-3 text-[10px]">
-                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#ef4444' }} /> Temp Máx</span>
-                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#3b82f6' }} /> Temp Mín</span>
-                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#a78bfa' }} /> Espessura</span>
-                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#22d3ee' }} /> Largura</span>
+                        <div className="flex items-center gap-3">
+                            {/* Seletor suspenso de horários dos lançamentos do dia */}
+                            <div className="flex items-center gap-2">
+                                <Clock className="w-3.5 h-3.5 text-slate-400" />
+                                <select
+                                    value={horaSel != null ? String(horaSel) : ''}
+                                    onChange={(e) => setHoraSel(e.target.value ? parseInt(e.target.value, 10) : null)}
+                                    className="bg-[#0e1030] text-white text-xs font-semibold border border-[#2a2d6a] rounded-lg px-2 py-1.5 outline-none focus:border-indigo-400 cursor-pointer"
+                                    disabled={conferenciasComHora.length === 0}
+                                >
+                                    <option value="">Mais recente</option>
+                                    {conferenciasComHora.map(x => (
+                                        <option key={x.i} value={String(x.i)}>{x.hora}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <span className="flex items-center gap-1 text-slate-300 text-[10px]"><span className="w-2 h-2 rounded-full" style={{ background: '#a78bfa' }} /> Espessura</span>
                         </div>
                     </div>
                     <div className="flex-1 min-h-0">
                         <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={serie} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                            <AreaChart data={serie} margin={{ top: 22, right: 10, left: -20, bottom: 0 }}>
                                 <defs>
-                                    <linearGradient id="gTempMaxL" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor="#ef4444" stopOpacity="0.5" />
-                                        <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
+                                    <linearGradient id="gEspL" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.5" />
+                                        <stop offset="100%" stopColor="#a78bfa" stopOpacity="0" />
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#2a2d5a" />
-                                <XAxis dataKey="hora" stroke="#64748b" fontSize={10} tickLine={false} />
-                                <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
-                                <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} />
-                                <Area type="monotone" dataKey="temp" name="Temp Máx (°C)" stroke="#ef4444" strokeWidth={2} fill="url(#gTempMaxL)" connectNulls dot={false} />
-                                <Area type="monotone" dataKey="tempMin" name="Temp Mín (°C)" stroke="#3b82f6" strokeWidth={1.5} fill="none" connectNulls dot={false} />
-                                <Area type="monotone" dataKey="espessura" name="Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="none" connectNulls dot={false} />
-                                <Area type="monotone" dataKey="largura" name="Largura (mm)" stroke="#22d3ee" strokeWidth={1.5} fill="none" connectNulls dot={false} />
+                                <XAxis dataKey="ponto" stroke="#64748b" fontSize={9} tickLine={false} unit="ª" />
+                                <YAxis stroke="#64748b" fontSize={10} tickLine={false} padding={{ top: 18, bottom: 8 }} />
+                                <Tooltip contentStyle={{ background: '#0e1030', border: '1px solid #2a2d6a', borderRadius: 8, fontSize: 11 }} labelStyle={{ color: '#fff' }} itemStyle={{ color: '#cbd5e1' }} labelFormatter={(v) => `Ponto ${v}`} />
+                                <Area type="linear" dataKey="espessura" name="Espessura (mm)" stroke="#a78bfa" strokeWidth={2} fill="url(#gEspL)" connectNulls
+                                    dot={{ r: 3, fill: '#a78bfa' }}
+                                    activeDot={{ r: 5 }}
+                                    label={(props) => {
+                                        const { x, y, value } = props;
+                                        if (value == null) return null;
+                                        return <text x={x} y={y - 8} fill={corEspGrafico(value)} fontSize={16} fontWeight={800} textAnchor="middle">{Number(value).toFixed(1).replace('.', ',')}</text>;
+                                    }}
+                                />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
