@@ -36,10 +36,9 @@ function classificarMaterial(material) {
     if (partes.length === 0) return null;
     const larg = parseFloat(partes[0].replace(',', '.').trim());
     if (isNaN(larg) || larg <= 0) return null;
-    const esp = partes.length >= 3 ? parseFloat(partes[2].replace(',', '.').replace(/[^\d.,-]/g, '').trim()) : null;
-    // Espessura 2,91 => Miolo Cola 90 ("noventinha")
+    // Largura 2,91 no início da descrição => Miolo Cola 90 ("noventinha")
     let tipo;
-    if (esp != null && !isNaN(esp) && Math.abs(esp - 2.91) < 0.02) tipo = 'MIOLO COLA 90';
+    if (Math.abs(larg - 2.91) < 0.02) tipo = 'MIOLO COLA 90';
     else tipo = larg >= 1.8 ? 'CAPA' : 'MIOLO COLA';
     return { tipo, texto: String(material).trim().toUpperCase() };
 }
