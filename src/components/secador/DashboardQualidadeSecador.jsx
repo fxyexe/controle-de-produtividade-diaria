@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { X, ChevronDown, Thermometer, Ruler, Droplets, Gauge as GaugeIcon, Activity, Wind, Layers, Zap, TrendingUp, Clock } from 'lucide-react';
 import IndicadorEspessura from '@/components/laminacao/IndicadorEspessura';
 import { format } from 'date-fns';
@@ -36,7 +36,11 @@ function classificarMaterial(material) {
     if (partes.length === 0) return null;
     const larg = parseFloat(partes[0].replace(',', '.').trim());
     if (isNaN(larg) || larg <= 0) return null;
-    const tipo = larg >= 1.8 ? 'CAPA' : 'MIOLO COLA';
+    const esp = partes.length >= 3 ? parseFloat(partes[2].replace(',', '.').replace(/[^\d.,-]/g, '').trim()) : null;
+    // Espessura 2,91 => Miolo Cola 90 ("noventinha")
+    let tipo;
+    if (esp != null && !isNaN(esp) && Math.abs(esp - 2.91) < 0.02) tipo = 'MIOLO COLA 90';
+    else tipo = larg >= 1.8 ? 'CAPA' : 'MIOLO COLA';
     return { tipo, texto: String(material).trim().toUpperCase() };
 }
 const CORES = {
@@ -171,18 +175,38 @@ function StatPill({ icon: Icon, label, value, sub, color }) {
 
 export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onClose }) {
     const [secadorSel, setSecadorSel] = useState(folhaAtual?.secador || folhas.find(f => f.status === 'em_andamento')?.secador || 'INDUMEC');
+    const [horaSel, setHoraSel] = useState(null);
+
+    // Reset do horário selecionado ao trocar de secador
+    useEffect(() => { setHoraSel(null); }, [secadorSel]);
 
     const resumos = useMemo(() => resumoSecador(folhas), [folhas]);
     const resumoSel = resumos.find(r => r.nome === secadorSel) || resumos[0];
     const folhaSel = resumoSel?.folha;
 
-    // Entrada da conferência (última com lâminas preenchidas) — material da linha
-    // define a espessura-alvo para o colorimetro do gráfico (verde/amarelo/vermelho).
+    // Lista das conferências com lâminas preenchidas + horário (para o seletor suspenso)
+    const conferenciasComHora = useMemo(() => {
+        if (!folhaSel?.conferencia_laminas) return [];
+        return folhaSel.conferencia_laminas
+            .map((c, i) => {
+                const temDados = c && Array.from({ length: 20 }, (_, k) => c[`lamina_${String(k + 1).padStart(2, '0')}`]).some(v => v > 0);
+                return { i, hora: c?.hora || `Entrada ${i + 1}`, temDados };
+            })
+            .filter(x => x.temDados);
+    }, [folhaSel]);
+
+    // Entrada da conferência: selecionada pelo horário (dropdown) ou a mais recente
     const conferenciaEntry = useMemo(() => {
         if (!folhaSel?.conferencia_laminas) return null;
-        const entradas = [...folhaSel.conferencia_laminas].reverse();
-        return entradas.find(c => c && Array.from({ length: 20 }, (_, i) => c[`lamina_${String(i + 1).padStart(2, '0')}`]).some(v => v > 0)) || entradas[0] || null;
-    }, [folhaSel]);
+        const entradas = folhaSel.conferencia_laminas;
+        const idxComDados = conferenciasComHora.map(x => x.i);
+        if (!idxComDados.length) return entradas[entradas.length - 1] || null;
+        if (horaSel != null) {
+            const idx = parseInt(horaSel, 10);
+            if (!isNaN(idx) && entradas[idx]) return entradas[idx];
+        }
+        return entradas[idxComDados[idxComDados.length - 1]] || null;
+    }, [folhaSel, conferenciasComHora, horaSel]);
 
     // Série da última conferência da aba Config. Lâminas: plota os 20 pontos
     // individuais de espessura (lâminas) + 10 de umidade + 10 de largura.
@@ -358,8 +382,23 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                                 <p className="text-[11px] text-slate-400 mt-0.5">Config. Lâminas · 20 pontos · linha reta = frequência boa</p>
                             </div>
                         </div>
-                        <div className="flex items-center gap-3 text-[10px]">
-                            <span className="flex items-center gap-1 text-slate-300"><span className="w-2 h-2 rounded-full" style={{ background: '#a78bfa' }} /> Espessura</span>
+                        <div className="flex items-center gap-3">
+                            {/* Seletor suspenso de horários dos lançamentos do dia */}
+                            <div className="flex items-center gap-2">
+                                <Clock className="w-3.5 h-3.5 text-slate-400" />
+                                <select
+                                    value={horaSel != null ? String(horaSel) : ''}
+                                    onChange={(e) => setHoraSel(e.target.value ? parseInt(e.target.value, 10) : null)}
+                                    className="bg-[#0e1030] text-white text-xs font-semibold border border-[#2a2d6a] rounded-lg px-2 py-1.5 outline-none focus:border-indigo-400 cursor-pointer"
+                                    disabled={conferenciasComHora.length === 0}
+                                >
+                                    <option value="">Mais recente</option>
+                                    {conferenciasComHora.map(x => (
+                                        <option key={x.i} value={String(x.i)}>{x.hora}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <span className="flex items-center gap-1 text-slate-300 text-[10px]"><span className="w-2 h-2 rounded-full" style={{ background: '#a78bfa' }} /> Espessura</span>
                         </div>
                     </div>
                     <div className="flex-1 min-h-0 flex flex-col gap-2">
