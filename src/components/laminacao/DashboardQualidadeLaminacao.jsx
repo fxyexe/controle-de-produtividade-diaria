@@ -44,6 +44,20 @@ function extrairEspessuraAlvoMaterial(txt) {
     return null;
 }
 
+/* Classifica o material como CAPA ou MIOLO COLA a partir do primeiro valor
+   (largura) da descrição. Ex.: "2,52x1,28x3,1mm" -> CAPA; "1,28x1,26x3,1mm" -> MIOLO COLA. */
+function classificarMaterial(material) {
+    if (!material) return null;
+    const partes = String(material).split(/\s*x\s*/i);
+    if (partes.length === 0) return null;
+    const larg = parseFloat(partes[0].replace(',', '.').trim());
+    if (isNaN(larg) || larg <= 0) return null;
+    let tipo;
+    if (Math.abs(larg - 2.91) < 0.02) tipo = 'MIOLO COLA 90';
+    else tipo = larg >= 1.8 ? 'CAPA' : 'MIOLO COLA';
+    return { tipo, texto: String(material).trim().toUpperCase() };
+}
+
 function resumoTorno(folhas, folhaAtual) {
     return TORNOS.map(nome => {
         const folha = folhas.find(f => f.torno === nome && f.status === 'em_andamento')
@@ -375,6 +389,30 @@ export default function DashboardQualidadeLaminacao({ folhas = [], folhaAtual, o
                         <GaugeIcon className="w-4 h-4" style={{ color: cor.prim }} />
                         <h3 className="text-sm font-bold text-white">Indicadores Atuais</h3>
                     </div>
+                    {/* Medida do material da conferência (CAPA / MIOLO COLA) + contrato */}
+                    {(() => {
+                        const mat = conferenciaEntry?.material
+                            || (Array.isArray(folhaSel?.materiais_clientes) && (folhaSel.materiais_clientes.find(mc => mc?.material)?.material));
+                        const cls = classificarMaterial(mat);
+                        if (!cls) return null;
+                        const corTipo = cls.tipo === 'CAPA' ? '#a78bfa' : '#22d3ee';
+                        const contrato = conferenciaEntry?.contrato
+                            || (Array.isArray(folhaSel?.materiais_clientes) && (folhaSel.materiais_clientes.find(mc => mc?.cliente)?.cliente));
+                        return (
+                            <div className="mb-3 rounded-lg px-3 py-2.5 flex flex-col items-center justify-center gap-1"
+                                style={{ background: corTipo + '18', border: `1px solid ${corTipo}55` }}>
+                                <span className="text-lg font-black uppercase tracking-widest leading-none" style={{ color: corTipo }}>
+                                    {cls.tipo}
+                                </span>
+                                <span className="text-base font-bold text-white tracking-wide text-center leading-tight">{cls.texto}</span>
+                                {contrato ? (
+                                    <span className="text-xs font-semibold text-slate-300 tracking-wide text-center mt-0.5">
+                                        Contrato: <span className="text-white">{String(contrato).toUpperCase()}</span>
+                                    </span>
+                                ) : null}
+                            </div>
+                        );
+                    })()}
                     <div className="grid grid-cols-2 gap-2 flex-1 content-center">
                         <RadialGauge label="Temperatura" value={resumoSel?.temp || 0} min={0} max={Math.max((resumoSel?.tempMax || 0) * 1.5, 120)} unit="°C" color="#ef4444" icon={Thermometer} />
                         <RadialGauge label="Espessura" value={resumoSel?.esp || 0} min={0} max={Math.max((resumoSel?.esp || 0) * 2, 4)} unit="mm" color="#a78bfa" icon={Ruler} />
