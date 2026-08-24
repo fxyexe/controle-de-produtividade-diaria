@@ -752,10 +752,12 @@ export default function QualidadeLaminacao() {
                         {TORNOS.map(torno => {
                             const folhasDoTorno = folhasHoje.filter(f => f.torno === torno);
                             const temFolha = folhasDoTorno.length > 0;
-                            const temDuas = folhasDoTorno.length >= 2;
-                            const isAtivo = torno === tornoAtivo;
                             const folhaDia = folhasDoTorno.find(f => f.turno === 'dia');
                             const folhaNoite = folhasDoTorno.find(f => f.turno === 'noite');
+                            // Dropdown de escolha só faz sentido quando há AMBOS os turnos (dia E noite).
+                            // Antes usava length >= 2, que disparava o dropdown com folhas duplicadas do mesmo turno.
+                            const temDuas = !!folhaDia && !!folhaNoite;
+                            const isAtivo = torno === tornoAtivo;
                             return (
                                 <div key={torno} className="relative">
                                     <button
