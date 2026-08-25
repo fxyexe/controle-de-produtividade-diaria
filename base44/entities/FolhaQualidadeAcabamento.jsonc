@@ -105,6 +105,9 @@
           "user_condition": {
             "role": "admin"
           }
+        },
+        {
+          "data.status": "em_andamento"
         }
       ]
     },
