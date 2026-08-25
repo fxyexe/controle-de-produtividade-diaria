@@ -21,20 +21,28 @@ export default async function(req) {
       return Response.json({ error: 'folhaId e campoRegistros obrigatórios' }, { status: 400 });
     }
 
-    // O service role é necessário porque o Encarregado edita folhas criadas
-    // por outros usuários (arquivo morto), e o RLS só libera update para o
-    // dono ou admin. A permissão de qual usuário pode editar (admin /
-    // encarregado_qualidade / encarregado_producao) é validada no frontend
-    // (podeEditar) — o papel do LoginUsuario não é verificável no backend
-    // pois LoginUsuario e User Base44 são sistemas distintos sem ligação.
+    // Usa o client do próprio usuário (NÃO service role) para que o RLS da
+    // entidade seja respeitado: somente o criador (created_by_id) ou admin
+    // podem atualizar a folha. Isso fecha o bypass onde qualquer usuário
+    // autenticado poderia alterar folhas de outros passando um folhaId
+    // arbitrário. O service role anterior invalidava a regra de RLS.
     const updateData = {
       [campoRegistros]: registros,
       celulas_editadas,
       editado_por,
     };
 
-    const updated = await base44.asServiceRole.entities.FolhaQualidadeAcabamento.update(folhaId, updateData);
-    return Response.json({ success: true, folha: updated });
+    try {
+      const updated = await base44.entities.FolhaQualidadeAcabamento.update(folhaId, updateData);
+      return Response.json({ success: true, folha: updated });
+    } catch (e) {
+      // RLS negando update (usuário não é dono nem admin) → 403
+      const msg = e?.message || String(e);
+      if (/forbidden|permission|rls|403/i.test(msg) || e?.status === 403) {
+        return Response.json({ error: 'Forbidden: sem permissão para editar esta folha' }, { status: 403 });
+      }
+      throw e;
+    }
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

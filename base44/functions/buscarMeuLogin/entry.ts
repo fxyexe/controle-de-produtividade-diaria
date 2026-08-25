@@ -1,22 +1,22 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 
-// Retorna os dados atuais do LoginUsuario pelo id (service role bypassa o
-// RLS admin-only de LoginUsuario). Usado pelo Layout para atualizar o
-// localStorage do usuário logado (setores_permitidos, secador_vinculado),
-// que ficava desatualizado para não-admins.
+// Retorna os dados atuais do LoginUsuario pelo id. Usado pelo Layout para
+// atualizar o localStorage do usuário logado (setores_permitidos,
+// secador_vinculado).
 //
-// Segurança: exige usuário autenticado (base44.auth.me()). O app exige
-// login, então todo chamador legítimo tem sessão Base44. O id do
-// LoginUsuario é distinto do id do usuário Base44 (entidades separadas,
-// sem campo compartilhado), então não há como verificar posse do id —
-// qualquer usuário autenticado pode consultar qualquer LoginUsuario.
-// O dado exposto é apenas de perfil (sem senha), e apenas usuários
-// convidados podem autenticar, reduzindo a superfície de ataque.
+// Segurança: exige usuário autenticado (base44.auth.me()) E autoriza apenas
+// admins. O id do LoginUsuario é distinto do id do usuário Base44 (entidades
+// separadas, sem campo compartilhado), então não há como verificar posse do
+// id — permitir qualquer usuário autenticado consultar qualquer LoginUsuario
+// seria um IDOR (CWE-639). Restringir a admin fecha o IDOR; o dado exposto é
+// apenas de perfil (sem senha). Não-admins mantêm os dados do localStorage
+// (o Layout já lida com a falha em try/catch).
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     const body = await req.json().catch(() => ({}));
     const { id } = body;
