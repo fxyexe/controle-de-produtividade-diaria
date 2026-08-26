@@ -64,6 +64,22 @@ function ultimoRegistroComDados(folha) {
     ) || regs[0] || null;
 }
 
+/* Umidade predominante extraída da aba Largura/Umidade (conferencia_laminas.umidade_01..10).
+   Os campos umidade_real/umidade_predominante do registro não são persistidos
+   (são derivados em TabelaPrincipal via calcularDerivados), então o dashboard
+   precisa ler diretamente da conferência. */
+function umidadePredominanteConferencia(folha) {
+    const confs = (folha?.conferencia_laminas || []).slice().reverse();
+    const row = confs.find(c =>
+        Array.from({ length: 10 }, (_, i) => parseFloat(c?.[`umidade_${String(i + 1).padStart(2, '0')}`])).some(v => v > 0)
+    );
+    if (!row) return 0;
+    const vals = Array.from({ length: 10 }, (_, i) => parseFloat(row[`umidade_${String(i + 1).padStart(2, '0')}`])).filter(v => v > 0);
+    const contagem = {};
+    vals.forEach(v => { const k = v.toFixed(2); contagem[k] = (contagem[k] || 0) + 1; });
+    return parseFloat(Object.entries(contagem).sort((a, b) => b[1] - a[1])[0][0]);
+}
+
 /* Resumo por secador */
 function resumoSecador(folhas, folhaAtual) {
     return SECADORES.map(nome => {
@@ -88,7 +104,7 @@ function resumoSecador(folhas, folhaAtual) {
             largFreq: regLarg?.larg_freq || 0,
             largMin: regLarg?.larg_minima || 0,
             largMax: regLarg?.larg_maxima || 0,
-            umidade: reg?.umidade_real || reg?.umidade_predominante || 0,
+            umidade: reg?.umidade_real || reg?.umidade_predominante || umidadePredominanteConferencia(folha) || reg?.umidades || 0,
             vel: reg?.vel_final || reg?.vel_calculada || 0,
             pacotes: reg?.contagem_pacotes || 0,
             totalPacotes: (folha?.registros || []).reduce((s, r) => s + (r.contagem_pacotes || 0), 0),
@@ -514,7 +530,7 @@ export default function DashboardQualidadeSecador({ folhas = [], folhaAtual, onC
                             <PolarGrid stroke="#2a2d5a" />
                             <PolarAngleAxis dataKey="secador" tick={{ fill: '#94a3b8', fontSize: 9 }} />
                             <PolarRadiusAxis tick={false} axisLine={false} />
-                            <Radar name="Temp" dataKey="Temp" stroke="#ef4444" fill="#ef4444" fillOpacity={0.3} strokeWidth={1.5} />
+                            <Radar name="Espessura" dataKey="Espessura" stroke="#ef4444" fill="#ef4444" fillOpacity={0.3} strokeWidth={1.5} />
                             <Radar name="Umidade" dataKey="Umidade" stroke="#22d3ee" fill="#22d3ee" fillOpacity={0.3} strokeWidth={1.5} />
                             <Legend wrapperStyle={{ fontSize: 9 }} />
                         </RadarChart>
