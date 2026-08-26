@@ -303,6 +303,7 @@ export default function QualidadeAcabamento() {
       // edições no Arquivo Morto.
       await base44.functions.invoke('salvarEdicaoFolhaAcabamento', {
         folhaId: folhaAtual.id,
+        loginUsuarioId: user?.id,
         campoRegistros,
         registros,
         celulas_editadas: novasEditadas,

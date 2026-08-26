@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -16,6 +17,8 @@ const TIPOS = [
 
 export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEncarregado, onVisualizar }) {
   const queryClient = useQueryClient();
+  const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
+  const loginUsuarioId = usuarioLogado?.id;
   const [busca, setBusca] = useState('');
   const [turnoFiltro, setTurnoFiltro] = useState('todos');
   const [tiposExpandidos, setTiposExpandidos] = useState({});
@@ -71,9 +74,16 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
     if (!novoResponsavel.trim()) return;
     setExecutando(f.id);
     try {
-      await base44.entities.FolhaQualidadeAcabamento.update(f.id, { responsavel: novoResponsavel.trim() });
+      await base44.functions.invoke('salvarEdicaoFolhaAcabamento', {
+        folhaId: f.id,
+        loginUsuarioId,
+        responsavel: novoResponsavel.trim(),
+      });
       queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
       cancelarEdicao();
+      toast.success('Responsável atualizado!');
+    } catch (e) {
+      toast.error('Erro ao alterar responsável: ' + (e?.response?.data?.error || e?.message || String(e)));
     } finally {
       setExecutando(null);
     }
@@ -93,9 +103,16 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
     if (!novaData) return;
     setExecutando(f.id);
     try {
-      await base44.entities.FolhaQualidadeAcabamento.update(f.id, { data: novaData });
+      await base44.functions.invoke('salvarEdicaoFolhaAcabamento', {
+        folhaId: f.id,
+        loginUsuarioId,
+        data: novaData,
+      });
       queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
       cancelarEdicaoData();
+      toast.success('Data atualizada!');
+    } catch (e) {
+      toast.error('Erro ao alterar data: ' + (e?.response?.data?.error || e?.message || String(e)));
     } finally {
       setExecutando(null);
     }
