@@ -22,6 +22,8 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                     materiaisUnicos.set(chave, {
                         espessura: eq.espessura_mm,
                         dimensao: eq.dimensao,
+                        largura_mm: eq.largura_mm || 0,
+                        comprimento_mm: eq.comprimento_mm || 0,
                         qualidade: eq.qualidade || '',
                         contrato: eq.contrato || '',
                         camadas: eq.camadas || null
@@ -38,9 +40,12 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                         const chave = `${mudanca.espessura}x${mudanca.dimensao}_${mudanca.contrato || ''}_${mudanca.qualidade || ''}`;
                         
                         if (!materiaisUnicos.has(chave)) {
+                            const dims = mudanca.dimensao.split('x');
                             materiaisUnicos.set(chave, {
                                 espessura: mudanca.espessura,
                                 dimensao: mudanca.dimensao,
+                                largura_mm: parseInt(dims[1]) || 0,
+                                comprimento_mm: parseInt(dims[2]) || 0,
                                 qualidade: mudanca.qualidade || '',
                                 contrato: mudanca.contrato || ''
                             });
@@ -224,12 +229,77 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
 
     const materiaisDetectados = detectarMateriais();
 
+    // Volume (m³) de uma peça do material
+    const volumePeca = (m) => {
+        if (!m.espessura || !m.largura_mm || !m.comprimento_mm) return 0;
+        return (m.espessura / 1000) * (m.largura_mm / 1000) * (m.comprimento_mm / 1000);
+    };
+
+    // Projeção até o final do horário do turno, baseada na média de produção/hora
+    const projecaoFinalTurno = (() => {
+        if (!producao || producao.length === 0) return null;
+        const horasTotais = producao.length;
+        let lastProdIdx = -1;
+        producao.forEach((row, i) => {
+            const totalHora = equipes.reduce((acc, eq) => acc + (row[`equipe${eq.numero}`] || 0), 0);
+            if (totalHora > 0) lastProdIdx = i;
+        });
+        if (lastProdIdx < 0) return null;
+        const horasRestantes = Math.max(0, horasTotais - (lastProdIdx + 1));
+
+        let mediaTotalPorHora = 0;
+        let projecaoPecas = 0;
+        let projecaoM3 = 0;
+
+        materiaisDetectados.forEach(material => {
+            const detalhe = calcularProduzidoPorHora(material, 0);
+            const horasMat = detalhe.filter(l => l.produzido > 0);
+            const mediaMat = horasMat.length > 0
+                ? horasMat.reduce((a, l) => a + l.produzido, 0) / horasMat.length
+                : 0;
+            const produzidoMat = calcularProduzido(material);
+            const projPecasMat = produzidoMat + mediaMat * horasRestantes;
+            mediaTotalPorHora += mediaMat;
+            projecaoPecas += projPecasMat;
+            projecaoM3 += projPecasMat * volumePeca(material);
+        });
+
+        return { horasRestantes, mediaTotalPorHora, projecaoPecas, projecaoM3 };
+    })();
+
     return (
         <div className="mt-6 bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
             <div className="mb-4">
                 <h3 className="text-lg font-bold text-slate-800">📋 Controle de Pedidos</h3>
                 <p className="text-xs text-slate-500 mt-1">Configure os materiais nas equipes acima e informe o total do pedido abaixo</p>
             </div>
+
+            {projecaoFinalTurno && (
+                <div className="mb-4 bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-300 rounded-xl p-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-base">📈</span>
+                        <h4 className="text-sm font-bold text-emerald-800">Projeção até o fim do horário</h4>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div className="bg-white rounded-lg p-2 border border-emerald-200">
+                            <p className="text-[10px] text-slate-500 font-semibold">Média total/hora</p>
+                            <p className="text-lg font-bold text-emerald-700">{projecaoFinalTurno.mediaTotalPorHora.toFixed(0)} <span className="text-xs font-normal">peças/h</span></p>
+                        </div>
+                        <div className="bg-white rounded-lg p-2 border border-emerald-200">
+                            <p className="text-[10px] text-slate-500 font-semibold">Horas restantes</p>
+                            <p className="text-lg font-bold text-slate-700">{projecaoFinalTurno.horasRestantes} <span className="text-xs font-normal">h</span></p>
+                        </div>
+                        <div className="bg-white rounded-lg p-2 border border-emerald-200">
+                            <p className="text-[10px] text-slate-500 font-semibold">Projeção de peças</p>
+                            <p className="text-lg font-bold text-blue-700">{Math.round(projecaoFinalTurno.projecaoPecas).toLocaleString('pt-BR')}</p>
+                        </div>
+                        <div className="bg-white rounded-lg p-2 border border-emerald-200">
+                            <p className="text-[10px] text-slate-500 font-semibold">Projeção de M³</p>
+                            <p className="text-lg font-bold text-cyan-700">{projecaoFinalTurno.projecaoM3.toFixed(2)}</p>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${Math.min(materiaisDetectados.length, 3)}, minmax(0, 1fr))` }}>
                 {materiaisDetectados.map((material, idx) => {
