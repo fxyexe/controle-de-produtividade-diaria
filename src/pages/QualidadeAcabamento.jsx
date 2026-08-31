@@ -314,7 +314,7 @@ export default function QualidadeAcabamento() {
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
       toast.success('Edição salva com sucesso!');
     } catch (e) {
-      toast.error('Erro ao salvar edição: ' + (e?.message || String(e)));
+      toast.error('Erro ao salvar edição: ' + (e?.response?.data?.error || e?.message || String(e)));
     } finally {
       setSalvandoEdicao(false);
     }
