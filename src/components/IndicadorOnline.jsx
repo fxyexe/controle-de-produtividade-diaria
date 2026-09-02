@@ -64,7 +64,7 @@ export default function IndicadorOnline({ collapsed }) {
       onMouseLeave={() => setShowList(false)}
     >
       <div
-        className={`flex items-center gap-2 ${collapsed ? 'justify-center p-2' : 'px-3 py-1.5'} rounded-lg bg-green-500 border border-green-600 cursor-default shadow-sm`}
+        className={`flex items-center justify-center gap-2 ${collapsed ? 'justify-center p-2' : 'px-3 py-1.5'} rounded-lg bg-green-500 border border-green-600 cursor-default shadow-sm`}
         title={`${online} pessoa(s) online no sistema`}
       >
         <span className="relative flex h-2.5 w-2.5 shrink-0">
