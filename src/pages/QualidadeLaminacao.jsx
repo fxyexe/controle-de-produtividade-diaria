@@ -8,6 +8,7 @@ import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas'
 import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 import BotaoGerarPdf from '@/components/BotaoGerarPdf';
+import { toast } from 'sonner';
 
 const TORNOS = ['BENECK 1', 'BENECK 2', 'PET 1', 'PET 2', 'PET 5', 'TORNO 6'];
 const BACKUP_PREFIX = 'laminacao_backup_';
@@ -1360,6 +1361,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQua
             // Qualidade de salvar edições no Arquivo Morto.
             await base44.functions.invoke('salvarEdicaoFolhaLaminacao', {
                 folhaId: folhaSelecionada.id,
+                loginUsuarioId: user?.id,
                 registros: registrosNorm,
                 conferencia_laminas: folhaSelecionada.conferencia_laminas,
                 nome_inspector: folhaSelecionada.nome_inspector,
@@ -1369,8 +1371,11 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQua
             });
             setModoEdicao(false);
             setFolhaOriginal(null);
+            toast.success('Folha atualizada com sucesso!');
         } catch (e) {
             console.error('Erro ao salvar edição do arquivo morto:', e);
+            const msg = e?.message || e?.error || 'Erro ao salvar a folha';
+            toast.error(typeof msg === 'string' ? msg : 'Erro ao salvar a folha');
         } finally {
             setSalvandoEdicao(false);
         }
