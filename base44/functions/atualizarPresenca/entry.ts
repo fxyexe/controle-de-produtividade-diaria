@@ -43,6 +43,7 @@ export default async function(req) {
     });
 
     const usuarios = (online || []).map(u => ({
+      id: u.id,
       nome: u.nome_completo || u.usuario,
       tipo: u.tipo
     }));

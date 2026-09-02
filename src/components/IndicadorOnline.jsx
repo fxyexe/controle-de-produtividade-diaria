@@ -1,10 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Users } from 'lucide-react';
+
+const tagPorTipo = (tipo) => {
+  if (tipo === 'admin') return '[Dev]';
+  if (tipo === 'encarregado_producao' || tipo === 'encarregado_qualidade') return '[Enc.]';
+  if (tipo === 'usuario') return '[Apont]';
+  return '';
+};
 
 export default function IndicadorOnline({ collapsed }) {
   const [online, setOnline] = useState(null);
   const [usuarios, setUsuarios] = useState([]);
+  const [meuId, setMeuId] = useState(null);
   const [showList, setShowList] = useState(false);
   const timerRef = useRef(null);
 
@@ -12,11 +19,15 @@ export default function IndicadorOnline({ collapsed }) {
     try {
       const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
       if (!usuarioLogado?.id) return;
+      setMeuId(usuarioLogado.id);
       const res = await base44.functions.invoke('atualizarPresenca', { loginUsuarioId: usuarioLogado.id });
+      const lista = res.data?.usuarios ?? [];
+      // Coloca o próprio usuário sempre no topo
+      lista.sort((a, b) => (a.id === usuarioLogado.id ? -1 : b.id === usuarioLogado.id ? 1 : 0));
       setOnline(res.data?.online ?? 0);
-      setUsuarios(res.data?.usuarios ?? []);
+      setUsuarios(lista);
     } catch (e) {
-      // silencioso — não atrapalha a UI
+      // silencioso
     }
   };
 
@@ -25,6 +36,13 @@ export default function IndicadorOnline({ collapsed }) {
     timerRef.current = setInterval(atualizar, 60000);
     return () => clearInterval(timerRef.current);
   }, []);
+
+  const renderNome = (u) => (
+    <>
+      <span className="text-slate-400 font-mono text-[10px]">{tagPorTipo(u.tipo)}</span>
+      <span className={`truncate ${u.id === meuId ? 'font-bold text-slate-900' : ''}`}>{u.nome}</span>
+    </>
+  );
 
   if (online === null) {
     return collapsed ? (
@@ -66,10 +84,9 @@ export default function IndicadorOnline({ collapsed }) {
             Online agora
           </div>
           {usuarios.map((u, i) => (
-            <div key={i} className="flex items-center gap-2 px-1 py-1 text-xs text-slate-700">
+            <div key={i} className="flex items-center gap-1.5 px-1 py-1 text-xs text-slate-700">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0" />
-              <span className="truncate">{u.nome}</span>
-              {u.tipo === 'admin' && <span className="ml-auto text-[9px] text-purple-600 font-semibold">Admin</span>}
+              {renderNome(u)}
             </div>
           ))}
         </div>
