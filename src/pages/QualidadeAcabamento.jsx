@@ -118,7 +118,7 @@ export default function QualidadeAcabamento() {
     return () => unsubscribe();
   }, [queryClient]);
 
-  const { data: arquivoMorto = [] } = useQuery({
+  const { data: arquivoMorto = [], isLoading: isLoadingArquivo } = useQuery({
     queryKey: ['qualidade-acabamento-arquivo'],
     queryFn: () => base44.entities.FolhaQualidadeAcabamento.filter({ status: 'finalizada' }, '-created_date', 2000),
     enabled: abaAtiva === 'arquivo' && (isAdmin || (user?.tipo === 'encarregado_qualidade' || user?.tipo === 'encarregado_producao')),
@@ -557,6 +557,7 @@ export default function QualidadeAcabamento() {
           {abaAtiva === 'arquivo' && user?.tipo !== 'usuario' && (
             <ArquivoMortoQualidade
               arquivoMorto={arquivoMorto}
+              isLoading={isLoadingArquivo}
               isAdmin={isAdmin}
               isEncarregado={isEncarregado}
               onVisualizar={(f) => {

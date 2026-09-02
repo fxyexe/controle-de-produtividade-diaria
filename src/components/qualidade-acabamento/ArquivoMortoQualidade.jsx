@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Lock, CheckCircle, RotateCcw, Trash2, Eye, ChevronDown, Search, Pencil, Check, X } from 'lucide-react';
+import { Lock, CheckCircle, RotateCcw, Trash2, Eye, ChevronDown, Search, Pencil, Check, X, Loader2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 
 const TIPOS = [
@@ -15,7 +15,7 @@ const TIPOS = [
   { key: 'prensa', label: 'Prensa', codigo: 'RQ-08' },
 ];
 
-export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEncarregado, onVisualizar }) {
+export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, isAdmin, isEncarregado, onVisualizar }) {
   const queryClient = useQueryClient();
   const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
   const loginUsuarioId = usuarioLogado?.id;
@@ -128,6 +128,18 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isAdmin, isEn
   };
 
   const totalGeral = arquivoMorto.length;
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20">
+        <div className="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mb-4">
+          <Loader2 className="w-7 h-7 text-blue-600 animate-spin" />
+        </div>
+        <p className="text-sm font-semibold text-slate-600 mb-1">Carregando arquivo morto...</p>
+        <p className="text-xs text-slate-400">Buscando as folhas finalizadas, aguarde alguns segundos.</p>
+      </div>
+    );
+  }
 
   return (
     <div>
