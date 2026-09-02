@@ -1,0 +1,54 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.46';
+
+// Heartbeat de presença: atualiza o last_seen do usuário logado e retorna
+// quantos usuários estão online no momento (last_seen nos últimos 3 minutos).
+// Autorização via LoginUsuario (service role — LoginUsuario tem RLS admin-only),
+// sem depender do auth da plataforma (o app usa login próprio).
+const JANELA_MS = 3 * 60 * 1000; // 3 minutos
+
+export default async function(req) {
+  try {
+    const base44 = createClientFromRequest(req);
+    const { loginUsuarioId } = await req.json().catch(() => ({}));
+
+    if (!loginUsuarioId) {
+      return Response.json({ error: 'loginUsuarioId obrigatório' }, { status: 400 });
+    }
+
+    // Valida que o usuário existe (service role).
+    let loginUsuario;
+    try {
+      loginUsuario = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
+    } catch (e) {
+      return Response.json({ error: 'Forbidden: usuário não encontrado' }, { status: 403 });
+    }
+    if (!loginUsuario || loginUsuario.ativo === false) {
+      return Response.json({ error: 'Forbidden: usuário inativo' }, { status: 403 });
+    }
+
+    const agora = new Date().toISOString();
+
+    // Atualiza last_seen do próprio usuário (service role — bypassa RLS).
+    try {
+      await base44.asServiceRole.entities.LoginUsuario.update(loginUsuarioId, { last_seen: agora });
+    } catch (e) {
+      console.error('Erro ao atualizar last_seen:', e);
+    }
+
+    // Conta usuários online: ativos com last_seen dentro da janela.
+    const limite = new Date(Date.now() - JANELA_MS).toISOString();
+    const online = await base44.asServiceRole.entities.LoginUsuario.filter({
+      ativo: true,
+      last_seen: { $gte: limite }
+    });
+
+    const usuarios = (online || []).map(u => ({
+      nome: u.nome_completo || u.usuario,
+      tipo: u.tipo
+    }));
+
+    return Response.json({ online: usuarios.length, usuarios });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}

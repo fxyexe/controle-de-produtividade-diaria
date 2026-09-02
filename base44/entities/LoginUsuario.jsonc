@@ -55,6 +55,11 @@
       "type": "boolean",
       "default": true,
       "description": "Se o usu\u00e1rio est\u00e1 ativo"
+    },
+    "last_seen": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp ISO do \u00faltimo heartbeat de presen\u00e7a (atualizado a cada ~60s)"
     }
   },
   "required": [

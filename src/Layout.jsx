@@ -50,6 +50,7 @@ import AtualizacaoOverlay from '@/components/AtualizacaoOverlay';
 import GifUploadInitial from '@/components/GifUploadInitial';
 import NotificacaoFlutuante from '@/components/NotificacaoFlutuante';
 import PainelNotificacoes from '@/components/PainelNotificacoes';
+import IndicadorOnline from '@/components/IndicadorOnline';
 
 
 export default function Layout({ children, currentPageName }) {
@@ -302,6 +303,11 @@ export default function Layout({ children, currentPageName }) {
                     >
                         {sidebarColapsada ? <ChevronRight className="w-4 h-4" /> : <X className="w-4 h-4" />}
                     </button>
+                </div>
+
+                {/* Indicador de usuários online */}
+                <div className="px-2 pt-2">
+                    <IndicadorOnline collapsed={sidebarColapsada} />
                 </div>
 
                 {/* Navigation */}
