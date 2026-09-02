@@ -22,6 +22,7 @@ export default async function(req) {
       registros,
       data,
       responsavel,
+      obs,
       turno,
       celulas_editadas,
       editado_por,
@@ -52,6 +53,7 @@ export default async function(req) {
     }
     if (data !== undefined) updateData.data = data;
     if (responsavel !== undefined) updateData.responsavel = responsavel;
+    if (obs !== undefined) updateData.obs = obs;
     if (turno !== undefined) updateData.turno = turno;
     if (celulas_editadas !== undefined) updateData.celulas_editadas = celulas_editadas;
     if (editado_por !== undefined) updateData.editado_por = editado_por;

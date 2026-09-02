@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Trash2, RotateCcw } from 'lucide-react';
+import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Trash2, RotateCcw, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -57,6 +57,7 @@ export default function QualidadeAcabamento() {
 
   const [celulasEditadas, setCelulasEditadas] = useState([]);
   const [salvandoEdicao, setSalvandoEdicao] = useState(false);
+  const [modoEdicaoFinalizada, setModoEdicaoFinalizada] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState('idle'); // 'idle' | 'saving' | 'saved' | 'error'
   const alertTimeoutRef = React.useRef(null);
   const autosaveTimerRef = React.useRef(null);
@@ -156,6 +157,7 @@ export default function QualidadeAcabamento() {
     setObs(folha.obs || '');
     setRegistros(folha[CAMPO_REGISTROS[folha.tipo]] || []);
     setCelulasEditadas(folha.celulas_editadas || []);
+    setModoEdicaoFinalizada(false);
     setHasChanges(false);
   };
 
@@ -306,10 +308,13 @@ export default function QualidadeAcabamento() {
         loginUsuarioId: user?.id,
         campoRegistros,
         registros,
+        responsavel,
+        obs,
         celulas_editadas: novasEditadas,
         editado_por: user?.nome_completo || user?.usuario || 'Encarregado',
       });
       setHasChanges(false);
+      setModoEdicaoFinalizada(false);
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
       toast.success('Edição salva com sucesso!');
@@ -333,12 +338,13 @@ export default function QualidadeAcabamento() {
     setTipoAtivo(tipo);
     setFolhaAtual(null);
     setRegistros([]);
+    setModoEdicaoFinalizada(false);
     setHasChanges(false);
   };
 
   const renderForm = () => {
     const turno = folhaAtual?.turno || turnoAtivo;
-    const editandoFinalizada = isFinalizada && (isAdmin || isEncarregado);
+    const editandoFinalizada = isFinalizada && (isAdmin || isEncarregado) && modoEdicaoFinalizada;
     const props = {
       registros,
       onChange: editandoFinalizada ? (regs) => { setRegistros(regs); setHasChanges(true); } : handleChange,
@@ -451,11 +457,32 @@ export default function QualidadeAcabamento() {
                   </Button>
                 </>
               )}
-              {folhaAtual && isFinalizada && (isAdmin || isEncarregado) && hasChanges && (
+              {folhaAtual && isFinalizada && (isAdmin || isEncarregado) && !modoEdicaoFinalizada && (
+                <Button onClick={() => setModoEdicaoFinalizada(true)}
+                  className="h-8 text-xs bg-blue-600 hover:bg-blue-700">
+                  <Pencil className="w-3 h-3 mr-1" /> Editar
+                </Button>
+              )}
+              {folhaAtual && isFinalizada && (isAdmin || isEncarregado) && modoEdicaoFinalizada && (
                 <Button onClick={salvarEdicaoEncarregado} disabled={salvandoEdicao}
                   className="h-8 text-xs bg-yellow-500 hover:bg-yellow-600 text-white">
                   {salvandoEdicao ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
                   Salvar Edição
+                </Button>
+              )}
+              {folhaAtual && isFinalizada && (isAdmin || isEncarregado) && modoEdicaoFinalizada && (
+                <Button onClick={() => {
+                    setModoEdicaoFinalizada(false);
+                    setHasChanges(false);
+                    if (folhaAtual) {
+                      setResponsavel(folhaAtual.responsavel || '');
+                      setObs(folhaAtual.obs || '');
+                      setRegistros(folhaAtual[CAMPO_REGISTROS[folhaAtual.tipo]] || []);
+                      setCelulasEditadas(folhaAtual.celulas_editadas || []);
+                    }
+                  }}
+                  variant="outline" className="h-8 text-xs">
+                  Cancelar
                 </Button>
               )}
               {folhaAtual && (
@@ -584,7 +611,7 @@ export default function QualidadeAcabamento() {
                 </div>
                 <div className="flex items-center gap-2 flex-1">
                   <span className="text-sm font-medium text-slate-700">Responsável:</span>
-                  {isFinalizada ? (
+                  {isFinalizada && !modoEdicaoFinalizada ? (
                     <span className="text-sm text-slate-800">{responsavel}</span>
                   ) : (
                     <Input value={responsavel} onChange={e => { setResponsavel(e.target.value); setHasChanges(true); }}
@@ -606,7 +633,7 @@ export default function QualidadeAcabamento() {
               {/* OBS */}
               <div className="mt-4 border border-slate-300 rounded-lg p-3 bg-white">
                 <div className="text-sm font-semibold text-slate-700 mb-1">OBS:</div>
-                {isFinalizada ? (
+                {isFinalizada && !modoEdicaoFinalizada ? (
                   <p className="text-sm text-slate-700 whitespace-pre-wrap min-h-[40px]">{obs}</p>
                 ) : (
                   <textarea value={obs} onChange={e => { setObs(e.target.value); setHasChanges(true); }}
