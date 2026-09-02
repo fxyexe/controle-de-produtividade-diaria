@@ -4,7 +4,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.46';
 // quantos usuários estão online no momento (last_seen nos últimos 3 minutos).
 // Autorização via LoginUsuario (service role — LoginUsuario tem RLS admin-only),
 // sem depender do auth da plataforma (o app usa login próprio).
-const JANELA_MS = 3 * 60 * 1000; // 3 minutos
+const JANELA_MS = 90 * 1000; // 90 segundos — quem sair some em até 1,5min
 
 export default async function(req) {
   try {

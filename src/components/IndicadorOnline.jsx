@@ -33,7 +33,7 @@ export default function IndicadorOnline({ collapsed }) {
 
   useEffect(() => {
     atualizar();
-    timerRef.current = setInterval(atualizar, 60000);
+    timerRef.current = setInterval(atualizar, 10000);
     return () => clearInterval(timerRef.current);
   }, []);
 
