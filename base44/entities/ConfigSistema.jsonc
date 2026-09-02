@@ -15,6 +15,11 @@
       "type": "string",
       "default": "1.0",
       "description": "Vers\u00e3o atual do sistema"
+    },
+    "pedir_nomes": {
+      "type": "boolean",
+      "default": false,
+      "description": "Se o pedido de preenchimento de nome est\u00e1 ativo para todos os usu\u00e1rios"
     }
   },
   "required": [],

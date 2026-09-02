@@ -51,6 +51,8 @@ import GifUploadInitial from '@/components/GifUploadInitial';
 import NotificacaoFlutuante from '@/components/NotificacaoFlutuante';
 import PainelNotificacoes from '@/components/PainelNotificacoes';
 import IndicadorOnline from '@/components/IndicadorOnline';
+import PainelPedirNomes from '@/components/PainelPedirNomes';
+import ModalPreencherNome from '@/components/ModalPreencherNome';
 
 
 export default function Layout({ children, currentPageName }) {
@@ -249,6 +251,13 @@ export default function Layout({ children, currentPageName }) {
         { name: 'Estoque', icon: Warehouse, setor: 'estoque', href: '#' },
     ];
     
+    const atualizarUsuarioLocal = () => {
+        const usuarioLogado = localStorage.getItem('usuarioLogado');
+        if (usuarioLogado) {
+            setUser(JSON.parse(usuarioLogado));
+        }
+    };
+
     const handleLogout = () => {
         localStorage.removeItem('usuarioLogado');
         navigate(createPageUrl('TelaInicial'));
@@ -445,6 +454,9 @@ export default function Layout({ children, currentPageName }) {
                 <div className={`${sidebarColapsada ? 'p-2' : 'p-4'} space-y-2`}>
                     {user?.tipo === 'admin' && (
                         <BotaoPublicar collapsed={sidebarColapsada} />
+                    )}
+                    {user?.tipo === 'admin' && (
+                        <PainelPedirNomes collapsed={sidebarColapsada} />
                     )}
                     {user?.tipo === 'admin' && (
                         <PainelNotificacoes collapsed={sidebarColapsada} />
@@ -678,6 +690,9 @@ export default function Layout({ children, currentPageName }) {
 
             {/* Chat de Atendimento */}
             <ChatAtendimento aberto={mostrarChat} setAberto={setMostrarChat} />
+
+            {/* Pedido de preenchimento de nome (aparece para todos enquanto ativo) */}
+            <ModalPreencherNome onNomeAtualizado={atualizarUsuarioLocal} />
 
             {/* Overlay de atualização para todos os usuários */}
             <AtualizacaoOverlay />
