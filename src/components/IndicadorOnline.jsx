@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
+import { getContextoVisualizacao, setUsuariosOnline } from '@/lib/presenca';
 
 const tagPorTipo = (tipo) => {
   if (tipo === 'admin') return '[Dev]';
@@ -20,8 +21,12 @@ export default function IndicadorOnline({ collapsed }) {
       const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
       if (!usuarioLogado?.id) return;
       setMeuId(usuarioLogado.id);
-      const res = await base44.functions.invoke('atualizarPresenca', { loginUsuarioId: usuarioLogado.id });
+      const res = await base44.functions.invoke('atualizarPresenca', {
+        loginUsuarioId: usuarioLogado.id,
+        visualizando: getContextoVisualizacao()
+      });
       const lista = res.data?.usuarios ?? [];
+      setUsuariosOnline(lista);
       // Coloca o próprio usuário sempre no topo
       lista.sort((a, b) => (a.id === usuarioLogado.id ? -1 : b.id === usuarioLogado.id ? 1 : 0));
       setOnline(res.data?.online ?? 0);

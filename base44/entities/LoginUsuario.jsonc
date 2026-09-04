@@ -59,12 +59,16 @@
     "nome_preenchido": {
       "type": "boolean",
       "default": false,
-      "description": "Se o usu\u00e1rio j\u00e1 preencheu o pr\u00f3prio nome quando solicitado pelo admin"
+      "description": "Se o usu\u00e1rio j\u00e1 preencheu pr\u00f3prio nome quando solicitado pelo admin"
     },
     "last_seen": {
       "type": "string",
       "format": "date-time",
-      "description": "Timestamp ISO do \u00faltimo heartbeat de presen\u00e7a (atualizado a cada ~60s)"
+      "description": "Timestamp ISO do \u00faltimo heartbeat de presen\u00e7a (atualizado a cada ~10s)"
+    },
+    "visualizando": {
+      "type": "string",
+      "description": "Contexto que o usu\u00e1rio est\u00e1 visualizando agora (ex: 'acabamento:<folhaId>')"
     }
   },
   "required": [

@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import VerificarAcesso from '@/components/VerificarAcesso';
+import AvisoVisualizacao from '@/components/qualidade-acabamento/AvisoVisualizacao';
 
 import FolhaEsquadrejadeira from '@/components/qualidade-acabamento/FolhaEsquadrejadeira';
 import ArquivoMortoQualidade from '@/components/qualidade-acabamento/ArquivoMortoQualidade';
@@ -573,7 +574,8 @@ export default function QualidadeAcabamento() {
           folhaAtual ? (
             <div id="qualidade-print">
               {/* Cabeçalho documento */}
-              <div className="flex items-start justify-between mb-4 border border-slate-300 rounded-lg p-3 bg-white">
+              <div className="mb-4 border border-slate-300 rounded-lg p-3 bg-white">
+                <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
                     alt="Brasnile" className="h-12 w-auto object-contain" />
@@ -599,6 +601,8 @@ export default function QualidadeAcabamento() {
                   <div>Data: {tipoInfo?.data}</div>
                   <div>Aprovado: Tayrine</div>
                 </div>
+                </div>
+                <AvisoVisualizacao folhaId={folhaAtual.id} />
               </div>
 
               {/* Tabelas de especificações — apenas Lixadeira (RQ-11) */}

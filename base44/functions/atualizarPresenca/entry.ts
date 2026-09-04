@@ -9,7 +9,7 @@ const JANELA_MS = 90 * 1000; // 90 segundos — quem sair some em até 1,5min
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const { loginUsuarioId } = await req.json().catch(() => ({}));
+    const { loginUsuarioId, visualizando } = await req.json().catch(() => ({}));
 
     if (!loginUsuarioId) {
       return Response.json({ error: 'loginUsuarioId obrigatório' }, { status: 400 });
@@ -28,9 +28,14 @@ export default async function(req) {
 
     const agora = new Date().toISOString();
 
-    // Atualiza last_seen do próprio usuário (service role — bypassa RLS).
+    // Atualiza last_seen (e o que está visualizando, se informado) do próprio
+    // usuário (service role — bypassa RLS).
+    const payload = { last_seen: agora };
+    if (visualizando !== undefined) {
+      payload.visualizando = String(visualizando || '');
+    }
     try {
-      await base44.asServiceRole.entities.LoginUsuario.update(loginUsuarioId, { last_seen: agora });
+      await base44.asServiceRole.entities.LoginUsuario.update(loginUsuarioId, payload);
     } catch (e) {
       console.error('Erro ao atualizar last_seen:', e);
     }
@@ -45,7 +50,8 @@ export default async function(req) {
     const usuarios = (online || []).map(u => ({
       id: u.id,
       nome: u.nome_completo || u.usuario,
-      tipo: u.tipo
+      tipo: u.tipo,
+      visualizando: u.visualizando || ''
     }));
 
     return Response.json({ online: usuarios.length, usuarios });
