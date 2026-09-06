@@ -1,0 +1,40 @@
+{
+  "name": "Backup Colagem \u2192 Google Sheets",
+  "description": "",
+  "trigger": {
+    "condition": "${ (.trigger.data.status == \"finalizada\") }",
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "create",
+        "update"
+      ],
+      "entity_name": "FolhaColagem"
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "backup_colagem_google_sheets",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_function": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "backupFolhaSheets",
+            "args": {
+              "entity_name": "FolhaColagem"
+            }
+          },
+          "then": "end"
+        }
+      }
+    ]
+  },
+  "x-base44-migrated-from-automation": {
+    "legacy_payload_function": "backupFolhaSheets"
+  }
+}
