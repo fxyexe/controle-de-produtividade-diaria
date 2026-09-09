@@ -18,6 +18,7 @@ import FolhaProdutoAcabado from '@/components/qualidade-acabamento/FolhaProdutoA
 import FolhaLixadeiraV2 from '@/components/qualidade-acabamento/FolhaLixadeiraV2.jsx';
 import FolhaFormaoV2 from '@/components/qualidade-acabamento/FolhaFormaoV2.jsx';
 import FolhaPrensasV2 from '@/components/qualidade-acabamento/FolhaPrensasV2.jsx';
+import TabelaTemperaturasPrensas from '@/components/qualidade-acabamento/TabelaTemperaturasPrensas.jsx';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 import TabelasEspecificacoesLixadeira from '@/components/qualidade-acabamento/TabelasEspecificacoesLixadeira';
 import OfflineBanner from '@/components/OfflineBanner';
@@ -52,6 +53,7 @@ export default function QualidadeAcabamento() {
   const [responsavel, setResponsavel] = useState('');
   const [obs, setObs] = useState('');
   const [registros, setRegistros] = useState([]);
+  const [tempsPrensas, setTempsPrensas] = useState([]);
   const [hasChanges, setHasChanges] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [showAssinatura, setShowAssinatura] = useState(false);
@@ -65,6 +67,7 @@ export default function QualidadeAcabamento() {
   const savedStatusTimerRef = React.useRef(null);
   // Refs to always have latest values in async functions
   const registrosRef = React.useRef(registros);
+  const tempsPrensasRef = React.useRef(tempsPrensas);
   const responsavelRef = React.useRef(responsavel);
   const obsRef = React.useRef(obs);
   const folhaAtualRef = React.useRef(folhaAtual);
@@ -72,6 +75,7 @@ export default function QualidadeAcabamento() {
   const hasChangesRef = React.useRef(false);
 
   React.useEffect(() => { registrosRef.current = registros; }, [registros]);
+  React.useEffect(() => { tempsPrensasRef.current = tempsPrensas; }, [tempsPrensas]);
   React.useEffect(() => { responsavelRef.current = responsavel; }, [responsavel]);
   React.useEffect(() => { obsRef.current = obs; }, [obs]);
   React.useEffect(() => { folhaAtualRef.current = folhaAtual; }, [folhaAtual]);
@@ -157,6 +161,7 @@ export default function QualidadeAcabamento() {
     setResponsavel(folha.responsavel || '');
     setObs(folha.obs || '');
     setRegistros(folha[CAMPO_REGISTROS[folha.tipo]] || []);
+    setTempsPrensas(folha.registros_temperaturas_prensas || []);
     setCelulasEditadas(folha.celulas_editadas || []);
     setModoEdicaoFinalizada(false);
     setHasChanges(false);
@@ -199,6 +204,7 @@ export default function QualidadeAcabamento() {
     setSalvando(true);
     try {
       const payload = { responsavel, obs, [campoRegistros]: registros };
+      if (folhaAtual.tipo === 'prensa') payload.registros_temperaturas_prensas = tempsPrensas;
       console.log('[SAVE] payload campo:', campoRegistros, 'valor:', JSON.stringify(payload[campoRegistros])?.slice(0,100));
       await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, payload);
       setHasChanges(false);
@@ -229,6 +235,7 @@ export default function QualidadeAcabamento() {
         responsavel, obs, status: 'finalizada', assinatura_url,
         turno: folhaAtual.turno || 'dia',
         [CAMPO_REGISTROS[tipoReal]]: registros,
+        ...(folhaAtual.tipo === 'prensa' ? { registros_temperaturas_prensas: tempsPrensas } : {}),
       });
     },
     onSuccess: () => {
@@ -239,12 +246,8 @@ export default function QualidadeAcabamento() {
     }
   });
 
-  const handleChange = (newRegistros) => {
-    setRegistros(newRegistros);
-    setHasChanges(true);
-    setAutoSaveStatus('idle');
-
-    // Autosave com debounce de 1.5 segundos
+  // Autosave com debounce de 1.5 segundos — compartilhado entre os formulários
+  const agendarAutosave = () => {
     if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
     if (savedStatusTimerRef.current) clearTimeout(savedStatusTimerRef.current);
     autosaveTimerRef.current = setTimeout(async () => {
@@ -252,11 +255,13 @@ export default function QualidadeAcabamento() {
       if (!folha || folha.status === 'finalizada') return;
       setAutoSaveStatus('saving');
       try {
-        await base44.entities.FolhaQualidadeAcabamento.update(folha.id, {
+        const payload = {
           responsavel: responsavelRef.current,
           obs: obsRef.current,
-          [CAMPO_REGISTROS[folha.tipo]]: newRegistros,
-        });
+          [CAMPO_REGISTROS[folha.tipo]]: registrosRef.current,
+        };
+        if (folha.tipo === 'prensa') payload.registros_temperaturas_prensas = tempsPrensasRef.current;
+        await base44.entities.FolhaQualidadeAcabamento.update(folha.id, payload);
         setHasChanges(false);
         setAutoSaveStatus('saved');
         queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
@@ -267,6 +272,20 @@ export default function QualidadeAcabamento() {
         // Mantém hasChanges true para o usuário poder salvar manualmente
       }
     }, 1500);
+  };
+
+  const handleChange = (newRegistros) => {
+    setRegistros(newRegistros);
+    setHasChanges(true);
+    setAutoSaveStatus('idle');
+    agendarAutosave();
+  };
+
+  const handleChangeTemps = (novasTemps) => {
+    setTempsPrensas(novasTemps);
+    setHasChanges(true);
+    setAutoSaveStatus('idle');
+    agendarAutosave();
   };
 
 
@@ -309,6 +328,7 @@ export default function QualidadeAcabamento() {
         loginUsuarioId: user?.id,
         campoRegistros,
         registros,
+        registros_temperaturas_prensas: tempsPrensas,
         responsavel,
         obs,
         celulas_editadas: novasEditadas,
@@ -339,6 +359,7 @@ export default function QualidadeAcabamento() {
     setTipoAtivo(tipo);
     setFolhaAtual(null);
     setRegistros([]);
+    setTempsPrensas([]);
     setModoEdicaoFinalizada(false);
     setHasChanges(false);
   };
@@ -443,6 +464,7 @@ export default function QualidadeAcabamento() {
                       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
                       setFolhaAtual(null);
                       setRegistros([]);
+                      setTempsPrensas([]);
                       toast.success('Folha excluída.');
                     } else if (confirmacao !== null) {
                       toast.error('Texto incorreto. Exclusão cancelada.');
@@ -479,6 +501,7 @@ export default function QualidadeAcabamento() {
                       setResponsavel(folhaAtual.responsavel || '');
                       setObs(folhaAtual.obs || '');
                       setRegistros(folhaAtual[CAMPO_REGISTROS[folhaAtual.tipo]] || []);
+                      setTempsPrensas(folhaAtual.registros_temperaturas_prensas || []);
                       setCelulasEditadas(folhaAtual.celulas_editadas || []);
                     }
                   }}
@@ -634,6 +657,22 @@ export default function QualidadeAcabamento() {
               <div className="bg-white border border-slate-300 rounded-lg p-3 overflow-hidden">
                 {renderForm()}
               </div>
+
+              {/* Temperatura das Prensas — apenas RQ-08 Prensa */}
+              {tipoAtivo === 'prensa' && (
+                <div className="mt-4 bg-white border border-slate-300 rounded-lg p-3 overflow-hidden">
+                  <div className="text-sm font-bold text-slate-800 uppercase tracking-wide mb-2">
+                    Temperatura das Prensas (Prensa 1 a 9)
+                  </div>
+                  <TabelaTemperaturasPrensas
+                    registrosTemperaturas={tempsPrensas}
+                    onChange={handleChangeTemps}
+                    readOnly={isFinalizada && !modoEdicaoFinalizada}
+                    celulasEditadas={celulasEditadas}
+                    onCelulaEditada={modoEdicaoFinalizada ? handleCelulaEditada : undefined}
+                  />
+                </div>
+              )}
 
               {/* OBS */}
               <div className="mt-4 border border-slate-300 rounded-lg p-3 bg-white">

@@ -20,6 +20,7 @@ export default async function(req) {
       loginUsuarioId,
       campoRegistros,
       registros,
+      registros_temperaturas_prensas,
       data,
       responsavel,
       obs,
@@ -51,6 +52,7 @@ export default async function(req) {
     if (campoRegistros && registros !== undefined) {
       updateData[campoRegistros] = registros;
     }
+    if (registros_temperaturas_prensas !== undefined) updateData.registros_temperaturas_prensas = registros_temperaturas_prensas;
     if (data !== undefined) updateData.data = data;
     if (responsavel !== undefined) updateData.responsavel = responsavel;
     if (obs !== undefined) updateData.obs = obs;
