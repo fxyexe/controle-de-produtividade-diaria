@@ -37,12 +37,12 @@ export default function TabelaTemperaturasPrensas({ registrosTemperaturas, onCha
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-xs">
+      <table className="w-full table-fixed border-collapse text-xs">
         <thead>
           <tr className="bg-slate-100">
-            <th className="border border-slate-400 px-1 py-1 text-center min-w-[140px]">Informação</th>
+            <th className="border border-slate-400 px-1 py-1 text-left w-[22%]">Informação</th>
             {rows.map(r => (
-              <th key={r.n_prensa} className="border border-slate-400 px-1 py-1 text-center w-16">
+              <th key={r.n_prensa} className="border border-slate-400 px-1 py-1 text-center w-auto">
                 Prensa {String(r.n_prensa).padStart(2, '0')}
               </th>
             ))}
