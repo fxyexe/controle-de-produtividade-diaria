@@ -87,28 +87,6 @@
         "type": "object",
         "additionalProperties": true
       }
-    },
-    "registros_temperaturas_prensas": {
-      "type": "array",
-      "description": "RQ-08 Prensa: tabela separada de temperatura e tempo de perman\u00eancia por prensa (1 a 9). Cada item: { n_prensa: n\u00famero da prensa (1-9), temp_prensa: temperatura da prensa em \u00b0C, tempo_permanencia: tempo de perman\u00eancia em minutos }",
-      "items": {
-        "type": "object",
-        "properties": {
-          "n_prensa": {
-            "type": "number",
-            "description": "N\u00famero da prensa (1 a 9)"
-          },
-          "temp_prensa": {
-            "type": "string",
-            "description": "Temperatura da prensa (\u00b0C)"
-          },
-          "tempo_permanencia": {
-            "type": "string",
-            "description": "Tempo de perman\u00eancia (min)"
-          }
-        },
-        "additionalProperties": true
-      }
     }
   },
   "required": [
