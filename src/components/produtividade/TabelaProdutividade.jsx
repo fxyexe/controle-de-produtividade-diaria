@@ -404,8 +404,9 @@ export default function TabelaProdutividade({
 
     // ===== Projeção até o fim do turno =====
 
-    // Quantas linhas de hora do turno já passaram (com base na hora atual)
-    const calcularHorasDecorridas = () => {
+    // Quantas horas da equipe têm lançamento preenchido na folha
+    // (a média usa APENAS as horas já lançadas, não o relógio)
+    const horasLancadasEquipe = (equipeNum) => {
         if (!dataFolha || HORAS.length === 0) return null;
         const agora = new Date();
         const hojeStr = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
@@ -416,23 +417,17 @@ export default function TabelaProdutividade({
         if (dataFolha !== hojeStr) {
             const diffDias = Math.round((new Date(hojeStr) - new Date(dataFolha)) / 86400000);
             // Turno da noite cruzando a meia-noite: folha do dia anterior ainda em andamento
-            if (diffDias === 1 && isNoite && minutosAgora < 5 * 60) {
-                minutosAgora += 24 * 60;
-            } else if (diffDias >= 1) {
-                return HORAS.length; // turno já encerrado
-            } else {
-                return 0; // folha de data futura
+            if (!(diffDias === 1 && isNoite && minutosAgora < 5 * 60)) {
+                return null; // turno já encerrado ou data futura: sem projeção
             }
         }
 
-        let decorridas = 0;
-        HORAS.forEach(h => {
-            const [hh, mm] = h.split(':').map(Number);
-            let minutosSlot = hh * 60 + mm;
-            if (isNoite && hh < 5) minutosSlot += 24 * 60;
-            if (minutosSlot <= minutosAgora) decorridas++;
+        let lancadas = 0;
+        producao.forEach(linha => {
+            const v = linha?.[`equipe${equipeNum}`];
+            if (v !== null && v !== undefined && v !== '' && !isNaN(Number(v))) lancadas++;
         });
-        return Math.min(decorridas, HORAS.length);
+        return Math.min(lancadas, HORAS.length);
     };
 
     // Último material em uso pela equipe (considerando mudanças ao longo do dia)
@@ -450,18 +445,18 @@ export default function TabelaProdutividade({
         return getEquipeConfig(equipeNum);
     };
 
-    // Projeção por equipe: ritmo médio por hora aplicado até o fim do turno
+    // Projeção por equipe: ritmo médio das horas já lançadas aplicado até o fim do turno
     const calcularProjecaoEquipe = (equipeNum) => {
-        const decorridas = calcularHorasDecorridas();
-        if (decorridas === null || decorridas === 0) return null;
-        const restantes = HORAS.length - decorridas;
+        const lancadas = horasLancadasEquipe(equipeNum);
+        if (!lancadas) return null;
+        const restantes = HORAS.length - lancadas;
         if (restantes <= 0) return null;
 
         const pecasAtual = calcularTotalEquipe(`equipe${equipeNum}`);
         const m3Atual = totalM3Fixo ? (totalM3Fixo.porEquipe?.[equipeNum] || 0) : calcularM3Equipe(equipeNum);
         if (pecasAtual <= 0 && m3Atual <= 0) return null;
 
-        const ritmo = pecasAtual / decorridas; // peças por hora
+        const ritmo = pecasAtual / lancadas; // peças por hora (média só das horas lançadas)
         const materialAtual = getMaterialAtualEquipe(equipeNum);
         const m3PorPeca = (materialAtual.espessura_mm && materialAtual.largura_mm && materialAtual.comprimento_mm)
             ? (materialAtual.espessura_mm / 1000) * (materialAtual.largura_mm / 1000) * (materialAtual.comprimento_mm / 1000)
@@ -475,7 +470,7 @@ export default function TabelaProdutividade({
             m3: m3Proj,
             capa: capaRTProj.capa,
             rt: capaRTProj.rt,
-            decorridas,
+            lancadas,
             restantes
         };
     };
@@ -1018,7 +1013,7 @@ export default function TabelaProdutividade({
                                     <td colSpan="2" className="border border-slate-300 px-2 py-1">
                                         <div>PROJEÇÃO M³</div>
                                         <div className="font-normal text-[10px]">
-                                            ritmo atual até {HORAS[HORAS.length - 1]} ({exemploProj.decorridas}h feitas, {exemploProj.restantes}h restantes)
+                                            ritmo das horas lançadas até {HORAS[HORAS.length - 1]} ({exemploProj.lancadas}h lançadas, {exemploProj.restantes}h restantes)
                                         </div>
                                     </td>
                                     {EQUIPES.map(eq => (
