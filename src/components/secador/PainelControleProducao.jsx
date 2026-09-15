@@ -5,8 +5,7 @@ import { Layers, RotateCcw, ChevronRight, Check } from 'lucide-react';
 // ── Configuração base (ajustar conforme a necessidade) ──
 const MEDIDAS_CAPA = ['2,57X1,30', '2,52X1,28', '2,32X1,62', '2,91X1,30', '2,57X0,95'];
 const QUALIDADES_CAPA = ['AZULADA', 'C', 'CDX', 'A'];
-const ESPESSURAS_CAPA = ['2,57', '2,91', '3,18', '3,33'];
-const ESPESSURAS_MIOLO_COLA = ['2,0', '2,2', '2,57', '2,91'];
+const ESPESSURAS = ['1,8', '2,2', '3,1', '3,3', '3,8', '4,0'];
 
 const PRODUTOS = [
   {
@@ -14,7 +13,7 @@ const PRODUTOS = [
     nome: 'CAPA',
     qualidades: QUALIDADES_CAPA,
     medidas: MEDIDAS_CAPA,
-    espessuras: ESPESSURAS_CAPA,
+    espessuras: ESPESSURAS,
     cor: {
       solid: 'bg-blue-600 hover:bg-blue-700 text-white border-blue-700',
       outline: 'border-blue-200 bg-white hover:border-blue-400 text-blue-700',
@@ -26,7 +25,7 @@ const PRODUTOS = [
     nome: 'MIOLO COLA',
     qualidades: [],
     medidas: ['1,30X1,29', '1,28X1,26'],
-    espessuras: ESPESSURAS_MIOLO_COLA,
+    espessuras: ESPESSURAS,
     cor: {
       solid: 'bg-green-600 hover:bg-green-700 text-white border-green-700',
       outline: 'border-green-200 bg-white hover:border-green-400 text-green-700',
@@ -38,7 +37,7 @@ const PRODUTOS = [
     nome: 'MIOLO SECO',
     qualidades: [],
     medidas: MEDIDAS_CAPA,
-    espessuras: ESPESSURAS_CAPA,
+    espessuras: ESPESSURAS,
     cor: {
       solid: 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600',
       outline: 'border-amber-200 bg-white hover:border-amber-400 text-amber-700',
