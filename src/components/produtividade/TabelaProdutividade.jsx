@@ -331,9 +331,8 @@ export default function TabelaProdutividade({
         '80': { rt: 9.1, capa: 10.1, total: 19.2 }
     };
 
-    const calcularCapaRTPorEquipe = (equipeNum) => {
+    const calcularCapaRTDeM3 = (m3Equipe, equipeNum) => {
         const config = getEquipeConfig(equipeNum);
-        const m3Equipe = totalM3Fixo ? (totalM3Fixo.porEquipe?.[equipeNum] || 0) : calcularM3Equipe(equipeNum);
         
         const horasRT = calcularHorasRetalho(config.periodos_retalho);
         const horasCapa = 9 - horasRT;
@@ -382,6 +381,11 @@ export default function TabelaProdutividade({
         };
     };
 
+    const calcularCapaRTPorEquipe = (equipeNum) => {
+        const m3Equipe = totalM3Fixo ? (totalM3Fixo.porEquipe?.[equipeNum] || 0) : calcularM3Equipe(equipeNum);
+        return calcularCapaRTDeM3(m3Equipe, equipeNum);
+    };
+
     const calcularCapaRTTotal = () => {
         let totalCapa = 0;
         let totalRT = 0;
@@ -396,6 +400,97 @@ export default function TabelaProdutividade({
             capa: totalCapa,
             rt: totalRT
         };
+    };
+
+    // ===== Projeção até o fim do turno =====
+
+    // Quantas linhas de hora do turno já passaram (com base na hora atual)
+    const calcularHorasDecorridas = () => {
+        if (!dataFolha || HORAS.length === 0) return null;
+        const agora = new Date();
+        const hojeStr = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+        const isNoite = HORAS.includes('18:00') || HORAS.includes('23:00');
+
+        let minutosAgora = agora.getHours() * 60 + agora.getMinutes();
+
+        if (dataFolha !== hojeStr) {
+            const diffDias = Math.round((new Date(hojeStr) - new Date(dataFolha)) / 86400000);
+            // Turno da noite cruzando a meia-noite: folha do dia anterior ainda em andamento
+            if (diffDias === 1 && isNoite && minutosAgora < 5 * 60) {
+                minutosAgora += 24 * 60;
+            } else if (diffDias >= 1) {
+                return HORAS.length; // turno já encerrado
+            } else {
+                return 0; // folha de data futura
+            }
+        }
+
+        let decorridas = 0;
+        HORAS.forEach(h => {
+            const [hh, mm] = h.split(':').map(Number);
+            let minutosSlot = hh * 60 + mm;
+            if (isNoite && hh < 5) minutosSlot += 24 * 60;
+            if (minutosSlot <= minutosAgora) decorridas++;
+        });
+        return Math.min(decorridas, HORAS.length);
+    };
+
+    // Último material em uso pela equipe (considerando mudanças ao longo do dia)
+    const getMaterialAtualEquipe = (equipeNum) => {
+        for (let i = producao.length - 1; i >= 0; i--) {
+            const m = producao[i]?.mudancasEquipes?.[equipeNum];
+            if (m) {
+                return {
+                    espessura_mm: m.espessura,
+                    largura_mm: parseInt(m.dimensao.split('x')[1]) || 0,
+                    comprimento_mm: parseInt(m.dimensao.split('x')[2]) || 0
+                };
+            }
+        }
+        return getEquipeConfig(equipeNum);
+    };
+
+    // Projeção por equipe: ritmo médio por hora aplicado até o fim do turno
+    const calcularProjecaoEquipe = (equipeNum) => {
+        const decorridas = calcularHorasDecorridas();
+        if (decorridas === null || decorridas === 0) return null;
+        const restantes = HORAS.length - decorridas;
+        if (restantes <= 0) return null;
+
+        const pecasAtual = calcularTotalEquipe(`equipe${equipeNum}`);
+        const m3Atual = totalM3Fixo ? (totalM3Fixo.porEquipe?.[equipeNum] || 0) : calcularM3Equipe(equipeNum);
+        if (pecasAtual <= 0 && m3Atual <= 0) return null;
+
+        const ritmo = pecasAtual / decorridas; // peças por hora
+        const materialAtual = getMaterialAtualEquipe(equipeNum);
+        const m3PorPeca = (materialAtual.espessura_mm && materialAtual.largura_mm && materialAtual.comprimento_mm)
+            ? (materialAtual.espessura_mm / 1000) * (materialAtual.largura_mm / 1000) * (materialAtual.comprimento_mm / 1000)
+            : 0;
+
+        const m3Proj = m3Atual + (ritmo * restantes * m3PorPeca);
+        const capaRTProj = calcularCapaRTDeM3(m3Proj, equipeNum);
+
+        return {
+            pecas: pecasAtual + ritmo * restantes,
+            m3: m3Proj,
+            capa: capaRTProj.capa,
+            rt: capaRTProj.rt,
+            decorridas,
+            restantes
+        };
+    };
+
+    const calcularProjecaoTotal = () => {
+        let totalM3 = 0;
+        let totalRT = 0;
+        EQUIPES.forEach(eq => {
+            const p = calcularProjecaoEquipe(eq);
+            if (p) {
+                totalM3 += p.m3;
+                totalRT += p.rt;
+            }
+        });
+        return { m3: totalM3, rt: totalRT };
     };
 
     const salvarInsumo = (equipeNum) => {
@@ -902,6 +997,56 @@ export default function TabelaProdutividade({
                             {calcularCapaRTTotal().rt.toFixed(2)}
                         </td>
                     </tr>
+
+                    {(() => {
+                        const projecoes = {};
+                        let temProjecao = false;
+                        let exemploProj = null;
+                        EQUIPES.forEach(eq => {
+                            const p = calcularProjecaoEquipe(eq);
+                            projecoes[eq] = p;
+                            if (p) {
+                                temProjecao = true;
+                                exemploProj = p;
+                            }
+                        });
+                        if (!temProjecao) return null;
+
+                        return (
+                            <React.Fragment>
+                                <tr className="bg-emerald-50 font-semibold text-xs text-emerald-900">
+                                    <td colSpan="2" className="border border-slate-300 px-2 py-1">
+                                        <div>PROJEÇÃO M³</div>
+                                        <div className="font-normal text-[10px]">
+                                            ritmo atual até {HORAS[HORAS.length - 1]} ({exemploProj.decorridas}h feitas, {exemploProj.restantes}h restantes)
+                                        </div>
+                                    </td>
+                                    {EQUIPES.map(eq => (
+                                        <td key={eq} colSpan="2" className="border border-slate-300 px-1 py-1 text-center text-emerald-800 text-xs">
+                                            {projecoes[eq] ? projecoes[eq].m3.toFixed(2) : <span className="text-slate-400 font-normal">-</span>}
+                                        </td>
+                                    ))}
+                                    <td className="border border-slate-300 px-2 py-1 text-center bg-emerald-600 text-white">
+                                        {calcularProjecaoTotal().m3.toFixed(2)}
+                                    </td>
+                                </tr>
+                                <tr className="bg-amber-50 font-semibold text-xs text-amber-900">
+                                    <td colSpan="2" className="border border-slate-300 px-2 py-1">
+                                        <div>PROJEÇÃO RT</div>
+                                        <div className="font-normal text-[10px]">no mesmo ritmo</div>
+                                    </td>
+                                    {EQUIPES.map(eq => (
+                                        <td key={eq} colSpan="2" className="border border-slate-300 px-1 py-1 text-center text-amber-800 text-xs">
+                                            {projecoes[eq] ? projecoes[eq].rt.toFixed(2) : <span className="text-slate-400 font-normal">-</span>}
+                                        </td>
+                                    ))}
+                                    <td className="border border-slate-300 px-2 py-1 text-center bg-amber-600 text-white">
+                                        {calcularProjecaoTotal().rt.toFixed(2)}
+                                    </td>
+                                </tr>
+                            </React.Fragment>
+                        );
+                    })()}
                 </tbody>
             </table>
         </div>
