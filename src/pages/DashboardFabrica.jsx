@@ -12,7 +12,7 @@ import { createPageUrl } from '@/utils';
 import VerificarAcesso from '@/components/VerificarAcesso';
 import CardEquipe from '@/components/dashboard-fabrica/CardEquipe';
 import DialogMetas from '@/components/dashboard-fabrica/DialogMetas';
-import { calcularMetricasFolha, EQUIPES_DIA, EQUIPES_NOITE } from '@/lib/calculosProducao';
+import { calcularMetricasFolha, EQUIPES_DIA, EQUIPES_NOITE, HORAS_DIA, HORAS_NOITE } from '@/lib/calculosProducao';
 
 const TODAS_EQUIPES = [...EQUIPES_DIA, ...EQUIPES_NOITE].sort();
 const fmt = (n, dec = 0) => (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -70,9 +70,10 @@ export default function DashboardFabrica() {
     const agregado = useMemo(() => {
         const acc = {};
         folhas.forEach(f => {
+            const turnoFolha = f.turno || 'dia';
             const metricas = calcularMetricasFolha(f);
             Object.entries(metricas).forEach(([eq, d]) => {
-                if (!acc[eq]) acc[eq] = { pecas: 0, m3: 0, capa: 0, rt: 0, materiais: {} };
+                if (!acc[eq]) acc[eq] = { pecas: 0, m3: 0, capa: 0, rt: 0, materiais: {}, horas: {}, turno: turnoFolha };
                 const a = acc[eq];
                 a.pecas += d.pecas;
                 a.m3 += d.m3;
@@ -84,9 +85,30 @@ export default function DashboardFabrica() {
                     a.materiais[mat.dimensao].m3 += mat.m3;
                 });
             });
+            // Produção hora a hora (para o gráfico de constância)
+            (f.producao || []).forEach(row => {
+                if (!row.hora) return;
+                Object.keys(metricas).forEach(eq => {
+                    const v = row[`equipe${eq}`];
+                    const isNum = v !== null && v !== undefined && v !== '' && !isNaN(Number(v));
+                    const a = acc[eq];
+                    if (!a.horas[row.hora]) a.horas[row.hora] = { valor: 0, lancado: false };
+                    a.horas[row.hora].valor += Number(v) || 0;
+                    if (isNum) a.horas[row.hora].lancado = true;
+                });
+            });
         });
         Object.values(acc).forEach(a => {
             a.materiais = Object.values(a.materiais).sort((x, y) => y.pecas - x.pecas);
+            const horasTurno = a.turno === 'noite' ? HORAS_NOITE : HORAS_DIA;
+            // Apenas as horas com lançamento real entram na média e no gráfico
+            a.serie = horasTurno
+                .filter(h => a.horas[h]?.lancado)
+                .map(h => ({ hora: h, valor: a.horas[h].valor }));
+            a.lancadas = a.serie.length;
+            a.restantes = Math.max(horasTurno.length - a.lancadas, 0);
+            a.media = a.lancadas > 0 ? a.pecas / a.lancadas : 0;
+            a.previsao = a.restantes > 0 ? a.pecas + a.media * a.restantes : a.pecas;
         });
         return acc;
     }, [folhas]);

@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Crown } from 'lucide-react';
+import MiniGraficoEquipe from '@/components/dashboard-fabrica/MiniGraficoEquipe';
 
 const CORES_POSICAO = {
     1: { coroa: 'text-amber-400', brilho: 'drop-shadow-[0_0_14px_rgba(251,191,36,0.9)]', borda: 'border-amber-400/60', glow: 'shadow-[0_0_35px_rgba(251,191,36,0.25)]', fundo: 'from-amber-400/20' },
@@ -93,6 +94,27 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                         />
                     </div>
                 </div>
+            )}
+
+            {/* Média, previsão e mini gráfico de constância */}
+            {dados.media > 0 && (
+                <>
+                    <div className="my-3 border-t border-slate-700/70" />
+                    <div className={`flex items-end justify-between gap-2 ${podio ? 'flex-col sm:flex-row' : ''}`}>
+                        <div className="text-[11px] font-semibold text-slate-400 leading-relaxed">
+                            <p>
+                                Média:{' '}
+                                <span className="text-amber-400 font-black">{fmt(dados.media, 1)}/h</span>
+                            </p>
+                            <p className="mt-0.5">
+                                Previsão:{' '}
+                                <span className="text-amber-400 font-black">{fmt(dados.previsao)}</span>
+                                <span className="font-normal text-slate-500"> peças</span>
+                            </p>
+                        </div>
+                        <MiniGraficoEquipe id={`eq-${equipe}`} serie={dados.serie} />
+                    </div>
+                </>
             )}
         </motion.div>
     );
