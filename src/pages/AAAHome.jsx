@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Printer, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2, Sparkles, BookOpen } from "lucide-react";
+import { Plus, Printer, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2, Sparkles, BookOpen, Tv } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { format } from "date-fns";
@@ -918,6 +918,11 @@ export default function AAAHome() {
                                     <Link to={createPageUrl('ArquivoMorto')}>
                                         <Button variant="outline" className="h-8 text-xs">
                                             <Archive className="w-3 h-3 mr-1" /> Arquivo
+                                        </Button>
+                                    </Link>
+                                    <Link to={createPageUrl('DashboardFabrica')}>
+                                        <Button variant="outline" className="h-8 text-xs border-amber-300 text-amber-700 hover:bg-amber-50">
+                                            <Tv className="w-3 h-3 mr-1" /> Dashboard Fábrica
                                         </Button>
                                     </Link>
                                     <Link to={createPageUrl('ManualColagem')}>

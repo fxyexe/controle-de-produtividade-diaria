@@ -1,0 +1,27 @@
+{
+  "name": "MetaProducaoEquipe",
+  "type": "object",
+  "properties": {
+    "equipe": {
+      "type": "string",
+      "description": "N\u00famero da equipe (ex: 01, 05, 14, 21)"
+    },
+    "meta_pecas": {
+      "type": "number",
+      "description": "Meta de pe\u00e7as da equipe para o turno"
+    }
+  },
+  "required": [
+    "equipe"
+  ],
+  "rls": {
+    "create": null,
+    "read": null,
+    "update": null,
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

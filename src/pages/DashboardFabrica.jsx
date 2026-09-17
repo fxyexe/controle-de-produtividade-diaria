@@ -1,0 +1,270 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { motion } from 'framer-motion';
+import { toast } from 'sonner';
+import { ArrowLeft, BarChart3, Maximize2, Minimize2, Target, Loader2, Users, Package, Boxes } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { createPageUrl } from '@/utils';
+import VerificarAcesso from '@/components/VerificarAcesso';
+import CardEquipe from '@/components/dashboard-fabrica/CardEquipe';
+import DialogMetas from '@/components/dashboard-fabrica/DialogMetas';
+import { calcularMetricasFolha, EQUIPES_DIA, EQUIPES_NOITE } from '@/lib/calculosProducao';
+
+const TODAS_EQUIPES = [...EQUIPES_DIA, ...EQUIPES_NOITE].sort();
+const fmt = (n, dec = 0) => (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+export default function DashboardFabrica() {
+    const queryClient = useQueryClient();
+    const [agora, setAgora] = useState(new Date());
+    const [fullscreen, setFullscreen] = useState(false);
+    const [metasOpen, setMetasOpen] = useState(false);
+
+    useEffect(() => {
+        const t = setInterval(() => setAgora(new Date()), 1000);
+        return () => clearInterval(t);
+    }, []);
+
+    useEffect(() => {
+        const h = () => setFullscreen(!!document.fullscreenElement);
+        document.addEventListener('fullscreenchange', h);
+        return () => document.removeEventListener('fullscreenchange', h);
+    }, []);
+
+    const hoje = format(agora, 'yyyy-MM-dd');
+    const ontem = format(new Date(agora.getTime() - 86400000), 'yyyy-MM-dd');
+    const horaAtual = agora.getHours();
+    // Após meia-noite e antes do turno do dia (07h), folhas da noite pertencem ao dia anterior
+    const aposMeiaNoite = horaAtual >= 0 && horaAtual < 7;
+    const datasParaQuery = aposMeiaNoite ? [ontem, hoje] : [hoje];
+
+    const { data: folhas = [], isLoading } = useQuery({
+        queryKey: ['folhas-hoje', datasParaQuery.join(',')],
+        queryFn: () => base44.entities.FolhaProdutividade.filter({ data: { $in: datasParaQuery }, status: 'em_andamento' }, 'numero_folha'),
+        refetchInterval: 15000,
+    });
+
+    const { data: metas = [] } = useQuery({
+        queryKey: ['metas-producao'],
+        queryFn: () => base44.entities.MetaProducaoEquipe.list(),
+        refetchInterval: 30000,
+    });
+
+    useEffect(() => {
+        const unsubscribe = base44.entities.FolhaProdutividade.subscribe(() => {
+            queryClient.invalidateQueries({ queryKey: ['folhas-hoje'] });
+        });
+        return unsubscribe;
+    }, [queryClient]);
+
+    const metasMap = useMemo(() => {
+        const m = {};
+        metas.forEach(r => { m[r.equipe] = r.meta_pecas || 0; });
+        return m;
+    }, [metas]);
+
+    // Soma a produção de todas as folhas abertas do dia, por equipe
+    const agregado = useMemo(() => {
+        const acc = {};
+        folhas.forEach(f => {
+            const metricas = calcularMetricasFolha(f);
+            Object.entries(metricas).forEach(([eq, d]) => {
+                if (!acc[eq]) acc[eq] = { pecas: 0, m3: 0, capa: 0, rt: 0, materiais: {} };
+                const a = acc[eq];
+                a.pecas += d.pecas;
+                a.m3 += d.m3;
+                a.capa += d.capa;
+                a.rt += d.rt;
+                (d.materiais || []).forEach(mat => {
+                    if (!a.materiais[mat.dimensao]) a.materiais[mat.dimensao] = { dimensao: mat.dimensao, pecas: 0, m3: 0 };
+                    a.materiais[mat.dimensao].pecas += mat.pecas;
+                    a.materiais[mat.dimensao].m3 += mat.m3;
+                });
+            });
+        });
+        Object.values(acc).forEach(a => {
+            a.materiais = Object.values(a.materiais).sort((x, y) => y.pecas - x.pecas);
+        });
+        return acc;
+    }, [folhas]);
+
+    // Ranking: quem tem meta é ordenado pelo % da meta; sem meta, fica abaixo (por peças)
+    const ranking = useMemo(() => {
+        const lista = Object.entries(agregado)
+            .filter(([, d]) => d.pecas > 0 || d.m3 > 0)
+            .map(([eq, d]) => {
+                const meta = metasMap[eq] || 0;
+                return { eq, ...d, meta, pct: meta > 0 ? (d.pecas / meta) * 100 : null };
+            });
+        const chave = t => t.meta > 0 ? 1000000 + t.pct : t.pecas;
+        lista.sort((a, b) => chave(b) - chave(a));
+        return lista.map((t, i) => ({ ...t, posicao: i + 1 }));
+    }, [agregado, metasMap]);
+
+    const top3 = ranking.slice(0, 3);
+    const demais = ranking.slice(3);
+    const totalPecas = ranking.reduce((acc, t) => acc + t.pecas, 0);
+    const totalM3 = ranking.reduce((acc, t) => acc + t.m3, 0);
+    const comMeta = ranking.filter(t => t.meta > 0);
+    const metaMedia = comMeta.length > 0 ? comMeta.reduce((acc, t) => acc + t.pct, 0) / comMeta.length : null;
+    const turnoLabel = ranking.length > 0
+        ? (parseInt(ranking[0].eq) >= 15 ? 'Turno Noite 🌙' : 'Turno Dia ☀️')
+        : '';
+
+    const toggleFullscreen = () => {
+        if (document.fullscreenElement) {
+            document.exitFullscreen();
+        } else {
+            document.documentElement.requestFullscreen().catch(() => {});
+        }
+    };
+
+    const salvarMetas = async (valores) => {
+        for (const [eq, val] of Object.entries(valores)) {
+            if (val === '' || val === null) continue;
+            const metaNum = parseFloat(val);
+            if (isNaN(metaNum) || metaNum < 0) continue;
+            const existente = metas.find(m => m.equipe === eq);
+            if (existente) {
+                await base44.entities.MetaProducaoEquipe.update(existente.id, { meta_pecas: metaNum });
+            } else {
+                await base44.entities.MetaProducaoEquipe.create({ equipe: eq, meta_pecas: metaNum });
+            }
+        }
+        queryClient.invalidateQueries({ queryKey: ['metas-producao'] });
+        toast.success('Metas salvas!');
+    };
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+                <Loader2 className="w-10 h-10 animate-spin text-sky-500" />
+            </div>
+        );
+    }
+
+    return (
+        <VerificarAcesso setor="colagem">
+            <div className="min-h-screen bg-slate-950 text-white px-4 sm:px-6 lg:px-10 py-6 relative overflow-hidden">
+                {/* Brilhos de fundo */}
+                <div className="fixed -top-40 -left-40 w-[28rem] h-[28rem] bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
+                <div className="fixed -bottom-40 -right-40 w-[28rem] h-[28rem] bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="max-w-[1600px] mx-auto relative">
+                    {/* Cabeçalho */}
+                    <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6">
+                        <div className="flex items-center gap-3">
+                            <Link to={createPageUrl('AAAHome')}>
+                                <Button variant="outline" size="icon" className="border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300">
+                                    <ArrowLeft className="w-5 h-5" />
+                                </Button>
+                            </Link>
+                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/30 shrink-0">
+                                <BarChart3 className="w-7 h-7 text-white" />
+                            </div>
+                            <div>
+                                <h1 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-400 bg-clip-text text-transparent">
+                                    PRODUTIVIDADE DAS EQUIPES
+                                </h1>
+                                <p className="text-sm text-slate-400">Painel da Fábrica • Colagem{turnoLabel && ` • ${turnoLabel}`}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <div className="text-right">
+                                <p className="text-3xl font-black tabular-nums">{format(agora, 'HH:mm:ss')}</p>
+                                <p className="text-xs text-slate-400">{format(agora, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
+                            </div>
+                            <Button
+                                onClick={() => setMetasOpen(true)}
+                                className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 h-11"
+                            >
+                                <Target className="w-4 h-4 mr-2" /> Metas
+                            </Button>
+                            <Button
+                                onClick={toggleFullscreen}
+                                variant="outline"
+                                className="border-slate-700 bg-slate-900 hover:bg-slate-800 h-11"
+                            >
+                                {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                            </Button>
+                        </div>
+                    </header>
+
+                    {ranking.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center py-32 text-center">
+                            <motion.div
+                                animate={{ scale: [1, 1.05, 1] }}
+                                transition={{ repeat: Infinity, duration: 2 }}
+                                className="w-24 h-24 rounded-3xl bg-slate-900 border border-slate-700 flex items-center justify-center mb-6"
+                            >
+                                <Boxes className="w-12 h-12 text-slate-600" />
+                            </motion.div>
+                            <h2 className="text-2xl font-black text-slate-300">Aguardando lançamentos de produção...</h2>
+                            <p className="text-slate-500 mt-2">As equipes aparecem aqui assim que a folha do dia receber lançamentos.</p>
+                        </div>
+                    ) : (
+                        <>
+                            {/* Pódio — top 3 */}
+                            {top3.length > 0 && (
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+                                    {(top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3).map(t => (
+                                        <div key={t.eq} className={t.posicao !== 1 && top3.length === 3 ? 'sm:mt-10' : ''}>
+                                            <CardEquipe equipe={t.eq} dados={t} meta={t.meta} posicao={t.posicao} variante="podio" />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* Demais equipes */}
+                            {demais.length > 0 && (
+                                <>
+                                    <h2 className="mt-8 mb-3 text-sm font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2">
+                                        <Users className="w-4 h-4" /> Demais equipes
+                                    </h2>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                                        {demais.map(t => (
+                                            <CardEquipe key={t.eq} equipe={t.eq} dados={t} meta={t.meta} posicao={t.posicao} />
+                                        ))}
+                                    </div>
+                                </>
+                            )}
+
+                            {/* Totais gerais */}
+                            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Users className="w-4 h-4" /> Equipes</div>
+                                    <p className="text-2xl font-black mt-1">{ranking.length}</p>
+                                </div>
+                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Package className="w-4 h-4" /> Peças (dia)</div>
+                                    <p className="text-2xl font-black mt-1 text-sky-400">{fmt(totalPecas)}</p>
+                                </div>
+                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Boxes className="w-4 h-4" /> M³ (dia)</div>
+                                    <p className="text-2xl font-black mt-1 text-emerald-400">{fmt(totalM3, 3)}</p>
+                                </div>
+                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Target className="w-4 h-4" /> Meta média</div>
+                                    <p className={`text-2xl font-black mt-1 ${metaMedia !== null && metaMedia >= 100 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                                        {metaMedia !== null ? `${Math.round(metaMedia)}%` : '—'}
+                                    </p>
+                                </div>
+                            </div>
+                        </>
+                    )}
+                </div>
+
+                <DialogMetas
+                    open={metasOpen}
+                    onOpenChange={setMetasOpen}
+                    equipes={TODAS_EQUIPES}
+                    metasAtuais={metasMap}
+                    onSalvar={salvarMetas}
+                />
+            </div>
+        </VerificarAcesso>
+    );
+}

@@ -1,0 +1,99 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Crown } from 'lucide-react';
+
+const CORES_POSICAO = {
+    1: { coroa: 'text-amber-400', brilho: 'drop-shadow-[0_0_14px_rgba(251,191,36,0.9)]', borda: 'border-amber-400/60', glow: 'shadow-[0_0_35px_rgba(251,191,36,0.25)]', fundo: 'from-amber-400/20' },
+    2: { coroa: 'text-slate-200', brilho: 'drop-shadow-[0_0_12px_rgba(203,213,225,0.8)]', borda: 'border-slate-300/60', glow: 'shadow-[0_0_30px_rgba(203,213,225,0.2)]', fundo: 'from-slate-300/15' },
+    3: { coroa: 'text-orange-500', brilho: 'drop-shadow-[0_0_12px_rgba(249,115,22,0.8)]', borda: 'border-orange-500/60', glow: 'shadow-[0_0_30px_rgba(249,115,22,0.2)]', fundo: 'from-orange-500/15' }
+};
+
+const fmt = (n, dec = 0) => (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'grid' }) {
+    const podio = variante === 'podio';
+    const cor = posicao <= 3 ? CORES_POSICAO[posicao] : null;
+    const pct = meta > 0 ? (dados.pecas / meta) * 100 : null;
+    const materialPrincipal = dados.materiais?.[0];
+    const qtdMateriais = dados.materiais?.length || 0;
+    const corBarra = pct >= 100 ? 'from-emerald-500 to-emerald-300' : pct >= 70 ? 'from-amber-500 to-amber-300' : 'from-rose-600 to-rose-400';
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`relative rounded-2xl border bg-gradient-to-br to-slate-900/95 p-4 sm:p-5 ${
+                cor ? `${cor.borda} ${cor.glow} ${cor.fundo}` : 'border-slate-700/70 from-slate-800/60'
+            }`}
+        >
+            {/* Coroa dos 3 primeiros */}
+            {cor && (
+                <motion.div
+                    animate={{ y: [0, -6, 0] }}
+                    transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}
+                    className={`absolute -top-5 ${podio ? 'left-1/2 -translate-x-1/2' : 'right-4'}`}
+                >
+                    <Crown className={`${podio ? 'w-10 h-10' : 'w-7 h-7'} ${cor.coroa} ${cor.brilho}`} fill="currentColor" />
+                </motion.div>
+            )}
+
+            <div className={`flex ${podio ? 'flex-col items-center text-center pt-2' : 'items-start justify-between'}`}>
+                <div className={podio ? 'flex flex-col items-center' : ''}>
+                    <h3 className={`font-black tracking-wide bg-gradient-to-r from-sky-300 to-blue-500 bg-clip-text text-transparent ${podio ? 'text-3xl' : 'text-xl'}`}>
+                        EQUIPE {equipe}
+                    </h3>
+                    {podio && (
+                        <span className={`mt-1 rounded-full px-3 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+                            posicao === 1 ? 'bg-amber-400 text-amber-950' : posicao === 2 ? 'bg-slate-300 text-slate-900' : 'bg-orange-500 text-orange-950'
+                        }`}>
+                            {posicao === 1 ? '🥇 1º Lugar' : posicao === 2 ? '🥈 2º Lugar' : '🥉 3º Lugar'}
+                        </span>
+                    )}
+                </div>
+                {!podio && <span className="text-xs font-bold text-slate-500 shrink-0">#{posicao}</span>}
+            </div>
+
+            {materialPrincipal && (
+                <p className={`text-slate-400 text-xs font-medium ${podio ? 'mt-2' : ''}`}>
+                    {materialPrincipal.dimensao}
+                    {qtdMateriais > 1 && <span className="text-slate-500"> +{qtdMateriais - 1}</span>}
+                </p>
+            )}
+
+            <div className="mt-3 grid grid-cols-2 gap-2">
+                <div className="rounded-xl bg-slate-900/70 p-2.5">
+                    <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Peças</p>
+                    <p className={`font-black text-sky-400 ${podio ? 'text-3xl' : 'text-2xl'}`}>{fmt(dados.pecas)}</p>
+                </div>
+                <div className="rounded-xl bg-slate-900/70 p-2.5">
+                    <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">M³</p>
+                    <p className={`font-black text-emerald-400 ${podio ? 'text-3xl' : 'text-2xl'}`}>{fmt(dados.m3, 3)}</p>
+                </div>
+            </div>
+
+            <div className="mt-2 flex justify-between rounded-xl bg-slate-900/50 px-3 py-2 text-xs font-bold">
+                <span className="text-violet-300">Capa: <span className="text-violet-400">{fmt(dados.capa, 2)}</span></span>
+                <span className="text-orange-300">RT: <span className={dados.rt >= 0 ? 'text-orange-400' : 'text-rose-400'}>{fmt(dados.rt, 2)}</span></span>
+            </div>
+
+            {pct !== null && (
+                <div className="mt-3">
+                    <div className="flex justify-between text-[11px] font-semibold text-slate-400">
+                        <span>Meta: {fmt(dados.pecas)}/{fmt(meta)}</span>
+                        <span className={pct >= 100 ? 'text-emerald-400' : pct >= 70 ? 'text-amber-400' : 'text-rose-400'}>
+                            {pct >= 100 ? '🎉 ' : ''}{Math.round(pct)}%
+                        </span>
+                    </div>
+                    <div className={`mt-1 rounded-full bg-slate-800 overflow-hidden ${podio ? 'h-3' : 'h-2'}`}>
+                        <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${Math.min(pct, 100)}%` }}
+                            transition={{ duration: 0.8 }}
+                            className={`h-full rounded-full bg-gradient-to-r ${corBarra}`}
+                        />
+                    </div>
+                </div>
+            )}
+        </motion.div>
+    );
+}
