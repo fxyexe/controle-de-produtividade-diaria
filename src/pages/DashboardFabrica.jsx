@@ -82,9 +82,11 @@ export default function DashboardFabrica() {
                 a.capa += d.capa;
                 a.rt += d.rt;
                 (d.materiais || []).forEach(mat => {
-                    if (!a.materiais[mat.dimensao]) a.materiais[mat.dimensao] = { dimensao: mat.dimensao, pecas: 0, m3: 0 };
+                    if (!a.materiais[mat.dimensao]) a.materiais[mat.dimensao] = { dimensao: mat.dimensao, pecas: 0, m3: 0, contrato: '', qualidade: '' };
                     a.materiais[mat.dimensao].pecas += mat.pecas;
                     a.materiais[mat.dimensao].m3 += mat.m3;
+                    if (mat.contrato) a.materiais[mat.dimensao].contrato = mat.contrato;
+                    if (mat.qualidade) a.materiais[mat.dimensao].qualidade = mat.qualidade;
                 });
             });
             // Produção hora a hora (para o gráfico de constância)

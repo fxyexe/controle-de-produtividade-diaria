@@ -32,7 +32,8 @@ export const calcularSegmentosEquipe = (producao, config, eqNum) => {
         espessura: config?.espessura_mm,
         largura: config?.largura_mm,
         comprimento: config?.comprimento_mm,
-        contrato: config?.contrato || ''
+        contrato: config?.contrato || '',
+        qualidade: config?.qualidade || ''
     };
     let pecasSegmento = 0;
     let totalPecas = 0;
@@ -43,8 +44,9 @@ export const calcularSegmentosEquipe = (producao, config, eqNum) => {
         if (pecasSeg <= 0 || !mat?.espessura || !mat?.largura || !mat?.comprimento) return;
         const m3Seg = pecasSeg * (mat.espessura / 1000) * (mat.largura / 1000) * (mat.comprimento / 1000);
         const dim = `${mat.espessura}x${mat.largura}x${mat.comprimento}`;
-        if (!materiaisMap[dim]) materiaisMap[dim] = { dimensao: dim, pecas: 0, m3: 0, contrato: '' };
+        if (!materiaisMap[dim]) materiaisMap[dim] = { dimensao: dim, pecas: 0, m3: 0, contrato: '', qualidade: '' };
         if (mat.contrato) materiaisMap[dim].contrato = mat.contrato;
+        if (mat.qualidade) materiaisMap[dim].qualidade = mat.qualidade;
         materiaisMap[dim].pecas += pecasSeg;
         materiaisMap[dim].m3 += m3Seg;
         totalM3 += m3Seg;
@@ -60,7 +62,8 @@ export const calcularSegmentosEquipe = (producao, config, eqNum) => {
                 espessura: mudanca.espessura,
                 largura: parseInt(mudanca.dimensao?.split('x')[1]) || 0,
                 comprimento: parseInt(mudanca.dimensao?.split('x')[2]) || 0,
-                contrato: mudanca.contrato || ''
+                contrato: mudanca.contrato || '',
+                qualidade: mudanca.qualidade || ''
             };
             pecasSegmento = qtd;
         } else {

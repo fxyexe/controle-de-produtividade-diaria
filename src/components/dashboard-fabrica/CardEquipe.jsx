@@ -11,14 +11,15 @@ const CORES_POSICAO = {
 
 const fmt = (n, dec = 0) => (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
-// '9x1220x2440' → '[09MM] 2440x1220 - CONTRATO: 123'
-const formatarMaterial = (dimensao, contrato) => {
+// '9x1220x2440' → '[09MM] 2440x1220 - C+C (123)'
+const formatarMaterial = (dimensao, qualidade, contrato) => {
     const partes = (dimensao || '').split('x');
     if (partes.length !== 3) return dimensao || '';
     const esp = Number(partes[0]);
     const espFmt = Number.isInteger(esp) ? String(esp).padStart(2, '0') : String(esp);
     const texto = `[${espFmt}MM] ${partes[2]}x${partes[1]}`;
-    return contrato ? `${texto} - CONTRATO: ${contrato}` : texto;
+    const qual = [qualidade, contrato && `(${contrato})`].filter(Boolean).join(' ');
+    return qual ? `${texto} - ${qual}` : texto;
 };
 
 export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'grid' }) {
@@ -66,7 +67,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
 
             {materialPrincipal && (
                 <p className={`text-white font-medium ${podio ? 'text-xl mt-2' : 'text-lg'}`}>
-                    {formatarMaterial(materialPrincipal.dimensao, materialPrincipal.contrato)}
+                    {formatarMaterial(materialPrincipal.dimensao, materialPrincipal.qualidade, materialPrincipal.contrato)}
                     {qtdMateriais > 1 && <span className="text-slate-500"> +{qtdMateriais - 1}</span>}
                 </p>
             )}
