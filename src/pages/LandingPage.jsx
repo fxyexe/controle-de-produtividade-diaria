@@ -38,13 +38,16 @@ export default function LandingPage() {
                     <span className="inline-block bg-blue-600/20 text-blue-300 text-xs font-semibold px-3 py-1 rounded-full border border-blue-500/30 mb-6 uppercase tracking-wider">
                         Sistema Interno
                     </span>
-                    <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-6">
-                        PCP — Planejamento e<br />Controle de Produção
+                    <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-3">
+                        Brasnile Industrial LTDA
                     </h1>
+                    <p className="text-blue-300 text-xl font-semibold mb-6">
+                        PCP — Planejamento e Controle de Produção
+                    </p>
                     <p className="text-slate-300 text-lg mb-10">
-                        Sistema interno de gestão de produção, qualidade, secador e estoque da
-                        <strong className="text-white"> Brasnile Industrial LTDA</strong>.
-                        Acesso restrito a funcionários autorizados.
+                        Sistema interno de gestão da produção de compensados da Brasnile Industrial LTDA:
+                        controle e acompanhamento da produção, qualidade, secador, estoque e quadro
+                        operacional. Acesso restrito a funcionários autorizados.
                     </p>
                     <Link
                         to="/TelaInicial"
