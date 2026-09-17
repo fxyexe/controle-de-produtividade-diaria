@@ -40,6 +40,17 @@ export default async function(req) {
       return Response.json({ error: 'Credenciais invalidas' }, { status: 401 });
     }
 
+    // Vínculo seguro: liga a conta interna à identidade Base44 do chamador.
+    // As funções de edição/nome autorizam por esse vínculo (nunca por ID do cliente).
+    try {
+      const caller = await base44.auth.me();
+      if (caller && caller.id && u.base44_user_id !== caller.id) {
+        await base44.asServiceRole.entities.LoginUsuario.update(u.id, { base44_user_id: caller.id });
+      }
+    } catch (e) {
+      console.error('Erro ao vincular identidade Base44:', e);
+    }
+
     return Response.json({
       id: u.id,
       usuario: u.usuario,

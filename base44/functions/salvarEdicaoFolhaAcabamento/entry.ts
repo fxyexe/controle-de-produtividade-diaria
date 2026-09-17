@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
+import { getLoginUsuarioDoChamador } from '../../shared/loginUsuarioAuth.ts';
 
 // Tipos autorizados a editar folhas de qualidade do acabamento (inclusive
 // finalizadas — Arquivo Morto). O RLS da entidade só libera update para o
@@ -17,7 +18,6 @@ export default async function(req) {
     const body = await req.json();
     const {
       folhaId,
-      loginUsuarioId,
       campoRegistros,
       registros,
       data,
@@ -31,17 +31,10 @@ export default async function(req) {
     if (!folhaId) {
       return Response.json({ error: 'folhaId obrigatório' }, { status: 400 });
     }
-    if (!loginUsuarioId) {
-      return Response.json({ error: 'loginUsuarioId obrigatório' }, { status: 400 });
-    }
-
-    // Autoriza via LoginUsuario (service role — LoginUsuario tem RLS admin-only).
-    let loginUsuario;
-    try {
-      loginUsuario = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
-    } catch (e) {
-      return Response.json({ error: 'Forbidden: usuário não encontrado' }, { status: 403 });
-    }
+    // Autoriza pelo LoginUsuario VINCULADO à identidade autenticada do chamador
+    // (service role — LoginUsuario tem RLS admin-only). O loginUsuarioId enviado
+    // pelo cliente é ignorado: confiar nele permitiria spoofing (CWE-290).
+    const loginUsuario = await getLoginUsuarioDoChamador(base44);
     if (!loginUsuario || !TIPOS_AUTORIZADOS.includes(loginUsuario.tipo)) {
       return Response.json({ error: 'Forbidden: sem permissão para editar folhas' }, { status: 403 });
     }

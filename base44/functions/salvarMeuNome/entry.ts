@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
+import { getLoginUsuarioDoChamador } from '../../shared/loginUsuarioAuth.ts';
 
 // Salva (ou consulta) o nome proprio do usuario LoginUsuario.
 // - Sem "nome" na chamada: modo consulta -> retorna nome_preenchido e nome_completo.
@@ -12,11 +13,13 @@ export default async function(req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
-    const { loginUsuarioId, nome } = body;
-    if (!loginUsuarioId) return Response.json({ error: 'loginUsuarioId obrigatorio' }, { status: 400 });
+    const { nome } = body;
 
-    const loginUsuario = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
-    if (!loginUsuario) return Response.json({ error: 'LoginUsuario nao encontrado' }, { status: 404 });
+    // Autoriza apenas pelo LoginUsuario VINCULADO à identidade autenticada do
+    // chamador (vínculo criado no login interno). O loginUsuarioId enviado pelo
+    // cliente é ignorado: permitiria alterar o perfil de outro usuário (CWE-639).
+    const loginUsuario = await getLoginUsuarioDoChamador(base44);
+    if (!loginUsuario) return Response.json({ error: 'Faca login novamente no sistema para atualizar seu nome' }, { status: 403 });
 
     const nomeEnviado = nome === undefined || nome === null ? '' : String(nome).trim();
     if (nomeEnviado === '') {
@@ -31,7 +34,7 @@ export default async function(req) {
       return Response.json({ error: 'Nome invalido (2 a 80 caracteres)' }, { status: 400 });
     }
 
-    await base44.asServiceRole.entities.LoginUsuario.update(loginUsuarioId, {
+    await base44.asServiceRole.entities.LoginUsuario.update(loginUsuario.id, {
       nome_completo: nomeFinal,
       nome_preenchido: true
     });
