@@ -6,11 +6,9 @@ export default function LandingPage() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        // Se já visitou antes, pula direto para o sistema
-        if (localStorage.getItem('jaVisitouLandingPage')) {
-            navigate('/TelaInicial', { replace: true });
-        } else {
-            localStorage.setItem('jaVisitouLandingPage', 'true');
+        // Se já está autenticado no sistema interno, entra direto no app
+        if (localStorage.getItem('usuarioLogado')) {
+            navigate('/Produtividade', { replace: true });
         }
     }, []);
 
@@ -54,6 +52,29 @@ export default function LandingPage() {
                     >
                         Entrar no Sistema <ChevronRight className="w-5 h-5" />
                     </Link>
+                </div>
+
+                {/* O que o sistema faz */}
+                <div className="mt-20 max-w-3xl w-full">
+                    <h2 className="text-xl font-bold text-white mb-6">O que o sistema faz</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-left">
+                        <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-6">
+                            <h3 className="font-semibold text-white mb-1">Controle de Produção</h3>
+                            <p className="text-slate-400 text-sm">Acompanhamento da produtividade das equipes de colagem por hora e turno, com metas, rankings em tempo real e painéis de TV para a fábrica.</p>
+                        </div>
+                        <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-6">
+                            <h3 className="font-semibold text-white mb-1">Controle de Qualidade</h3>
+                            <p className="text-slate-400 text-sm">Folhas digitais de inspeção de acabamento, secadores, laminação e colagem, com medições de espessura, umidade, temperatura e assinatura digital do responsável.</p>
+                        </div>
+                        <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-6">
+                            <h3 className="font-semibold text-white mb-1">Estoque e Expedição</h3>
+                            <p className="text-slate-400 text-sm">Registro de saídas de estoque de compensado e controle de pedidos e contratos em produção.</p>
+                        </div>
+                        <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-6">
+                            <h3 className="font-semibold text-white mb-1">Gestão de Pessoas</h3>
+                            <p className="text-slate-400 text-sm">Quadro operacional com alocação de funcionários por setor, posto de trabalho e turno, com histórico de movimentações.</p>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Features */}

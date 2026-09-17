@@ -15,9 +15,7 @@ import PoliticaDePrivacidade from './pages/PoliticaDePrivacidade';
 import QualidadeSecador from './pages/QualidadeSecador.jsx';
 import DashboardFabrica from './pages/DashboardFabrica.jsx';
 
-const { Pages, Layout, mainPage } = pagesConfig;
-const mainPageKey = mainPage ?? Object.keys(Pages)[0];
-const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
+const { Pages, Layout } = pagesConfig;
 
 const LayoutWrapper = ({ children, currentPageName }) => Layout ?
   <Layout currentPageName={currentPageName}>{children}</Layout>
@@ -46,11 +44,8 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
-      <Route path="/" element={
-        <LayoutWrapper currentPageName={mainPageKey}>
-          <MainPage />
-        </LayoutWrapper>
-      } />
+      {/* Página inicial pública — explica o app sem exigir login */}
+      <Route path="/" element={<LandingPage />} />
       {Object.entries(Pages).map(([path, Page]) => (
         <Route
           key={path}
