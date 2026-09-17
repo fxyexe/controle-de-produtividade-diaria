@@ -201,13 +201,13 @@ export default function DashboardFabrica() {
                                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-400 bg-clip-text text-transparent">
                                     PRODUTIVIDADE DAS EQUIPES - PCP
                                 </h1>
-                                <p className="text-sm text-slate-400">Painel da Fábrica • Colagem{turnoLabel && ` • ${turnoLabel}`}</p>
+                                <p className="text-base text-slate-400">Painel da Fábrica • Colagem{turnoLabel && ` • ${turnoLabel}`}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
                             <div className="text-right">
                                 <p className="text-3xl font-black tabular-nums">{format(agora, 'HH:mm:ss')}</p>
-                                <p className="text-xs text-slate-400">{format(agora, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
+                                <p className="text-sm text-slate-400">{format(agora, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
                             </div>
                             <Button
                                 onClick={() => setMetasOpen(true)}
@@ -257,7 +257,7 @@ export default function DashboardFabrica() {
                             {/* Demais equipes */}
                             {demais.length > 0 && (
                                 <>
-                                    <h2 className="mt-8 mb-3 text-sm font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2">
+                                    <h2 className="mt-8 mb-3 text-base font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2">
                                         <Users className="w-4 h-4" /> Demais equipes
                                     </h2>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -271,19 +271,19 @@ export default function DashboardFabrica() {
                             {/* Totais gerais */}
                             <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
                                 <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Users className="w-4 h-4" /> Equipes</div>
+                                    <div className="flex items-center gap-2 text-slate-400 text-sm font-bold uppercase tracking-wider"><Users className="w-4 h-4" /> Equipes</div>
                                     <p className="text-2xl font-black mt-1">{ranking.length}</p>
                                 </div>
                                 <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Package className="w-4 h-4" /> Peças (dia)</div>
+                                    <div className="flex items-center gap-2 text-slate-400 text-sm font-bold uppercase tracking-wider"><Package className="w-4 h-4" /> Peças (dia)</div>
                                     <p className="text-2xl font-black mt-1 text-sky-400">{fmt(totalPecas)}</p>
                                 </div>
                                 <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Boxes className="w-4 h-4" /> M³ (dia)</div>
+                                    <div className="flex items-center gap-2 text-slate-400 text-sm font-bold uppercase tracking-wider"><Boxes className="w-4 h-4" /> M³ (dia)</div>
                                     <p className="text-2xl font-black mt-1 text-emerald-400">{fmt(totalM3, 3)}</p>
                                 </div>
                                 <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Target className="w-4 h-4" /> Meta média</div>
+                                    <div className="flex items-center gap-2 text-slate-400 text-sm font-bold uppercase tracking-wider"><Target className="w-4 h-4" /> Meta média</div>
                                     <p className={`text-2xl font-black mt-1 ${metaMedia !== null && metaMedia >= 100 ? 'text-emerald-400' : 'text-amber-400'}`}>
                                         {metaMedia !== null ? `${Math.round(metaMedia)}%` : '—'}
                                     </p>

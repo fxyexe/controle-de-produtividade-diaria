@@ -54,18 +54,18 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                         EQUIPE {equipe}
                     </h3>
                     {podio && (
-                        <span className={`mt-1 rounded-full px-3 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+                        <span className={`mt-1 rounded-full px-3 py-0.5 text-xs font-black uppercase tracking-wider ${
                             posicao === 1 ? 'bg-amber-400 text-amber-950' : posicao === 2 ? 'bg-slate-300 text-slate-900' : 'bg-orange-500 text-orange-950'
                         }`}>
                             {posicao === 1 ? '🥇 1º Lugar' : posicao === 2 ? '🥈 2º Lugar' : '🥉 3º Lugar'}
                         </span>
                     )}
                 </div>
-                {!podio && <span className="text-xs font-bold text-slate-500 shrink-0">#{posicao}</span>}
+                {!podio && <span className="text-sm font-bold text-slate-500 shrink-0">#{posicao}</span>}
             </div>
 
             {materialPrincipal && (
-                <p className={`text-white font-medium ${podio ? 'text-lg mt-2' : 'text-base'}`}>
+                <p className={`text-white font-medium ${podio ? 'text-xl mt-2' : 'text-lg'}`}>
                     {formatarMaterial(materialPrincipal.dimensao, materialPrincipal.contrato)}
                     {qtdMateriais > 1 && <span className="text-slate-500"> +{qtdMateriais - 1}</span>}
                 </p>
@@ -73,18 +73,18 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
 
             <div className="mt-3 grid grid-cols-2 gap-2">
                 <div className="rounded-xl bg-slate-900/70 p-2.5">
-                    <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Peças</p>
+                    <p className="text-xs uppercase tracking-wider text-slate-500 font-bold">Peças</p>
                     <p className={`font-black text-sky-400 ${podio ? 'text-3xl' : 'text-2xl'}`}>{fmt(dados.pecas)}</p>
                 </div>
                 <div className="rounded-xl bg-slate-900/70 p-2.5">
-                    <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">M³</p>
+                    <p className="text-xs uppercase tracking-wider text-slate-500 font-bold">M³</p>
                     <p className={`font-black text-emerald-400 ${podio ? 'text-3xl' : 'text-2xl'}`}>{fmt(dados.m3, 3)}</p>
                 </div>
             </div>
 
             {pct !== null && (
                 <div className="mt-3">
-                    <div className="flex justify-between text-[11px] font-semibold text-slate-400">
+                    <div className="flex justify-between text-sm font-semibold text-slate-400">
                         <span>Meta: {fmt(dados.pecas)}/{fmt(meta)}</span>
                         <span className={pct >= 100 ? 'text-emerald-400' : pct >= 70 ? 'text-amber-400' : 'text-rose-400'}>
                             {pct >= 100 ? '🎉 ' : ''}{Math.round(pct)}%
@@ -106,7 +106,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                 <>
                     <div className="my-3 border-t border-slate-700/70" />
                     <div className={`flex items-end justify-between gap-2 ${podio ? 'flex-col sm:flex-row' : ''}`}>
-                        <div className={`font-semibold text-slate-400 leading-relaxed ${podio ? 'text-lg' : 'text-base'}`}>
+                        <div className={`font-semibold text-slate-400 leading-relaxed ${podio ? 'text-xl' : 'text-lg'}`}>
                             <p>
                                 Média:{' '}
                                 <span className="text-amber-400 font-black">{fmt(dados.media, 1)}/h</span>
