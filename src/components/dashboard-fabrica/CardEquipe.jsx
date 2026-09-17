@@ -65,7 +65,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
             </div>
 
             {materialPrincipal && (
-                <p className={`text-slate-400 text-xs font-medium ${podio ? 'mt-2' : ''}`}>
+                <p className={`text-white text-xs font-medium ${podio ? 'mt-2' : ''}`}>
                     {formatarMaterial(materialPrincipal.dimensao, materialPrincipal.contrato)}
                     {qtdMateriais > 1 && <span className="text-slate-500"> +{qtdMateriais - 1}</span>}
                 </p>

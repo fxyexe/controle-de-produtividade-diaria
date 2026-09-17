@@ -91,6 +91,14 @@ export default function Layout({ children, currentPageName }) {
         document.title = "PCP - Brasnile Industrial LTDA";
     }, []);
 
+    // Em tela cheia (Dashboard de Fábrica): sidebar some completamente
+    const [telaCheia, setTelaCheia] = React.useState(!!document.fullscreenElement);
+    React.useEffect(() => {
+        const h = () => setTelaCheia(!!document.fullscreenElement);
+        document.addEventListener('fullscreenchange', h);
+        return () => document.removeEventListener('fullscreenchange', h);
+    }, []);
+
     React.useEffect(() => {
         // Verificar se está logado
         const usuarioLogado = localStorage.getItem('usuarioLogado');
@@ -289,6 +297,11 @@ export default function Layout({ children, currentPageName }) {
         }
         handleNavClick();
     };
+
+    // Tela cheia: renderiza só o conteúdo, sem sidebar e sem a borda esquerda
+    if (telaCheia) {
+        return <div className="min-h-screen bg-background">{children}</div>;
+    }
 
     return (
         <div className="min-h-screen bg-background select-none flex" style={{ overscrollBehavior: 'none', touchAction: 'pan-x pan-y' }}>

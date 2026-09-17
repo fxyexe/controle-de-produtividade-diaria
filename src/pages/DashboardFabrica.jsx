@@ -180,7 +180,13 @@ export default function DashboardFabrica() {
                     {/* Cabeçalho */}
                     <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6">
                         <div className="flex items-center gap-3">
-                            <Link to={createPageUrl('AAAHome')}>
+                            <Link
+                                to={createPageUrl('AAAHome')}
+                                onClick={() => {
+                                    // Sai da tela cheia — a sidebar (borda esquerda) volta junto
+                                    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+                                }}
+                            >
                                 <Button variant="outline" size="icon" className="border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300">
                                     <ArrowLeft className="w-5 h-5" />
                                 </Button>
