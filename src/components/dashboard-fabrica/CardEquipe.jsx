@@ -11,6 +11,16 @@ const CORES_POSICAO = {
 
 const fmt = (n, dec = 0) => (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
+// '9x1220x2440' → '[09MM] 2440x1220 - CONTRATO: 123'
+const formatarMaterial = (dimensao, contrato) => {
+    const partes = (dimensao || '').split('x');
+    if (partes.length !== 3) return dimensao || '';
+    const esp = Number(partes[0]);
+    const espFmt = Number.isInteger(esp) ? String(esp).padStart(2, '0') : String(esp);
+    const texto = `[${espFmt}MM] ${partes[2]}x${partes[1]}`;
+    return contrato ? `${texto} - CONTRATO: ${contrato}` : texto;
+};
+
 export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'grid' }) {
     const podio = variante === 'podio';
     const cor = posicao <= 3 ? CORES_POSICAO[posicao] : null;
@@ -56,7 +66,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
 
             {materialPrincipal && (
                 <p className={`text-slate-400 text-xs font-medium ${podio ? 'mt-2' : ''}`}>
-                    {materialPrincipal.dimensao}
+                    {formatarMaterial(materialPrincipal.dimensao, materialPrincipal.contrato)}
                     {qtdMateriais > 1 && <span className="text-slate-500"> +{qtdMateriais - 1}</span>}
                 </p>
             )}

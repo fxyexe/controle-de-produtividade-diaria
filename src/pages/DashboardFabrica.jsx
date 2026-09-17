@@ -127,7 +127,8 @@ export default function DashboardFabrica() {
     }, [agregado, metasMap]);
 
     const top3 = ranking.slice(0, 3);
-    const demais = ranking.slice(3);
+    // Demais equipes ordenadas pela numeração da equipe, em ordem crescente
+    const demais = [...ranking.slice(3)].sort((a, b) => parseInt(a.eq) - parseInt(b.eq));
     const totalPecas = ranking.reduce((acc, t) => acc + t.pecas, 0);
     const totalM3 = ranking.reduce((acc, t) => acc + t.m3, 0);
     const comMeta = ranking.filter(t => t.meta > 0);
