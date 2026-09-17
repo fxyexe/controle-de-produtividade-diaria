@@ -175,7 +175,134 @@ export default function DashboardFabrica() {
         <VerificarAcesso setor="colagem">
             <AjustarTelaTV dep={`${folhas.length}|${ranking.length}|${isFetching}`}>
             <div className="min-h-screen bg-slate-950 text-white px-4 sm:px-6 lg:px-10 py-6 relative overflow-hidden">
-...
+                {/* Brilhos de fundo */}
+                <div className="fixed -top-40 -left-40 w-[28rem] h-[28rem] bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
+                <div className="fixed -bottom-40 -right-40 w-[28rem] h-[28rem] bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="max-w-[1600px] mx-auto relative">
+                    {/* Cabeçalho */}
+                    <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6">
+                        <div className="flex items-center gap-3">
+                            <Link
+                                to={createPageUrl('AAAHome')}
+                                onClick={() => {
+                                    // Sai da tela cheia — a sidebar (borda esquerda) volta junto
+                                    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+                                }}
+                            >
+                                <Button variant="outline" size="icon" className="border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300">
+                                    <ArrowLeft className="w-5 h-5" />
+                                </Button>
+                            </Link>
+                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/30 shrink-0">
+                                <BarChart3 className="w-7 h-7 text-white" />
+                            </div>
+                            <div>
+                                <h1 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-400 bg-clip-text text-transparent">
+                                    PRODUTIVIDADE DAS EQUIPES - PCP
+                                </h1>
+                                <p className="text-sm text-slate-400">Painel da Fábrica • Colagem{turnoLabel && ` • ${turnoLabel}`}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <div className="text-right">
+                                <p className="text-3xl font-black tabular-nums">{format(agora, 'HH:mm:ss')}</p>
+                                <p className="text-xs text-slate-400">{format(agora, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
+                            </div>
+                            <Button
+                                onClick={() => setMetasOpen(true)}
+                                className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 h-11"
+                            >
+                                <Target className="w-4 h-4 mr-2" /> Metas
+                            </Button>
+                            <Button
+                                onClick={toggleFullscreen}
+                                variant="outline"
+                                className="border-slate-700 bg-slate-900 hover:bg-slate-800 h-11"
+                            >
+                                {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                            </Button>
+                        </div>
+                    </header>
+
+                    {folhas.length === 0 ? (
+                        <div className="flex items-center justify-center py-32">
+                            <p className="text-white font-black text-3xl">Sem folhas abertas no momento</p>
+                        </div>
+                    ) : ranking.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center py-32 text-center">
+                            <motion.div
+                                animate={{ scale: [1, 1.05, 1] }}
+                                transition={{ repeat: Infinity, duration: 2 }}
+                                className="w-24 h-24 rounded-3xl bg-slate-900 border border-slate-700 flex items-center justify-center mb-6"
+                            >
+                                <Boxes className="w-12 h-12 text-slate-600" />
+                            </motion.div>
+                            <h2 className="text-2xl font-black text-slate-300">Aguardando lançamentos de produção...</h2>
+                            <p className="text-slate-500 mt-2">As equipes aparecem aqui assim que a folha do dia receber lançamentos.</p>
+                        </div>
+                    ) : (
+                        <>
+                            {/* Pódio — top 3 */}
+                            {top3.length > 0 && (
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+                                    {(top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3).map(t => (
+                                        <div key={t.eq} className={t.posicao !== 1 && top3.length === 3 ? 'sm:mt-10' : ''}>
+                                            <CardEquipe equipe={t.eq} dados={t} meta={t.meta} posicao={t.posicao} variante="podio" />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* Demais equipes */}
+                            {demais.length > 0 && (
+                                <>
+                                    <h2 className="mt-8 mb-3 text-sm font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2">
+                                        <Users className="w-4 h-4" /> Demais equipes
+                                    </h2>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                                        {demais.map(t => (
+                                            <CardEquipe key={t.eq} equipe={t.eq} dados={t} meta={t.meta} posicao={t.posicao} />
+                                        ))}
+                                    </div>
+                                </>
+                            )}
+
+                            {/* Totais gerais */}
+                            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Users className="w-4 h-4" /> Equipes</div>
+                                    <p className="text-2xl font-black mt-1">{ranking.length}</p>
+                                </div>
+                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Package className="w-4 h-4" /> Peças (dia)</div>
+                                    <p className="text-2xl font-black mt-1 text-sky-400">{fmt(totalPecas)}</p>
+                                </div>
+                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Boxes className="w-4 h-4" /> M³ (dia)</div>
+                                    <p className="text-2xl font-black mt-1 text-emerald-400">{fmt(totalM3, 3)}</p>
+                                </div>
+                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                                    <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider"><Target className="w-4 h-4" /> Meta média</div>
+                                    <p className={`text-2xl font-black mt-1 ${metaMedia !== null && metaMedia >= 100 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                                        {metaMedia !== null ? `${Math.round(metaMedia)}%` : '—'}
+                                    </p>
+                                </div>
+                            </div>
+                        </>
+                    )}
+
+                    {/* Status de atualização — rodapé centralizado */}
+                    <StatusAtualizacao atualizando={isFetching} />
+                </div>
+
+                <DialogMetas
+                    open={metasOpen}
+                    onOpenChange={setMetasOpen}
+                    equipes={TODAS_EQUIPES}
+                    metasAtuais={metasMap}
+                    onSalvar={salvarMetas}
+                />
             </div>
             </AjustarTelaTV>
         </VerificarAcesso>

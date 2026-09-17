@@ -28,7 +28,10 @@ export default function AjustarTelaTV({ children, dep }) {
             inner.style.transform = 'none';
             const alturaConteudo = inner.scrollHeight;
             const alturaDisponivel = outer.clientHeight;
-            const esc = Math.min(1, (alturaDisponivel - 8) / alturaConteudo);
+            const esc = Math.max(0.2, Math.min(1, (alturaDisponivel - 8) / alturaConteudo));
+            // Reaplica direto no DOM (caso o React não re-renderize com o mesmo valor)
+            inner.style.width = `${100 / esc}%`;
+            inner.style.transform = `scale(${esc})`;
             setEscala(esc);
         };
         if (telaGrande) ajustar();
