@@ -51,3 +51,18 @@ const getAppParams = () => {
 export const appParams = {
 	...getAppParams()
 }
+
+// Quando esta janela foi aberta por outra da mesma origem (fluxo de login em
+// popup), avisa a janela que a abriu que o token de acesso chegou — os
+// localStorage dos dois contextos podem ser isolados pelo navegador.
+if (!isNode && window.opener && window.opener !== window) {
+	const tokenDoLogin = storage.getItem("base44_access_token");
+	if (tokenDoLogin) {
+		try {
+			window.opener.postMessage(
+				{ type: "base44_sso_token", access_token: tokenDoLogin },
+				window.location.origin
+			);
+		} catch (e) { /* janela que abriu já foi fechada */ }
+	}
+}

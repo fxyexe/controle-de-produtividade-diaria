@@ -1,10 +1,10 @@
 import React from "react";
-import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { LogIn } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { iniciarLoginSSO } from "@/lib/loginSSO";
 
 export default function Login() {
   // Destino pós-login (ex.: consentimento OAuth MCP retoma aqui com returnTo).
@@ -13,7 +13,7 @@ export default function Login() {
 
   const handleGoogle = () => {
     // App usa SSO do Google (configurado no painel), não o login social padrão.
-    base44.auth.loginWithProvider("sso", returnTo);
+    iniciarLoginSSO(returnTo);
   };
 
   return (
