@@ -72,11 +72,6 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                 </div>
             </div>
 
-            <div className="mt-2 flex justify-between rounded-xl bg-slate-900/50 px-3 py-2 text-xs font-bold">
-                <span className="text-violet-300">Capa: <span className="text-violet-400">{fmt(dados.capa, 2)}</span></span>
-                <span className="text-orange-300">RT: <span className={dados.rt >= 0 ? 'text-orange-400' : 'text-rose-400'}>{fmt(dados.rt, 2)}</span></span>
-            </div>
-
             {pct !== null && (
                 <div className="mt-3">
                     <div className="flex justify-between text-[11px] font-semibold text-slate-400">
