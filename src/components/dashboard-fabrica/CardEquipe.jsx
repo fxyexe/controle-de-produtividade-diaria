@@ -65,7 +65,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
             </div>
 
             {materialPrincipal && (
-                <p className={`text-white text-xs font-medium ${podio ? 'mt-2' : ''}`}>
+                <p className={`text-white font-medium ${podio ? 'text-base mt-2' : 'text-sm'}`}>
                     {formatarMaterial(materialPrincipal.dimensao, materialPrincipal.contrato)}
                     {qtdMateriais > 1 && <span className="text-slate-500"> +{qtdMateriais - 1}</span>}
                 </p>
@@ -106,7 +106,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                 <>
                     <div className="my-3 border-t border-slate-700/70" />
                     <div className={`flex items-end justify-between gap-2 ${podio ? 'flex-col sm:flex-row' : ''}`}>
-                        <div className="text-[11px] font-semibold text-slate-400 leading-relaxed">
+                        <div className={`font-semibold text-slate-400 leading-relaxed ${podio ? 'text-base' : 'text-sm'}`}>
                             <p>
                                 Média:{' '}
                                 <span className="text-amber-400 font-black">{fmt(dados.media, 1)}/h</span>
