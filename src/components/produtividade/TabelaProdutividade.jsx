@@ -565,6 +565,11 @@ export default function TabelaProdutividade({
                                         {readOnly ? (
                                             <div className="text-xs text-blue-700 font-normal">
                                                 <div>{config.dimensao || '-'}</div>
+                                                {(config.qualidade || config.contrato) && (
+                                                    <div className="text-[10px] text-slate-600">
+                                                        {[config.qualidade, config.contrato && `(${config.contrato})`].filter(Boolean).join(' ')}
+                                                    </div>
+                                                )}
                                             </div>
                                         ) : (
                                             <Popover open={editandoEquipe === eq} onOpenChange={(open) => !open && setEditandoEquipe(null)}>
@@ -573,9 +578,16 @@ export default function TabelaProdutividade({
                                                         onClick={() => iniciarEdicao(eq)}
                                                         className="w-full text-xs text-blue-700 font-normal hover:bg-blue-100 rounded px-1 py-0.5 flex flex-col items-center justify-center"
                                                     >
-                                                        <div className="flex items-center gap-1">
-                                                            {config.dimensao || <span className="text-slate-400">Definir</span>}
-                                                            <Pencil className="w-3 h-3 text-slate-400" />
+                                                        <div className="flex flex-col items-center">
+                                                            <div className="flex items-center gap-1">
+                                                                {config.dimensao || <span className="text-slate-400">Definir</span>}
+                                                                <Pencil className="w-3 h-3 text-slate-400" />
+                                                            </div>
+                                                            {(config.qualidade || config.contrato) && (
+                                                                <div className="text-[10px] text-slate-600 font-normal">
+                                                                    {[config.qualidade, config.contrato && `(${config.contrato})`].filter(Boolean).join(' ')}
+                                                                </div>
+                                                            )}
                                                         </div>
                                                     </button>
                                                 </PopoverTrigger>
