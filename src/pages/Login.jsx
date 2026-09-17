@@ -12,7 +12,8 @@ export default function Login() {
   const returnTo = safeReturnTo();
 
   const handleGoogle = () => {
-    base44.auth.loginWithProvider("google", returnTo);
+    // App usa SSO do Google (configurado no painel), não o login social padrão.
+    base44.auth.loginWithProvider("sso", returnTo);
   };
 
   return (
