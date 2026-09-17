@@ -54,7 +54,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                         EQUIPE {equipe}
                     </h3>
                     {podio && (
-                        <span className={`mt-1 rounded-full px-3 py-0.5 text-xs font-black uppercase tracking-wider ${
+                        <span className={`mt-1 rounded-full px-4 py-1 text-lg font-black uppercase tracking-wider ${
                             posicao === 1 ? 'bg-amber-400 text-amber-950' : posicao === 2 ? 'bg-slate-300 text-slate-900' : 'bg-orange-500 text-orange-950'
                         }`}>
                             {posicao === 1 ? '🥇 1º Lugar' : posicao === 2 ? '🥈 2º Lugar' : '🥉 3º Lugar'}
