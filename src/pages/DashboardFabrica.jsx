@@ -12,6 +12,7 @@ import { createPageUrl } from '@/utils';
 import VerificarAcesso from '@/components/VerificarAcesso';
 import CardEquipe from '@/components/dashboard-fabrica/CardEquipe';
 import DialogMetas from '@/components/dashboard-fabrica/DialogMetas';
+import StatusAtualizacao from '@/components/dashboard-fabrica/StatusAtualizacao';
 import { calcularMetricasFolha, EQUIPES_DIA, EQUIPES_NOITE, HORAS_DIA, HORAS_NOITE } from '@/lib/calculosProducao';
 
 const TODAS_EQUIPES = [...EQUIPES_DIA, ...EQUIPES_NOITE].sort();
@@ -41,7 +42,7 @@ export default function DashboardFabrica() {
     const aposMeiaNoite = horaAtual >= 0 && horaAtual < 7;
     const datasParaQuery = aposMeiaNoite ? [ontem, hoje] : [hoje];
 
-    const { data: folhas = [], isLoading } = useQuery({
+    const { data: folhas = [], isLoading, isFetching } = useQuery({
         queryKey: ['folhas-hoje', datasParaQuery.join(',')],
         queryFn: () => base44.entities.FolhaProdutividade.filter({ data: { $in: datasParaQuery }, status: 'em_andamento' }, 'numero_folha'),
         refetchInterval: 15000,
@@ -196,7 +197,7 @@ export default function DashboardFabrica() {
                             </div>
                             <div>
                                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-400 bg-clip-text text-transparent">
-                                    PRODUTIVIDADE DAS EQUIPES
+                                    PRODUTIVIDADE DAS EQUIPES - PCP
                                 </h1>
                                 <p className="text-sm text-slate-400">Painel da Fábrica • Colagem{turnoLabel && ` • ${turnoLabel}`}</p>
                             </div>
@@ -222,7 +223,11 @@ export default function DashboardFabrica() {
                         </div>
                     </header>
 
-                    {ranking.length === 0 ? (
+                    {folhas.length === 0 ? (
+                        <div className="flex items-center justify-center py-32">
+                            <p className="text-white font-black text-3xl">Sem folhas abertas no momento</p>
+                        </div>
+                    ) : ranking.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-32 text-center">
                             <motion.div
                                 animate={{ scale: [1, 1.05, 1] }}
@@ -284,6 +289,9 @@ export default function DashboardFabrica() {
                             </div>
                         </>
                     )}
+
+                    {/* Status de atualização — rodapé centralizado */}
+                    <StatusAtualizacao atualizando={isFetching} />
                 </div>
 
                 <DialogMetas
