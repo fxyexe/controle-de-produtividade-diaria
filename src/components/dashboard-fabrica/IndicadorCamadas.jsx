@@ -45,9 +45,9 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
                 faixa: 'bg-rose-500 text-rose-950'
             };
 
-    const tamNum = destaque ? 'text-7xl' : 'text-4xl';
-    const tamMeta = destaque ? 'text-3xl' : 'text-lg';
-    const tamBarra = destaque ? 'h-5' : 'h-3.5';
+    const tamNum = destaque ? 'text-3xl' : 'text-2xl';
+    const tamMeta = destaque ? 'text-base' : 'text-sm';
+    const tamBarra = destaque ? 'h-3' : 'h-2.5';
 
     return (
         <div className={`relative mt-3 overflow-hidden rounded-2xl border bg-gradient-to-br to-slate-900/90 ${tema.borda} ${tema.fundo} ${tema.glow}`}>
@@ -58,17 +58,17 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
                 className="pointer-events-none absolute inset-0 bg-white/5"
             />
 
-            <div className={`relative flex ${destaque ? 'flex-col items-center text-center gap-1 p-4' : 'items-center justify-between gap-3 p-3'}`}>
+            <div className={`relative flex ${destaque ? 'flex-col items-center text-center gap-0.5 p-2.5' : 'items-center justify-between gap-3 p-2.5'}`}>
                 <div className={`flex items-center gap-2 ${destaque ? '' : 'shrink-0'}`}>
                     <motion.span
                         animate={quente || completa ? { scale: [1, 1.25, 1] } : {}}
                         transition={{ repeat: Infinity, duration: 1.4 }}
                         className={tema.texto}
                     >
-                        {completa ? <PartyPopper className={destaque ? 'w-10 h-10' : 'w-6 h-6'} /> : <Flame className={destaque ? 'w-10 h-10' : 'w-6 h-6'} />}
+                        {completa ? <PartyPopper className={destaque ? 'w-5 h-5' : 'w-4 h-4'} /> : <Flame className={destaque ? 'w-5 h-5' : 'w-4 h-4'} />}
                     </motion.span>
                     <div>
-                        <p className={`font-black uppercase tracking-widest text-slate-400 leading-none ${destaque ? 'text-xl' : 'text-xs'}`}>
+                        <p className={`font-black uppercase tracking-widest text-slate-400 leading-none ${destaque ? 'text-sm' : 'text-xs'}`}>
                             Camadas ({camadas}C)
                         </p>
                         {!destaque && (
@@ -89,14 +89,14 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
                 </div>
 
                 {destaque && (
-                    <p className={`text-sm font-bold uppercase tracking-widest ${tema.texto}`}>
+                    <p className={`text-xs font-bold uppercase tracking-widest ${tema.texto}`}>
                         Meta diária: {fmt(META_CAMADAS_DIA)} camadas
                     </p>
                 )}
             </div>
 
             {/* Barra de progresso com brilho deslizante */}
-            <div className={`relative mx-3 mb-3 overflow-hidden rounded-full bg-slate-800/90 ${tamBarra}`}>
+            <div className={`relative mx-3 mb-2.5 overflow-hidden rounded-full bg-slate-800/90 ${tamBarra}`}>
                 <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${pctBarra}%` }}
@@ -109,7 +109,7 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
                         className="absolute inset-y-0 w-1/3 bg-white/25 blur-sm"
                     />
                 </motion.div>
-                <span className={`absolute top-1/2 -translate-y-1/2 ${destaque ? 'right-3 text-base' : 'right-2 text-xs'} font-black rounded-full px-2 py-0.5 ${tema.faixa}`}>
+                <span className={`absolute top-1/2 -translate-y-1/2 ${destaque ? 'right-2 text-xs' : 'right-2 text-[10px]'} font-black rounded-full px-1.5 py-0.5 ${tema.faixa}`}>
                     {completa ? '🎉 ' : ''}{Math.round(pct)}%
                 </span>
             </div>
