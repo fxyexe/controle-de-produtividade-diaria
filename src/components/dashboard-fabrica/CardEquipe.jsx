@@ -1,8 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Crown } from 'lucide-react';
-import MiniGraficoEquipe from '@/components/dashboard-fabrica/MiniGraficoEquipe';
-import { META_CAMADAS_DIA } from '@/lib/calculosProducao';
+import IndicadorCamadas from '@/components/dashboard-fabrica/IndicadorCamadas';
 
 const CORES_POSICAO = {
     1: { coroa: 'text-amber-400', brilho: 'drop-shadow-[0_0_14px_rgba(251,191,36,0.9)]', borda: 'border-amber-400/60', glow: 'shadow-[0_0_35px_rgba(251,191,36,0.25)]', fundo: 'from-amber-400/20' },
@@ -37,10 +36,6 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
     const camadas = Number(dados.camadas) || 0;
     const camadasProduzidas = dados.camadasProduzidas || 0;
     const temCamadas = camadas > 0;
-    const pctCamadas = temCamadas ? (camadasProduzidas / META_CAMADAS_DIA) * 100 : null;
-    const corBarraCamadas = temCamadas
-        ? (pctCamadas >= 100 ? 'from-emerald-500 to-emerald-300' : pctCamadas >= 70 ? 'from-amber-500 to-amber-300' : 'from-rose-600 to-rose-400')
-        : '';
 
     const tamTitulo = carrossel ? 'text-5xl' : podio ? 'text-3xl' : 'text-xl';
     const tamStat = carrossel ? 'text-4xl' : podio ? 'text-3xl' : 'text-2xl';
@@ -108,7 +103,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                 </p>
             ))}
 
-            <div className={`mt-3 grid ${temCamadas ? 'grid-cols-3' : 'grid-cols-2'} gap-2`}>
+            <div className="mt-3 grid grid-cols-2 gap-2">
                 <div className="rounded-xl bg-slate-900/70 p-2.5">
                     <p className="text-xs uppercase tracking-wider text-slate-500 font-bold">Peças</p>
                     <p className={`font-black text-sky-400 ${tamStat}`}>{fmt(dados.pecas)}</p>
@@ -117,12 +112,6 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                     <p className="text-xs uppercase tracking-wider text-slate-500 font-bold">M³</p>
                     <p className={`font-black text-emerald-400 ${tamStat}`}>{fmt(dados.m3, 3)}</p>
                 </div>
-                {temCamadas && (
-                    <div className="rounded-xl bg-slate-900/70 p-2.5">
-                        <p className="text-xs uppercase tracking-wider text-slate-500 font-bold">Camadas ({camadas}C)</p>
-                        <p className={`font-black text-orange-400 ${tamStat}`}>{fmt(camadasProduzidas)}</p>
-                    </div>
-                )}
             </div>
 
             {pct !== null && (
@@ -144,27 +133,10 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                 </div>
             )}
 
-            {/* Progresso de camadas — meta diária fixa de 10.000 */}
-            {temCamadas && (
-                <div className="mt-3">
-                    <div className={`flex justify-between font-semibold text-slate-400 ${destaque ? 'text-base' : 'text-sm'}`}>
-                        <span>Meta camadas: {fmt(camadasProduzidas)}/{fmt(META_CAMADAS_DIA)}</span>
-                        <span className={pctCamadas >= 100 ? 'text-emerald-400' : pctCamadas >= 70 ? 'text-amber-400' : 'text-rose-400'}>
-                            {pctCamadas >= 100 ? '🎉 ' : ''}{Math.round(pctCamadas)}%
-                        </span>
-                    </div>
-                    <div className={`mt-1 rounded-full bg-slate-800 overflow-hidden ${destaque ? 'h-3' : 'h-2'}`}>
-                        <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${Math.min(pctCamadas, 100)}%` }}
-                            transition={{ duration: 0.8 }}
-                            className={`h-full rounded-full bg-gradient-to-r ${corBarraCamadas}`}
-                        />
-                    </div>
-                </div>
-            )}
+            {/* Indicador de camadas — peças × camadas do material, meta 10.000 */}
+            <IndicadorCamadas camadas={camadas} produzidas={camadasProduzidas} destaque={destaque} />
 
-            {/* Média (peças e m³), previsão e mini gráfico de constância */}
+            {/* Média (peças e m³) e previsão */}
             {dados.media > 0 && (
                 <>
                     <div className="my-3 border-t border-slate-700/70" />
@@ -191,10 +163,6 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                                 </>
                             )}
                         </p>
-                    </div>
-                    {/* Gráfico na parte de baixo, centralizado */}
-                    <div className="mt-2 flex justify-center">
-                        <MiniGraficoEquipe id={`eq-${equipe}`} serie={dados.serie} width={carrossel ? 420 : 140} height={carrossel ? 80 : 48} />
                     </div>
                 </>
             )}
