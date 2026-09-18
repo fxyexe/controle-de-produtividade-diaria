@@ -11,6 +11,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
+import { getHorasDia } from '@/lib/calculosProducao';
 
 export default function TabelaProdutividade({ 
     producao, 
@@ -24,6 +25,9 @@ export default function TabelaProdutividade({
 }) {
     // Detectar horas e equipes do array de produção
     const HORAS = producao.map(row => row.hora);
+    // Fim do turno do dia conforme o dia da semana (sex 16:00, sáb 12:00)
+    const isNoite = HORAS.includes('18:00') || HORAS.includes('23:00');
+    const HORAS_VALIDAS = isNoite ? HORAS : HORAS.filter(h => getHorasDia(dataFolha).includes(h));
     const EQUIPES = equipes.map(eq => eq.numero);
     const [editandoEquipe, setEditandoEquipe] = useState(null);
     const [editandoProduto, setEditandoProduto] = useState(null);
@@ -424,10 +428,11 @@ export default function TabelaProdutividade({
 
         let lancadas = 0;
         producao.forEach(linha => {
+            if (!HORAS_VALIDAS.includes(linha?.hora)) return;
             const v = linha?.[`equipe${equipeNum}`];
             if (v !== null && v !== undefined && v !== '' && !isNaN(Number(v))) lancadas++;
         });
-        return Math.min(lancadas, HORAS.length);
+        return Math.min(lancadas, HORAS_VALIDAS.length);
     };
 
     // Último material em uso pela equipe (considerando mudanças ao longo do dia)
@@ -449,7 +454,7 @@ export default function TabelaProdutividade({
     const calcularProjecaoEquipe = (equipeNum) => {
         const lancadas = horasLancadasEquipe(equipeNum);
         if (!lancadas) return null;
-        const restantes = HORAS.length - lancadas;
+        const restantes = HORAS_VALIDAS.length - lancadas;
         if (restantes <= 0) return null;
 
         const pecasAtual = calcularTotalEquipe(`equipe${equipeNum}`);

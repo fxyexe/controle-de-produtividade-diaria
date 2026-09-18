@@ -28,14 +28,15 @@ import ControlePedidos from "@/components/produtividade/ControlePedidos";
 import PullToRefresh from "@/components/PullToRefresh";
 import VerificarAcesso from "@/components/VerificarAcesso";
 import { useAutosave } from "@/hooks/useAutosave";
+import { getHorasDia } from "@/lib/calculosProducao";
 
 const HORAS_DIA = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 const HORAS_NOITE = ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00'];
 const EQUIPES_DIA = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')).filter(eq => eq !== '13');
 const EQUIPES_NOITE = Array.from({ length: 14 }, (_, i) => String(i + 15).padStart(2, '0')).filter(eq => !['23', '24'].includes(eq));
 
-const criarProducaoVazia = (turno = 'dia') => {
-    const horas = turno === 'noite' ? HORAS_NOITE : HORAS_DIA;
+const criarProducaoVazia = (turno = 'dia', data = null) => {
+    const horas = turno === 'noite' ? HORAS_NOITE : getHorasDia(data);
     const equipes = turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
     const producao = horas.map(hora => ({
         hora,
@@ -118,7 +119,12 @@ export default function AAAHome() {
     const carregarFolha = (folha) => {
         setFolhaAtual(folha);
         const turnoFolha = folha.turno || 'dia';
-        setProducao(folha.producao || criarProducaoVazia(turnoFolha));
+        // Folhas do dia só vão até o fim do turno do dia da semana (sex 16:00, sáb 12:00)
+        const horasValidas = turnoFolha === 'noite' ? HORAS_NOITE : getHorasDia(folha.data);
+        setProducao(
+            (folha.producao || criarProducaoVazia(turnoFolha, folha.data))
+                .filter(row => horasValidas.includes(row.hora))
+        );
         setEquipes(folha.equipes || criarEquipesVazias(turnoFolha));
         setCapa(folha.capa || '');
         setRetalho(folha.retalho || '');
@@ -137,7 +143,7 @@ export default function AAAHome() {
                 data: obterDataFolha(turno),
                 numero_folha: proximoNumero,
                 descricao: descricao || `Folha ${proximoNumero} - ${turno === 'noite' ? 'Noite' : 'Dia'}`,
-                producao: criarProducaoVazia(turno),
+                producao: criarProducaoVazia(turno, obterDataFolha(turno)),
                 equipes: criarEquipesVazias(turno),
                 capa: '', retalho: '', observacoes: '',
                 status: 'em_andamento',
@@ -263,7 +269,9 @@ export default function AAAHome() {
 
         // Mesclar produção (somar valores) - usar turno da primeira folha
         const turnoBase = folhasParaMesclar[0].turno || 'dia';
-        const producaoMesclada = criarProducaoVazia(turnoBase);
+        const producaoMesclada = criarProducaoVazia(turnoBase, folhasParaMesclar[0].data);
+        const idxPorHora = {};
+        producaoMesclada.forEach((row, idx) => { idxPorHora[row.hora] = idx; });
 
         // Mesclar equipes - usar a última configuração de cada equipe
         const equipesMescladas = criarEquipesVazias(turnoBase);
@@ -279,7 +287,9 @@ export default function AAAHome() {
         folhasParaMesclar.forEach(folha => {
             if (folha.producao) {
                 const folhaEquipes = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
-                folha.producao.forEach((row, idx) => {
+                folha.producao.forEach(row => {
+                    const idx = idxPorHora[row.hora];
+                    if (idx === undefined) return;
                     folhaEquipes.forEach(eq => {
                         const key = `equipe${eq}`;
                         const val = row[key];

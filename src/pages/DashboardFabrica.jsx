@@ -14,7 +14,7 @@ import CarrosselEquipes from '@/components/dashboard-fabrica/CarrosselEquipes';
 import DialogMetas from '@/components/dashboard-fabrica/DialogMetas';
 import StatusAtualizacao from '@/components/dashboard-fabrica/StatusAtualizacao';
 import AjustarTelaTV from '@/components/dashboard-fabrica/AjustarTelaTV';
-import { calcularMetricasFolha, META_CAMADAS_DIA, EQUIPES_DIA, EQUIPES_NOITE, HORAS_DIA, HORAS_NOITE } from '@/lib/calculosProducao';
+import { calcularMetricasFolha, META_CAMADAS_DIA, EQUIPES_DIA, EQUIPES_NOITE, HORAS_DIA, HORAS_NOITE, getHorasDia } from '@/lib/calculosProducao';
 
 const TODAS_EQUIPES = [...EQUIPES_DIA, ...EQUIPES_NOITE].sort();
 const fmt = (n, dec = 0) => (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -82,6 +82,8 @@ export default function DashboardFabrica() {
         folhas.forEach(f => {
             const turnoFolha = f.turno || 'dia';
             const metricas = calcularMetricasFolha(f);
+            // Fim do turno do dia conforme o dia da semana (sex 16:00, sáb 12:00)
+            const horasTurnoFolha = turnoFolha === 'noite' ? HORAS_NOITE : getHorasDia(f.data);
             // Camadas configuradas por equipe nesta folha (3/5/7/9/11/13)
             const camadasPorEquipe = {};
             (f.equipes || []).forEach(c => {
@@ -89,7 +91,7 @@ export default function DashboardFabrica() {
                 if (c.numero && n > 0) camadasPorEquipe[c.numero] = n;
             });
             Object.entries(metricas).forEach(([eq, d]) => {
-                if (!acc[eq]) acc[eq] = { pecas: 0, m3: 0, capa: 0, rt: 0, camadasProduzidas: 0, camadas: 0, materiais: {}, horas: {}, mudancas: [], turno: turnoFolha };
+                if (!acc[eq]) acc[eq] = { pecas: 0, m3: 0, capa: 0, rt: 0, camadasProduzidas: 0, camadas: 0, materiais: {}, horas: {}, mudancas: [], turno: turnoFolha, horasTurno: horasTurnoFolha };
                 const a = acc[eq];
                 a.pecas += d.pecas;
                 a.m3 += d.m3;
@@ -128,7 +130,7 @@ export default function DashboardFabrica() {
         });
         Object.values(acc).forEach(a => {
             a.materiais = Object.values(a.materiais).sort((x, y) => y.pecas - x.pecas);
-            const horasTurno = a.turno === 'noite' ? HORAS_NOITE : HORAS_DIA;
+            const horasTurno = a.horasTurno || (a.turno === 'noite' ? HORAS_NOITE : HORAS_DIA);
             // Apenas as horas com lançamento real entram na média e no gráfico
             a.serie = horasTurno
                 .filter(h => a.horas[h]?.lancado)
