@@ -52,6 +52,10 @@
           "comprimento_mm": {
             "type": "number"
           },
+          "camadas": {
+            "type": "number",
+            "description": "N\u00ba de camadas do material da equipe (3, 5, 7, 9, 11, 13)"
+          },
           "qualidade": {
             "type": "string"
           },
