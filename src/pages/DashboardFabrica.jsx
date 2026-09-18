@@ -6,15 +6,15 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { ArrowLeft, BarChart3, Maximize2, Minimize2, Target, Loader2, Users, Package, Boxes } from 'lucide-react';
+import { ArrowLeft, BarChart3, Maximize2, Minimize2, Target, Loader2, Users, Package, Boxes, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createPageUrl } from '@/utils';
 import VerificarAcesso from '@/components/VerificarAcesso';
-import CardEquipe from '@/components/dashboard-fabrica/CardEquipe';
+import CarrosselEquipes from '@/components/dashboard-fabrica/CarrosselEquipes';
 import DialogMetas from '@/components/dashboard-fabrica/DialogMetas';
 import StatusAtualizacao from '@/components/dashboard-fabrica/StatusAtualizacao';
 import AjustarTelaTV from '@/components/dashboard-fabrica/AjustarTelaTV';
-import { calcularMetricasFolha, EQUIPES_DIA, EQUIPES_NOITE, HORAS_DIA, HORAS_NOITE } from '@/lib/calculosProducao';
+import { calcularMetricasFolha, META_CAMADAS_DIA, EQUIPES_DIA, EQUIPES_NOITE, HORAS_DIA, HORAS_NOITE } from '@/lib/calculosProducao';
 
 const TODAS_EQUIPES = [...EQUIPES_DIA, ...EQUIPES_NOITE].sort();
 const fmt = (n, dec = 0) => (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -74,13 +74,23 @@ export default function DashboardFabrica() {
         folhas.forEach(f => {
             const turnoFolha = f.turno || 'dia';
             const metricas = calcularMetricasFolha(f);
+            // Camadas configuradas por equipe nesta folha (3/5/7/9/11/13)
+            const camadasPorEquipe = {};
+            (f.equipes || []).forEach(c => {
+                const n = Number(c.camadas);
+                if (c.numero && n > 0) camadasPorEquipe[c.numero] = n;
+            });
             Object.entries(metricas).forEach(([eq, d]) => {
-                if (!acc[eq]) acc[eq] = { pecas: 0, m3: 0, capa: 0, rt: 0, materiais: {}, horas: {}, turno: turnoFolha };
+                if (!acc[eq]) acc[eq] = { pecas: 0, m3: 0, capa: 0, rt: 0, camadasProduzidas: 0, camadas: 0, materiais: {}, horas: {}, turno: turnoFolha };
                 const a = acc[eq];
                 a.pecas += d.pecas;
                 a.m3 += d.m3;
                 a.capa += d.capa;
                 a.rt += d.rt;
+                // Conversão: peças produzidas × camadas configuradas
+                const camadasEq = camadasPorEquipe[eq] || 0;
+                a.camadasProduzidas += d.pecas * camadasEq;
+                if (camadasEq) a.camadas = camadasEq;
                 (d.materiais || []).forEach(mat => {
                     if (!a.materiais[mat.dimensao]) a.materiais[mat.dimensao] = { dimensao: mat.dimensao, pecas: 0, m3: 0, contrato: '', qualidade: '' };
                     a.materiais[mat.dimensao].pecas += mat.pecas;
@@ -130,11 +140,13 @@ export default function DashboardFabrica() {
         return lista.map((t, i) => ({ ...t, posicao: i + 1 }));
     }, [agregado, metasMap]);
 
-    const top3 = ranking.slice(0, 3);
-    // Demais equipes ordenadas pela numeração da equipe, em ordem crescente
-    const demais = [...ranking.slice(3)].sort((a, b) => parseInt(a.eq) - parseInt(b.eq));
+    // Equipes com lançamentos, em ordem numérica crescente — o carrossel percorre
+    // somente as preenchidas, pulando automaticamente as que não têm lançamentos
+    const equipesAtivas = [...ranking].sort((a, b) => parseInt(a.eq) - parseInt(b.eq));
     const totalPecas = ranking.reduce((acc, t) => acc + t.pecas, 0);
     const totalM3 = ranking.reduce((acc, t) => acc + t.m3, 0);
+    const totalCamadas = ranking.reduce((acc, t) => acc + (t.camadasProduzidas || 0), 0);
+    const pctCamadasDia = (totalCamadas / META_CAMADAS_DIA) * 100;
     const comMeta = ranking.filter(t => t.meta > 0);
     const metaMedia = comMeta.length > 0 ? comMeta.reduce((acc, t) => acc + t.pct, 0) / comMeta.length : null;
     const turnoLabel = ranking.length > 0
@@ -245,33 +257,11 @@ export default function DashboardFabrica() {
                         </div>
                     ) : (
                         <>
-                            {/* Pódio — top 3 */}
-                            {top3.length > 0 && (
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-                                    {(top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3).map(t => (
-                                        <div key={t.eq} className={t.posicao !== 1 && top3.length === 3 ? 'sm:mt-10' : ''}>
-                                            <CardEquipe equipe={t.eq} dados={t} meta={t.meta} posicao={t.posicao} variante="podio" />
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-
-                            {/* Demais equipes */}
-                            {demais.length > 0 && (
-                                <>
-                                    <h2 className="mt-8 mb-3 text-base font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2">
-                                        <Users className="w-4 h-4" /> Demais equipes
-                                    </h2>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                                        {demais.map(t => (
-                                            <CardEquipe key={t.eq} equipe={t.eq} dados={t} meta={t.meta} posicao={t.posicao} />
-                                        ))}
-                                    </div>
-                                </>
-                            )}
+                            {/* Carrossel — uma equipe por vez, 10 segundos cada */}
+                            <CarrosselEquipes equipes={equipesAtivas} />
 
                             {/* Totais gerais */}
-                            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                                 <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
                                     <div className="flex items-center gap-2 text-slate-400 text-sm font-bold uppercase tracking-wider"><Users className="w-4 h-4" /> Equipes</div>
                                     <p className="text-2xl font-black mt-1">{ranking.length}</p>
@@ -283,6 +273,19 @@ export default function DashboardFabrica() {
                                 <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
                                     <div className="flex items-center gap-2 text-slate-400 text-sm font-bold uppercase tracking-wider"><Boxes className="w-4 h-4" /> M³ (dia)</div>
                                     <p className="text-2xl font-black mt-1 text-emerald-400">{fmt(totalM3, 3)}</p>
+                                </div>
+                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                                    <div className="flex items-center gap-2 text-slate-400 text-sm font-bold uppercase tracking-wider"><Layers className="w-4 h-4" /> Camadas (dia)</div>
+                                    <p className="text-2xl font-black mt-1 text-orange-400">{fmt(totalCamadas)}</p>
+                                    <div className="mt-2 h-2 rounded-full bg-slate-800 overflow-hidden">
+                                        <div
+                                            className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-300"
+                                            style={{ width: `${Math.min(pctCamadasDia, 100)}%` }}
+                                        />
+                                    </div>
+                                    <p className="text-xs text-slate-500 mt-1 font-semibold">
+                                        Meta: {fmt(META_CAMADAS_DIA)} camadas ({Math.round(pctCamadasDia)}%)
+                                    </p>
                                 </div>
                                 <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
                                     <div className="flex items-center gap-2 text-slate-400 text-sm font-bold uppercase tracking-wider"><Target className="w-4 h-4" /> Meta média</div>
