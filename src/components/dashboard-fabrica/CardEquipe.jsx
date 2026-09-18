@@ -104,13 +104,13 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
             ))}
 
             <div className="mt-3 grid grid-cols-2 gap-2">
-                <div className="rounded-xl bg-slate-900/70 p-2.5">
-                    <p className="text-xs uppercase tracking-wider text-slate-500 font-bold">Peças</p>
-                    <p className={`font-black text-sky-400 ${tamStat}`}>{fmt(dados.pecas)}</p>
+                <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 shadow-[inset_0_2px_12px_rgba(0,0,0,0.55)] p-3">
+                    <p className="text-xs uppercase tracking-wider text-slate-400 font-bold">Peças</p>
+                    <p className={`font-black text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.45)] ${tamStat}`}>{fmt(dados.pecas)}</p>
                 </div>
-                <div className="rounded-xl bg-slate-900/70 p-2.5">
-                    <p className="text-xs uppercase tracking-wider text-slate-500 font-bold">M³</p>
-                    <p className={`font-black text-emerald-400 ${tamStat}`}>{fmt(dados.m3, 3)}</p>
+                <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 shadow-[inset_0_2px_12px_rgba(0,0,0,0.55)] p-3">
+                    <p className="text-xs uppercase tracking-wider text-slate-400 font-bold">M³</p>
+                    <p className={`font-black text-emerald-400 drop-shadow-[0_0_10px_rgba(52,211,153,0.45)] ${tamStat}`}>{fmt(dados.m3, 3)}</p>
                 </div>
             </div>
 
