@@ -137,6 +137,8 @@ export default function DashboardFabrica() {
             a.restantes = Math.max(horasTurno.length - a.lancadas, 0);
             a.media = a.lancadas > 0 ? a.pecas / a.lancadas : 0;
             a.previsao = a.restantes > 0 ? a.pecas + a.media * a.restantes : a.pecas;
+            a.mediaM3 = a.lancadas > 0 ? a.m3 / a.lancadas : 0;
+            a.previsaoM3 = a.restantes > 0 ? a.m3 + a.mediaM3 * a.restantes : a.m3;
         });
         return acc;
     }, [folhas]);
@@ -160,7 +162,9 @@ export default function DashboardFabrica() {
     const totalPecas = ranking.reduce((acc, t) => acc + t.pecas, 0);
     const totalM3 = ranking.reduce((acc, t) => acc + t.m3, 0);
     const totalCamadas = ranking.reduce((acc, t) => acc + (t.camadasProduzidas || 0), 0);
-    const pctCamadasDia = (totalCamadas / META_CAMADAS_DIA) * 100;
+    // Meta de camadas é POR EQUIPE (10.000 cada), não um único total do dia
+    const metaCamadasTotal = META_CAMADAS_DIA * (ranking.length || 1);
+    const pctCamadasDia = (totalCamadas / metaCamadasTotal) * 100;
     const comMeta = ranking.filter(t => t.meta > 0);
     const metaMedia = comMeta.length > 0 ? comMeta.reduce((acc, t) => acc + t.pct, 0) / comMeta.length : null;
     const turnoLabel = ranking.length > 0
@@ -298,7 +302,7 @@ export default function DashboardFabrica() {
                                         />
                                     </div>
                                     <p className="text-xs text-slate-500 mt-1 font-semibold">
-                                        Meta: {fmt(META_CAMADAS_DIA)} camadas ({Math.round(pctCamadasDia)}%)
+                                        Meta: {fmt(META_CAMADAS_DIA)}/equipe • Total: {fmt(metaCamadasTotal)} ({Math.round(pctCamadasDia)}%)
                                     </p>
                                 </div>
                                 <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">

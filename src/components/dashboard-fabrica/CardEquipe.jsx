@@ -164,30 +164,37 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                 </div>
             )}
 
-            {/* Média, previsão e mini gráfico de constância */}
+            {/* Média (peças e m³), previsão e mini gráfico de constância */}
             {dados.media > 0 && (
                 <>
                     <div className="my-3 border-t border-slate-700/70" />
-                    <div className={`flex items-end justify-between gap-2 ${destaque ? 'flex-col sm:flex-row' : ''}`}>
-                        <div className={`font-semibold text-slate-400 leading-relaxed ${tamInfo}`}>
-                            <p>
-                                Média:{' '}
-                                <span className="text-amber-400 font-black">{fmt(dados.media, 1)}/h</span>
-                            </p>
-                            <p className="mt-0.5">
-                                Previsão:{' '}
-                                <span className="text-amber-400 font-black">{fmt(dados.previsao)}</span>
-                                <span className="font-normal text-slate-500"> peças</span>
-                                {temCamadas && (
-                                    <>
-                                        {' '}
-                                        <span className="text-orange-400 font-black">({fmt(dados.previsao * camadas)}</span>
-                                        <span className="font-normal text-slate-500"> camadas)</span>
-                                    </>
-                                )}
-                            </p>
-                        </div>
-                        <MiniGraficoEquipe id={`eq-${equipe}`} serie={dados.serie} width={carrossel ? 240 : 120} height={carrossel ? 72 : 48} />
+                    <div className={`font-semibold text-slate-400 leading-relaxed ${tamInfo} ${destaque ? 'text-center' : ''}`}>
+                        <p>
+                            Média:{' '}
+                            <span className="text-amber-400 font-black">{fmt(dados.media, 1)} pçs/h</span>
+                        </p>
+                        <p className="mt-0.5">
+                            Média m³:{' '}
+                            <span className="text-emerald-400 font-black">{fmt(dados.mediaM3, 0)} m³/h</span>
+                        </p>
+                        <p className="mt-0.5">
+                            Previsão:{' '}
+                            <span className="text-amber-400 font-black">{fmt(dados.previsao)}</span>
+                            <span className="font-normal text-slate-500"> peças • </span>
+                            <span className="text-emerald-400 font-black">{fmt(dados.previsaoM3, 1)}</span>
+                            <span className="font-normal text-slate-500"> m³</span>
+                            {temCamadas && (
+                                <>
+                                    {' '}
+                                    <span className="text-orange-400 font-black">({fmt(dados.previsao * camadas)}</span>
+                                    <span className="font-normal text-slate-500"> camadas)</span>
+                                </>
+                            )}
+                        </p>
+                    </div>
+                    {/* Gráfico na parte de baixo, centralizado */}
+                    <div className="mt-2 flex justify-center">
+                        <MiniGraficoEquipe id={`eq-${equipe}`} serie={dados.serie} width={carrossel ? 420 : 140} height={carrossel ? 80 : 48} />
                     </div>
                 </>
             )}
