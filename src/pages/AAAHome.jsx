@@ -296,7 +296,8 @@ export default function AAAHome() {
                                     espessura: config.espessura_mm,
                                     dimensao: config.dimensao,
                                     qualidade: config.qualidade || '',
-                                    contrato: config.contrato || ''
+                                    contrato: config.contrato || '',
+                                    camadas: Number(config.camadas) || 0
                                 });
                             }
                         }
@@ -322,6 +323,18 @@ export default function AAAHome() {
                     }
                 }
                 
+                // Camadas: usar a primeira configuração que tiver valor definido
+                let camadasEq = Number(primeiraConfig.camadas) || 0;
+                if (!camadasEq) {
+                    for (const folha of folhasParaMesclar) {
+                        const c = folha.equipes?.find(e => e.numero === eqNum);
+                        if (c && Number(c.camadas) > 0) {
+                            camadasEq = Number(c.camadas);
+                            break;
+                        }
+                    }
+                }
+
                 equipesMescladas[idx] = {
                     numero: eqNum,
                     dimensao: primeiraConfig.dimensao,
@@ -330,6 +343,7 @@ export default function AAAHome() {
                     comprimento_mm: parseInt(primeiraConfig.dimensao.split('x')[2]) || 0,
                     qualidade: primeiraConfig.qualidade,
                     contrato: primeiraConfig.contrato,
+                    camadas: camadasEq,
                     periodos_retalho: periodosRetalho
                 };
             }
