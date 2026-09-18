@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Flame, PartyPopper } from 'lucide-react';
 import { META_CAMADAS_DIA } from '@/lib/calculosProducao';
 
 const fmt = (n) => (n || 0).toLocaleString('pt-BR');
@@ -14,36 +13,26 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
 
     const pct = (produzidas / META_CAMADAS_DIA) * 100;
     const completa = pct >= 100;
-    const quente = pct >= 70 && !completa;
     const pctBarra = Math.min(pct, 100);
 
-    // Paleta por situação: completa = verde, quente = laranja fervendo, fria = vermelho
+    // Paleta que acompanha o fundo slate do dashboard; âmbar padrão, verde ao completar
     const tema = completa
         ? {
-            borda: 'border-emerald-400/60',
-            fundo: 'from-emerald-500/25 via-emerald-500/10',
-            glow: 'shadow-[0_0_40px_rgba(16,185,129,0.35)]',
+            borda: 'border-emerald-400/40',
+            fundo: 'from-slate-800/80 via-slate-900/60',
+            glow: 'shadow-none',
             texto: 'text-emerald-300',
-            barra: 'from-emerald-400 via-emerald-300 to-lime-300',
+            barra: 'from-emerald-500 via-emerald-400 to-lime-400',
             faixa: 'bg-emerald-400 text-emerald-950'
         }
-        : quente
-            ? {
-                borda: 'border-orange-500/60',
-                fundo: 'from-orange-500/25 via-amber-500/10',
-                glow: 'shadow-[0_0_40px_rgba(249,115,22,0.35)]',
-                texto: 'text-orange-300',
-                barra: 'from-orange-600 via-amber-400 to-yellow-300',
-                faixa: 'bg-orange-500 text-orange-950'
-            }
-            : {
-                borda: 'border-rose-500/50',
-                fundo: 'from-rose-600/20 via-slate-900/40',
-                glow: 'shadow-[0_0_30px_rgba(225,29,72,0.25)]',
-                texto: 'text-rose-300',
-                barra: 'from-rose-600 via-rose-400 to-orange-300',
-                faixa: 'bg-rose-500 text-rose-950'
-            };
+        : {
+            borda: 'border-slate-700/80',
+            fundo: 'from-slate-800/70 via-slate-900/60',
+            glow: 'shadow-none',
+            texto: 'text-amber-300',
+            barra: 'from-amber-500 via-yellow-400 to-amber-300',
+            faixa: 'bg-amber-400 text-amber-950'
+        };
 
     const tamNum = destaque ? 'text-3xl' : 'text-2xl';
     const tamMeta = destaque ? 'text-base' : 'text-sm';
@@ -60,13 +49,6 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
 
             <div className={`relative flex ${destaque ? 'flex-col items-center text-center gap-0.5 p-2.5' : 'items-center justify-between gap-3 p-2.5'}`}>
                 <div className={`flex items-center gap-2 ${destaque ? '' : 'shrink-0'}`}>
-                    <motion.span
-                        animate={quente || completa ? { scale: [1, 1.25, 1] } : {}}
-                        transition={{ repeat: Infinity, duration: 1.4 }}
-                        className={tema.texto}
-                    >
-                        {completa ? <PartyPopper className={destaque ? 'w-5 h-5' : 'w-4 h-4'} /> : <Flame className={destaque ? 'w-5 h-5' : 'w-4 h-4'} />}
-                    </motion.span>
                     <div>
                         <p className={`font-black uppercase tracking-widest text-slate-400 leading-none ${destaque ? 'text-sm' : 'text-xs'}`}>
                             Camadas ({camadas}C)
