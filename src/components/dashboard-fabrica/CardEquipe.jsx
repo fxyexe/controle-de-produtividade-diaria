@@ -45,6 +45,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
     const tamTitulo = carrossel ? 'text-5xl' : podio ? 'text-3xl' : 'text-xl';
     const tamStat = carrossel ? 'text-4xl' : podio ? 'text-3xl' : 'text-2xl';
     const tamMaterial = carrossel ? 'text-3xl mt-3' : podio ? 'text-xl mt-2' : 'text-lg';
+    const tamMudanca = carrossel ? 'text-2xl mt-2' : podio ? 'text-base mt-1' : 'text-sm mt-1';
     const tamInfo = carrossel ? 'text-2xl' : podio ? 'text-xl' : 'text-lg';
 
     return (
@@ -96,6 +97,16 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                     {qtdMateriais > 1 && <span className="text-slate-500"> +{qtdMateriais - 1}</span>}
                 </p>
             )}
+
+            {/* Alterações de material no decorrer do dia (hora + material novo) */}
+            {(dados.mudancas || []).map((m, i) => (
+                <p key={`mud-${i}`} className={`font-medium ${tamMudanca}`}>
+                    <span className="text-slate-500">↪ {m.hora}</span>{' '}
+                    <span className="text-sky-300">
+                        {formatarMaterial(m.dimensao, m.qualidade, m.contrato)}
+                    </span>
+                </p>
+            ))}
 
             <div className={`mt-3 grid ${temCamadas ? 'grid-cols-3' : 'grid-cols-2'} gap-2`}>
                 <div className="rounded-xl bg-slate-900/70 p-2.5">
@@ -176,7 +187,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                                 )}
                             </p>
                         </div>
-                        <MiniGraficoEquipe id={`eq-${equipe}`} serie={dados.serie} />
+                        <MiniGraficoEquipe id={`eq-${equipe}`} serie={dados.serie} width={carrossel ? 240 : 120} height={carrossel ? 72 : 48} />
                     </div>
                 </>
             )}

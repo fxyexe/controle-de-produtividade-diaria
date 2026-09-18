@@ -81,7 +81,7 @@ export default function DashboardFabrica() {
                 if (c.numero && n > 0) camadasPorEquipe[c.numero] = n;
             });
             Object.entries(metricas).forEach(([eq, d]) => {
-                if (!acc[eq]) acc[eq] = { pecas: 0, m3: 0, capa: 0, rt: 0, camadasProduzidas: 0, camadas: 0, materiais: {}, horas: {}, turno: turnoFolha };
+                if (!acc[eq]) acc[eq] = { pecas: 0, m3: 0, capa: 0, rt: 0, camadasProduzidas: 0, camadas: 0, materiais: {}, horas: {}, mudancas: [], turno: turnoFolha };
                 const a = acc[eq];
                 a.pecas += d.pecas;
                 a.m3 += d.m3;
@@ -109,6 +109,12 @@ export default function DashboardFabrica() {
                     if (!a.horas[row.hora]) a.horas[row.hora] = { valor: 0, lancado: false };
                     a.horas[row.hora].valor += Number(v) || 0;
                     if (isNum) a.horas[row.hora].lancado = true;
+                    // Mudança de material registrada nesta hora para a equipe
+                    const mud = row.mudancasEquipes?.[eq];
+                    if (mud && mud.dimensao) {
+                        a.horas[row.hora].mudanca = mud;
+                        a.mudancas.push({ hora: row.hora, ...mud });
+                    }
                 });
             });
         });
@@ -118,7 +124,7 @@ export default function DashboardFabrica() {
             // Apenas as horas com lançamento real entram na média e no gráfico
             a.serie = horasTurno
                 .filter(h => a.horas[h]?.lancado)
-                .map(h => ({ hora: h, valor: a.horas[h].valor }));
+                .map(h => ({ hora: h, valor: a.horas[h].valor, mudanca: a.horas[h].mudanca || null }));
             a.lancadas = a.serie.length;
             a.restantes = Math.max(horasTurno.length - a.lancadas, 0);
             a.media = a.lancadas > 0 ? a.pecas / a.lancadas : 0;
