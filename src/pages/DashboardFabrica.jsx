@@ -43,11 +43,19 @@ export default function DashboardFabrica() {
     const aposMeiaNoite = horaAtual >= 0 && horaAtual < 7;
     const datasParaQuery = aposMeiaNoite ? [ontem, hoje] : [hoje];
 
-    const { data: folhas = [], isLoading, isFetching } = useQuery({
+    const { data: folhasBrutas = [], isLoading, isFetching } = useQuery({
         queryKey: ['folhas-hoje', datasParaQuery.join(',')],
         queryFn: () => base44.entities.FolhaProdutividade.filter({ data: { $in: datasParaQuery }, status: 'em_andamento' }, 'numero_folha'),
         refetchInterval: 15000,
     });
+
+    // Folhas originais que já foram englobadas por uma folha mesclada não podem
+    // ser somadas em dobro — a mesclada já traz a soma das produções delas
+    const folhas = useMemo(() => {
+        const cobertas = new Set();
+        folhasBrutas.forEach(f => (f.folhas_originais || []).forEach(id => cobertas.add(id)));
+        return folhasBrutas.filter(f => !cobertas.has(f.id));
+    }, [folhasBrutas]);
 
     const { data: metas = [] } = useQuery({
         queryKey: ['metas-producao'],

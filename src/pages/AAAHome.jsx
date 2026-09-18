@@ -515,6 +515,7 @@ export default function AAAHome() {
             contrato: folhasParaMesclar[0]?.contrato || '',
             status: 'em_andamento',
             turno: turnoBase,
+            folhas_originais: folhasParaMesclar.map(f => f.id),
             totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe, capaPorEquipe, rtPorEquipe },
             pedidos: pedidosMesclados
         });

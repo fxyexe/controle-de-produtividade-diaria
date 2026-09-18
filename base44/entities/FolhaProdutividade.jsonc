@@ -207,6 +207,13 @@
       "type": "object",
       "description": "Total M\u00b3 fixo quando folha \u00e9 mesclada"
     },
+    "folhas_originais": {
+      "type": "array",
+      "description": "IDs das folhas originais que esta folha mesclada engloba (evita contagem em dobro)",
+      "items": {
+        "type": "string"
+      }
+    },
     "pedidos": {
       "type": "array",
       "description": "Controle de pedidos por material",
