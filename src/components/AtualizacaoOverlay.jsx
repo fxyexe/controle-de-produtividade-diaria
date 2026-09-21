@@ -56,30 +56,30 @@ export default function AtualizacaoOverlay() {
   if (!atualizando) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-50 text-slate-900">
+    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#0e1226] text-white">
       <div className="flex flex-col items-center gap-6 max-w-md w-full px-8">
-        {/* Logo LintraxProd */}
+        {/* Logo LINTRAXPROD (imagem oficial) */}
         <LogoLintraxAnimado />
 
         {/* Versão */}
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-100 border border-blue-300 rounded-full text-blue-700 text-sm font-mono mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/20 border border-blue-500/40 rounded-full text-blue-300 text-sm font-mono mb-4">
             Versão {versao}
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Instalando nova atualização</h1>
-          <p className="text-slate-500 mt-2 text-sm">Por favor, aguarde. O sistema será recarregado em instantes.</p>
-          <p className="text-green-700 mt-3 text-sm font-medium bg-green-100 border border-green-300 rounded-lg px-4 py-2 text-center">Fique calmo, as informações que estão sendo preenchidas não serão perdidas.</p>
+          <h1 className="text-2xl font-bold text-white">Instalando nova atualização</h1>
+          <p className="text-slate-400 mt-2 text-sm">Por favor, aguarde. O sistema será recarregado em instantes.</p>
+          <p className="text-green-300 mt-3 text-sm font-medium bg-green-500/10 border border-green-500/30 rounded-lg px-4 py-2 text-center">Fique calmo, as informações que estão sendo preenchidas não serão perdidas.</p>
         </div>
 
-        {/* Barra de progresso (pílula azul) */}
+        {/* Barra de progresso abaixo do logo */}
         <div className="w-full">
-          <div className="flex justify-between text-xs text-slate-500 mb-2">
+          <div className="flex justify-between text-xs text-slate-400 mb-2">
             <span>Entrando...</span>
             <span>{Math.round(progresso)}%</span>
           </div>
-          <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
             <div
-              className="h-full bg-blue-600 rounded-full transition-all duration-300"
+              className="h-full bg-blue-500 rounded-full transition-all duration-300"
               style={{ width: `${progresso}%` }}
             />
           </div>
@@ -87,8 +87,8 @@ export default function AtualizacaoOverlay() {
 
         {/* Copyright */}
         <div className="text-center">
-          <p className="text-[11px] text-slate-600 leading-relaxed">
-            Copyright © 2025 LintraxProd, RLM.<br />
+          <p className="text-[11px] text-[#8288a3] leading-relaxed">
+            Copyright © 2026 LintraxProd, RLM.<br />
             a trademark of LintraxProd, RLM.
           </p>
         </div>
