@@ -39,8 +39,8 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
 
     const tamTitulo = carrossel ? 'text-5xl' : podio ? 'text-3xl' : 'text-xl';
     const tamStat = carrossel ? 'text-4xl' : podio ? 'text-3xl' : 'text-2xl';
-    const tamMaterial = carrossel ? 'text-3xl mt-3' : podio ? 'text-xl mt-2' : 'text-lg';
-    const tamMudanca = carrossel ? 'text-2xl mt-2' : podio ? 'text-base mt-1' : 'text-sm mt-1';
+    const tamMaterial = carrossel ? 'text-4xl mt-3' : podio ? 'text-2xl mt-2' : 'text-xl';
+    const tamMudanca = carrossel ? 'text-3xl mt-2' : podio ? 'text-xl mt-1' : 'text-base mt-1';
     const tamInfo = carrossel ? 'text-2xl' : podio ? 'text-xl' : 'text-lg';
 
     return (
