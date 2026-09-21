@@ -43,7 +43,7 @@ export default function TabelaResumoDia({ ranking, totalPecas, totalM3, totalCam
                                 <p className={`${pos === 0 ? 'brilho-ouro text-3xl sm:text-4xl' : `text-xl sm:text-2xl ${cores[pos]}`} font-black`}>
                                     Equipe {t.eq}
                                 </p>
-                                <div className="w-full px-2 mt-0.5 space-y-0.5">
+                                <div className="w-full px-2 mt-0.5 space-y-0.5 text-center">
                                     {(t.materiais && t.materiais.length > 0 ? t.materiais : [null]).map((m, i) => (
                                         <p key={i} className={`truncate max-w-full ${i === 0 ? 'text-sm sm:text-lg text-slate-200' : 'text-xs sm:text-base text-slate-400'}`}>
                                             {m ? [m.dimensao, m.qualidade, m.contrato].filter(Boolean).join(' • ') : '—'}

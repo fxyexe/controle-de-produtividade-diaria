@@ -92,14 +92,14 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                     </div>
 
                     {materialPrincipal &&
-            <p className={`text-white font-medium ${tamMaterial}`}>
+            <p className={`text-white font-medium text-center ${tamMaterial}`}>
                         {formatarMaterial(materialPrincipal.dimensao, materialPrincipal.qualidade, materialPrincipal.contrato)}
                     </p>
             }
 
                     {/* Alterações de material no decorrer do dia (hora + material novo) */}
                     {(dados.mudancas || []).map((m, i) =>
-            <p key={`mud-${i}`} className={`font-medium ${tamMudanca}`}>
+            <p key={`mud-${i}`} className={`font-medium text-center ${tamMudanca}`}>
                         <span className="text-slate-500">↪ {m.hora}</span>{' '}
                         <span className="text-sky-300">
                             {formatarMaterial(m.dimensao, m.qualidade, m.contrato)}
