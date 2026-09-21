@@ -4,6 +4,8 @@ import CardEquipe from '@/components/dashboard-fabrica/CardEquipe';
 
 // Tempo que cada tela fica no ar antes de passar para a próxima
 const INTERVALO_MS = 10000;
+// O resumo do dia (pódio) fica mais tempo no ar
+const INTERVALO_RESUMO_MS = 15000;
 
 // Mostra uma equipe por vez, em looping, pulando automaticamente as equipes
 // sem lançamentos — e SEMPRE por último exibe o resumo do dia (totais + top 3)
@@ -18,14 +20,15 @@ export default function CarrosselEquipes({ equipes, slideFinal }) {
     setIndice((i) => total > 0 ? i % total : 0);
   }, [total]);
 
-  // Avança para a próxima tela a cada 10 segundos
+  // Avança para a próxima tela: equipes ficam 10s, o resumo do dia (pódio) 15s
   useEffect(() => {
     if (total <= 1) return;
-    const t = setInterval(() => {
+    const ehResumoAtual = temResumo && indice === equipes.length;
+    const t = setTimeout(() => {
       setIndice((i) => (i + 1) % total);
-    }, INTERVALO_MS);
-    return () => clearInterval(t);
-  }, [total]);
+    }, ehResumoAtual ? INTERVALO_RESUMO_MS : INTERVALO_MS);
+    return () => clearTimeout(t);
+  }, [indice, total, temResumo, equipes.length]);
 
   if (!equipes || equipes.length === 0) return null;
 

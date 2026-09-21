@@ -69,11 +69,11 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
                     <table className="w-full tabular-nums">
                         <thead>
                             <tr className={`bg-sky-400/15 text-slate-300 ${destaque ? 'text-xl' : 'text-[10px]'}`}>
-                                <th className={`px-2 py-1.5 text-left font-bold uppercase tracking-wider ${tamDetalhe}`}>Hora</th>
-                                <th className={`px-2 py-1.5 text-right font-bold uppercase tracking-wider ${tamDetalhe}`}>Camadas</th>
-                                <th className={`px-2 py-1.5 text-right font-bold uppercase tracking-wider ${tamDetalhe}`}>Peças</th>
-                                <th className={`px-2 py-1.5 text-right font-bold uppercase tracking-wider whitespace-nowrap ${tamDetalhe}`}>Saldo/h</th>
-                                <th className={`px-3 py-1.5 text-left font-bold uppercase tracking-wider ${tamDetalhe}`}>Observação</th>
+                                <th className={`px-2 py-1.5 text-center font-bold uppercase tracking-wider ${tamDetalhe}`}>Hora</th>
+                                <th className={`px-2 py-1.5 text-center font-bold uppercase tracking-wider ${tamDetalhe}`}>Camadas</th>
+                                <th className={`px-2 py-1.5 text-center font-bold uppercase tracking-wider ${tamDetalhe}`}>Peças</th>
+                                <th className={`px-2 py-1.5 text-center font-bold uppercase tracking-wider whitespace-nowrap ${tamDetalhe}`}>Saldo/h</th>
+                                <th className={`px-3 py-1.5 text-center font-bold uppercase tracking-wider ${tamDetalhe}`}>Observação</th>
                             </tr>
                         </thead>
                         <tbody className={tamCel}>
@@ -82,19 +82,19 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
                                     key={s.hora}
                                     className={`border-t border-sky-400/10 ${s.positivo ? 'bg-emerald-500/[0.07]' : 'bg-rose-500/[0.07]'}`}
                                 >
-                                    <td className="px-2 py-1.5 font-bold text-slate-200">{s.hora}</td>
-                                    <td className="px-2 py-1.5 text-right font-black text-slate-100">
+                                    <td className="px-2 py-1.5 text-center font-bold text-slate-200">{s.hora}</td>
+                                    <td className="px-2 py-1.5 text-center font-black text-slate-100">
                                         {fmt(s.feito)}
                                         <span className="font-bold text-slate-500"> / {fmt(s.metaHora || Math.round(metaPecasHora * (camadas || 1)))}</span>
                                     </td>
-                                    <td className="px-2 py-1.5 text-right font-bold text-slate-400">
+                                    <td className="px-2 py-1.5 text-center font-bold text-slate-400">
                                         {fmt(s.pecas)}
                                         <span className="text-slate-500"> / {fmt(s.metaPecasHora || Math.round(metaPecasHora))}</span>
                                     </td>
-                                    <td className={`px-2 py-1.5 text-right font-black whitespace-nowrap ${s.saldoHora >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                                    <td className={`px-2 py-1.5 text-center font-black whitespace-nowrap ${s.saldoHora >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
                                         {s.saldoHora >= 0 ? '+' : ''}{fmt(s.saldoHora)}
                                     </td>
-                                    <td className={`px-3 py-1.5 font-bold ${tamDetalhe} ${
+                                    <td className={`px-3 py-1.5 text-center font-bold ${tamDetalhe} ${
                                         s.consumiu > 0 && s.saldoApos >= 0 ? 'text-emerald-300'
                                         : s.consumiu > 0 ? 'text-rose-300'
                                         : s.positivo ? 'text-slate-400'
