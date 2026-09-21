@@ -64,115 +64,123 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                 </motion.div>
       }
 
-            <div className={`flex ${destaque ? 'flex-col items-center text-center pt-2' : 'items-start justify-between'}`}>
-                <div className={destaque ? 'flex flex-col items-center' : ''}>
-                    <h3 className={`font-black tracking-wide bg-gradient-to-r from-sky-300 to-blue-500 bg-clip-text text-transparent ${tamTitulo}`}>
-                        EQUIPE {equipe}
-                    </h3>
-                    {destaque && (
-          posicao <= 3 ?
-          <span className={`mt-1 rounded-full px-4 py-1 text-lg font-black uppercase tracking-wider ${
-          posicao === 1 ? 'bg-amber-400 text-amber-950' : posicao === 2 ? 'bg-slate-300 text-slate-900' : 'bg-orange-500 text-orange-950'}`
-          }>
+            {/* Dois painéis: esquerda (produção) e direita (meta/hora) */}
+            <div className={`mt-2 grid items-start gap-4 ${destaque ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 2xl:grid-cols-2'}`}>
+
+                {/* Painel esquerdo — equipe, material, peças, m³, camadas, média e previsão */}
+                <div>
+                    <div className={`flex ${destaque ? 'flex-col items-center text-center pt-2' : 'items-start justify-between'}`}>
+                        <div className={destaque ? 'flex flex-col items-center' : ''}>
+                            <h3 className={`font-black tracking-wide bg-gradient-to-r from-sky-300 to-blue-500 bg-clip-text text-transparent ${tamTitulo}`}>
+                                EQUIPE {equipe}
+                            </h3>
+                            {destaque && (
+            posicao <= 3 ?
+            <span className={`mt-1 rounded-full px-4 py-1 text-lg font-black uppercase tracking-wider ${
+            posicao === 1 ? 'bg-amber-400 text-amber-950' : posicao === 2 ? 'bg-slate-300 text-slate-900' : 'bg-orange-500 text-orange-950'}`
+            }>
                                 {posicao === 1 ? '🥇 1º Lugar' : posicao === 2 ? '🥈 2º Lugar' : '🥉 3º Lugar'}
                             </span> :
 
-          <span className="mt-1 rounded-full px-4 py-1 text-lg font-black uppercase tracking-wider bg-slate-800 text-slate-300">
+            <span className="mt-1 rounded-full px-4 py-1 text-lg font-black uppercase tracking-wider bg-slate-800 text-slate-300">
                                 #{posicao} no ranking
                             </span>)
 
-          }
-                </div>
-                {!destaque && <span className="text-sm font-bold text-slate-500 shrink-0">#{posicao}</span>}
-            </div>
-
-            {materialPrincipal &&
-      <p className={`text-white font-medium ${tamMaterial}`}>
-                    {formatarMaterial(materialPrincipal.dimensao, materialPrincipal.qualidade, materialPrincipal.contrato)}
-                </p>
-      }
-
-            {/* Alterações de material no decorrer do dia (hora + material novo) */}
-            {(dados.mudancas || []).map((m, i) =>
-      <p key={`mud-${i}`} className={`font-medium ${tamMudanca}`}>
-                    <span className="text-slate-500">↪ {m.hora}</span>{' '}
-                    <span className="text-sky-300">
-                        {formatarMaterial(m.dimensao, m.qualidade, m.contrato)}
-                    </span>
-                </p>
-      )}
-
-            <div className="mt-3 grid grid-cols-2 gap-2">
-                <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 shadow-[inset_0_2px_12px_rgba(0,0,0,0.55)] p-3">
-                    <p className={`${destaque ? 'text-2xl' : 'text-xs'} uppercase tracking-wider text-slate-400 font-bold`}>Peças</p>
-                    <p className={`font-black text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.45)] ${tamStat}`}>{fmt(dados.pecas)}</p>
-                </div>
-                <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 shadow-[inset_0_2px_12px_rgba(0,0,0,0.55)] p-3">
-                    <p className={`${destaque ? 'text-2xl' : 'text-xs'} uppercase tracking-wider text-slate-400 font-bold`}>M³</p>
-                    <p className={`font-black text-emerald-400 drop-shadow-[0_0_10px_rgba(52,211,153,0.45)] ${tamStat}`}>{fmt(dados.m3, 3)}</p>
-                </div>
-            </div>
-
-            {pct !== null &&
-      <div className="mt-3">
-                    <div className={`flex justify-between font-semibold text-slate-400 ${destaque ? 'text-base' : 'text-sm'}`}>
-                        <span>Meta peças: {fmt(dados.pecas)}/{fmt(meta)}</span>
-                        <span className={pct >= 100 ? 'text-emerald-400' : pct >= 70 ? 'text-amber-400' : 'text-rose-400'}>
-                            {pct >= 100 ? '🎉 ' : ''}{Math.round(pct)}%
-                        </span>
+            }
+                        </div>
+                        {!destaque && <span className="text-sm font-bold text-slate-500 shrink-0">#{posicao}</span>}
                     </div>
-                    <div className={`mt-1 rounded-full bg-slate-800 overflow-hidden ${destaque ? 'h-3' : 'h-2'}`}>
-                        <motion.div
+
+                    {materialPrincipal &&
+            <p className={`text-white font-medium ${tamMaterial}`}>
+                        {formatarMaterial(materialPrincipal.dimensao, materialPrincipal.qualidade, materialPrincipal.contrato)}
+                    </p>
+            }
+
+                    {/* Alterações de material no decorrer do dia (hora + material novo) */}
+                    {(dados.mudancas || []).map((m, i) =>
+            <p key={`mud-${i}`} className={`font-medium ${tamMudanca}`}>
+                        <span className="text-slate-500">↪ {m.hora}</span>{' '}
+                        <span className="text-sky-300">
+                            {formatarMaterial(m.dimensao, m.qualidade, m.contrato)}
+                        </span>
+                    </p>
+            )}
+
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                        <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 shadow-[inset_0_2px_12px_rgba(0,0,0,0.55)] p-3">
+                            <p className={`${destaque ? 'text-2xl' : 'text-xs'} uppercase tracking-wider text-slate-400 font-bold`}>Peças</p>
+                            <p className={`font-black text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.45)] ${tamStat}`}>{fmt(dados.pecas)}</p>
+                        </div>
+                        <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 shadow-[inset_0_2px_12px_rgba(0,0,0,0.55)] p-3">
+                            <p className={`${destaque ? 'text-2xl' : 'text-xs'} uppercase tracking-wider text-slate-400 font-bold`}>M³</p>
+                            <p className={`font-black text-emerald-400 drop-shadow-[0_0_10px_rgba(52,211,153,0.45)] ${tamStat}`}>{fmt(dados.m3, 3)}</p>
+                        </div>
+                    </div>
+
+                    {pct !== null &&
+            <div className="mt-3">
+                        <div className={`flex justify-between font-semibold text-slate-400 ${destaque ? 'text-base' : 'text-sm'}`}>
+                            <span>Meta peças: {fmt(dados.pecas)}/{fmt(meta)}</span>
+                            <span className={pct >= 100 ? 'text-emerald-400' : pct >= 70 ? 'text-amber-400' : 'text-rose-400'}>
+                                {pct >= 100 ? '🎉 ' : ''}{Math.round(pct)}%
+                            </span>
+                        </div>
+                        <div className={`mt-1 rounded-full bg-slate-800 overflow-hidden ${destaque ? 'h-3' : 'h-2'}`}>
+                            <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${Math.min(pct, 100)}%` }}
             transition={{ duration: 0.8 }}
             className={`h-full rounded-full bg-gradient-to-r ${corBarra}`} />
-          
+            
+                        </div>
                     </div>
-                </div>
-      }
-
-            {/* Indicador de camadas — peças × camadas do material, meta 10.000 */}
-            <IndicadorCamadas camadas={camadas} produzidas={camadasProduzidas} destaque={destaque} />
-
-            {/* Meta por hora de camadas — saldo verde/vermelho hora a hora */}
-            <IndicadorMetaHora
-        camadas={camadas}
-        serie={dados.serieHora}
-        saldoTotal={dados.saldoHoraTotal}
-        destaque={destaque} />
-      
-
-            {/* Média (peças e m³) e previsão */}
-            {dados.media > 0 &&
-      <>
-                    <div className="my-3 border-t border-slate-700/70" />
-                    <div className={`font-semibold text-slate-400 leading-relaxed ${tamInfo} ${destaque ? 'text-center' : ''}`}>
-                        <p>
-                            Média:{' '}
-                            <span className="text-amber-400 font-black">{fmt(dados.media, 1)} pçs/h</span>
-                        </p>
-                        <p className="mt-0.5">
-                            Média m³:{' '}
-                            <span className="text-emerald-400 font-black">{fmt(dados.mediaM3, 0)} m³/h</span>
-                        </p>
-                        <p className="mt-0.5">
-                            Previsão:{' '}
-                            <span className="text-amber-400 font-black">{fmt(dados.previsao)}</span>
-                            <span className="font-normal text-slate-500"> peças • </span>
-                            <span className="text-emerald-400 font-black">{fmt(dados.previsaoM3, 1)}</span>
-                            <span className="font-normal text-slate-500"> m³</span>
-                            {temCamadas &&
-            <>
-                                    {' '}
-                                    <span className="text-orange-400 font-black">({fmt(dados.previsaoCamadas != null ? dados.previsaoCamadas : dados.previsao * camadas)}</span>
-                                    <span className="font-normal text-slate-500"> camadas)</span>
-                                </>
             }
-                        </p>
-                    </div>
-                </>
-      }
-        </motion.div>);
+
+                    {/* Indicador de camadas — peças × camadas do material, meta 10.000 */}
+                    <IndicadorCamadas camadas={camadas} produzidas={camadasProduzidas} destaque={destaque} />
+
+                    {/* Média (peças e m³) e previsão */}
+                    {dados.media > 0 &&
+            <>
+                        <div className="my-3 border-t border-slate-700/70" />
+                        <div className={`font-semibold text-slate-400 leading-relaxed ${tamInfo} ${destaque ? 'text-center' : ''}`}>
+                            <p>
+                                Média:{' '}
+                                <span className="text-amber-400 font-black">{fmt(dados.media, 1)} pçs/h</span>
+                            </p>
+                            <p className="mt-0.5">
+                                Média m³:{' '}
+                                <span className="text-emerald-400 font-black">{fmt(dados.mediaM3, 0)} m³/h</span>
+                            </p>
+                            <p className="mt-0.5">
+                                Previsão:{' '}
+                                <span className="text-amber-400 font-black">{fmt(dados.previsao)}</span>
+                                <span className="font-normal text-slate-500"> peças • </span>
+                                <span className="text-emerald-400 font-black">{fmt(dados.previsaoM3, 1)}</span>
+                                <span className="font-normal text-slate-500"> m³</span>
+                                {temCamadas &&
+            <>
+                                        {' '}
+                                        <span className="text-orange-400 font-black">({fmt(dados.previsaoCamadas != null ? dados.previsaoCamadas : dados.previsao * camadas)}</span>
+                                        <span className="font-normal text-slate-500"> camadas)</span>
+                                    </>
+            }
+                            </p>
+                        </div>
+                    </>
+            }
+                </div>
+
+                {/* Painel direito — Meta/hora de camadas (saldo verde/vermelho hora a hora) */}
+                <div className="w-full">
+                    <IndicadorMetaHora
+                        camadas={camadas}
+                        serie={dados.serieHora}
+                        saldoTotal={dados.saldoHoraTotal}
+                        destaque={destaque} />
+                </div>
+            </div>
+            </motion.div>);
 
 }
