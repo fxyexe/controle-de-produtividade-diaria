@@ -189,6 +189,10 @@ export default function DashboardFabrica() {
             a.previsao = a.restantes > 0 ? a.pecas + a.media * a.restantes : a.pecas;
             a.mediaM3 = a.lancadas > 0 ? a.m3 / a.lancadas : 0;
             a.previsaoM3 = a.restantes > 0 ? a.m3 + a.mediaM3 * a.restantes : a.m3;
+            // Previsão de camadas: camadas JÁ produzidas (cada hora com o material
+            // vigente, ex: horas no 5C contam ×5) + horas restantes projetadas no
+            // material atual (ex: 3C)
+            a.previsaoCamadas = a.camadasProduzidas + (a.restantes > 0 ? a.media * a.restantes * (a.camadas || 0) : 0);
         });
         return acc;
     }, [folhas]);

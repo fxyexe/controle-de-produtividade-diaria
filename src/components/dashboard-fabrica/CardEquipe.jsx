@@ -165,7 +165,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                             {temCamadas && (
                                 <>
                                     {' '}
-                                    <span className="text-orange-400 font-black">({fmt(dados.previsao * camadas)}</span>
+                                    <span className="text-orange-400 font-black">({fmt(dados.previsaoCamadas != null ? dados.previsaoCamadas : dados.previsao * camadas)}</span>
                                     <span className="font-normal text-slate-500"> camadas)</span>
                                 </>
                             )}
