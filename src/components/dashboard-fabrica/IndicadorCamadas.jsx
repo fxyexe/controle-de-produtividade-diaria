@@ -50,7 +50,7 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
             <div className={`relative flex ${destaque ? 'flex-col items-center text-center gap-0.5 p-2.5' : 'items-center justify-between gap-3 p-2.5'}`}>
                 <div className={`flex items-center gap-2 ${destaque ? '' : 'shrink-0'}`}>
                     <div>
-                        <p className={`font-black uppercase tracking-widest text-slate-400 leading-none ${destaque ? 'text-sm' : 'text-xs'}`}>
+                        <p className={`font-black uppercase tracking-widest text-slate-400 leading-none ${destaque ? 'text-2xl' : 'text-xs'}`}>
                             Camadas ({camadas}C)
                         </p>
                         {!destaque && (
@@ -71,7 +71,7 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
                 </div>
 
                 {destaque && (
-                    <p className={`text-xs font-bold uppercase tracking-widest ${tema.texto}`}>
+                    <p className={`text-xl font-bold uppercase tracking-widest ${tema.texto}`}>
                         Meta diária: {fmt(META_CAMADAS_DIA)} camadas
                     </p>
                 )}
