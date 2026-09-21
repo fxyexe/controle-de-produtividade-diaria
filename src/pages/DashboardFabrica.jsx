@@ -259,7 +259,7 @@ export default function DashboardFabrica() {
 
     return (
         <VerificarAcesso setor="colagem">
-            <AjustarTelaTV dep={`${folhas.length}|${ranking.length}|${isFetching}`}>
+            <AjustarTelaTV dep={`${folhas.length}|${ranking.length}`}>
             <div className="min-h-screen bg-slate-950 text-white px-4 sm:px-6 lg:px-10 py-6 relative overflow-hidden">
                 {/* Brilhos de fundo */}
                 <div className="fixed -top-40 -left-40 w-[28rem] h-[28rem] bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
