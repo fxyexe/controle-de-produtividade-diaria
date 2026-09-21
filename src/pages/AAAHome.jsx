@@ -97,7 +97,12 @@ export default function AAAHome() {
     const { data: folhasHoje = [], isLoading } = useQuery({
         queryKey: ['folhas-hoje', datasParaQuery.join(',')],
         queryFn: async () => {
-            return await base44.entities.FolhaProdutividade.filter({ data: { $in: datasParaQuery }, status: 'em_andamento' }, 'numero_folha');
+            // Folhas do dia + folhas reabertas do Arquivo Morto (mantêm a data original)
+            const doDia = await base44.entities.FolhaProdutividade.filter({ data: { $in: datasParaQuery }, status: 'em_andamento' }, 'numero_folha');
+            const reabertas = await base44.entities.FolhaProdutividade.filter({ status: 'em_andamento', reaberta: true }, 'numero_folha');
+            const idsDoDia = new Set(doDia.map(f => f.id));
+            return [...doDia, ...reabertas.filter(f => !idsDoDia.has(f.id))]
+                .sort((a, b) => (a.numero_folha || 0) - (b.numero_folha || 0));
         },
         refetchInterval: 15000,
     });
@@ -543,6 +548,13 @@ export default function AAAHome() {
             totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe, capaPorEquipe, rtPorEquipe },
             pedidos: pedidosMesclados
         });
+
+        // Originais mescladas deixam de ser exibidas como reabertas no Controle de Produção
+        for (const f of folhasParaMesclar) {
+            if (f.reaberta) {
+                await base44.entities.FolhaProdutividade.update(f.id, { reaberta: false });
+            }
+        }
 
         queryClient.invalidateQueries(['folhas-hoje']);
         carregarFolha(novaFolhaMesclada);

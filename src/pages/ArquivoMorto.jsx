@@ -186,12 +186,13 @@ export default function ArquivoMorto() {
 
     const reabrirMutation = useMutation({
         mutationFn: async (id) => {
-            await base44.entities.FolhaProdutividade.update(id, { status: 'em_andamento' });
+            await base44.entities.FolhaProdutividade.update(id, { status: 'em_andamento', reaberta: true });
         },
         onSuccess: () => {
             queryClient.invalidateQueries(['arquivo-morto']);
+            queryClient.invalidateQueries({ queryKey: ['folhas-hoje'] });
             setFolhaSelecionada(null);
-            toast.success('Produção reaberta com sucesso!');
+            toast.success('Produção reaberta! Ela voltou para o Controle de Produção.');
         }
     });
 

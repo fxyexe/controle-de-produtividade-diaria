@@ -203,6 +203,11 @@
       ],
       "default": "em_andamento"
     },
+    "reaberta": {
+      "type": "boolean",
+      "default": false,
+      "description": "Se a folha foi reaberta do Arquivo Morto (exibida no Controle de Produ\u00e7\u00e3o mesmo com data passada)"
+    },
     "totalM3Mesclado": {
       "type": "object",
       "description": "Total M\u00b3 fixo quando folha \u00e9 mesclada"
