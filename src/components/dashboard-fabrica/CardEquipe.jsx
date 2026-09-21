@@ -65,7 +65,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
       }
 
             {/* Dois painéis: esquerda (produção) e direita (meta/hora) */}
-            <div className={`mt-2 grid items-start gap-4 ${destaque ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 2xl:grid-cols-2'}`}>
+            <div className={`mt-2 grid items-start gap-4 ${destaque ? 'grid-cols-1 lg:grid-cols-[2fr_3fr]' : 'grid-cols-1 2xl:grid-cols-[2fr_3fr]'}`}>
 
                 {/* Painel esquerdo — equipe, material, peças, m³, camadas, média e previsão */}
                 <div>
