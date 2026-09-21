@@ -24,25 +24,34 @@ export default function TabelaResumoDia({ ranking, totalPecas, totalM3, totalCam
                 <span className="text-sm font-bold text-slate-400 uppercase tracking-widest">Totais de todas as equipes</span>
             </div>
 
-            {/* Ranking — Top 3 do dia */}
+            {/* Ranking — pódio de premiação (2º, 1º, 3º) */}
             <div className="mb-8">
                 <div className="flex items-center gap-2 text-slate-400 text-lg font-black uppercase tracking-wider mb-4">
                     <Trophy className="w-6 h-6 text-amber-400" /> Top 3 — Melhores Produções do Dia
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    {top3.map((t, i) => {
+                <div className="flex items-end justify-center gap-3 sm:gap-5">
+                    {[top3[1], top3[0], top3[2]].filter(Boolean).map((t) => {
+                        const pos = top3.indexOf(t);
                         const mat = t.materiais?.[0];
+                        const bloco = [
+                            'h-24 bg-gradient-to-b from-slate-400/80 to-slate-600/60 border-slate-300',
+                            'h-40 bg-gradient-to-b from-amber-400/90 to-amber-600/70 border-amber-300',
+                            'h-16 bg-gradient-to-b from-orange-600/80 to-orange-800/70 border-orange-400',
+                        ][pos];
                         return (
-                            <div key={t.eq} className="flex items-center gap-4 rounded-2xl border border-slate-800 bg-slate-950/60 p-4 sm:p-5">
-                                <span className="text-5xl leading-none">{medalhas[i]}</span>
-                                <div className="min-w-0 flex-1">
-                                    <p className={`text-2xl font-black ${cores[i]}`}>Equipe {t.eq}</p>
-                                    <p className="text-base text-slate-400 truncate">
-                                        {mat ? [mat.dimensao, mat.qualidade].filter(Boolean).join(' • ') : '—'}
-                                    </p>
-                                    <p className="text-lg text-slate-200 font-bold mt-0.5">
-                                        {fmt(t.camadasProduzidas)} camadas • {fmt(t.pecas)} peças
-                                    </p>
+                            <div key={t.eq} className="flex-1 max-w-xs flex flex-col items-center">
+                                <span className="text-4xl sm:text-5xl leading-none mb-2">{medalhas[pos]}</span>
+                                <p className={`text-xl sm:text-2xl font-black ${cores[pos]}`}>Equipe {t.eq}</p>
+                                <p className="text-xs sm:text-sm text-slate-400 truncate max-w-full px-2">
+                                    {mat ? [mat.dimensao, mat.qualidade].filter(Boolean).join(' • ') : '—'}
+                                </p>
+                                <p className="text-sm sm:text-base text-slate-200 font-bold mt-0.5">
+                                    {fmt(t.camadasProduzidas)} camadas
+                                </p>
+                                <div
+                                    className={`w-full mt-3 rounded-t-2xl border-t-4 flex items-center justify-center ${bloco}`}
+                                >
+                                    <span className="text-5xl sm:text-7xl font-black text-white/90">{pos + 1}º</span>
                                 </div>
                             </div>
                         );
