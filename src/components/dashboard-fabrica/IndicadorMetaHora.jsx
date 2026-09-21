@@ -81,9 +81,13 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
                                 <p className={`font-bold tabular-nums leading-tight ${s.saldoHora >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
                                     {s.saldoHora >= 0 ? '+' : ''}{fmt(s.saldoHora)}
                                 </p>
-                                {s.consumiu > 0 ? (
+                                {s.consumiu > 0 && s.saldoApos >= 0 ? (
                                     <p className={`font-bold leading-tight ${tamDetalhe} text-emerald-300`}>
-                                        ✓ positivo: usou {fmt(s.consumiu)} da hora anterior · sobrou {s.saldoApos >= 0 ? '+' : ''}{fmt(s.saldoApos)}
+                                        ✓ positivo: usou {fmt(s.consumiu)} da hora anterior · sobrou +{fmt(s.saldoApos)}
+                                    </p>
+                                ) : s.consumiu > 0 && s.saldoApos < 0 ? (
+                                    <p className={`font-bold leading-tight text-rose-300 ${tamDetalhe}`}>
+                                        ✗ usou {fmt(s.consumiu)} da hora anterior · faltou {fmt(-s.saldoApos)}
                                     </p>
                                 ) : s.positivo ? (
                                     <p className={`font-bold leading-tight text-slate-400 ${tamDetalhe}`}>
