@@ -6,7 +6,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { ArrowLeft, BarChart3, Maximize2, Minimize2, Target, Loader2, Users, Package, Boxes, Layers } from 'lucide-react';
+import { ArrowLeft, BarChart3, Maximize2, Minimize2, Target, Loader2, Boxes } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createPageUrl } from '@/utils';
 import VerificarAcesso from '@/components/VerificarAcesso';
@@ -14,6 +14,7 @@ import CarrosselEquipes from '@/components/dashboard-fabrica/CarrosselEquipes';
 import DialogMetas from '@/components/dashboard-fabrica/DialogMetas';
 import StatusAtualizacao from '@/components/dashboard-fabrica/StatusAtualizacao';
 import AjustarTelaTV from '@/components/dashboard-fabrica/AjustarTelaTV';
+import TabelaResumoDia from '@/components/dashboard-fabrica/TabelaResumoDia';
 import { calcularMetricasFolha, META_CAMADAS_DIA, EQUIPES_DIA, EQUIPES_NOITE, HORAS_DIA, HORAS_NOITE, getHorasDia } from '@/lib/calculosProducao';
 import { META_CAMADAS_HORA } from '@/components/dashboard-fabrica/IndicadorMetaHora';
 
@@ -218,9 +219,6 @@ export default function DashboardFabrica() {
     const totalCamadas = ranking.reduce((acc, t) => acc + (t.camadasProduzidas || 0), 0);
     // Meta de camadas é POR EQUIPE (10.000 cada), não um único total do dia
     const metaCamadasTotal = META_CAMADAS_DIA * (ranking.length || 1);
-    const pctCamadasDia = (totalCamadas / metaCamadasTotal) * 100;
-    const comMeta = ranking.filter(t => t.meta > 0);
-    const metaMedia = comMeta.length > 0 ? comMeta.reduce((acc, t) => acc + t.pct, 0) / comMeta.length : null;
     const turnoLabel = ranking.length > 0
         ? (parseInt(ranking[0].eq) >= 15 ? 'Turno Noite 🌙' : 'Turno Dia ☀️')
         : '';
@@ -332,53 +330,14 @@ export default function DashboardFabrica() {
                             {/* Carrossel — uma equipe por vez, 10 segundos cada */}
                             <CarrosselEquipes equipes={equipesAtivas} />
 
-                            {/* Totais gerais */}
-                            <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
-                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
-                                    <div className="flex items-center gap-2 text-slate-400 text-base font-bold uppercase tracking-wider"><Users className="w-5 h-5" /> Equipes</div>
-                                    <p className="text-4xl font-black mt-2">{ranking.length}</p>
-                                </div>
-                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
-                                    <div className="flex items-center gap-2 text-slate-400 text-base font-bold uppercase tracking-wider"><Package className="w-5 h-5" /> Peças (dia)</div>
-                                    <p className="text-4xl font-black mt-2 text-sky-400">{fmt(totalPecas)}</p>
-                                </div>
-                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
-                                    <div className="flex items-center gap-2 text-slate-400 text-base font-bold uppercase tracking-wider"><Boxes className="w-5 h-5" /> M³ (dia)</div>
-                                    <p className="text-4xl font-black mt-2 text-emerald-400">{fmt(totalM3, 3)}</p>
-                                </div>
-                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
-                                    <div className="flex items-center gap-2 text-slate-400 text-base font-bold uppercase tracking-wider"><Layers className="w-5 h-5" /> Camadas (dia)</div>
-                                    <p className="text-4xl font-black mt-2 text-orange-400">{fmt(totalCamadas)}</p>
-                                    <div className="mt-3 h-3 rounded-full bg-slate-800 overflow-hidden">
-                                        <div
-                                            className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-300"
-                                            style={{ width: `${Math.min(pctCamadasDia, 100)}%` }}
-                                        />
-                                    </div>
-                                    <p className="text-sm text-slate-500 mt-1.5 font-semibold">
-                                        Meta: {fmt(META_CAMADAS_DIA)}/equipe • Total: {fmt(metaCamadasTotal)} ({Math.round(pctCamadasDia)}%)
-                                    </p>
-                                </div>
-                                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
-                                    <div className="flex items-center gap-2 text-slate-400 text-base font-bold uppercase tracking-wider"><Target className="w-5 h-5" /> Meta média</div>
-                                    <p className={`text-4xl font-black mt-2 ${metaMedia !== null && metaMedia >= 100 ? 'text-emerald-400' : 'text-amber-400'}`}>
-                                        {metaMedia !== null ? `${Math.round(metaMedia)}%` : '—'}
-                                    </p>
-                                    {metaMedia !== null && (
-                                        <>
-                                            <div className="mt-3 h-3 rounded-full bg-slate-800 overflow-hidden">
-                                                <div
-                                                    className={`h-full rounded-full bg-gradient-to-r ${metaMedia >= 100 ? 'from-emerald-500 to-emerald-300' : metaMedia >= 70 ? 'from-amber-500 to-amber-300' : 'from-rose-600 to-rose-400'}`}
-                                                    style={{ width: `${Math.min(metaMedia, 100)}%` }}
-                                                />
-                                            </div>
-                                            <p className={`text-sm mt-1.5 font-semibold ${metaMedia >= 100 ? 'text-emerald-300' : metaMedia >= 70 ? 'text-amber-300' : 'text-rose-300'}`}>
-                                                {metaMedia >= 100 ? '🎉 Meta cumprida!' : `${Math.round(metaMedia)}% da meta cumprida até agora`}
-                                            </p>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
+                            {/* Tabela final — totais do dia e meta diária */}
+                            <TabelaResumoDia
+                                ranking={ranking}
+                                totalPecas={totalPecas}
+                                totalM3={totalM3}
+                                totalCamadas={totalCamadas}
+                                metaCamadasTotal={metaCamadasTotal}
+                            />
                         </>
                     )}
 
