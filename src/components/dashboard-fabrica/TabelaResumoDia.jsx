@@ -34,9 +34,9 @@ export default function TabelaResumoDia({ ranking, totalPecas, totalM3, totalCam
                         const pos = top3.indexOf(t);
                         const mat = t.materiais?.[0];
                         const bloco = [
-                            'h-24 bg-gradient-to-b from-slate-400/80 to-slate-600/60 border-slate-300',
                             'h-40 bg-gradient-to-b from-amber-400/90 to-amber-600/70 border-amber-300',
-                            'h-16 bg-gradient-to-b from-orange-600/80 to-orange-800/70 border-orange-400',
+                            'h-28 bg-gradient-to-b from-slate-400/80 to-slate-600/60 border-slate-300',
+                            'h-20 bg-gradient-to-b from-orange-700/80 to-orange-900/70 border-orange-500',
                         ][pos];
                         return (
                             <div key={t.eq} className="flex-1 max-w-xs flex flex-col items-center">
