@@ -40,7 +40,7 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
     const tamSub = destaque ? "text-2xl" : "text-xs";
     const tamRotuloSaldo = destaque ? "text-xl" : "text-[10px]";
     const tamSaldo = destaque ? "text-5xl" : "text-3xl";
-    const tamChip = destaque ? "text-2xl" : "text-xs";
+    const tamCel = destaque ? "text-2xl" : "text-xs";
     const tamDetalhe = destaque ? "text-xl" : "text-[10px]";
 
     return (
