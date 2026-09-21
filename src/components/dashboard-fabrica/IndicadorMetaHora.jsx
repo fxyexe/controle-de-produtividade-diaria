@@ -36,17 +36,17 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
     const rotuloSaldo = positivo ? 'text-emerald-300' : 'text-rose-300';
 
     // Tamanhos — grande no modo TV/carrossel, médio no card compacto
-    const tamTitulo = destaque ? "text-xl" : "text-sm";
-    const tamSub = destaque ? "text-lg" : "text-xs";
-    const tamRotuloSaldo = destaque ? "text-sm" : "text-[10px]";
+    const tamTitulo = destaque ? "text-3xl" : "text-sm";
+    const tamSub = destaque ? "text-2xl" : "text-xs";
+    const tamRotuloSaldo = destaque ? "text-xl" : "text-[10px]";
     const tamSaldo = destaque ? "text-5xl" : "text-3xl";
-    const tamChip = destaque ? "text-xl" : "text-xs";
-    const tamDetalhe = destaque ? "text-sm" : "text-[10px]";
-    const tamLegenda = destaque ? "text-base" : "text-[10px]";
+    const tamChip = destaque ? "text-2xl" : "text-xs";
+    const tamDetalhe = destaque ? "text-xl" : "text-[10px]";
+    const tamLegenda = destaque ? "text-2xl" : "text-[10px]";
 
     return (
-        <div className="relative mt-2 overflow-hidden rounded-2xl border border-sky-400/40 bg-gradient-to-br from-slate-800/70 via-slate-900/60 to-slate-900/90 p-2.5">
-            <div className={`flex ${destaque ? 'flex-col items-center text-center gap-1' : 'items-center justify-between gap-3'}`}>
+        <div className={`relative mt-2 overflow-hidden rounded-2xl border border-sky-400/40 bg-gradient-to-br from-slate-800/70 via-slate-900/60 to-slate-900/90 ${destaque ? 'p-4' : 'p-2.5'}`}>
+            <div className={`flex ${destaque ? 'flex-col items-center text-center gap-2' : 'items-center justify-between gap-3'}`}>
                 <div>
                     <p className={`font-black uppercase tracking-widest text-slate-400 leading-none ${tamTitulo}`}>
                         Meta/hora ({camadas}C)
@@ -67,11 +67,11 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
 
             {itens.length > 0 && (
                 <>
-                    <div className={`mt-2 flex flex-wrap ${destaque ? 'justify-center gap-2.5' : 'gap-1.5'}`}>
+                    <div className={`mt-3 flex flex-wrap ${destaque ? 'justify-center gap-3' : 'gap-1.5'}`}>
                         {itens.map(s => (
                             <div
                                 key={s.hora}
-                                className={`rounded-lg border px-2.5 py-1.5 text-center ${tamChip} ${
+                                className={`rounded-lg border ${destaque ? 'px-4 py-2.5' : 'px-2.5 py-1.5'} text-center ${tamChip} ${
                                     s.positivo
                                         ? 'border-emerald-400/30 bg-emerald-500/10'
                                         : 'border-rose-400/30 bg-rose-500/10'

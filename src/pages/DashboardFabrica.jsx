@@ -323,7 +323,7 @@ export default function DashboardFabrica() {
                             <CarrosselEquipes equipes={equipesAtivas} />
 
                             {/* Totais gerais */}
-                            <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                            <div className="mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                                 <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
                                     <div className="flex items-center gap-2 text-slate-400 text-sm font-bold uppercase tracking-wider"><Users className="w-4 h-4" /> Equipes</div>
                                     <p className="text-2xl font-black mt-1">{ranking.length}</p>
