@@ -66,11 +66,14 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
 
             {itens.length > 0 && (
                 <>
-                    <div className={`mt-3 flex flex-wrap items-stretch ${destaque ? 'gap-2' : 'gap-1.5'}`}>
+                    <div
+                        className={`mt-3 grid ${destaque ? 'gap-2' : 'gap-1.5'}`}
+                        style={{ gridTemplateColumns: `repeat(${itens.length}, minmax(0, 1fr))` }}
+                    >
                         {itens.map(s => (
                             <div
                                 key={s.hora}
-                                className={`flex-1 min-w-fit rounded-lg border ${destaque ? 'px-2 py-2.5' : 'px-2.5 py-1.5'} text-center ${tamChip} ${
+                                className={`min-w-0 rounded-lg border ${destaque ? 'px-1.5 py-2.5' : 'px-2.5 py-1.5'} text-center ${tamChip} ${
                                     s.positivo
                                         ? 'border-emerald-400/30 bg-emerald-500/10'
                                         : 'border-rose-400/30 bg-rose-500/10'
