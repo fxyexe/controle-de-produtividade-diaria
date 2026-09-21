@@ -31,7 +31,7 @@ export default function CarrosselEquipes({ equipes }) {
 
   return (
     <div className="flex flex-col items-center rounded-[10px]">
-            <div className="w-full max-w-4xl">
+            <div className="w-full">
                 <AnimatePresence mode="wait">
                     <motion.div
             key={atual.eq}

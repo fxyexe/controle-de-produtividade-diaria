@@ -47,7 +47,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
     <motion.div
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`relative border bg-gradient-to-br to-slate-900/95 rounded-[32px] pt-8 pr-10 pb-8 pl-64 ${
+      className={`relative border bg-gradient-to-br to-slate-900/95 rounded-[32px] ${
       carrossel ? "sm:p-10" : 'p-4 sm:p-5'} ${
 
       cor ? `${cor.borda} ${cor.glow} ${cor.fundo}` : 'border-slate-700/70 from-slate-800/60'}`
