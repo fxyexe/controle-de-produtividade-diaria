@@ -32,7 +32,6 @@ export default function TabelaResumoDia({ ranking, totalPecas, totalM3, totalCam
                 <div className="flex items-end justify-center gap-3 sm:gap-5">
                     {[top3[1], top3[0], top3[2]].filter(Boolean).map((t) => {
                         const pos = top3.indexOf(t);
-                        const mat = t.materiais?.[0];
                         const bloco = [
                             'h-40 bg-gradient-to-b from-amber-400/90 to-amber-600/70 border-amber-300',
                             'h-28 bg-gradient-to-b from-slate-400/80 to-slate-600/60 border-slate-300',
@@ -44,9 +43,13 @@ export default function TabelaResumoDia({ ranking, totalPecas, totalM3, totalCam
                                 <p className={`${pos === 0 ? 'brilho-ouro text-3xl sm:text-4xl' : `text-xl sm:text-2xl ${cores[pos]}`} font-black`}>
                                     Equipe {t.eq}
                                 </p>
-                                <p className="text-sm sm:text-lg text-slate-300 truncate max-w-full px-2">
-                                    {mat ? [mat.dimensao, mat.qualidade].filter(Boolean).join(' • ') : '—'}
-                                </p>
+                                <div className="w-full px-2 mt-0.5 space-y-0.5">
+                                    {(t.materiais && t.materiais.length > 0 ? t.materiais : [null]).map((m, i) => (
+                                        <p key={i} className={`truncate max-w-full ${i === 0 ? 'text-sm sm:text-lg text-slate-200' : 'text-xs sm:text-base text-slate-400'}`}>
+                                            {m ? [m.dimensao, m.qualidade, m.contrato].filter(Boolean).join(' • ') : '—'}
+                                        </p>
+                                    ))}
+                                </div>
                                 <p className="text-base sm:text-xl text-slate-100 font-bold mt-0.5">
                                     {fmt(t.camadasProduzidas)} camadas
                                 </p>

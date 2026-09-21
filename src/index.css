@@ -166,7 +166,7 @@ button:focus-visible {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: varredura-ouro 4.5s ease-in-out infinite;
+  animation: varredura-ouro 3.5s ease-in-out infinite;
 }
 
 @keyframes varredura-ouro {
