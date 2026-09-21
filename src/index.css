@@ -158,10 +158,9 @@ button:focus-visible {
   }
 }
 
-/* ===== Logo LINTRAX ERP (tela de atualização) ===== */
-.lintrax-shimmer {
-  color: #ff6600;
-  background: linear-gradient(100deg, #ff6600 42%, #ffffff 50%, #ff6600 58%);
+/* ===== Logo LintraxProd (telas de carregamento/atualização) ===== */
+.lintraxprod-shimmer {
+  background: linear-gradient(100deg, #000000 42%, #ff8c00 47%, #ffffff 50%, #ff8c00 53%, #000000 58%);
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
