@@ -166,7 +166,14 @@ export default function BotaoPublicar({ collapsed }) {
 
       {/* Overlay de carregamento no modo Teste (apenas para o IT Developer) */}
       {testando && (
-        <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#0e1226] text-white">
+        <div
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center text-white"
+          style={{
+            backgroundImage: 'url(https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/a849b61f6_image.png)',
+            backgroundSize: '100% 100%',
+            backgroundPosition: 'center',
+          }}
+        >
           <div className="flex flex-col items-center gap-6 max-w-md w-full px-8">
             <LogoLintraxAnimado />
             <div className="text-center">
