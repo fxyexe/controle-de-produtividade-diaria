@@ -109,6 +109,35 @@ export default function DashboardFabrica() {
                     if (mat.qualidade) a.materiais[mat.dimensao].qualidade = mat.qualidade;
                 });
             });
+            // Troca de material ENTRE folhas: a dimensão configurada da equipe
+            // mudou de uma folha para a seguinte — a hora da troca é o primeiro
+            // lançamento da equipe na nova folha
+            const primeiraHoraEquipe = {};
+            (f.producao || []).forEach(row => {
+                if (!row.hora) return;
+                Object.keys(metricas).forEach(eq => {
+                    const v = row[`equipe${eq}`];
+                    if (v !== null && v !== undefined && v !== '' && !isNaN(Number(v)) && !primeiraHoraEquipe[eq]) {
+                        primeiraHoraEquipe[eq] = row.hora;
+                    }
+                });
+            });
+            Object.keys(metricas).forEach(eq => {
+                const config = (f.equipes || []).find(c => c.numero === eq);
+                const dim = config?.dimensao || '';
+                if (!dim) return;
+                const a = acc[eq];
+                if (a.dimensaoAnterior && a.dimensaoAnterior !== dim && primeiraHoraEquipe[eq]) {
+                    a.mudancas.push({
+                        hora: primeiraHoraEquipe[eq],
+                        dimensao: dim,
+                        qualidade: config.qualidade || '',
+                        contrato: config.contrato || ''
+                    });
+                }
+                a.dimensaoAnterior = dim;
+            });
+
             // Produção hora a hora (para o gráfico de constância)
             (f.producao || []).forEach(row => {
                 if (!row.hora) return;

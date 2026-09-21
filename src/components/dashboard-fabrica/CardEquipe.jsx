@@ -29,7 +29,6 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
     const cor = posicao <= 3 ? CORES_POSICAO[posicao] : null;
     const pct = meta > 0 ? (dados.pecas / meta) * 100 : null;
     const materialPrincipal = dados.materiais?.[0];
-    const qtdMateriais = dados.materiais?.length || 0;
     const corBarra = pct >= 100 ? 'from-emerald-500 to-emerald-300' : pct >= 70 ? 'from-amber-500 to-amber-300' : 'from-rose-600 to-rose-400';
 
     // Camadas configuradas na equipe (3/5/7/9/11/13) e conversão peças × camadas
@@ -89,7 +88,6 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
             {materialPrincipal && (
                 <p className={`text-white font-medium ${tamMaterial}`}>
                     {formatarMaterial(materialPrincipal.dimensao, materialPrincipal.qualidade, materialPrincipal.contrato)}
-                    {qtdMateriais > 1 && <span className="text-slate-500"> +{qtdMateriais - 1}</span>}
                 </p>
             )}
 
