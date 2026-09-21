@@ -158,6 +158,21 @@ button:focus-visible {
   }
 }
 
+/* ===== Equipe campeã brilhando no pódio do dashboard ===== */
+.brilho-ouro {
+  color: #fbbf24;
+  animation: brilho-pulsar 1.6s ease-in-out infinite;
+}
+
+@keyframes brilho-pulsar {
+  0%, 100% {
+    text-shadow: 0 0 8px rgba(251, 191, 36, 0.9), 0 0 18px rgba(251, 191, 36, 0.55), 0 0 36px rgba(245, 158, 11, 0.45);
+  }
+  50% {
+    text-shadow: 0 0 16px rgba(251, 191, 36, 1), 0 0 34px rgba(251, 191, 36, 0.8), 0 0 64px rgba(245, 158, 11, 0.7);
+  }
+}
+
 /* ===== Logo LintraxProd (telas de carregamento/atualização) ===== */
 .lintraxprod-shimmer {
   background: linear-gradient(100deg, #000000 42%, #ff8c00 47%, #ffffff 50%, #ff8c00 53%, #000000 58%);

@@ -41,11 +41,13 @@ export default function TabelaResumoDia({ ranking, totalPecas, totalM3, totalCam
                         return (
                             <div key={t.eq} className="flex-1 max-w-xs flex flex-col items-center">
                                 <span className="text-4xl sm:text-5xl leading-none mb-2">{medalhas[pos]}</span>
-                                <p className={`text-xl sm:text-2xl font-black ${cores[pos]}`}>Equipe {t.eq}</p>
-                                <p className="text-xs sm:text-sm text-slate-400 truncate max-w-full px-2">
+                                <p className={`${pos === 0 ? 'brilho-ouro text-3xl sm:text-4xl' : `text-xl sm:text-2xl ${cores[pos]}`} font-black`}>
+                                    Equipe {t.eq}
+                                </p>
+                                <p className="text-sm sm:text-lg text-slate-300 truncate max-w-full px-2">
                                     {mat ? [mat.dimensao, mat.qualidade].filter(Boolean).join(' • ') : '—'}
                                 </p>
-                                <p className="text-sm sm:text-base text-slate-200 font-bold mt-0.5">
+                                <p className="text-base sm:text-xl text-slate-100 font-bold mt-0.5">
                                     {fmt(t.camadasProduzidas)} camadas
                                 </p>
                                 <div
