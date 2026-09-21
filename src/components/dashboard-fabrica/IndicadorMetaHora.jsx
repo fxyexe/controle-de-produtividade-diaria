@@ -65,53 +65,54 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
             </div>
 
             {itens.length > 0 && (
-                <>
-                    <div
-                        className={`mt-3 grid ${destaque ? 'gap-2' : 'gap-1.5'}`}
-                        style={{ gridTemplateColumns: `repeat(${itens.length}, minmax(0, 1fr))` }}
-                    >
-                        {itens.map(s => (
-                            <div
-                                key={s.hora}
-                                className={`min-w-0 rounded-lg border ${destaque ? 'px-1.5 py-2.5' : 'px-2.5 py-1.5'} text-center ${tamChip} ${
-                                    s.positivo
-                                        ? 'border-emerald-400/30 bg-emerald-500/10'
-                                        : 'border-rose-400/30 bg-rose-500/10'
-                                }`}
-                            >
-                                <p className="font-bold text-slate-300 leading-none">{s.hora}</p>
-                                <p className="font-black tabular-nums text-slate-100 leading-tight">
-                                    {fmt(s.feito)} cam
-                                    <span className="font-bold text-slate-500"> / {fmt(s.metaHora || Math.round(metaPecasHora * (camadas || 1)))}</span>
-                                </p>
-                                <p className={`font-bold tabular-nums text-slate-400 leading-tight ${tamDetalhe}`}>
-                                    {fmt(s.pecas)} pç
-                                    <span className="text-slate-500"> / {fmt(s.metaPecasHora || Math.round(metaPecasHora))}</span>
-                                </p>
-                                <p className={`font-bold tabular-nums leading-tight ${s.saldoHora >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
-                                    {s.saldoHora >= 0 ? '+' : ''}{fmt(s.saldoHora)}
-                                </p>
-                                {s.consumiu > 0 && s.saldoApos >= 0 ? (
-                                    <p className={`font-bold leading-tight ${tamDetalhe} text-emerald-300`}>
-                                        ✓ positivo: usou {fmt(s.consumiu)} da hora anterior · sobrou +{fmt(s.saldoApos)}
-                                    </p>
-                                ) : s.consumiu > 0 && s.saldoApos < 0 ? (
-                                    <p className={`font-bold leading-tight text-rose-300 ${tamDetalhe}`}>
-                                        ✗ usou {fmt(s.consumiu)} da hora anterior · faltou {fmt(-s.saldoApos)}
-                                    </p>
-                                ) : s.positivo ? (
-                                    <p className={`font-bold leading-tight text-slate-400 ${tamDetalhe}`}>
-                                        saldo {s.saldoApos >= 0 ? '+' : ''}{fmt(s.saldoApos)}
-                                    </p>
-                                ) : (
-                                    <p className={`font-bold leading-tight text-rose-300 ${tamDetalhe}`}>
-                                        faltou {fmt(-s.saldoApos)}
-                                    </p>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                </>
+                <div className={`mt-3 overflow-hidden rounded-xl border border-sky-400/25 ${destaque ? '' : 'text-xs'}`}>
+                    <table className="w-full tabular-nums">
+                        <thead>
+                            <tr className={`bg-sky-400/15 text-slate-300 ${destaque ? 'text-xl' : 'text-[10px]'}`}>
+                                <th className={`px-3 py-1.5 text-left font-bold uppercase tracking-wider ${tamDetalhe}`}>Hora</th>
+                                <th className={`px-3 py-1.5 text-right font-bold uppercase tracking-wider ${tamDetalhe}`}>Camadas</th>
+                                <th className={`px-3 py-1.5 text-right font-bold uppercase tracking-wider ${tamDetalhe}`}>Peças</th>
+                                <th className={`px-3 py-1.5 text-right font-bold uppercase tracking-wider ${tamDetalhe}`}>Saldo/h</th>
+                                <th className={`px-3 py-1.5 text-left font-bold uppercase tracking-wider ${tamDetalhe}`}>Observação</th>
+                            </tr>
+                        </thead>
+                        <tbody className={tamCel}>
+                            {itens.map(s => (
+                                <tr
+                                    key={s.hora}
+                                    className={`border-t border-sky-400/10 ${s.positivo ? 'bg-emerald-500/[0.07]' : 'bg-rose-500/[0.07]'}`}
+                                >
+                                    <td className="px-3 py-1.5 font-bold text-slate-200">{s.hora}</td>
+                                    <td className="px-3 py-1.5 text-right font-black text-slate-100">
+                                        {fmt(s.feito)}
+                                        <span className="font-bold text-slate-500"> / {fmt(s.metaHora || Math.round(metaPecasHora * (camadas || 1)))}</span>
+                                    </td>
+                                    <td className="px-3 py-1.5 text-right font-bold text-slate-400">
+                                        {fmt(s.pecas)}
+                                        <span className="text-slate-500"> / {fmt(s.metaPecasHora || Math.round(metaPecasHora))}</span>
+                                    </td>
+                                    <td className={`px-3 py-1.5 text-right font-black ${s.saldoHora >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                                        {s.saldoHora >= 0 ? '+' : ''}{fmt(s.saldoHora)}
+                                    </td>
+                                    <td className={`px-3 py-1.5 font-bold ${tamDetalhe} ${
+                                        s.consumiu > 0 && s.saldoApos >= 0 ? 'text-emerald-300'
+                                        : s.consumiu > 0 ? 'text-rose-300'
+                                        : s.positivo ? 'text-slate-400'
+                                        : 'text-rose-300'
+                                    }`}>
+                                        {s.consumiu > 0 && s.saldoApos >= 0
+                                            ? `✓ usou ${fmt(s.consumiu)} da hora anterior · sobrou +${fmt(s.saldoApos)}`
+                                            : s.consumiu > 0
+                                                ? `✗ usou ${fmt(s.consumiu)} da hora anterior · faltou ${fmt(-s.saldoApos)}`
+                                                : s.positivo
+                                                    ? `saldo ${s.saldoApos >= 0 ? '+' : ''}${fmt(s.saldoApos)}`
+                                                    : `faltou ${fmt(-s.saldoApos)}`}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
         </div>
     );
