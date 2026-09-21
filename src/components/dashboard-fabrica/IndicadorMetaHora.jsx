@@ -52,7 +52,7 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
                         Meta/hora ({camadas}C)
                     </p>
                     <p className={`text-sky-300/80 font-semibold mt-0.5 ${tamSub}`}>
-                        {fmt(META_CAMADAS_HORA)} camadas/h = {fmt(metaPecasHora, 1)} pçs/h
+                        {fmt(META_CAMADAS_HORA)} camadas/h = {fmt(Math.round(metaPecasHora))} pçs/h
                     </p>
                 </div>
                 <div className="leading-none">
