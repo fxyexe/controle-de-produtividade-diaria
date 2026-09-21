@@ -68,7 +68,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
             <div className={`mt-2 grid items-start gap-4 ${destaque ? 'grid-cols-1 lg:grid-cols-[2fr_3fr]' : 'grid-cols-1 2xl:grid-cols-[2fr_3fr]'}`}>
 
                 {/* Painel esquerdo — equipe, material, peças, m³, camadas, média e previsão */}
-                <div>
+                <div className="min-w-0">
                     <div className={`flex ${destaque ? 'flex-col items-center text-center pt-2' : 'items-start justify-between'}`}>
                         <div className={destaque ? 'flex flex-col items-center' : ''}>
                             <h3 className={`font-black tracking-wide bg-gradient-to-r from-sky-300 to-blue-500 bg-clip-text text-transparent ${tamTitulo}`}>
@@ -173,7 +173,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                 </div>
 
                 {/* Painel direito — Meta/hora de camadas (saldo verde/vermelho hora a hora) */}
-                <div className="w-full">
+                <div className="w-full min-w-0">
                     <IndicadorMetaHora
                         camadas={camadas}
                         serie={dados.serieHora}
