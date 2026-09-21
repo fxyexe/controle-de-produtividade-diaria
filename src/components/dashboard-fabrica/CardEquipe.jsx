@@ -64,8 +64,10 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                 </motion.div>
       }
 
-            {/* Painel único — equipe, material, peças, m³, camadas, média, previsão e meta/hora em texto */}
-            <div className="mt-2">
+            {/* Dois painéis: esquerda (produção) e direita (meta/hora) */}
+            <div className={`mt-2 grid items-start gap-4 ${destaque ? 'grid-cols-1 lg:grid-cols-[2fr_3fr]' : 'grid-cols-1 2xl:grid-cols-[2fr_3fr]'}`}>
+
+                {/* Painel esquerdo — equipe, material, peças, m³, camadas, média e previsão */}
                 <div className="min-w-0">
                     <div className={`flex ${destaque ? 'flex-col items-center text-center pt-2' : 'items-start justify-between'}`}>
                         <div className={destaque ? 'flex flex-col items-center' : ''}>
@@ -168,8 +170,10 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                         </div>
                     </>
             }
+                </div>
 
-                    {/* Meta/hora de camadas em texto (saldo verde/vermelho hora a hora) */}
+                {/* Painel direito — Meta/hora de camadas (saldo verde/vermelho hora a hora) */}
+                <div className="w-full min-w-0">
                     <IndicadorMetaHora
                         camadas={camadas}
                         serie={dados.serieHora}
