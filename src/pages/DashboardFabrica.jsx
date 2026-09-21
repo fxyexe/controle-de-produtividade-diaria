@@ -327,16 +327,19 @@ export default function DashboardFabrica() {
                         </div>
                     ) : (
                         <>
-                            {/* Carrossel — uma equipe por vez, 10 segundos cada */}
-                            <CarrosselEquipes equipes={equipesAtivas} />
-
-                            {/* Tabela final — totais do dia e meta diária */}
-                            <TabelaResumoDia
-                                ranking={ranking}
-                                totalPecas={totalPecas}
-                                totalM3={totalM3}
-                                totalCamadas={totalCamadas}
-                                metaCamadasTotal={metaCamadasTotal}
+                            {/* Carrossel — uma equipe por vez, 10 segundos cada,
+                                e por último a tela de resumo do dia */}
+                            <CarrosselEquipes
+                                equipes={equipesAtivas}
+                                slideFinal={
+                                    <TabelaResumoDia
+                                        ranking={ranking}
+                                        totalPecas={totalPecas}
+                                        totalM3={totalM3}
+                                        totalCamadas={totalCamadas}
+                                        metaCamadasTotal={metaCamadasTotal}
+                                    />
+                                }
                             />
                         </>
                     )}
