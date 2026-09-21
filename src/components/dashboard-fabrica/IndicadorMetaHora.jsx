@@ -7,10 +7,11 @@ const fmt = (n, dec = 0) => (n || 0).toLocaleString('pt-BR', { minimumFractionDi
 
 /**
  * Meta por hora de camadas: 1.112 camadas/hora (equivale a 1112 ÷ nº de
- * camadas em peças). Mostra hora a hora quanto foi feito, o saldo da hora
- * (verde se bateu, vermelho se não) e o saldo acumulado que carrega para
- * a próxima hora. Visual irmão do IndicadorCamadas (meta 10.000), em azul
- * para não confundir um com o outro.
+ * camadas em peças). Cada hora mostra quanto foi feito e o saldo da hora;
+ * o saldo que sobra carrega para a hora seguinte — se a hora não bateu a
+ * meta mas tinha saldo acumulado, ela aparece POSITIVA (verde) indicando
+ * quanto consumiu da(s) hora(s) anterior(es) e quanto ainda sobrou.
+ * Visual irmão do IndicadorCamadas (meta 10.000), em azul para não confundir.
  *
  * serie: [{ hora, feito, saldoHora }] — saldoHora = feito - 1112
  */
@@ -18,7 +19,19 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
     if (!camadas) return null;
 
     const metaPecasHora = META_CAMADAS_HORA / camadas;
-    const positivo = saldoTotal >= 0;
+
+    // Saldo acumulado hora a hora: o que sobra numa hora cobre o déficit da próxima
+    let saldoAcum = 0;
+    const itens = serie.map(s => {
+        const saldoHora = s.saldoHora !== undefined ? s.saldoHora : (s.feito || 0) - META_CAMADAS_HORA;
+        const saldoAntes = saldoAcum;
+        saldoAcum += saldoHora;
+        // quanto esta hora precisou tirar do saldo das horas anteriores
+        const consumiu = saldoHora < 0 && saldoAntes > 0 ? Math.min(saldoAntes, -saldoHora) : 0;
+        return { ...s, saldoHora, saldoAntes, saldoApos: saldoAcum, consumiu, positivo: saldoAcum >= 0 };
+    });
+    const saldoFinal = saldoTotal !== undefined ? saldoTotal : saldoAcum;
+    const positivo = saldoFinal >= 0;
     const corSaldo = positivo ? 'text-emerald-400' : 'text-rose-400';
     const rotuloSaldo = positivo ? 'text-emerald-300' : 'text-rose-300';
 
@@ -28,6 +41,7 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
     const tamRotuloSaldo = destaque ? "text-sm" : "text-[10px]";
     const tamSaldo = destaque ? "text-5xl" : "text-3xl";
     const tamChip = destaque ? "text-xl" : "text-xs";
+    const tamDetalhe = destaque ? "text-sm" : "text-[10px]";
     const tamLegenda = destaque ? "text-base" : "text-[10px]";
 
     return (
@@ -46,36 +60,46 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
                         Saldo p/ próximas horas
                     </p>
                     <p className={`font-black tabular-nums ${corSaldo} ${tamSaldo}`}>
-                        {positivo ? '+' : ''}{fmt(saldoTotal)}
+                        {positivo ? '+' : ''}{fmt(saldoFinal)}
                     </p>
                 </div>
             </div>
 
-            {serie.length > 0 && (
+            {itens.length > 0 && (
                 <>
                     <div className={`mt-2 flex flex-wrap ${destaque ? 'justify-center gap-2.5' : 'gap-1.5'}`}>
-                        {serie.map(s => {
-                            const dentro = s.feito >= META_CAMADAS_HORA;
-                            return (
-                                <div
-                                    key={s.hora}
-                                    className={`rounded-lg border px-2.5 py-1.5 text-center ${tamChip} ${
-                                        dentro
-                                            ? 'border-emerald-400/30 bg-emerald-500/10'
-                                            : 'border-rose-400/30 bg-rose-500/10'
-                                    }`}
-                                >
-                                    <p className="font-bold text-slate-300 leading-none">{s.hora}</p>
-                                    <p className="font-black tabular-nums text-slate-100 leading-tight">{fmt(s.feito)}</p>
-                                    <p className={`font-bold tabular-nums leading-tight ${dentro ? 'text-emerald-300' : 'text-rose-300'}`}>
-                                        {s.saldoHora >= 0 ? '+' : ''}{fmt(s.saldoHora)}
+                        {itens.map(s => (
+                            <div
+                                key={s.hora}
+                                className={`rounded-lg border px-2.5 py-1.5 text-center ${tamChip} ${
+                                    s.positivo
+                                        ? 'border-emerald-400/30 bg-emerald-500/10'
+                                        : 'border-rose-400/30 bg-rose-500/10'
+                                }`}
+                            >
+                                <p className="font-bold text-slate-300 leading-none">{s.hora}</p>
+                                <p className="font-black tabular-nums text-slate-100 leading-tight">{fmt(s.feito)}</p>
+                                <p className={`font-bold tabular-nums leading-tight ${s.saldoHora >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                                    {s.saldoHora >= 0 ? '+' : ''}{fmt(s.saldoHora)}
+                                </p>
+                                {s.consumiu > 0 ? (
+                                    <p className={`font-bold leading-tight ${tamDetalhe} text-emerald-300`}>
+                                        ✓ positivo: usou {fmt(s.consumiu)} da hora anterior · sobrou {s.saldoApos >= 0 ? '+' : ''}{fmt(s.saldoApos)}
                                     </p>
-                                </div>
-                            );
-                        })}
+                                ) : s.positivo ? (
+                                    <p className={`font-bold leading-tight text-slate-400 ${tamDetalhe}`}>
+                                        saldo {s.saldoApos >= 0 ? '+' : ''}{fmt(s.saldoApos)}
+                                    </p>
+                                ) : (
+                                    <p className={`font-bold leading-tight text-rose-300 ${tamDetalhe}`}>
+                                        faltou {fmt(-s.saldoApos)}
+                                    </p>
+                                )}
+                            </div>
+                        ))}
                     </div>
                     <p className={`mt-1.5 text-center text-slate-500 font-semibold ${tamLegenda}`}>
-                        cada hora: feito (camadas) • saldo da hora ({fmt(META_CAMADAS_HORA)}/h)
+                        cada hora: feito (camadas) • saldo da hora • saldo acumulado ({fmt(META_CAMADAS_HORA)}/h)
                     </p>
                 </>
             )}
