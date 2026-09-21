@@ -181,7 +181,7 @@ export default function DashboardFabrica() {
                 const feito = pecas * camadasMat;
                 const saldoHora = metaHora > 0 ? feito - metaHora : 0;
                 saldoAcum += saldoHora;
-                return { hora: s.hora, feito, metaHora, saldoHora };
+                return { hora: s.hora, feito, metaHora, saldoHora, pecas, metaPecasHora: Math.round(metaPecasHora) };
             });
             a.saldoHoraTotal = saldoAcum;
             a.restantes = Math.max(horasTurno.length - a.lancadas, 0);
