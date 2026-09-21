@@ -157,3 +157,30 @@ button:focus-visible {
     @apply bg-background text-foreground;
   }
 }
+
+/* ===== Logo LINTRAX ERP (tela de atualização) ===== */
+.lintrax-shimmer {
+  color: #ff6600;
+  background: linear-gradient(100deg, #ff6600 42%, #ffffff 50%, #ff6600 58%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    lintrax-varredura 2.6s linear infinite,
+    lintrax-piscar 2.6s ease-in-out infinite;
+}
+
+/* Brilho branco varrendo do L até o P */
+@keyframes lintrax-varredura {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+
+/* Quando o brilho chega no P, o texto pisca */
+@keyframes lintrax-piscar {
+  0%, 82% { opacity: 1; filter: drop-shadow(0 0 0 rgba(255, 102, 0, 0)); }
+  88% { opacity: 0.35; filter: drop-shadow(0 0 14px rgba(255, 102, 0, 0.9)); }
+  94% { opacity: 1; filter: drop-shadow(0 0 22px rgba(255, 102, 0, 0.9)); }
+  100% { opacity: 1; filter: drop-shadow(0 0 0 rgba(255, 102, 0, 0)); }
+}
