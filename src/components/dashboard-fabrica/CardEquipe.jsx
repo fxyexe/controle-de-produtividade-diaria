@@ -37,11 +37,11 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
     const camadasProduzidas = dados.camadasProduzidas || 0;
     const temCamadas = camadas > 0;
 
-    const tamTitulo = carrossel ? 'text-6xl' : podio ? 'text-3xl' : 'text-xl';
-    const tamStat = carrossel ? 'text-5xl' : podio ? 'text-3xl' : 'text-2xl';
-    const tamMaterial = carrossel ? 'text-5xl mt-3' : podio ? 'text-2xl mt-2' : 'text-xl';
-    const tamMudanca = carrossel ? 'text-4xl mt-2' : podio ? 'text-xl mt-1' : 'text-base mt-1';
-    const tamInfo = carrossel ? 'text-3xl' : podio ? 'text-xl' : 'text-lg';
+    const tamTitulo = carrossel ? 'text-5xl' : podio ? 'text-3xl' : 'text-xl';
+    const tamStat = carrossel ? 'text-4xl' : podio ? 'text-3xl' : 'text-2xl';
+    const tamMaterial = carrossel ? 'text-4xl mt-3' : podio ? 'text-2xl mt-2' : 'text-xl';
+    const tamMudanca = carrossel ? 'text-3xl mt-2' : podio ? 'text-xl mt-1' : 'text-base mt-1';
+    const tamInfo = carrossel ? 'text-2xl' : podio ? 'text-xl' : 'text-lg';
 
     return (
         <motion.div
@@ -71,13 +71,13 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                     </h3>
                     {destaque && (
                         posicao <= 3 ? (
-                            <span className={`mt-1 rounded-full px-4 py-1 text-xl font-black uppercase tracking-wider ${
+                            <span className={`mt-1 rounded-full px-4 py-1 text-lg font-black uppercase tracking-wider ${
                                 posicao === 1 ? 'bg-amber-400 text-amber-950' : posicao === 2 ? 'bg-slate-300 text-slate-900' : 'bg-orange-500 text-orange-950'
                             }`}>
                                 {posicao === 1 ? '🥇 1º Lugar' : posicao === 2 ? '🥈 2º Lugar' : '🥉 3º Lugar'}
                             </span>
                         ) : (
-                            <span className="mt-1 rounded-full px-4 py-1 text-xl font-black uppercase tracking-wider bg-slate-800 text-slate-300">
+                            <span className="mt-1 rounded-full px-4 py-1 text-lg font-black uppercase tracking-wider bg-slate-800 text-slate-300">
                                 #{posicao} no ranking
                             </span>
                         )
@@ -104,18 +104,18 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
 
             <div className="mt-3 grid grid-cols-2 gap-2">
                 <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 shadow-[inset_0_2px_12px_rgba(0,0,0,0.55)] p-3">
-                    <p className="text-base uppercase tracking-wider text-slate-400 font-bold">Peças</p>
+                    <p className="text-xs uppercase tracking-wider text-slate-400 font-bold">Peças</p>
                     <p className={`font-black text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.45)] ${tamStat}`}>{fmt(dados.pecas)}</p>
                 </div>
                 <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 shadow-[inset_0_2px_12px_rgba(0,0,0,0.55)] p-3">
-                    <p className="text-base uppercase tracking-wider text-slate-400 font-bold">M³</p>
+                    <p className="text-xs uppercase tracking-wider text-slate-400 font-bold">M³</p>
                     <p className={`font-black text-emerald-400 drop-shadow-[0_0_10px_rgba(52,211,153,0.45)] ${tamStat}`}>{fmt(dados.m3, 3)}</p>
                 </div>
             </div>
 
             {pct !== null && (
                 <div className="mt-3">
-                    <div className={`flex justify-between font-semibold text-slate-400 ${destaque ? 'text-xl' : 'text-sm'}`}>
+                    <div className={`flex justify-between font-semibold text-slate-400 ${destaque ? 'text-base' : 'text-sm'}`}>
                         <span>Meta peças: {fmt(dados.pecas)}/{fmt(meta)}</span>
                         <span className={pct >= 100 ? 'text-emerald-400' : pct >= 70 ? 'text-amber-400' : 'text-rose-400'}>
                             {pct >= 100 ? '🎉 ' : ''}{Math.round(pct)}%
