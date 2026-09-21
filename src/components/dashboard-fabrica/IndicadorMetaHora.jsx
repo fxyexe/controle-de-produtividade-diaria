@@ -36,12 +36,12 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
     const rotuloSaldo = positivo ? 'text-emerald-300' : 'text-rose-300';
 
     // Tamanhos — grande no modo TV/carrossel, médio no card compacto
-    const tamTitulo = destaque ? "text-3xl" : "text-sm";
-    const tamSub = destaque ? "text-2xl" : "text-xs";
-    const tamRotuloSaldo = destaque ? "text-xl" : "text-[10px]";
-    const tamSaldo = destaque ? "text-5xl" : "text-3xl";
-    const tamChip = destaque ? "text-2xl" : "text-xs";
-    const tamDetalhe = destaque ? "text-xl" : "text-[10px]";
+    const tamTitulo = destaque ? "text-4xl" : "text-sm";
+    const tamSub = destaque ? "text-3xl" : "text-xs";
+    const tamRotuloSaldo = destaque ? "text-2xl" : "text-[10px]";
+    const tamSaldo = destaque ? "text-6xl" : "text-3xl";
+    const tamChip = destaque ? "text-3xl" : "text-xs";
+    const tamDetalhe = destaque ? "text-2xl" : "text-[10px]";
 
     return (
         <div className={`relative mt-2 overflow-hidden rounded-2xl border border-sky-400/40 bg-gradient-to-br from-slate-800/70 via-slate-900/60 to-slate-900/90 ${destaque ? 'p-4' : 'p-2.5'}`}>

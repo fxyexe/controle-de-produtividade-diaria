@@ -53,7 +53,7 @@ export default function CarrosselEquipes({ equipes }) {
 
             {/* Indicador de posição do looping + pontos de navegação */}
             <div className="mt-5 flex items-center gap-4">
-                <span className="text-sm font-bold text-slate-400 uppercase tracking-widest tabular-nums">
+                <span className="text-base font-bold text-slate-400 uppercase tracking-widest tabular-nums">
                     Equipe {idx + 1} de {equipes.length}
                 </span>
                 <div className="flex items-center gap-1.5">

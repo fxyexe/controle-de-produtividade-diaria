@@ -34,8 +34,8 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
             faixa: 'bg-amber-400 text-amber-950'
         };
 
-    const tamNum = destaque ? 'text-3xl' : 'text-2xl';
-    const tamMeta = destaque ? 'text-base' : 'text-sm';
+    const tamNum = destaque ? 'text-4xl' : 'text-2xl';
+    const tamMeta = destaque ? 'text-lg' : 'text-sm';
     const tamBarra = destaque ? 'h-3' : 'h-2.5';
 
     return (
@@ -50,7 +50,7 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
             <div className={`relative flex ${destaque ? 'flex-col items-center text-center gap-0.5 p-2.5' : 'items-center justify-between gap-3 p-2.5'}`}>
                 <div className={`flex items-center gap-2 ${destaque ? '' : 'shrink-0'}`}>
                     <div>
-                        <p className={`font-black uppercase tracking-widest text-slate-400 leading-none ${destaque ? 'text-sm' : 'text-xs'}`}>
+                        <p className={`font-black uppercase tracking-widest text-slate-400 leading-none ${destaque ? 'text-base' : 'text-xs'}`}>
                             Camadas ({camadas}C)
                         </p>
                         {!destaque && (
@@ -71,7 +71,7 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
                 </div>
 
                 {destaque && (
-                    <p className={`text-xs font-bold uppercase tracking-widest ${tema.texto}`}>
+                    <p className={`text-sm font-bold uppercase tracking-widest ${tema.texto}`}>
                         Meta diária: {fmt(META_CAMADAS_DIA)} camadas
                     </p>
                 )}
@@ -91,7 +91,7 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
                         className="absolute inset-y-0 w-1/3 bg-white/25 blur-sm"
                     />
                 </motion.div>
-                <span className={`absolute top-1/2 -translate-y-1/2 ${destaque ? 'right-2 text-xs' : 'right-2 text-[10px]'} font-black rounded-full px-1.5 py-0.5 ${tema.faixa}`}>
+                <span className={`absolute top-1/2 -translate-y-1/2 ${destaque ? 'right-2 text-sm' : 'right-2 text-[10px]'} font-black rounded-full px-1.5 py-0.5 ${tema.faixa}`}>
                     {completa ? '🎉 ' : ''}{Math.round(pct)}%
                 </span>
             </div>
