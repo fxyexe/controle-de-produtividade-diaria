@@ -15,6 +15,7 @@ import DialogMetas from '@/components/dashboard-fabrica/DialogMetas';
 import StatusAtualizacao from '@/components/dashboard-fabrica/StatusAtualizacao';
 import AjustarTelaTV from '@/components/dashboard-fabrica/AjustarTelaTV';
 import { calcularMetricasFolha, META_CAMADAS_DIA, EQUIPES_DIA, EQUIPES_NOITE, HORAS_DIA, HORAS_NOITE, getHorasDia } from '@/lib/calculosProducao';
+import { META_CAMADAS_HORA } from '@/components/dashboard-fabrica/IndicadorMetaHora';
 
 const TODAS_EQUIPES = [...EQUIPES_DIA, ...EQUIPES_NOITE].sort();
 const fmt = (n, dec = 0) => (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -148,6 +149,8 @@ export default function DashboardFabrica() {
                     if (!a.horas[row.hora]) a.horas[row.hora] = { valor: 0, lancado: false };
                     a.horas[row.hora].valor += Number(v) || 0;
                     if (isNum) a.horas[row.hora].lancado = true;
+                    // Camadas feitas nesta hora: peças × camadas do material da folha
+                    a.horas[row.hora].camadas = (a.horas[row.hora].camadas || 0) + (Number(v) || 0) * (camadasPorEquipe[eq] || 0);
                     // Mudança de material registrada nesta hora para a equipe
                     const mud = row.mudancasEquipes?.[eq];
                     if (mud && mud.dimensao) {
@@ -165,6 +168,16 @@ export default function DashboardFabrica() {
                 .filter(h => a.horas[h]?.lancado)
                 .map(h => ({ hora: h, valor: a.horas[h].valor, mudanca: a.horas[h].mudanca || null }));
             a.lancadas = a.serie.length;
+            // Meta por hora de camadas (1.112/h): saldo da hora (verde/vermelho)
+            // e saldo acumulado que carrega para a próxima hora
+            let saldoAcum = 0;
+            a.serieHora = a.serie.map(s => {
+                const feito = a.horas[s.hora]?.camadas || 0;
+                const saldoHora = feito - META_CAMADAS_HORA;
+                saldoAcum += saldoHora;
+                return { hora: s.hora, feito, saldoHora };
+            });
+            a.saldoHoraTotal = saldoAcum;
             a.restantes = Math.max(horasTurno.length - a.lancadas, 0);
             a.media = a.lancadas > 0 ? a.pecas / a.lancadas : 0;
             a.previsao = a.restantes > 0 ? a.pecas + a.media * a.restantes : a.pecas;

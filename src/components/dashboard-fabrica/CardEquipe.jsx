@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Crown } from 'lucide-react';
 import IndicadorCamadas from '@/components/dashboard-fabrica/IndicadorCamadas';
+import IndicadorMetaHora from '@/components/dashboard-fabrica/IndicadorMetaHora';
 
 const CORES_POSICAO = {
     1: { coroa: 'text-amber-400', brilho: 'drop-shadow-[0_0_14px_rgba(251,191,36,0.9)]', borda: 'border-amber-400/60', glow: 'shadow-[0_0_35px_rgba(251,191,36,0.25)]', fundo: 'from-amber-400/20' },
@@ -133,6 +134,14 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
 
             {/* Indicador de camadas — peças × camadas do material, meta 10.000 */}
             <IndicadorCamadas camadas={camadas} produzidas={camadasProduzidas} destaque={destaque} />
+
+            {/* Meta por hora de camadas — saldo verde/vermelho hora a hora */}
+            <IndicadorMetaHora
+                camadas={camadas}
+                serie={dados.serieHora}
+                saldoTotal={dados.saldoHoraTotal}
+                destaque={destaque}
+            />
 
             {/* Média (peças e m³) e previsão */}
             {dados.media > 0 && (
