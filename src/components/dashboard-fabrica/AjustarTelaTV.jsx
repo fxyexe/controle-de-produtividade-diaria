@@ -1,7 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
 // Encaixa todo o dashboard na tela (TVs 1366x768 etc.) sem rolagem:
-// se o conteúdo for mais alto que a tela, reduz proporcionalmente até caber.
+// se o conteúdo for mais alto que a tela, reduz proporcionalmente; se sobrar
+// espaço, estica proporcionalmente para preencher a tela inteira.
 // Em telas pequenas (celulares) mantém o comportamento normal com rolagem.
 export default function AjustarTelaTV({ children, dep }) {
     const outerRef = useRef(null);
@@ -28,7 +29,7 @@ export default function AjustarTelaTV({ children, dep }) {
             inner.style.transform = 'none';
             const alturaConteudo = inner.scrollHeight;
             const alturaDisponivel = outer.clientHeight;
-            const esc = Math.max(0.2, Math.min(1, (alturaDisponivel - 8) / alturaConteudo));
+            const esc = Math.max(0.2, (alturaDisponivel - 8) / alturaConteudo);
             // Reaplica direto no DOM (caso o React não re-renderize com o mesmo valor)
             inner.style.width = `${100 / esc}%`;
             inner.style.transform = `scale(${esc})`;
