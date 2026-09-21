@@ -168,14 +168,18 @@ export default function DashboardFabrica() {
                 .filter(h => a.horas[h]?.lancado)
                 .map(h => ({ hora: h, valor: a.horas[h].valor, mudanca: a.horas[h].mudanca || null }));
             a.lancadas = a.serie.length;
-            // Meta por hora de camadas (1.112/h): saldo da hora (verde/vermelho)
-            // e saldo acumulado que carrega para a próxima hora
+            // Meta por hora em PEÇAS: 1.112 camadas/h ÷ camadas do material da hora
+            // (3C → 371 pçs/h). Saldo da hora (verde/vermelho) e saldo acumulado
+            // que carrega para a próxima hora
             let saldoAcum = 0;
             a.serieHora = a.serie.map(s => {
-                const feito = a.horas[s.hora]?.camadas || 0;
-                const saldoHora = feito - META_CAMADAS_HORA;
+                const pecas = a.horas[s.hora]?.valor || 0;
+                const camadasHora = a.horas[s.hora]?.camadas || 0;
+                const camadasMat = pecas > 0 && camadasHora > 0 ? camadasHora / pecas : (a.camadas || 0);
+                const metaHora = camadasMat > 0 ? META_CAMADAS_HORA / camadasMat : 0;
+                const saldoHora = metaHora > 0 ? pecas - metaHora : 0;
                 saldoAcum += saldoHora;
-                return { hora: s.hora, feito, saldoHora };
+                return { hora: s.hora, feito: pecas, metaHora, saldoHora };
             });
             a.saldoHoraTotal = saldoAcum;
             a.restantes = Math.max(horasTurno.length - a.lancadas, 0);

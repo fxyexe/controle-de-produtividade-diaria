@@ -79,7 +79,7 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
                                 <p className="font-bold text-slate-300 leading-none">{s.hora}</p>
                                 <p className="font-black tabular-nums text-slate-100 leading-tight">
                                     {fmt(s.feito)}
-                                    <span className="font-bold text-slate-500"> / {fmt(META_CAMADAS_HORA)}</span>
+                                    <span className="font-bold text-slate-500"> / {fmt(Math.round(s.metaHora || metaPecasHora))}</span>
                                 </p>
                                 <p className={`font-bold tabular-nums leading-tight ${s.saldoHora >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
                                     {s.saldoHora >= 0 ? '+' : ''}{fmt(s.saldoHora)}
