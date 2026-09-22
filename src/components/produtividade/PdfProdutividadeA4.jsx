@@ -100,6 +100,11 @@ export default function PdfProdutividadeA4({ folha }) {
                     padding-left: 2px !important;
                     padding-right: 2px !important;
                 }
+                /* Esconde a linha "USO DO RETALHO" do topo — ela vai para o
+                   rodapé da folha no PDF */
+                .pdf-produtividade-a4 thead tr:nth-child(2) {
+                    display: none !important;
+                }
             `}</style>
 
             <button

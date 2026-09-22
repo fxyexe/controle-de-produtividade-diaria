@@ -662,9 +662,6 @@ export default function TabelaProdutividade({
                                         )}
                                     </th>
                                     <th className="border border-slate-300 px-1 py-1 text-center min-w-[70px]">
-                                        {readOnly ? (
-                                            <span className="text-slate-400 text-xs">-</span>
-                                        ) : (
                                         <Popover open={editandoInsumo === eq} onOpenChange={(open) => !open && setEditandoInsumo(null)}>
                                             <PopoverTrigger asChild>
                                                 <button
@@ -746,7 +743,6 @@ export default function TabelaProdutividade({
                                                 </div>
                                             </PopoverContent>
                                         </Popover>
-                                        )}
                                     </th>
                                 </React.Fragment>
                             );
