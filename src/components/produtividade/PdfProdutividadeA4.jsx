@@ -38,7 +38,7 @@ export default function PdfProdutividadeA4({ folha }) {
                 const h = elemento.scrollHeight;
                 const aspecto = w / h;
                 if (Math.abs(aspecto - aspectoAlvo) / aspectoAlvo < 0.03) break;
-                largura = Math.max(700, Math.round(largura * (aspectoAlvo / aspecto)));
+                largura = Math.max(900, Math.round(largura * (aspectoAlvo / aspecto)));
             }
             elemento.style.width = `${Math.max(largura, elemento.scrollWidth)}px`;
             await new Promise(r => setTimeout(r, 80));
@@ -78,10 +78,27 @@ export default function PdfProdutividadeA4({ folha }) {
     return (
         <>
             <style>{`
-                /* Na cópia de captura as colunas podem comprimir (sem largura
-                   mínima) para a tabela fechar na proporção da folha A4 */
+                /* Na cópia de captura a tabela é forçada a caber exatamente na
+                   largura definida: colunas sem largura mínima, layout fixo e
+                   quebra de texto — nenhuma equipe é cortada */
+                .pdf-produtividade-a4 table {
+                    table-layout: fixed !important;
+                    width: 100% !important;
+                }
                 .pdf-produtividade-a4 th,
-                .pdf-produtividade-a4 td { min-width: 0 !important; }
+                .pdf-produtividade-a4 td {
+                    min-width: 0 !important;
+                    width: auto !important;
+                    max-width: none !important;
+                    white-space: normal !important;
+                    overflow-wrap: anywhere;
+                    word-break: break-word;
+                }
+                .pdf-produtividade-a4 th,
+                .pdf-produtividade-a4 td {
+                    padding-left: 2px !important;
+                    padding-right: 2px !important;
+                }
             `}</style>
 
             <button
