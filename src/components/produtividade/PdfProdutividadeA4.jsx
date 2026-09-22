@@ -7,8 +7,10 @@ import CabecalhoFolha from '@/components/produtividade/CabecalhoFolha';
 import TabelaProdutividade from '@/components/produtividade/TabelaProdutividade';
 
 // Gera um PDF A4 (paisagem) com APENAS o cabeçalho e a tabela de
-// produtividade das equipes por hora, escalado para caber inteiro em
-// UMA folha A4 — ideal para impressão. A captura usa uma cópia limpa
+// produtividade das equipes por hora. A largura da captura é ajustada
+// automaticamente até a proporção do conteúdo ficar igual à da folha A4
+// (297x210mm), então a tabela preenche a folha inteira, sem margens
+// exageradas e sem cortar nenhuma equipe. A captura usa uma cópia limpa
 // em modo somente leitura (sem botões de edição), fora da tela.
 export default function PdfProdutividadeA4({ folha }) {
     const ref = useRef(null);
@@ -19,6 +21,28 @@ export default function PdfProdutividadeA4({ folha }) {
         if (!elemento || gerando || !folha) return;
         setGerando(true);
         try {
+            const pdf = new jsPDF('l', 'mm', 'a4');
+            const pageW = pdf.internal.pageSize.getWidth();
+            const pageH = pdf.internal.pageSize.getHeight();
+            const margem = 4;
+            // Proporção alvo: área útil da folha A4 na paisagem
+            const aspectoAlvo = (pageW - margem * 2) / (pageH - margem * 2);
+
+            // Ajusta a largura do conteúdo até a proporção bater com a da folha:
+            // mais largo que a folha → estreita (o texto quebra e a tabela cresce
+            // para baixo); mais alto → alarga. Medir é barato (layout, sem captura).
+            let largura = 1200;
+            for (let i = 0; i < 6; i++) {
+                elemento.style.width = `${largura}px`;
+                const w = Math.max(elemento.offsetWidth, elemento.scrollWidth);
+                const h = elemento.scrollHeight;
+                const aspecto = w / h;
+                if (Math.abs(aspecto - aspectoAlvo) / aspectoAlvo < 0.03) break;
+                largura = Math.max(700, Math.round(largura * (aspectoAlvo / aspecto)));
+            }
+            elemento.style.width = `${Math.max(largura, elemento.scrollWidth)}px`;
+            await new Promise(r => setTimeout(r, 80));
+
             const canvas = await html2canvas(elemento, {
                 scale: 2,
                 backgroundColor: '#ffffff',
@@ -26,12 +50,7 @@ export default function PdfProdutividadeA4({ folha }) {
                 logging: false,
             });
 
-            const pdf = new jsPDF('l', 'mm', 'a4');
-            const pageW = pdf.internal.pageSize.getWidth();
-            const pageH = pdf.internal.pageSize.getHeight();
-            const margem = 5;
-
-            // Escala a imagem para caber inteira na folha (largura E altura)
+            // Preenche a folha inteira (proporções já casam — sobra só a margem)
             const escala = Math.min(
                 (pageW - margem * 2) / canvas.width,
                 (pageH - margem * 2) / canvas.height
@@ -58,12 +77,19 @@ export default function PdfProdutividadeA4({ folha }) {
 
     return (
         <>
+            <style>{`
+                /* Na cópia de captura as colunas podem comprimir (sem largura
+                   mínima) para a tabela fechar na proporção da folha A4 */
+                .pdf-produtividade-a4 th,
+                .pdf-produtividade-a4 td { min-width: 0 !important; }
+            `}</style>
+
             <button
                 onClick={gerar}
                 disabled={gerando}
                 style={{ minHeight: 'unset', minWidth: 'unset' }}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 rounded-lg text-xs text-white font-semibold transition-colors h-8 disabled:opacity-60"
-                title="Exportar somente a tabela de produtividade em uma folha A4"
+                title="Exportar somente a tabela de produtividade, preenchendo a folha A4"
             >
                 {gerando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />}
                 {gerando ? 'Gerando...' : 'PDF A4'}
@@ -72,7 +98,8 @@ export default function PdfProdutividadeA4({ folha }) {
             {/* Cópia limpa (somente leitura) usada apenas para a captura do PDF */}
             <div
                 ref={ref}
-                style={{ position: 'fixed', left: '-20000px', top: 0, width: '1500px', background: '#ffffff', zIndex: -1 }}
+                className="pdf-produtividade-a4"
+                style={{ position: 'fixed', left: '-20000px', top: 0, width: '1200px', background: '#ffffff', zIndex: -1 }}
             >
                 <CabecalhoFolha data={folha.data} descricao={folha.descricao} />
                 <div className="bg-white border border-slate-200 rounded-lg p-4">
