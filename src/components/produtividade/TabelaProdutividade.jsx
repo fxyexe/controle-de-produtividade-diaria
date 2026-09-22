@@ -557,7 +557,7 @@ export default function TabelaProdutividade({
                 <thead>
                     <tr className="bg-blue-50">
                         <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs">
-                            DIMENSÃO
+                            DIMENS
                         </th>
                         <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs">
                             INSUMO
