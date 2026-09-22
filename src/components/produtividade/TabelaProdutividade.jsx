@@ -560,7 +560,7 @@ export default function TabelaProdutividade({
                             DIMENS
                         </th>
                         <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs">
-                            INSU
+                            INSUMO
                         </th>
                         {EQUIPES.map(eq => {
                             const config = getEquipeConfig(eq);
