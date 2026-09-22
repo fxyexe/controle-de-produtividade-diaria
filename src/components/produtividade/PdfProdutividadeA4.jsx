@@ -5,6 +5,7 @@ import { FileDown, Loader2 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import CabecalhoFolha from '@/components/produtividade/CabecalhoFolha';
 import TabelaProdutividade from '@/components/produtividade/TabelaProdutividade';
+import { calcularHorasRetalho } from '@/lib/calculosProducao';
 
 // Gera um PDF A4 (paisagem) com APENAS o cabeçalho e a tabela de
 // produtividade das equipes por hora. A largura da captura é ajustada
@@ -99,6 +100,11 @@ export default function PdfProdutividadeA4({ folha }) {
                     padding-left: 2px !important;
                     padding-right: 2px !important;
                 }
+                /* Esconde a linha "USO DO RETALHO" do topo — ela vai para o
+                   rodapé da folha no PDF */
+                .pdf-produtividade-a4 thead tr:nth-child(2) {
+                    display: none !important;
+                }
             `}</style>
 
             <button
@@ -129,6 +135,29 @@ export default function PdfProdutividadeA4({ folha }) {
                         totalM3Fixo={folha.totalM3Mesclado}
                     />
                 </div>
+
+                {/* Rodapé: USO DO RETALHO por equipe (antes no topo, como "Definir") */}
+                {(folha.equipes || []).some(eq => eq.periodos_retalho?.length > 0) && (
+                    <div className="bg-white border border-slate-200 rounded-lg p-3">
+                        <div className="text-xs font-bold text-purple-800 text-center border-b border-slate-200 pb-1 mb-2">
+                            USO DO RETALHO
+                        </div>
+                        <div className="flex flex-wrap justify-center gap-2">
+                            {(folha.equipes || []).map(eq => {
+                                const horasRT = calcularHorasRetalho(eq);
+                                return (
+                                    <div key={eq.numero} className="border border-slate-300 rounded px-2 py-1 text-center">
+                                        <div className="text-[10px] font-semibold text-slate-600">Equipe {eq.numero}</div>
+                                        <div className="text-[10px] text-purple-700">
+                                            RT: {(horasRT || 0).toFixed(2).replace('.', ',')}h
+                                            <span className="text-slate-500"> | Capa: {(9 - (horasRT || 0)).toFixed(2).replace('.', ',')}h</span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
             </div>
         </>
     );
