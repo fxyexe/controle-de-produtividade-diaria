@@ -259,10 +259,6 @@ export default function DashboardFabrica() {
         <VerificarAcesso setor="colagem">
             <AjustarTelaTV dep={`${folhas.length}|${ranking.length}`}>
             <div className="min-h-screen bg-slate-950 text-white px-4 sm:px-6 lg:px-10 py-6 relative overflow-hidden">
-                {/* Brilhos de fundo */}
-                <div className="fixed -top-40 -left-40 w-[28rem] h-[28rem] bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
-                <div className="fixed -bottom-40 -right-40 w-[28rem] h-[28rem] bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
                 <div className="max-w-[1600px] mx-auto relative">
                     {/* Cabeçalho */}
                     <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6">
@@ -278,11 +274,11 @@ export default function DashboardFabrica() {
                                     <ArrowLeft className="w-5 h-5" />
                                 </Button>
                             </Link>
-                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/30 shrink-0">
+                            <div className="w-12 h-12 rounded-lg bg-blue-600 flex items-center justify-center shadow-lg shrink-0">
                                 <BarChart3 className="w-7 h-7 text-white" />
                             </div>
                             <div>
-                                <h1 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-400 bg-clip-text text-transparent">
+                                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
                                     PRODUTIVIDADE DAS EQUIPES - PCP
                                 </h1>
                                 <p className="text-base text-slate-400">Painel da Fábrica • Colagem{turnoLabel && ` • ${turnoLabel}`}</p>
@@ -290,12 +286,12 @@ export default function DashboardFabrica() {
                         </div>
                         <div className="flex items-center gap-3">
                             <div className="text-right">
-                                <p className="text-3xl font-black tabular-nums">{format(agora, 'HH:mm:ss')}</p>
+                                <p className="text-3xl font-bold tabular-nums">{format(agora, 'HH:mm:ss')}</p>
                                 <p className="text-sm text-slate-400">{format(agora, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
                             </div>
                             <Button
                                 onClick={() => setMetasOpen(true)}
-                                className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 h-11"
+                                className="bg-amber-500 hover:bg-amber-600 h-11"
                             >
                                 <Target className="w-4 h-4 mr-2" /> Metas
                             </Button>
@@ -311,18 +307,14 @@ export default function DashboardFabrica() {
 
                     {folhas.length === 0 ? (
                         <div className="flex items-center justify-center py-32">
-                            <p className="text-white font-black text-3xl">Sem folhas abertas no momento</p>
+                            <p className="text-white font-bold text-3xl">Sem folhas abertas no momento</p>
                         </div>
                     ) : ranking.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-32 text-center">
-                            <motion.div
-                                animate={{ scale: [1, 1.05, 1] }}
-                                transition={{ repeat: Infinity, duration: 2 }}
-                                className="w-24 h-24 rounded-3xl bg-slate-900 border border-slate-700 flex items-center justify-center mb-6"
-                            >
+                            <div className="w-24 h-24 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center mb-6">
                                 <Boxes className="w-12 h-12 text-slate-600" />
-                            </motion.div>
-                            <h2 className="text-2xl font-black text-slate-300">Aguardando lançamentos de produção...</h2>
+                            </div>
+                            <h2 className="text-2xl font-bold text-slate-300">Aguardando lançamentos de produção...</h2>
                             <p className="text-slate-500 mt-2">As equipes aparecem aqui assim que a folha do dia receber lançamentos.</p>
                         </div>
                     ) : (

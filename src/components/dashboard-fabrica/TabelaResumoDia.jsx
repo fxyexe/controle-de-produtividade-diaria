@@ -16,9 +16,9 @@ export default function TabelaResumoDia({ ranking, totalPecas, totalM3, totalCam
     const pctMeta = metaCamadasTotal > 0 ? (totalCamadas / metaCamadasTotal) * 100 : 0;
 
     return (
-        <div className="rounded-3xl border border-slate-800 bg-slate-900/60 overflow-hidden px-6 sm:px-10 py-6 sm:py-8">
+        <div className="rounded-lg border border-slate-800 bg-slate-900/60 overflow-hidden px-6 sm:px-10 py-6 sm:py-8">
             <div className="flex items-center justify-between border-b border-slate-800 pb-5 mb-6">
-                <h2 className="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-400 bg-clip-text text-transparent">
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
                     RESUMO DO DIA
                 </h2>
                 <span className="text-sm font-bold text-slate-400 uppercase tracking-widest">Totais de todas as equipes</span>
@@ -26,7 +26,7 @@ export default function TabelaResumoDia({ ranking, totalPecas, totalM3, totalCam
 
             {/* Ranking — pódio de premiação (2º, 1º, 3º) */}
             <div className="mb-8">
-                <div className="flex items-center gap-2 text-slate-400 text-lg font-black uppercase tracking-wider mb-4">
+                <div className="flex items-center gap-2 text-slate-400 text-lg font-bold uppercase tracking-wider mb-4">
                     <Trophy className="w-6 h-6 text-amber-400" /> Top 3 — Melhores Produções do Dia
                 </div>
                 <div className="flex items-end justify-center gap-3 sm:gap-5">
@@ -40,7 +40,7 @@ export default function TabelaResumoDia({ ranking, totalPecas, totalM3, totalCam
                         return (
                             <div key={t.eq} className="flex-1 max-w-xs flex flex-col items-center">
                                 <span className="text-4xl sm:text-5xl leading-none mb-2">{medalhas[pos]}</span>
-                                <p className={`${pos === 0 ? 'brilho-ouro text-3xl sm:text-4xl' : `text-xl sm:text-2xl ${cores[pos]}`} font-black`}>
+                                <p className={`${pos === 0 ? 'brilho-ouro text-3xl sm:text-4xl' : `text-xl sm:text-2xl ${cores[pos]}`} font-bold`}>
                                     Equipe {t.eq}
                                 </p>
                                 <div className="w-full px-2 mt-0.5 space-y-0.5 text-center">
@@ -54,9 +54,9 @@ export default function TabelaResumoDia({ ranking, totalPecas, totalM3, totalCam
                                     {fmt(t.camadasProduzidas)} camadas
                                 </p>
                                 <div
-                                    className={`w-full mt-3 rounded-t-2xl border-t-4 flex items-center justify-center ${bloco}`}
+                                    className={`w-full mt-3 rounded-t-md border-t-4 flex items-center justify-center ${bloco}`}
                                 >
-                                    <span className="text-5xl sm:text-7xl font-black text-white/90">{pos + 1}º</span>
+                                    <span className="text-5xl sm:text-7xl font-bold text-white/90">{pos + 1}º</span>
                                 </div>
                             </div>
                         );
@@ -68,26 +68,26 @@ export default function TabelaResumoDia({ ranking, totalPecas, totalM3, totalCam
             <table className="w-full border-collapse">
                 <thead>
                     <tr className="border-b-2 border-slate-700 text-slate-400 text-base uppercase tracking-wider">
-                        <th className="py-3 px-4 text-left font-black">Total de Peças</th>
-                        <th className="py-3 px-4 text-left font-black">Total M³</th>
-                        <th className="py-3 px-4 text-left font-black">Camadas Produzidas</th>
-                        <th className="py-3 px-4 text-left font-black">Meta Diária de Camadas</th>
-                        <th className="py-3 px-4 text-center font-black">Status da Meta</th>
+                        <th className="py-3 px-4 text-left font-bold">Total de Peças</th>
+                        <th className="py-3 px-4 text-left font-bold">Total M³</th>
+                        <th className="py-3 px-4 text-left font-bold">Camadas Produzidas</th>
+                        <th className="py-3 px-4 text-left font-bold">Meta Diária de Camadas</th>
+                        <th className="py-3 px-4 text-center font-bold">Status da Meta</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td className="py-4 px-4 text-5xl font-black text-sky-400">{fmt(totalPecas)}</td>
-                        <td className="py-4 px-4 text-5xl font-black text-emerald-400">{fmt(totalM3, 3)}</td>
-                        <td className="py-4 px-4 text-5xl font-black text-orange-400">{fmt(totalCamadas)}</td>
-                        <td className="py-4 px-4 text-5xl font-black text-slate-200">{fmt(metaCamadasTotal)}</td>
+                        <td className="py-4 px-4 text-5xl font-bold text-sky-400">{fmt(totalPecas)}</td>
+                        <td className="py-4 px-4 text-5xl font-bold text-emerald-400">{fmt(totalM3, 3)}</td>
+                        <td className="py-4 px-4 text-5xl font-bold text-orange-400">{fmt(totalCamadas)}</td>
+                        <td className="py-4 px-4 text-5xl font-bold text-slate-200">{fmt(metaCamadasTotal)}</td>
                         <td className="py-4 px-4 text-center">
                             {metaBatida ? (
-                                <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 border border-emerald-500/40 px-5 py-2.5 text-3xl font-black text-emerald-400">
+                                <span className="inline-flex items-center gap-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-5 py-2.5 text-3xl font-bold text-emerald-400">
                                     <CheckCircle2 className="w-8 h-8" /> META BATIDA!
                                 </span>
                             ) : (
-                                <span className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 border border-amber-500/40 px-5 py-2.5 text-3xl font-black text-amber-400">
+                                <span className="inline-flex items-center gap-2 rounded-lg bg-amber-500/10 border border-amber-500/40 px-5 py-2.5 text-3xl font-bold text-amber-400">
                                     <TrendingDown className="w-8 h-8" /> {Math.round(pctMeta)}%
                                 </span>
                             )}

@@ -44,10 +44,10 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
     const tamDetalhe = destaque ? "text-xl" : "text-[10px]";
 
     return (
-        <div className={`relative mt-2 overflow-hidden rounded-2xl border border-sky-400/40 bg-gradient-to-br from-slate-800/70 via-slate-900/60 to-slate-900/90 ${destaque ? 'p-4' : 'p-2.5'}`}>
+        <div className={`relative mt-2 overflow-hidden rounded-lg border border-sky-400/40 bg-gradient-to-br from-slate-800/70 via-slate-900/60 to-slate-900/90 ${destaque ? 'p-4' : 'p-2.5'}`}>
             <div className={`flex ${destaque ? 'flex-col items-center text-center gap-2' : 'items-center justify-between gap-3'}`}>
                 <div>
-                    <p className={`font-black uppercase tracking-widest text-slate-400 leading-none ${tamTitulo}`}>
+                    <p className={`font-bold uppercase tracking-wide text-slate-400 leading-none ${tamTitulo}`}>
                         Meta/hora ({camadas}C)
                     </p>
                     <p className={`text-sky-300/80 font-semibold mt-0.5 ${tamSub}`}>
@@ -55,17 +55,17 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
                     </p>
                 </div>
                 <div className="leading-none">
-                    <p className={`font-bold uppercase tracking-widest ${rotuloSaldo} ${tamRotuloSaldo}`}>
+                    <p className={`font-bold uppercase tracking-wide ${rotuloSaldo} ${tamRotuloSaldo}`}>
                         Saldo p/ próximas horas
                     </p>
-                    <p className={`font-black tabular-nums ${corSaldo} ${tamSaldo}`}>
+                    <p className={`font-bold tabular-nums ${corSaldo} ${tamSaldo}`}>
                         {positivo ? '+' : ''}{fmt(saldoFinal)}
                     </p>
                 </div>
             </div>
 
             {itens.length > 0 && (
-                <div className={`mt-3 overflow-hidden rounded-xl border border-sky-400/25 ${destaque ? '' : 'text-xs'}`}>
+                <div className={`mt-3 overflow-hidden rounded-md border border-sky-400/25 ${destaque ? '' : 'text-xs'}`}>
                     <table className="w-full tabular-nums">
                         <thead>
                             <tr className={`bg-sky-400/15 text-slate-300 ${destaque ? 'text-xl' : 'text-[10px]'}`}>
@@ -83,7 +83,7 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
                                     className={`border-t border-sky-400/10 ${s.positivo ? 'bg-emerald-500/[0.07]' : 'bg-rose-500/[0.07]'}`}
                                 >
                                     <td className="px-2 py-1.5 text-center font-bold text-slate-200">{s.hora}</td>
-                                    <td className="px-2 py-1.5 text-center font-black text-slate-100">
+                                    <td className="px-2 py-1.5 text-center font-bold text-slate-100">
                                         {fmt(s.feito)}
                                         <span className="font-bold text-slate-500"> / {fmt(s.metaHora || Math.round(metaPecasHora * (camadas || 1)))}</span>
                                     </td>
@@ -91,7 +91,7 @@ export default function IndicadorMetaHora({ camadas, serie = [], saldoTotal = 0,
                                         {fmt(s.pecas)}
                                         <span className="text-slate-500"> / {fmt(s.metaPecasHora || Math.round(metaPecasHora))}</span>
                                     </td>
-                                    <td className={`px-2 py-1.5 text-center font-black whitespace-nowrap ${s.saldoHora >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                                    <td className={`px-2 py-1.5 text-center font-bold whitespace-nowrap ${s.saldoHora >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
                                         {s.saldoHora >= 0 ? '+' : ''}{fmt(s.saldoHora)}
                                     </td>
                                     <td className={`px-3 py-1.5 text-center font-bold ${tamDetalhe} ${

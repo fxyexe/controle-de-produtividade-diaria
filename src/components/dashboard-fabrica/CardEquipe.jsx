@@ -5,9 +5,9 @@ import IndicadorCamadas from '@/components/dashboard-fabrica/IndicadorCamadas';
 import IndicadorMetaHora from '@/components/dashboard-fabrica/IndicadorMetaHora';
 
 const CORES_POSICAO = {
-  1: { coroa: 'text-amber-400', brilho: 'drop-shadow-[0_0_14px_rgba(251,191,36,0.9)]', borda: 'border-amber-400/60', glow: 'shadow-[0_0_35px_rgba(251,191,36,0.25)]', fundo: 'from-amber-400/20' },
-  2: { coroa: 'text-slate-200', brilho: 'drop-shadow-[0_0_12px_rgba(203,213,225,0.8)]', borda: 'border-slate-300/60', glow: 'shadow-[0_0_30px_rgba(203,213,225,0.2)]', fundo: 'from-slate-300/15' },
-  3: { coroa: 'text-orange-500', brilho: 'drop-shadow-[0_0_12px_rgba(249,115,22,0.8)]', borda: 'border-orange-500/60', glow: 'shadow-[0_0_30px_rgba(249,115,22,0.2)]', fundo: 'from-orange-500/15' }
+  1: { coroa: 'text-amber-400', brilho: '', borda: 'border-amber-400/60', glow: 'shadow-lg', fundo: 'from-amber-400/20' },
+  2: { coroa: 'text-slate-200', brilho: '', borda: 'border-slate-300/60', glow: 'shadow-lg', fundo: 'from-slate-300/15' },
+  3: { coroa: 'text-orange-500', brilho: '', borda: 'border-orange-500/60', glow: 'shadow-lg', fundo: 'from-orange-500/15' }
 };
 
 const fmt = (n, dec = 0) => (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -47,7 +47,7 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
     <motion.div
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`relative border bg-gradient-to-br to-slate-900/95 rounded-[32px] ${
+      className={`relative border bg-gradient-to-br to-slate-900/95 rounded-lg ${
       carrossel ? "sm:p-10" : 'p-4 sm:p-5'} ${
 
       cor ? `${cor.borda} ${cor.glow} ${cor.fundo}` : 'border-slate-700/70 from-slate-800/60'}`
@@ -55,13 +55,10 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
       
             {/* Coroa dos 3 primeiros */}
             {cor &&
-      <motion.div
-        animate={{ y: [0, -6, 0] }}
-        transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}
-        className={`absolute -top-5 ${destaque ? 'left-1/2 -translate-x-1/2' : 'right-4'}`}>
-        
-                    <Crown className={`${carrossel ? 'w-12 h-12' : podio ? 'w-10 h-10' : 'w-7 h-7'} ${cor.coroa} ${cor.brilho}`} fill="currentColor" />
-                </motion.div>
+      <div className={`absolute -top-5 ${destaque ? 'left-1/2 -translate-x-1/2' : 'right-4'}`}>
+
+                    <Crown className={`${carrossel ? 'w-12 h-12' : podio ? 'w-10 h-10' : 'w-7 h-7'} ${cor.coroa}`} fill="currentColor" />
+                </div>
       }
 
             {/* Dois painéis: esquerda (produção) e direita (meta/hora) */}
@@ -71,18 +68,18 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                 <div className="min-w-0">
                     <div className={`flex ${destaque ? 'flex-col items-center text-center pt-2' : 'items-start justify-between'}`}>
                         <div className={destaque ? 'flex flex-col items-center' : ''}>
-                            <h3 className={`font-black tracking-wide bg-gradient-to-r from-sky-300 to-blue-500 bg-clip-text text-transparent ${tamTitulo}`}>
+                            <h3 className={`font-bold tracking-wide text-sky-300 ${tamTitulo}`}>
                                 EQUIPE {equipe}
                             </h3>
                             {destaque && (
             posicao <= 3 ?
-            <span className={`mt-1 rounded-full px-4 py-1 text-lg font-black uppercase tracking-wider ${
+            <span className={`mt-1 rounded-md px-4 py-1 text-lg font-bold uppercase tracking-wider ${
             posicao === 1 ? 'bg-amber-400 text-amber-950' : posicao === 2 ? 'bg-slate-300 text-slate-900' : 'bg-orange-500 text-orange-950'}`
             }>
                                 {posicao === 1 ? '🥇 1º Lugar' : posicao === 2 ? '🥈 2º Lugar' : '🥉 3º Lugar'}
                             </span> :
 
-            <span className="mt-1 rounded-full px-4 py-1 text-lg font-black uppercase tracking-wider bg-slate-800 text-slate-300">
+            <span className="mt-1 rounded-md px-4 py-1 text-lg font-bold uppercase tracking-wider bg-slate-800 text-slate-300">
                                 #{posicao} no ranking
                             </span>)
 
@@ -108,13 +105,13 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
             )}
 
                     <div className="mt-3 grid grid-cols-2 gap-2">
-                        <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 shadow-[inset_0_2px_12px_rgba(0,0,0,0.55)] p-3">
+                        <div className="rounded-md border border-slate-700/80 bg-slate-950/80 p-3">
                             <p className={`${destaque ? 'text-2xl' : 'text-xs'} uppercase tracking-wider text-slate-400 font-bold`}>Peças</p>
-                            <p className={`font-black text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.45)] ${tamStat}`}>{fmt(dados.pecas)}</p>
+                            <p className={`font-bold text-sky-400 ${tamStat}`}>{fmt(dados.pecas)}</p>
                         </div>
-                        <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 shadow-[inset_0_2px_12px_rgba(0,0,0,0.55)] p-3">
+                        <div className="rounded-md border border-slate-700/80 bg-slate-950/80 p-3">
                             <p className={`${destaque ? 'text-2xl' : 'text-xs'} uppercase tracking-wider text-slate-400 font-bold`}>M³</p>
-                            <p className={`font-black text-emerald-400 drop-shadow-[0_0_10px_rgba(52,211,153,0.45)] ${tamStat}`}>{fmt(dados.m3, 3)}</p>
+                            <p className={`font-bold text-emerald-400 ${tamStat}`}>{fmt(dados.m3, 3)}</p>
                         </div>
                     </div>
 
@@ -147,22 +144,22 @@ export default function CardEquipe({ equipe, dados, posicao, meta, variante = 'g
                         <div className={`font-semibold text-slate-400 leading-relaxed ${tamInfo} ${destaque ? 'text-center' : ''}`}>
                             <p>
                                 Média:{' '}
-                                <span className="text-amber-400 font-black">{fmt(dados.media, 1)} pçs/h</span>
+                                <span className="text-amber-400 font-bold">{fmt(dados.media, 1)} pçs/h</span>
                             </p>
                             <p className="mt-0.5">
                                 Média m³:{' '}
-                                <span className="text-emerald-400 font-black">{fmt(dados.mediaM3, 0)} m³/h</span>
+                                <span className="text-emerald-400 font-bold">{fmt(dados.mediaM3, 0)} m³/h</span>
                             </p>
                             <p className="mt-0.5">
                                 Previsão:{' '}
-                                <span className="text-amber-400 font-black">{fmt(dados.previsao)}</span>
+                                <span className="text-amber-400 font-bold">{fmt(dados.previsao)}</span>
                                 <span className="font-normal text-slate-500"> peças • </span>
-                                <span className="text-emerald-400 font-black">{fmt(dados.previsaoM3, 1)}</span>
+                                <span className="text-emerald-400 font-bold">{fmt(dados.previsaoM3, 1)}</span>
                                 <span className="font-normal text-slate-500"> m³</span>
                                 {temCamadas &&
             <>
                                         {' '}
-                                        <span className="text-orange-400 font-black">({fmt(dados.previsaoCamadas != null ? dados.previsaoCamadas : dados.previsao * camadas)}</span>
+                                        <span className="text-orange-400 font-bold">({fmt(dados.previsaoCamadas != null ? dados.previsaoCamadas : dados.previsao * camadas)}</span>
                                         <span className="font-normal text-slate-500"> camadas)</span>
                                     </>
             }

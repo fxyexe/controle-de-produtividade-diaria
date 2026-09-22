@@ -39,18 +39,11 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
     const tamBarra = destaque ? 'h-3' : 'h-2.5';
 
     return (
-        <div className={`relative mt-3 overflow-hidden rounded-2xl border bg-gradient-to-br to-slate-900/90 ${tema.borda} ${tema.fundo} ${tema.glow}`}>
-            {/* Brilho pulsante de fundo */}
-            <motion.div
-                animate={{ opacity: completa ? [0.5, 0.15, 0.5] : [0.2, 0.35, 0.2] }}
-                transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-0 bg-white/5"
-            />
-
+        <div className={`relative mt-3 overflow-hidden rounded-lg border bg-gradient-to-br to-slate-900/90 ${tema.borda} ${tema.fundo} ${tema.glow}`}>
             <div className={`relative flex ${destaque ? 'flex-col items-center text-center gap-0.5 p-2.5' : 'items-center justify-between gap-3 p-2.5'}`}>
                 <div className={`flex items-center gap-2 ${destaque ? '' : 'shrink-0'}`}>
                     <div>
-                        <p className={`font-black uppercase tracking-widest text-slate-400 leading-none ${destaque ? 'text-2xl' : 'text-xs'}`}>
+                        <p className={`font-bold uppercase tracking-wide text-slate-400 leading-none ${destaque ? 'text-2xl' : 'text-xs'}`}>
                             Camadas ({camadas}C)
                         </p>
                         {!destaque && (
@@ -62,16 +55,16 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
                 </div>
 
                 <div className="leading-none">
-                    <span className={`font-black tabular-nums bg-gradient-to-r ${tema.barra} bg-clip-text text-transparent ${tamNum}`}>
+                    <span className={`font-bold tabular-nums ${tema.texto} ${tamNum}`}>
                         {fmt(produzidas)}
                     </span>
-                    <span className={`font-black text-slate-500 ${tamMeta}`}>
+                    <span className={`font-bold text-slate-500 ${tamMeta}`}>
                         {' / '}{fmt(META_CAMADAS_DIA)}
                     </span>
                 </div>
 
                 {destaque && (
-                    <p className={`text-xl font-bold uppercase tracking-widest ${tema.texto}`}>
+                    <p className={`text-xl font-bold uppercase tracking-wide ${tema.texto}`}>
                         Meta diária: {fmt(META_CAMADAS_DIA)} camadas
                     </p>
                 )}
@@ -84,14 +77,8 @@ export default function IndicadorCamadas({ camadas, produzidas, destaque = false
                     animate={{ width: `${pctBarra}%` }}
                     transition={{ duration: 0.9, ease: 'easeOut' }}
                     className={`relative h-full rounded-full overflow-hidden bg-gradient-to-r ${tema.barra}`}
-                >
-                    <motion.div
-                        animate={{ x: ['-100%', '260%'] }}
-                        transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-                        className="absolute inset-y-0 w-1/3 bg-white/25 blur-sm"
-                    />
-                </motion.div>
-                <span className={`absolute top-1/2 -translate-y-1/2 ${destaque ? 'right-2 text-xs' : 'right-2 text-[10px]'} font-black rounded-full px-1.5 py-0.5 ${tema.faixa}`}>
+                />
+                <span className={`absolute top-1/2 -translate-y-1/2 ${destaque ? 'right-2 text-xs' : 'right-2 text-[10px]'} font-bold rounded-full px-1.5 py-0.5 ${tema.faixa}`}>
                     {completa ? '🎉 ' : ''}{Math.round(pct)}%
                 </span>
             </div>
