@@ -11,7 +11,6 @@ import {
     Search, 
     Loader2, 
     Eye,
-    Printer,
     Archive,
     RotateCcw,
     Trash2,
@@ -341,10 +340,6 @@ export default function ArquivoMorto() {
         return totalM3;
     };
 
-    const handleImprimir = () => {
-        window.print();
-    };
-
     const iniciarEdicaoData = () => {
         if (folhaSelecionada) {
             setNovaData(folhaSelecionada.data);
@@ -654,10 +649,6 @@ export default function ArquivoMorto() {
                                 )}
                             </span>
                             <div className="flex gap-2">
-                                <Button onClick={handleImprimir} variant="outline" size="sm">
-                                    <Printer className="w-4 h-4 mr-2" />
-                                    Imprimir
-                                </Button>
                                 <Button onClick={gerarPDF} variant="outline" size="sm">
                                     <FileText className="w-4 h-4 mr-2" />
                                     Gerar PDF
@@ -693,26 +684,32 @@ export default function ArquivoMorto() {
                                             )}
                                             Reabrir Produção
                                         </Button>
-                                        <Button 
-                                            onClick={() => {
-                                                if (confirm('ATENÇÃO: Excluir esta produção permanentemente? Esta ação não pode ser desfeita!')) {
-                                                    excluirMutation.mutate(folhaSelecionada.id);
-                                                }
-                                            }}
-                                            variant="outline" 
-                                            size="sm"
-                                            className="border-red-300 text-red-700 hover:bg-red-50"
-                                            disabled={excluirMutation.isPending}
-                                        >
-                                            {excluirMutation.isPending ? (
-                                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                            ) : (
-                                                <Trash2 className="w-4 h-4 mr-2" />
-                                            )}
-                                            Excluir
-                                        </Button>
                                     </>
                                 )}
+                                <Button 
+                                    onClick={() => {
+                                        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
+                                        const isAdmin = user?.role === 'admin' || usuarioLogado?.tipo === 'admin';
+                                        if (!isAdmin) {
+                                            toast.error('Exclusivo para o administrador do sistema.');
+                                            return;
+                                        }
+                                        if (confirm('ATENÇÃO: Excluir esta produção permanentemente? Esta ação não pode ser desfeita!')) {
+                                            excluirMutation.mutate(folhaSelecionada.id);
+                                        }
+                                    }}
+                                    variant="outline" 
+                                    size="sm"
+                                    className="border-red-300 text-red-700 hover:bg-red-50"
+                                    disabled={excluirMutation.isPending}
+                                >
+                                    {excluirMutation.isPending ? (
+                                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                    ) : (
+                                        <Trash2 className="w-4 h-4 mr-2" />
+                                    )}
+                                    Excluir
+                                </Button>
                             </div>
                         </DialogTitle>
                     </DialogHeader>
