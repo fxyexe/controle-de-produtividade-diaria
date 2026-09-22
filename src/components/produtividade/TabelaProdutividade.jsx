@@ -560,7 +560,7 @@ export default function TabelaProdutividade({
                             DIMENS
                         </th>
                         <th className="border border-slate-300 px-2 py-1 text-left font-medium text-slate-600 text-xs">
-                            INSUMO
+                            INSU
                         </th>
                         {EQUIPES.map(eq => {
                             const config = getEquipeConfig(eq);
@@ -757,7 +757,7 @@ export default function TabelaProdutividade({
                         {EQUIPES.map(eq => {
                             const config = getEquipeConfig(eq);
                             return (
-                                <th key={eq} colSpan="2" className="border border-slate-300 px-1 py-1 text-center min-w-[140px]">
+                                <th key={eq} colSpan="2" className="border border-slate-300 px-1 py-1 text-center min-w-[105px]">
                                     {readOnly ? (
                                         <div className="text-[10px] text-slate-600">
                                             {config.qualidade && <div>{config.qualidade}</div>}
