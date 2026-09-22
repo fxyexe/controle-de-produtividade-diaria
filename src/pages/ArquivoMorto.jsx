@@ -42,6 +42,7 @@ import RodapeFolha from "@/components/produtividade/RodapeFolha";
 import ResumoProducaoPorEquipe from "@/components/produtividade/ResumoProducaoPorEquipe";
 import ControlePedidos from "@/components/produtividade/ControlePedidos";
 import FolhaColagemView from "@/components/colagem/FolhaColagemView";
+import PdfProdutividadeA4 from "@/components/produtividade/PdfProdutividadeA4";
 import VerificarAcesso from "@/components/VerificarAcesso";
 import PullToRefresh from "@/components/PullToRefresh";
 
@@ -727,7 +728,9 @@ export default function ArquivoMorto() {
                             )}
 
                             <div id="folha-arquivo-print">
-                                <CabecalhoFolha data={folhaSelecionada.data} descricao={folhaSelecionada.descricao} />
+                                <CabecalhoFolha data={folhaSelecionada.data} descricao={folhaSelecionada.descricao}>
+                                    <PdfProdutividadeA4 folha={folhaSelecionada} />
+                                </CabecalhoFolha>
 
                                 <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-x-auto">
                                     <TabelaProdutividade

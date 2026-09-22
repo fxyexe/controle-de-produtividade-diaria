@@ -2,7 +2,7 @@ import React from 'react';
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-export default function CabecalhoFolha({ data, descricao }) {
+export default function CabecalhoFolha({ data, descricao, children }) {
     const dataFormatada = data ? format(parseISO(data + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR }) : '';
     
     return (
@@ -15,7 +15,10 @@ export default function CabecalhoFolha({ data, descricao }) {
                         className="h-16 object-contain"
                     />
                     <div>
-                        <p className="text-sm text-slate-600 font-medium">PRODUTIVIDADE DAS EQUIPES POR HORA</p>
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <p className="text-sm text-slate-600 font-medium">PRODUTIVIDADE DAS EQUIPES POR HORA</p>
+                            {children}
+                        </div>
                         {descricao && <p className="text-sm font-semibold text-blue-600 mt-1">{descricao}</p>}
                     </div>
                 </div>
