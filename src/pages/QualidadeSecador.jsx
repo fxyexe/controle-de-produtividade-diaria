@@ -401,26 +401,50 @@ export default function QualidadeSecador() {
         }
     }, [secadorAtivo, folhas]);
 
+    // Refs de proteção contra duplicação de folhas (cliques rápidos / duplo clique)
+    const criandoFolhaRef = useRef(false);
+    const folhasRef = useRef([]);
+    useEffect(() => { folhasRef.current = folhas; }, [folhas]);
+
     const criarNovaFolha = async (secador, turno) => {
-        const hoje = getDataProducaoHoje();
-        const horas = getHorasByTurno(turno);
-        const dataFormatada = format(new Date(), 'dd/MMM', { locale: ptBR });
-        const registros = horas.map(h => criarRegistroVazio(h));
-        const conferencia = horas.map(h => criarLinhaLamina(h, dataFormatada));
-        const nova = await base44.entities.FolhaQualidadeSecador.create({
-            data: hoje,
-            secador,
-            turno,
-            nome_inspector: '',
-            status: 'em_andamento',
-            registros,
-            conferencia_laminas: conferencia
-        });
-        const novaCompleta = montarFolha({ ...nova, secador, turno }, turno);
-        setFolhas(prev => [novaCompleta, ...prev]);
-        setSecadorAtivo(secador);
-        setShowNovaFolha(false);
-        setAba('principal');
+        // Ignora cliques repetidos enquanto uma criação está em andamento
+        if (criandoFolhaRef.current) return;
+
+        // Se já existe folha em andamento para este secador hoje, apenas abre ela
+        // (evita o bug de várias folhas iguais que ficavam "presas" na tela)
+        const datasAtivas = getDatasAtivas();
+        const jaExiste = folhasRef.current.find(f => datasAtivas.includes(f.data) && f.secador === secador && f.status === 'em_andamento');
+        if (jaExiste) {
+            setSecadorAtivo(secador);
+            setShowNovaFolha(false);
+            setAba('principal');
+            return;
+        }
+
+        criandoFolhaRef.current = true;
+        try {
+            const hoje = getDataProducaoHoje();
+            const horas = getHorasByTurno(turno);
+            const dataFormatada = format(new Date(), 'dd/MMM', { locale: ptBR });
+            const registros = horas.map(h => criarRegistroVazio(h));
+            const conferencia = horas.map(h => criarLinhaLamina(h, dataFormatada));
+            const nova = await base44.entities.FolhaQualidadeSecador.create({
+                data: hoje,
+                secador,
+                turno,
+                nome_inspector: '',
+                status: 'em_andamento',
+                registros,
+                conferencia_laminas: conferencia
+            });
+            const novaCompleta = montarFolha({ ...nova, secador, turno }, turno);
+            setFolhas(prev => [novaCompleta, ...prev]);
+            setSecadorAtivo(secador);
+            setShowNovaFolha(false);
+            setAba('principal');
+        } finally {
+            criandoFolhaRef.current = false;
+        }
     };
 
     const salvarAuto = useCallback((folhaParaSalvar) => {
