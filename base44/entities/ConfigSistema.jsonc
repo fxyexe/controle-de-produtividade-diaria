@@ -20,6 +20,11 @@
       "type": "boolean",
       "default": false,
       "description": "Se o pedido de preenchimento de nome est\u00e1 ativo para todos os usu\u00e1rios"
+    },
+    "pedir_nomes_inicio": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Data/hora em que o pedido de nomes foi enviado (base do prazo de 2 dias para exclus\u00e3o autom\u00e1tica do usu\u00e1rio)"
     }
   },
   "required": [],

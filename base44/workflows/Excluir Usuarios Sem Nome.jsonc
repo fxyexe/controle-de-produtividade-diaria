@@ -1,0 +1,45 @@
+{
+  "description": "Verifica 2x ao dia o pedido de nomes: quem n\u00e3o preencheu o nome em at\u00e9 2 dias ap\u00f3s o envio tem o usu\u00e1rio exclu\u00eddo do sistema",
+  "name": "Excluir Usuarios Sem Nome",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 3,15 * * *",
+      "one_time_date": null,
+      "timezone": "America/Sao_Paulo",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "excluir_usuarios_sem_nome",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "limpar_usuarios": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "excluirUsuariosSemNome",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Excluir usu\u00e1rios sem nome",
+            "description": "Prazo de 2 dias esgotado"
+          }
+        }
+      }
+    ]
+  }
+}

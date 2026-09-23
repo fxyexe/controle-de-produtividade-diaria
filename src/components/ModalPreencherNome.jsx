@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { Loader2, UserRound, PenLine } from 'lucide-react';
 import {
     Dialog,
@@ -27,6 +29,7 @@ export default function ModalPreencherNome({ onNomeAtualizado, modoPreview = fal
     const [nome, setNome] = useState('');
     const [salvando, setSalvando] = useState(false);
     const [erro, setErro] = useState('');
+    const [prazo, setPrazo] = useState(null);
 
     // No modo normal, monitora o pedido do admin a cada 10s até o usuário preencher
     useEffect(() => {
@@ -38,6 +41,7 @@ export default function ModalPreencherNome({ onNomeAtualizado, modoPreview = fal
                 const configs = await base44.entities.ConfigSistema.list();
                 const ativo = configs.length > 0 && configs[0].pedir_nomes === true;
                 setPedidoAtivo(ativo);
+                setPrazo(ativo ? (configs[0].pedir_nomes_inicio || null) : null);
                 if (!ativo) {
                     setPreenchido(true);
                     return;
@@ -61,6 +65,11 @@ export default function ModalPreencherNome({ onNomeAtualizado, modoPreview = fal
     const abrir = modoPreview ? aberto : (pedidoAtivo && !preenchido);
 
     const nomeFinal = capitalizarNome(nome);
+
+    // Prazo final para preencher: 2 dias apos o envio do pedido
+    const prazoFinal = prazo
+        ? format(new Date(new Date(prazo).getTime() + 2 * 24 * 60 * 60 * 1000), 'dd/MM', { locale: ptBR })
+        : null;
 
     const handleSalvar = async () => {
         setErro('');
@@ -150,11 +159,10 @@ export default function ModalPreencherNome({ onNomeAtualizado, modoPreview = fal
                         )}
                     </Button>
 
-                    {!modoPreview && (
-                        <p className="text-xs text-slate-400 text-center">
-                            Este aviso ficará na sua tela até você preencher o nome.
-                        </p>
-                    )}
+                    <p className="text-xs text-center text-red-600 font-medium">
+                        ⚠️ Quem não preencher o nome em até 2 dias terá o usuário excluído do sistema
+                        {prazoFinal ? ` (até ${prazoFinal})` : ''}.
+                    </p>
                 </div>
             </DialogContent>
         </Dialog>

@@ -36,6 +36,18 @@ export default function PainelPedirNomes({ collapsed }) {
         return () => clearInterval(t);
     }, []);
 
+    const enviarPedido = async () => {
+        setCarregando(true);
+        try {
+            await base44.functions.invoke('enviarPedidoNomes', {});
+            setPedidoAtivo(true);
+            setModalAberto(false);
+        } catch (e) {
+            // silencioso
+        }
+        setCarregando(false);
+    };
+
     const salvarFlag = async (valor) => {
         setCarregando(true);
         try {
@@ -83,14 +95,15 @@ export default function PainelPedirNomes({ collapsed }) {
                         <DialogDescription>
                             Dispara um aviso na tela de todos os usuários pedindo para cada um preencher
                             o seu nome próprio (ex: "ruan ribeiro" vira "Ruan Ribeiro"). O aviso fica na
-                            tela até a pessoa preencher.
+                            tela até a pessoa preencher. Quem não preencher em até 2 dias terá o
+                            usuário excluído do sistema.
                         </DialogDescription>
                     </DialogHeader>
 
                     {pedidoAtivo && (
                         <div className="flex items-center gap-2 rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-800">
                             <CheckCircle2 className="w-4 h-4 shrink-0" />
-                            Pedido ativo — aparecendo agora para quem ainda não preencheu.
+                            Pedido ativo — quem não preencher em até 2 dias terá o usuário excluído do sistema.
                         </div>
                     )}
 
@@ -116,23 +129,19 @@ export default function PainelPedirNomes({ collapsed }) {
 
                         {/* Enviar para todos */}
                         <button
-                            onClick={() => !pedidoAtivo && salvarFlag(true)}
-                            disabled={pedidoAtivo || carregando}
-                            className={`flex items-start gap-3 p-4 rounded-lg border-2 transition-colors text-left ${
-                                pedidoAtivo
-                                    ? 'border-green-300 bg-green-50 opacity-70 cursor-not-allowed'
-                                    : 'border-blue-300 bg-blue-50 hover:bg-blue-100 hover:border-blue-400'
-                            }`}
+                            onClick={enviarPedido}
+                            disabled={carregando}
+                            className="flex items-start gap-3 p-4 rounded-lg border-2 border-blue-300 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 transition-colors text-left"
                         >
                             <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
                                 <Send className="w-5 h-5 text-white" />
                             </div>
                             <div className="flex-1">
                                 <p className="font-semibold text-slate-800">
-                                    {pedidoAtivo ? 'Já enviado para todos' : 'Enviar para todos'}
+                                    {pedidoAtivo ? 'Enviar novamente para todos' : 'Enviar para todos'}
                                 </p>
                                 <p className="text-sm text-slate-500 mt-0.5">
-                                    O aviso aparece na tela de todos os usuários até preencherem o nome.
+                                    O aviso aparece na tela de todos, que terão 2 dias para preencher o nome.
                                 </p>
                             </div>
                         </button>
