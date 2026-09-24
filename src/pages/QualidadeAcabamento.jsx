@@ -375,7 +375,7 @@ export default function QualidadeAcabamento() {
     switch (tipoAtivo) {
       case 'esquadrejadeira': return <FolhaEsquadrejadeira {...props} />;
       case 'lixadeira': return <FolhaLixadeiraV2 {...props} />;
-      case 'produto_acabado': return <FolhaProdutoAcabado {...props} />;
+      case 'produto_acabado': return <FolhaProdutoAcabado {...props} dataFolha={folhaAtual?.data} />;
       case 'formao': return <FolhaFormaoV2 {...props} />;
       case 'prensa': return <FolhaPrensasV2 {...props} />;
       default: return null;

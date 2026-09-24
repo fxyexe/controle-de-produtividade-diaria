@@ -67,8 +67,24 @@ const CERTS = [
   { field: 'cert_ps122', label: 'PS1-22' },
 ];
 
-export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada }) {
+export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada, dataFolha }) {
   const formatoNovo = isFormatoNovo(registros);
+
+  // Cabeçalho novo (imagem consolidada): folhas de 24/09/2026 em diante.
+  // Anteriores (Arquivo Morto) mantêm as tabelas e carimbos originais.
+  const hojeBrasilia = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }).split('/').reverse().join('-');
+  const cabecalhoNovo = (dataFolha || hojeBrasilia) >= '2026-09-24';
+
+  const CabecalhoBloco = () => cabecalhoNovo ? (
+    <div className="mb-4">
+      <img
+        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/d82743634_image.png"
+        alt="Especificações e exemplos de carimbos — RQ-12"
+        className="w-full"
+        style={{ objectFit: 'contain' }}
+      />
+    </div>
+  ) : <ReferenciaTables />;
   const blocos = formatoNovo
     ? registros
     : (registros && registros.length > 0)
@@ -250,7 +266,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
   if (!blocos) {
     return (
       <div className="overflow-x-auto">
-        <ReferenciaTables />
+        <CabecalhoBloco />
         <table className="w-full border-collapse text-xs">
           <thead>
             <tr className="bg-slate-100">
@@ -309,7 +325,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
   return (
     <div className="overflow-x-auto">
-      <ReferenciaTables />
+      <CabecalhoBloco />
       <table className="border-collapse text-[11px]" style={{ width: 'max-content', minWidth: '100%' }}>
         <colgroup>
           <col style={{ width: 52 }} />  {/* Horas */}
