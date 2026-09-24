@@ -131,139 +131,17 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
     </div>;
 
 
-  const ExemploCarimbos = () =>
-  <div className="border-2 border-black bg-white px-3" style={{ width: 900, maxWidth: '100%' }}>
-      <div className="font-bold text-base text-black mb-3">Exemplos carimbos CE2+ / FSC / UKCA / CE4 / PS1-22</div>
 
-      {/* 4 carimbos verticais — mesma largura e mesma altura, ocupando o mesmo espaço das etiquetas */}
-      <div className="flex gap-3" style={{ width: '100%' }}>
-
-        {/* Carimbo CE2+ */}
-        <img
-        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/df79ca88d_image.png"
-        alt="Carimbo CE2+"
-        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-3" />
-      
-
-        {/* Carimbo CE4 */}
-        <img
-        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/876188d7c_image.png"
-        alt="Carimbo CE4"
-        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-3" />
-      
-
-        {/* Carimbo FSC */}
-        <img
-        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/29a298f81_image.png"
-        alt="FSC Certified"
-        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-3" />
-      
-
-        {/* Carimbo IBCI / PS1-22 */}
-        <img
-        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4505c15f5_image.png"
-        alt="Carimbo IBCI PS1-22"
-        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-2" />
-      
-
-      </div>
-
-      {/* Etiquetas horizontais — mesma largura do bloco acima */}
-      <div className="flex flex-col gap-3 mt-3">
-
-        {/* Etiqueta CE2+ 9mm UKCA */}
-        <img
-        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/7d0bc7c7a_image.png"
-        alt="Etiqueta CE2+ 9mm UKCA"
-        style={{ width: '100%', height: 'auto', objectFit: 'contain' }} className="px-16" />
-      
-
-        {/* Etiqueta CE2+ 21mm UKCA */}
-        <img
-        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/f6adfa117_image.png"
-        alt="Etiqueta CE2+ 21mm UKCA"
-        style={{ width: '100%', height: 'auto', objectFit: 'contain' }} />
-      
-
-        {/* Etiqueta CE4 9mm */}
-        <img
-        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4c88f9511_image.png"
-        alt="Etiqueta CE4 9mm"
-        style={{ width: '100%', height: 'auto', objectFit: 'contain' }} />
-      
-
-      </div>
-    </div>;
 
 
   const ReferenciaTables = () =>
   <div className="mb-4">
-    <div className="flex gap-6 flex-wrap items-start text-xs">
-      <table className="border-collapse">
-        <thead>
-          <tr><th colSpan={3} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px]">ESPESSURAS CE2+</th></tr>
-          <tr className="bg-slate-50">
-            <th className="border border-slate-500 px-2 py-0.5">Espessura</th>
-            <th className="border border-slate-500 px-4 py-0.5 text-center">Mín.</th>
-            <th className="border border-slate-500 px-4 py-0.5 text-center">Máx.</th>
-          </tr>
-        </thead>
-        <tbody>
-          {CE2_TOLERANCIAS.map(([esp, min, max]) =>
-          <tr key={esp}>
-              <td className="border border-slate-500 px-2 py-0.5 text-center font-medium">{esp}</td>
-              <td className="border border-slate-500 px-4 py-0.5 text-center">{min}</td>
-              <td className="border border-slate-500 px-4 py-0.5 text-center">{max}</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-      <div className="flex flex-col gap-4">
-        <table className="border-collapse">
-          <thead>
-            <tr><th colSpan={4} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px]">ESPESSURAS Ps1-22</th></tr>
-            <tr className="bg-slate-50">
-              <th className="border border-slate-500 px-2 py-0.5">mm</th>
-              <th className="border border-slate-500 px-2 py-0.5">Pol.</th>
-              <th className="border border-slate-500 px-2 py-0.5">Mín.</th>
-              <th className="border border-slate-500 px-2 py-0.5">Máx.</th>
-            </tr>
-          </thead>
-          <tbody>
-            {PS122.map(([mm, pol, min, max]) =>
-            <tr key={mm}>
-                <td className="border border-slate-500 px-2 py-0.5 text-center font-medium">{mm}</td>
-                <td className="border border-slate-500 px-2 py-0.5 text-center">{pol}</td>
-                <td className="border border-slate-500 px-2 py-0.5 text-center">{min}</td>
-                <td className="border border-slate-500 px-2 py-0.5 text-center">{max}</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-        <table className="border-collapse">
-          <thead>
-            <tr><th colSpan={3} className="border border-slate-500 px-3 py-1 bg-slate-200 text-center font-bold text-[11px]">ALTURA DOS FARDOS</th></tr>
-            <tr className="bg-slate-50">
-              <th className="border border-slate-500 px-2 py-0.5"></th>
-              <th className="border border-slate-500 px-4 py-0.5 text-center">Mín.</th>
-              <th className="border border-slate-500 px-4 py-0.5 text-center">Máx.</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ALTURA_FARDOS.map(([mm, min, max]) =>
-            <tr key={mm}>
-                <td className="border border-slate-500 px-2 py-0.5 text-center font-medium">{mm}</td>
-                <td className="border border-slate-500 px-4 py-0.5 text-center">{min}</td>
-                <td className="border border-slate-500 px-4 py-0.5 text-center">{max}</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-        <div className="text-[10px] text-slate-600 italic">Especificações Altura dos fardos Ce4: 87cm a 90cm</div>
-      </div>
-      <ExemploCarimbos />
-    </div>
-    </div>;
+    <img
+      src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/ba59478a0_image.png"
+      alt="Especificações e exemplos de carimbos CE2+ / FSC / UKCA / CE4 / PS1-22"
+      style={{ width: '100%', maxWidth: 1321, height: 'auto', objectFit: 'contain' }}
+    />
+  </div>;
 
 
   // ---- FORMATO ANTIGO (arquivo morto) ----
