@@ -93,6 +93,7 @@ export default function AAAHome() {
     const [pedidos, setPedidos] = useState([]);
     const [fechando, setFechando] = useState(false);
     const [showFecharDialog, setShowFecharDialog] = useState(false);
+    const [mesclando, setMesclando] = useState(false);
 
     const { data: folhasHoje = [], isLoading } = useQuery({
         queryKey: ['folhas-hoje', datasParaQuery.join(',')],
@@ -271,6 +272,13 @@ export default function AAAHome() {
         }
 
         const folhasParaMesclar = folhasHoje.filter(f => folhasSelecionadas.includes(f.id)).sort((a, b) => a.numero_folha - b.numero_folha);
+
+        // Não permitir mesclar folhas de turnos diferentes (ex: Dia + Noite na mesma seleção)
+        const turnosSelecionados = new Set(folhasParaMesclar.map(f => f.turno || 'dia'));
+        if (turnosSelecionados.size > 1) {
+            toast.error('Não é possível mesclar folhas de turnos diferentes. Selecione apenas folhas do Dia ou apenas da Noite.');
+            return;
+        }
 
         // Mesclar produção (somar valores) - usar turno da primeira folha
         const turnoBase = folhasParaMesclar[0].turno || 'dia';
@@ -530,38 +538,45 @@ export default function AAAHome() {
         const obs = folhasParaMesclar.map(f => f.observacoes).filter(Boolean).join('\n---\n');
 
         // Criar nova folha mesclada no banco de dados
-        const proximoNumero = folhasHoje.length + 1;
-        const novaFolhaMesclada = await base44.entities.FolhaProdutividade.create({
-            data: folhasParaMesclar[0]?.data || hoje,
-            numero_folha: proximoNumero,
-            descricao: `MESCLADO: ${descricoes}`,
-            producao: producaoMesclada,
-            equipes: equipesMescladas,
-            capa: folhasParaMesclar[0]?.capa || '',
-            retalho: folhasParaMesclar[0]?.retalho || '',
-            observacoes: obs,
-            qualidade: folhasParaMesclar[0]?.qualidade || '',
-            contrato: folhasParaMesclar[0]?.contrato || '',
-            status: 'em_andamento',
-            turno: turnoBase,
-            folhas_originais: folhasParaMesclar.map(f => f.id),
-            totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe, capaPorEquipe, rtPorEquipe },
-            pedidos: pedidosMesclados
-        });
+        setMesclando(true);
+        try {
+            const proximoNumero = folhasHoje.length + 1;
+            const novaFolhaMesclada = await base44.entities.FolhaProdutividade.create({
+                data: folhasParaMesclar[0]?.data || hoje,
+                numero_folha: proximoNumero,
+                descricao: `MESCLADO: ${descricoes}`,
+                producao: producaoMesclada,
+                equipes: equipesMescladas,
+                capa: folhasParaMesclar[0]?.capa || '',
+                retalho: folhasParaMesclar[0]?.retalho || '',
+                observacoes: obs,
+                qualidade: folhasParaMesclar[0]?.qualidade || '',
+                contrato: folhasParaMesclar[0]?.contrato || '',
+                status: 'em_andamento',
+                turno: turnoBase,
+                folhas_originais: folhasParaMesclar.map(f => f.id),
+                totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe, capaPorEquipe, rtPorEquipe },
+                pedidos: pedidosMesclados
+            });
 
-        // Originais mescladas deixam de ser exibidas como reabertas no Controle de Produção
-        for (const f of folhasParaMesclar) {
-            if (f.reaberta) {
-                await base44.entities.FolhaProdutividade.update(f.id, { reaberta: false });
+            // Excluir as folhas originais — a mesclada já contém a soma de todas elas.
+            // Se permanecessem abertas, poderiam ser mescladas novamente e a produção
+            // seria somada outra vez (duplicando os valores). Igual ao resultado do turno do dia.
+            for (const f of folhasParaMesclar) {
+                await base44.entities.FolhaProdutividade.delete(f.id);
             }
-        }
 
-        queryClient.invalidateQueries(['folhas-hoje']);
-        carregarFolha(novaFolhaMesclada);
-        setShowMesclarDialog(false);
-        setFolhasSelecionadas([]);
-        
-        toast.success('Folhas mescladas e nova folha criada!');
+            queryClient.invalidateQueries(['folhas-hoje']);
+            carregarFolha(novaFolhaMesclada);
+            setShowMesclarDialog(false);
+            setFolhasSelecionadas([]);
+            toast.success('Folhas mescladas e nova folha criada!');
+        } catch (err) {
+            console.error('Erro ao mesclar folhas:', err);
+            toast.error('Erro ao mesclar folhas: ' + (err.message || 'tente novamente'));
+        } finally {
+            setMesclando(false);
+        }
     };
 
     const handleUpdateProducao = (newProducao) => {
@@ -1163,9 +1178,12 @@ export default function AAAHome() {
                                     }}
                                 />
                                 <div>
-                                    <p className="font-medium">{folha.descricao || `Folha ${folha.numero_folha}`}</p>
+                                    <p className="font-medium">
+                                        {folha.turno === 'noite' ? '🌙' : '☀️'} {folha.descricao || `Folha ${folha.numero_folha}`}
+                                    </p>
                                     <p className="text-xs text-slate-500">
                                         {folha.producao?.reduce((acc, row) => acc + (row.total || 0), 0) || 0} peças
+                                        {folha.descricao?.startsWith('MESCLADO') ? ' • já mesclada' : ''}
                                     </p>
                                 </div>
                             </div>
@@ -1175,10 +1193,11 @@ export default function AAAHome() {
                         <Button variant="outline" onClick={() => setShowMesclarDialog(false)}>Cancelar</Button>
                         <Button 
                             onClick={mesclarFolhas}
-                            disabled={folhasSelecionadas.length < 2}
+                            disabled={folhasSelecionadas.length < 2 || mesclando}
                             className="bg-blue-600 hover:bg-blue-700"
                         >
-                            <Merge className="w-4 h-4 mr-2" /> Mesclar {folhasSelecionadas.length} folhas
+                            {mesclando ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Merge className="w-4 h-4 mr-2" />}
+                            {mesclando ? 'Mesclando...' : `Mesclar ${folhasSelecionadas.length} folhas`}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
