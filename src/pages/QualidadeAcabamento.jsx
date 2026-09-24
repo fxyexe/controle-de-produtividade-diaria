@@ -26,7 +26,7 @@ import { useOfflineSync } from '@/hooks/useOfflineSync';
 const TIPOS = [
   { key: 'esquadrejadeira', label: 'Esquadrejadeira', titulo: 'RELATÓRIO ESQUADREJADEIRA', codigo: 'RQ-10', rev: 'Revisão: 06', data: '24/09/2026' },
   { key: 'lixadeira', label: 'Lixadeira', titulo: 'RELATÓRIO LIXADEIRA', codigo: 'RQ-11', rev: 'Revisão: 09', data: '24/09/2026', aprovado: 'Tayrine' },
-  { key: 'produto_acabado', label: 'Produto Acabado', titulo: 'RELATÓRIO DE PRODUTO ACABADO', codigo: 'RQ-12', rev: 'Revisão: 14', data: '24/09/2026', aprovado: 'Tayrine' },
+  { key: 'produto_acabado', label: 'Produto Acabado', titulo: 'RELATÓRIO DE PRODUTO ACABADO', codigo: 'RQ-12', rev: 'Revisão: 13', data: '04/05/2026' },
   { key: 'formao', label: 'Formão', titulo: 'RELATÓRIO DE FORMÃO', codigo: 'RQ-09', rev: 'Revisão: 04', data: '24/09/2026' },
   { key: 'prensa', label: 'Prensa', titulo: 'RELATÓRIO PRENSA', codigo: 'RQ-08', rev: 'Revisão: 07', data: '24/09/2026', aprovado: 'Tayrine' },
 ];
@@ -36,7 +36,6 @@ const DATA_NOVOS_RQ = '2026-09-24';
 const RQ_ANTIGOS = {
   esquadrejadeira: { titulo: 'RELATÓRIO ESQUADREJADEIRA', rev: 'Revisão: 05', data: '18/04/2024' },
   lixadeira: { titulo: 'RELATÓRIO LIXADEIRA', rev: 'Revisão: 08', data: '27/06/2025' },
-  produto_acabado: { titulo: 'RELATÓRIO DE PRODUTO ACABADO', rev: 'Revisão: 13', data: '04/05/2026' },
   formao: { titulo: 'RELATÓRIO DE FORMÃO', rev: 'Revisão: 03', data: '19/08/2024' },
   prensa: { titulo: 'RELATÓRIO PRENSAS', rev: 'Revisão: 06', data: '08/07/2024' },
 };
@@ -371,7 +370,6 @@ export default function QualidadeAcabamento() {
       turno,
       celulasEditadas,
       onCelulaEditada: editandoFinalizada ? handleCelulaEditada : undefined,
-      folhaData: folhaAtual?.data,
     };
     switch (tipoAtivo) {
       case 'esquadrejadeira': return <FolhaEsquadrejadeira {...props} />;

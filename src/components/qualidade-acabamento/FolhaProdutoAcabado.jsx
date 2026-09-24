@@ -67,11 +67,7 @@ const CERTS = [
 { field: 'cert_ps122', label: 'PS1-22' }];
 
 
-// Folhas a partir de 24/09/2026 usam a imagem consolidada de especificações;
-// anteriores (Arquivo Morto) mantêm o layout antigo (tabelas + carimbos)
-const DATA_NOVOS_CARIMBOS = '2026-09-24';
-
-export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada, folhaData }) {
+export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada }) {
   const formatoNovo = isFormatoNovo(registros);
   const blocos = formatoNovo ?
   registros :
@@ -138,9 +134,6 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
 
 
-  const usaImagemNova = !folhaData || folhaData >= DATA_NOVOS_CARIMBOS;
-
-  // Layout antigo (carimbos + tabelas) — mantido para folhas anteriores a 24/09/2026
   const ExemploCarimbos = () =>
   <div className="border-2 border-black bg-white px-3" style={{ width: 900, maxWidth: '100%' }}>
       <div className="font-bold text-base text-black mb-3">Exemplos carimbos CE2+ / FSC / UKCA / CE4 / PS1-22</div>
@@ -275,16 +268,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
     </div>
     </div>;
 
-  const ReferenciaTables = () =>
-  usaImagemNova ?
-  <div className="mb-4">
-    <img
-      src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/ba59478a0_image.png"
-      alt="Especificações e exemplos de carimbos CE2+ / FSC / UKCA / CE4 / PS1-22"
-      style={{ width: '100%', maxWidth: 1500, height: 'auto', objectFit: 'contain' }} />
-
-  </div>
-  : <ReferenciaAntiga />;
+  const ReferenciaTables = () => <ReferenciaAntiga />;
 
 
   // ---- FORMATO ANTIGO (arquivo morto) ----
