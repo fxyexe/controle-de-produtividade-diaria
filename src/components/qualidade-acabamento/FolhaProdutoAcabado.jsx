@@ -142,28 +142,28 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         <img
         src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/df79ca88d_image.png"
         alt="Carimbo CE2+"
-        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-4" />
+        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-3" />
       
 
         {/* Carimbo CE4 */}
         <img
         src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/876188d7c_image.png"
         alt="Carimbo CE4"
-        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-2" />
+        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-3" />
       
 
         {/* Carimbo FSC */}
         <img
         src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/29a298f81_image.png"
         alt="FSC Certified"
-        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} />
+        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-3" />
       
 
         {/* Carimbo IBCI / PS1-22 */}
         <img
         src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4505c15f5_image.png"
         alt="Carimbo IBCI PS1-22"
-        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} />
+        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-2" />
       
 
       </div>
@@ -175,7 +175,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         <img
         src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/7d0bc7c7a_image.png"
         alt="Etiqueta CE2+ 9mm UKCA"
-        style={{ width: '100%', height: 'auto', objectFit: 'contain' }} />
+        style={{ width: '100%', height: 'auto', objectFit: 'contain' }} className="px-16" />
       
 
         {/* Etiqueta CE2+ 21mm UKCA */}
