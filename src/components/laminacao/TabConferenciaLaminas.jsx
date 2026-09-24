@@ -42,14 +42,14 @@ function NumCell({ value, onChange, disabled }) {
 }
 
 
-export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate, onAddLinha, bloqueado }) {
+export default function TabConferenciaLaminas({ linhas, registros = [], onUpdate, onAddLinha, bloqueado, rqInfo = 'RQ-05 · Revisão: 07 · Data: 24/09/2026 · Aprovado: Tayrine' }) {
     const modoTablet = typeof localStorage !== 'undefined' && localStorage.getItem('modoTablet') === 'true';
     
     return (
         <div className={modoTablet ? 'px-1 py-2' : 'px-4 py-4'}>
             <div className={`flex items-center justify-between mb-3 ${modoTablet ? 'mx-1' : ''}`}>
                 <div>
-                    <p className="text-[10px] text-slate-500">RQ-05 · Revisão: 06 · Data: 14/08/2024 · Aprovado: Tayrine</p>
+                    <p className="text-[10px] text-slate-900 font-semibold">{rqInfo}</p>
                     <h2 className="text-base font-bold text-slate-800">CONFERÊNCIA DE VARIAÇÃO DA LÂMINA</h2>
                 </div>
                 {!bloqueado && (

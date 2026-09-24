@@ -24,11 +24,11 @@ import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 
 const TIPOS = [
-  { key: 'esquadrejadeira', label: 'Esquadrejadeira', titulo: 'RELATÓRIO ESQUADREJADEIRA', codigo: 'RQ-10', rev: 'Revisão: 05', data: '18/04/2024' },
-  { key: 'lixadeira', label: 'Lixadeira', titulo: 'RELATÓRIO LIXADEIRA', codigo: 'RQ-11', rev: 'Revisão: 08', data: '27/06/2025', aprovado: 'Tayrine' },
+  { key: 'esquadrejadeira', label: 'Esquadrejadeira', titulo: 'RELATÓRIO ESQUADREJADEIRA', codigo: 'RQ-10', rev: 'Revisão: 06', data: '24/09/2026' },
+  { key: 'lixadeira', label: 'Lixadeira', titulo: 'RELATÓRIO LIXADEIRA', codigo: 'RQ-11', rev: 'Revisão: 09', data: '24/09/2026', aprovado: 'Tayrine' },
   { key: 'produto_acabado', label: 'Produto Acabado', titulo: 'RELATÓRIO DE PRODUTO ACABADO', codigo: 'RQ-12', rev: 'Revisão: 13', data: '04/05/2026', aprovado: 'Tayrine' },
-  { key: 'formao', label: 'Formão', titulo: 'RELATÓRIO DE FORMÃO', codigo: 'RQ-09', rev: 'Revisão: 03', data: '19/08/2024' },
-  { key: 'prensa', label: 'Prensa', titulo: 'RELATÓRIO PRENSAS', codigo: 'RQ-08', rev: 'Revisão: 06', data: '08/07/2024', aprovado: 'Tayrine' },
+  { key: 'formao', label: 'Formão', titulo: 'RELATÓRIO DE FORMÃO', codigo: 'RQ-09', rev: 'Revisão: 04', data: '24/09/2026' },
+  { key: 'prensa', label: 'Prensa', titulo: 'RELATÓRIO PRENSA', codigo: 'RQ-08', rev: 'Revisão: 07', data: '24/09/2026', aprovado: 'Tayrine' },
 ];
 
 const CAMPO_REGISTROS = {

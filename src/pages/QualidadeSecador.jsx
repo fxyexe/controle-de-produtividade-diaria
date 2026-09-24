@@ -997,9 +997,12 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                         alt="Brasnile" className="h-12 w-auto object-contain" />
                     <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                            <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
-                                RELATÓRIO {folha.secador}
+                            <h2 className="text-lg font-bold text-slate-900 uppercase tracking-wide">
+                                CONTROLE DE QUALIDADE SECADOR
                             </h2>
+                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300">
+                                {folha.secador}
+                            </span>
                             <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${folha.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
                                 {folha.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
                             </span>
@@ -1012,9 +1015,9 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                     </div>
                 </div>
                 <div className="text-right text-xs text-slate-600 border border-slate-300 rounded p-2 bg-slate-50">
-                    <div className="font-bold text-sm">RQ-05</div>
-                    <div>Revisão: 06</div>
-                    <div>Data: 14/08/2024</div>
+                    <div className="font-bold text-sm text-slate-900">RQ-05</div>
+                    <div>Revisão: 07</div>
+                    <div>Data: 24/09/2026</div>
                     <div>Aprovado: Tayrine</div>
                 </div>
             </div>

@@ -15,8 +15,7 @@ export default function CabecalhoPdfSecador({ folha }) {
             className="h-14 object-contain"
           />
           <div>
-            <p className="text-sm text-slate-600 font-medium">CONTROLE DE QUALIDADE — SECADOR</p>
-            <p className="text-base font-bold text-slate-800">Folha de Conferência</p>
+            <p className="text-base font-bold text-slate-900">CONTROLE DE QUALIDADE SECADOR</p>
           </div>
         </div>
         <div className="flex items-center gap-6">
@@ -33,8 +32,8 @@ export default function CabecalhoPdfSecador({ folha }) {
             <p className="text-lg font-bold text-slate-800">{dataFmt}</p>
           </div>
           <div className="text-right">
-            <p className="text-[10px] text-slate-500 font-medium">RQ-05 · Revisão: 06 · Data: 14/08/2024 · Aprovado: Tayrine</p>
-            <p className="text-[10px] text-slate-500">Inspetor: {folha?.nome_inspector || '—'}</p>
+            <p className="text-[10px] text-slate-900 font-semibold">RQ-05 · Revisão: 07 · Data: 24/09/2026 · Aprovado: Tayrine</p>
+            <p className="text-[10px] text-slate-900">Inspetor: {folha?.nome_inspector || '—'}</p>
           </div>
         </div>
       </div>

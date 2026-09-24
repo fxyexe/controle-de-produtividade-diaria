@@ -909,6 +909,7 @@ export default function QualidadeLaminacao() {
                     onUpdate={updateConferencia}
                     onAddLinha={adicionarLinhaConferencia}
                     bloqueado={bloqueado}
+                    rqInfo="RQ-04 · Revisão: 06 · Data: 24/09/2026 · Aprovado: Tayrine"
                 />
             ) : aba === 'arquivo' ? (
                 <ArquivoMortoLaminacao folhas={folhasArquivo} folhaAtualId={folhaAtual?.id} isAdmin={isAdmin} isEncarregadoQualidade={isEncarregadoQualidade} user={user} onExcluir={(id) => setFolhas(prev => prev.filter(f => f.id !== id))} />
@@ -967,9 +968,12 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                         alt="Brasnile" className="h-12 w-auto object-contain" />
                     <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                            <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
-                                RELATÓRIO {folha.torno}
+                            <h2 className="text-lg font-bold text-slate-900 uppercase tracking-wide">
+                                CONTROLE DE QUALIDADE LAMINAÇÃO
                             </h2>
+                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300">
+                                {folha.torno}
+                            </span>
                             <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${folha.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
                                 {folha.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
                             </span>
@@ -982,9 +986,9 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                     </div>
                 </div>
                 <div className="text-right text-xs text-slate-600 border border-slate-300 rounded p-2 bg-slate-50">
-                    <div className="font-bold text-sm">RQ-04</div>
-                    <div>Revisão: 05</div>
-                    <div>Data: 05/09/2024</div>
+                    <div className="font-bold text-sm text-slate-900">RQ-04</div>
+                    <div>Revisão: 06</div>
+                    <div>Data: 24/09/2026</div>
                     <div>Aprovado: Tayrine</div>
                 </div>
             </div>
@@ -1525,7 +1529,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQua
                                 });
                             } : () => {}} onAddLinha={modoEdicao ? () => {
                                 setFolhaSelecionada(prev => ({ ...prev, conferencia_laminas: [...(prev.conferencia_laminas || []), criarLinhaLamina()] }));
-                            } : () => {}} bloqueado={!modoEdicao} />
+                            } : () => {}} bloqueado={!modoEdicao} rqInfo="RQ-04 · Revisão: 06 · Data: 24/09/2026 · Aprovado: Tayrine" />
                         </div>
                     </div>
                 </div>
