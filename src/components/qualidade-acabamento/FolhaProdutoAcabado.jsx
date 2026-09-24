@@ -67,7 +67,11 @@ const CERTS = [
 { field: 'cert_ps122', label: 'PS1-22' }];
 
 
-export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada }) {
+// Folhas a partir de 24/09/2026 usam a imagem consolidada de especificações;
+// anteriores (Arquivo Morto) mantêm o layout antigo (tabelas + carimbos)
+const DATA_NOVOS_CARIMBOS = '2026-09-24';
+
+export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada, folhaData }) {
   const formatoNovo = isFormatoNovo(registros);
   const blocos = formatoNovo ?
   registros :
