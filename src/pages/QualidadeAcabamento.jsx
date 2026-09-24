@@ -26,7 +26,7 @@ import { useOfflineSync } from '@/hooks/useOfflineSync';
 const TIPOS = [
   { key: 'esquadrejadeira', label: 'Esquadrejadeira', titulo: 'RELATÓRIO ESQUADREJADEIRA', codigo: 'RQ-10', rev: 'Revisão: 06', data: '24/09/2026' },
   { key: 'lixadeira', label: 'Lixadeira', titulo: 'RELATÓRIO LIXADEIRA', codigo: 'RQ-11', rev: 'Revisão: 09', data: '24/09/2026', aprovado: 'Tayrine' },
-  { key: 'produto_acabado', label: 'Produto Acabado', titulo: 'RELATÓRIO DE PRODUTO ACABADO', codigo: 'RQ-12', rev: 'Revisão: 13', data: '04/05/2026', aprovado: 'Tayrine' },
+  { key: 'produto_acabado', label: 'Produto Acabado', titulo: 'RELATÓRIO DE PRODUTO ACABADO', codigo: 'RQ-12', rev: 'Revisão: 14', data: '24/09/2026', aprovado: 'Tayrine' },
   { key: 'formao', label: 'Formão', titulo: 'RELATÓRIO DE FORMÃO', codigo: 'RQ-09', rev: 'Revisão: 04', data: '24/09/2026' },
   { key: 'prensa', label: 'Prensa', titulo: 'RELATÓRIO PRENSA', codigo: 'RQ-08', rev: 'Revisão: 07', data: '24/09/2026', aprovado: 'Tayrine' },
 ];

@@ -133,7 +133,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
   const ExemploCarimbos = () => (
     <div className="flex flex-col gap-3 text-[10px]">
-      <div className="font-bold text-base text-slate-700 mb-2">Exemplos carimbos CE4 / CE2+ / FSC / PS1-22</div>
+      <div className="font-bold text-base text-slate-700 mb-2">Exemplos carimbos CE2+ / FSC / UKCA / CE4 / PS1-22</div>
 
       <div className="flex gap-3 flex-wrap items-start justify-center">
 
@@ -141,28 +141,28 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/876188d7c_image.png"
           alt="Carimbo CE4"
-          style={{ height: 280, width: 'auto', objectFit: 'contain' }}
+          style={{ height: 220, width: 'auto', objectFit: 'contain' }}
         />
 
         {/* Carimbo CE2+ */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/df79ca88d_image.png"
           alt="Carimbo CE2+"
-          style={{ height: 280, width: 'auto', objectFit: 'contain' }}
+          style={{ height: 220, width: 'auto', objectFit: 'contain' }}
         />
 
         {/* Carimbo FSC */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/29a298f81_image.png"
           alt="FSC Certified"
-          style={{ height: 280, width: 'auto', objectFit: 'contain' }}
+          style={{ height: 220, width: 'auto', objectFit: 'contain' }}
         />
 
         {/* Carimbo IBCI / PS1-22 */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4505c15f5_image.png"
           alt="Carimbo IBCI PS1-22"
-          style={{ height: 280, width: 'auto', objectFit: 'contain' }}
+          style={{ height: 220, width: 'auto', objectFit: 'contain' }}
         />
 
       </div>
