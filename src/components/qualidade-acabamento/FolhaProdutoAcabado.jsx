@@ -132,63 +132,64 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
   );
 
   const ExemploCarimbos = () => (
-    <div className="flex flex-col gap-3 text-[10px]">
-      <div className="font-bold text-base text-slate-700 mb-2">Exemplos carimbos CE2+ / FSC / UKCA / CE4 / PS1-22</div>
+    <div className="border-2 border-black p-3 bg-white" style={{ width: 900, maxWidth: '100%' }}>
+      <div className="font-bold text-base text-black mb-3">Exemplos carimbos CE2+ / FSC / UKCA / CE4 / PS1-22</div>
 
-      <div className="flex gap-3 flex-wrap items-start justify-center">
-
-        {/* Carimbo CE4 */}
-        <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/876188d7c_image.png"
-          alt="Carimbo CE4"
-          style={{ height: 220, width: 'auto', objectFit: 'contain' }}
-        />
+      {/* 4 carimbos verticais — mesma largura e mesma altura, ocupando o mesmo espaço das etiquetas */}
+      <div className="flex gap-3" style={{ width: '100%' }}>
 
         {/* Carimbo CE2+ */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/df79ca88d_image.png"
           alt="Carimbo CE2+"
-          style={{ height: 220, width: 'auto', objectFit: 'contain' }}
+          style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }}
+        />
+
+        {/* Carimbo CE4 */}
+        <img
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/876188d7c_image.png"
+          alt="Carimbo CE4"
+          style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }}
         />
 
         {/* Carimbo FSC */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/29a298f81_image.png"
           alt="FSC Certified"
-          style={{ height: 220, width: 'auto', objectFit: 'contain' }}
+          style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }}
         />
 
         {/* Carimbo IBCI / PS1-22 */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4505c15f5_image.png"
           alt="Carimbo IBCI PS1-22"
-          style={{ height: 220, width: 'auto', objectFit: 'contain' }}
+          style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }}
         />
 
       </div>
 
-      {/* Etiquetas horizontais — empilhadas em ordem */}
-      <div className="flex flex-col gap-3 items-center">
-
-        {/* Etiqueta CE4 9mm */}
-        <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4c88f9511_image.png"
-          alt="Etiqueta CE4 9mm"
-          style={{ width: '100%', maxWidth: 900, height: 'auto', objectFit: 'contain' }}
-        />
+      {/* Etiquetas horizontais — mesma largura do bloco acima */}
+      <div className="flex flex-col gap-3 mt-3">
 
         {/* Etiqueta CE2+ 9mm UKCA */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/7d0bc7c7a_image.png"
           alt="Etiqueta CE2+ 9mm UKCA"
-          style={{ width: '100%', maxWidth: 900, height: 'auto', objectFit: 'contain' }}
+          style={{ width: '100%', height: 'auto', objectFit: 'contain' }}
         />
 
         {/* Etiqueta CE2+ 21mm UKCA */}
         <img
           src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/f6adfa117_image.png"
           alt="Etiqueta CE2+ 21mm UKCA"
-          style={{ width: '100%', maxWidth: 900, height: 'auto', objectFit: 'contain' }}
+          style={{ width: '100%', height: 'auto', objectFit: 'contain' }}
+        />
+
+        {/* Etiqueta CE4 9mm */}
+        <img
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4c88f9511_image.png"
+          alt="Etiqueta CE4 9mm"
+          style={{ width: '100%', height: 'auto', objectFit: 'contain' }}
         />
 
       </div>
