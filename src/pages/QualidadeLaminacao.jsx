@@ -194,6 +194,9 @@ function mergeConferenciaComDB(localConf, dbConf) {
     return result;
 }
 
+// Folhas com data a partir de 24/09/2026 usam as revisões novas de RQ; anteriores mantêm as antigas
+const DATA_NOVOS_RQ = '2026-09-24';
+
 function montarFolha(folhaDB, turno) {
     const horas = getHorasByTurno(turno || 'dia');
     const registros = horas.map(hora => {
@@ -909,7 +912,9 @@ export default function QualidadeLaminacao() {
                     onUpdate={updateConferencia}
                     onAddLinha={adicionarLinhaConferencia}
                     bloqueado={bloqueado}
-                    rqInfo="RQ-04 · Revisão: 06 · Data: 24/09/2026 · Aprovado: Tayrine"
+                    rqInfo={(folhaAtual.data || '') >= DATA_NOVOS_RQ
+                        ? 'RQ-04 · Revisão: 06 · Data: 24/09/2026 · Aprovado: Tayrine'
+                        : 'RQ-05 · Revisão: 06 · Data: 14/08/2024 · Aprovado: Tayrine'}
                 />
             ) : aba === 'arquivo' ? (
                 <ArquivoMortoLaminacao folhas={folhasArquivo} folhaAtualId={folhaAtual?.id} isAdmin={isAdmin} isEncarregadoQualidade={isEncarregadoQualidade} user={user} onExcluir={(id) => setFolhas(prev => prev.filter(f => f.id !== id))} />
@@ -969,11 +974,13 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                     <div>
                         <div className="flex items-center gap-2 flex-wrap">
                             <h2 className="text-lg font-bold text-slate-900 uppercase tracking-wide">
-                                CONTROLE DE QUALIDADE LAMINAÇÃO
+                                {(folha.data || '') >= DATA_NOVOS_RQ ? 'CONTROLE DE QUALIDADE LAMINAÇÃO' : `RELATÓRIO ${folha.torno}`}
                             </h2>
-                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300">
-                                {folha.torno}
-                            </span>
+                            {(folha.data || '') >= DATA_NOVOS_RQ && (
+                                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300">
+                                    {folha.torno}
+                                </span>
+                            )}
                             <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${folha.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
                                 {folha.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
                             </span>
@@ -987,8 +994,8 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
                 </div>
                 <div className="text-right text-xs text-slate-600 border border-slate-300 rounded p-2 bg-slate-50">
                     <div className="font-bold text-sm text-slate-900">RQ-04</div>
-                    <div>Revisão: 06</div>
-                    <div>Data: 24/09/2026</div>
+                    <div>{(folha.data || '') >= DATA_NOVOS_RQ ? 'Revisão: 06' : 'Revisão: 05'}</div>
+                    <div>{(folha.data || '') >= DATA_NOVOS_RQ ? 'Data: 24/09/2026' : 'Data: 05/09/2024'}</div>
                     <div>Aprovado: Tayrine</div>
                 </div>
             </div>
@@ -1529,7 +1536,7 @@ function ArquivoMortoLaminacao({ folhas, folhaAtualId, isAdmin, isEncarregadoQua
                                 });
                             } : () => {}} onAddLinha={modoEdicao ? () => {
                                 setFolhaSelecionada(prev => ({ ...prev, conferencia_laminas: [...(prev.conferencia_laminas || []), criarLinhaLamina()] }));
-                            } : () => {}} bloqueado={!modoEdicao} rqInfo="RQ-04 · Revisão: 06 · Data: 24/09/2026 · Aprovado: Tayrine" />
+                            } : () => {}} bloqueado={!modoEdicao} rqInfo={(folhaSelecionada.data || '') >= DATA_NOVOS_RQ ? 'RQ-04 · Revisão: 06 · Data: 24/09/2026 · Aprovado: Tayrine' : 'RQ-05 · Revisão: 06 · Data: 14/08/2024 · Aprovado: Tayrine'} />
                         </div>
                     </div>
                 </div>

@@ -31,6 +31,24 @@ const TIPOS = [
   { key: 'prensa', label: 'Prensa', titulo: 'RELATÓRIO PRENSA', codigo: 'RQ-08', rev: 'Revisão: 07', data: '24/09/2026', aprovado: 'Tayrine' },
 ];
 
+// Folhas com data a partir de 24/09/2026 usam as revisões novas de RQ; anteriores (ex.: Arquivo Morto) mantêm as antigas
+const DATA_NOVOS_RQ = '2026-09-24';
+const RQ_ANTIGOS = {
+  esquadrejadeira: { titulo: 'RELATÓRIO ESQUADREJADEIRA', rev: 'Revisão: 05', data: '18/04/2024' },
+  lixadeira: { titulo: 'RELATÓRIO LIXADEIRA', rev: 'Revisão: 08', data: '27/06/2025' },
+  produto_acabado: { titulo: 'RELATÓRIO DE PRODUTO ACABADO', rev: 'Revisão: 13', data: '04/05/2026' },
+  formao: { titulo: 'RELATÓRIO DE FORMÃO', rev: 'Revisão: 03', data: '19/08/2024' },
+  prensa: { titulo: 'RELATÓRIO PRENSAS', rev: 'Revisão: 06', data: '08/07/2024' },
+};
+const getRqDoc = (tipoInfo, folha) => {
+  const antigo = folha && (folha.data || '') < DATA_NOVOS_RQ ? RQ_ANTIGOS[tipoInfo?.key] : null;
+  return {
+    titulo: antigo?.titulo || tipoInfo?.titulo,
+    rev: antigo?.rev || tipoInfo?.rev,
+    data: antigo?.data || tipoInfo?.data,
+  };
+};
+
 const CAMPO_REGISTROS = {
   esquadrejadeira: 'registros_esquadrejadeira',
   lixadeira: 'registros_lixadeira_v2',
@@ -582,7 +600,7 @@ export default function QualidadeAcabamento() {
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wide">
-                        {tipoInfo?.titulo}
+                        {getRqDoc(tipoInfo, folhaAtual).titulo}
                       </h2>
                       <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${folhaAtual?.turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'}`}>
                         {folhaAtual?.turno === 'noite' ? '🌙 Noite' : '☀️ Dia'}
@@ -597,8 +615,8 @@ export default function QualidadeAcabamento() {
                 </div>
                 <div className="text-right text-xs text-slate-600 border border-slate-300 rounded p-2 bg-slate-50">
                   <div className="font-bold text-sm">{tipoInfo?.codigo}</div>
-                  <div>{tipoInfo?.rev}</div>
-                  <div>Data: {tipoInfo?.data}</div>
+                  <div>{getRqDoc(tipoInfo, folhaAtual).rev}</div>
+                  <div>Data: {getRqDoc(tipoInfo, folhaAtual).data}</div>
                   <div>Aprovado: Tayrine</div>
                 </div>
                 </div>
