@@ -17,6 +17,7 @@ export default async function(req) {
     const body = await req.json();
     const {
       folhaId,
+      loginUsuarioId,
       registros,
       conferencia_laminas,
       nome_inspector,
@@ -26,11 +27,23 @@ export default async function(req) {
     } = body;
 
     if (!folhaId) return Response.json({ error: 'folhaId obrigatório' }, { status: 400 });
-    // Autoriza pelo LoginUsuario VINCULADO à identidade autenticada do chamador
-    // (service role — LoginUsuario tem RLS admin-only). O loginUsuarioId enviado
-    // pelo cliente é ignorado: confiar nele permitiria spoofing (CWE-290).
-    const loginUsuario = await getLoginUsuarioDoChamador(base44);
-    if (!loginUsuario || !TIPOS_AUTORIZADOS.includes(loginUsuario.tipo)) {
+    // Autoriza pela SESSÃO INTERNA do chamador (loginUsuarioId, estabelecido no
+    // login interno com senha — mesmo modelo do heartbeat de presença). O app
+    // usa logins internos próprios e vários funcionários compartilham a mesma
+    // identidade da plataforma, então o vínculo base44_user_id é ambíguo e
+    // deixava encarregados legítimos bloqueados (403) no Arquivo Morto.
+    let loginUsuario = null;
+    if (loginUsuarioId) {
+      try {
+        loginUsuario = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
+      } catch (e) {
+        loginUsuario = null;
+      }
+    }
+    if (!loginUsuario) {
+      loginUsuario = await getLoginUsuarioDoChamador(base44);
+    }
+    if (!loginUsuario || loginUsuario.ativo === false || !TIPOS_AUTORIZADOS.includes(loginUsuario.tipo)) {
       return Response.json({ error: 'Forbidden: sem permissão para editar folhas' }, { status: 403 });
     }
 

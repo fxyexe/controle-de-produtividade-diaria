@@ -31,14 +31,30 @@ export default function AtualizacaoOverlay() {
     // Also fetch current state on mount
     base44.entities.ConfigSistema.list().then((configs) => {
       if (configs.length > 0 && configs[0].atualizando) {
-        setVersao(configs[0].versao || '1.0');
-        setAtualizando(true);
-        wasAtualizando.current = true;
+        // Failsafe: se a flag "atualizando" está presa no banco (ex.: o
+        // publicador fechou a aba antes de concluir), o registro fica sem
+        // atualização recente — ignora em vez de travar todos na tela.
+        const atualizado = configs[0].updated_date ? new Date(configs[0].updated_date).getTime() : 0;
+        const stale = Date.now() - atualizado > 60 * 1000;
+        if (!stale) {
+          setVersao(configs[0].versao || '1.0');
+          setAtualizando(true);
+          wasAtualizando.current = true;
+        }
       }
     });
 
     return () => unsubscribe();
   }, []);
+
+  // Failsafe: se a atualização não terminar em 90s (evento de fim nunca chegou),
+  // recarrega a página de qualquer forma — o usuário recebe a versão nova e sai
+  // da tela de "Instalando atualização".
+  useEffect(() => {
+    if (!atualizando) return;
+    const timer = setTimeout(() => window.location.reload(), 90 * 1000);
+    return () => clearTimeout(timer);
+  }, [atualizando]);
 
   // Animate progress bar while updating
   useEffect(() => {

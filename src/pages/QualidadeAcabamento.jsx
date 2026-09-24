@@ -371,6 +371,7 @@ export default function QualidadeAcabamento() {
       turno,
       celulasEditadas,
       onCelulaEditada: editandoFinalizada ? handleCelulaEditada : undefined,
+      folhaData: folhaAtual?.data,
     };
     switch (tipoAtivo) {
       case 'esquadrejadeira': return <FolhaEsquadrejadeira {...props} />;

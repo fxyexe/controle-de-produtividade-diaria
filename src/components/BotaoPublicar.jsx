@@ -57,7 +57,18 @@ export default function BotaoPublicar({ collapsed }) {
     setVersaoAtual(novaVersao);
 
     setTimeout(async () => {
-      await base44.entities.ConfigSistema.update(id, { atualizando: false });
+      // Garante que a atualização sempre "termina": sem isso, a flag fica
+      // presa em true e todos os usuários ficam travados na tela de update.
+      try {
+        await base44.entities.ConfigSistema.update(id, { atualizando: false });
+      } catch (e) {
+        console.error('Erro ao finalizar atualização, tentando novamente:', e);
+        try {
+          await base44.entities.ConfigSistema.update(id, { atualizando: false });
+        } catch (e2) {
+          console.error('Falha definitiva ao finalizar atualização:', e2);
+        }
+      }
       setPublicando(false);
     }, 4000);
   };
