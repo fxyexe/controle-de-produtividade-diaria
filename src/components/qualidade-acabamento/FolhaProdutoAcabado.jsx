@@ -1,23 +1,23 @@
 import React from 'react';
 
 const BLOCOS_DIA = [
-  { hora: '07:30', horaSub: '07:40' },
-  { hora: '09:30', horaSub: '09:40' },
-  { hora: '11:30', horaSub: '11:40' },
-  { hora: '13:30', horaSub: '13:40' },
-  { hora: '14:30', horaSub: '14:40' },
-  { hora: '15:30', horaSub: '15:40' },
-  { hora: '16:30', horaSub: '16:40' },
-];
+{ hora: '07:30', horaSub: '07:40' },
+{ hora: '09:30', horaSub: '09:40' },
+{ hora: '11:30', horaSub: '11:40' },
+{ hora: '13:30', horaSub: '13:40' },
+{ hora: '14:30', horaSub: '14:40' },
+{ hora: '15:30', horaSub: '15:40' },
+{ hora: '16:30', horaSub: '16:40' }];
+
 const BLOCOS_NOITE = [
-  { hora: '17:30', horaSub: '17:40' },
-  { hora: '19:30', horaSub: '19:40' },
-  { hora: '20:30', horaSub: '20:40' },
-  { hora: '22:30', horaSub: '22:40' },
-  { hora: '23:30', horaSub: '23:40' },
-  { hora: '00:30', horaSub: '00:40' },
-  { hora: '01:30', horaSub: '01:40' },
-];
+{ hora: '17:30', horaSub: '17:40' },
+{ hora: '19:30', horaSub: '19:40' },
+{ hora: '20:30', horaSub: '20:40' },
+{ hora: '22:30', horaSub: '22:40' },
+{ hora: '23:30', horaSub: '23:40' },
+{ hora: '00:30', horaSub: '00:40' },
+{ hora: '01:30', horaSub: '01:40' }];
+
 
 // Cada máquina tem 3 chapas (CH1, CH2, CH3)
 const MAQUINAS = ['Lix.1', 'Lix.2( )', 'CAL.( )'];
@@ -31,9 +31,9 @@ function initSublinha(maquina) {
     carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
     cert_ce4: false, cert_1pac: false, cert_1mkca: false, cert_lmkca: false, cert_ps122: false,
     chapas: [
-      { ch: 'F1' },
-      { ch: 'F2' },
-    ],
+    { ch: 'F1' },
+    { ch: 'F2' }]
+
   };
 }
 
@@ -43,7 +43,7 @@ function initBlocos(turno) {
     hora, horaSub,
     produto: '', pedido: '', cliente: '',
     carimbo_boa: '', carimbo_ruim: '', pintura_boa: '', pintura_ruim: '',
-    sublinhas: MAQUINAS.map(initSublinha),
+    sublinhas: MAQUINAS.map(initSublinha)
   }));
 }
 
@@ -52,28 +52,28 @@ function isFormatoNovo(registros) {
 }
 
 const CE2_TOLERANCIAS = [
-  ['9mm','83,3','94,7'],['12mm','84,3','94,2'],['15mm','84,9','93,9'],['18mm','85,3','93,7'],
-  ['20mm','85,5','93,6'],['21mm','85,5','93,9'],['22mm','85,8','91,4'],['24mm','86,9','94,7'],
-  ['27mm','90,9','91,8'],['30mm','84,3','92,7'],
-];
-const PS122 = [['12mm','15/32','11,2','12,7'],['15mm','19/32','14,3','15,9'],['18mm','23/32','17,5','19,0']];
-const ALTURA_FARDOS = [['12mm','86,0','95,0'],['15mm','86,0','95,0'],['18mm','87,5','95,0']];
+['9mm', '83,3', '94,7'], ['12mm', '84,3', '94,2'], ['15mm', '84,9', '93,9'], ['18mm', '85,3', '93,7'],
+['20mm', '85,5', '93,6'], ['21mm', '85,5', '93,9'], ['22mm', '85,8', '91,4'], ['24mm', '86,9', '94,7'],
+['27mm', '90,9', '91,8'], ['30mm', '84,3', '92,7']];
+
+const PS122 = [['12mm', '15/32', '11,2', '12,7'], ['15mm', '19/32', '14,3', '15,9'], ['18mm', '23/32', '17,5', '19,0']];
+const ALTURA_FARDOS = [['12mm', '86,0', '95,0'], ['15mm', '86,0', '95,0'], ['18mm', '87,5', '95,0']];
 
 const CERTS = [
-  { field: 'cert_ce4', label: 'CE4' },
-  { field: 'cert_ce2', label: 'CE2+' },
-  { field: 'cert_fsc', label: 'FSC' },
-  { field: 'cert_ukca', label: 'UKCA' },
-  { field: 'cert_ps122', label: 'PS1-22' },
-];
+{ field: 'cert_ce4', label: 'CE4' },
+{ field: 'cert_ce2', label: 'CE2+' },
+{ field: 'cert_fsc', label: 'FSC' },
+{ field: 'cert_ukca', label: 'UKCA' },
+{ field: 'cert_ps122', label: 'PS1-22' }];
+
 
 export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly = false, turno = 'dia', celulasEditadas = [], onCelulaEditada }) {
   const formatoNovo = isFormatoNovo(registros);
-  const blocos = formatoNovo
-    ? registros
-    : (registros && registros.length > 0)
-      ? null
-      : initBlocos(turno);
+  const blocos = formatoNovo ?
+  registros :
+  registros && registros.length > 0 ?
+  null :
+  initBlocos(turno);
 
   const updateBloco = (bIdx, field, val) => {
     const updated = blocos.map((b, i) => i === bIdx ? { ...b, [field]: val } : b);
@@ -111,28 +111,28 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
     updateSub(bIdx, sIdx, field, !sub?.[field]);
   };
 
-  const inp = (val, onCh, editada = false) => (
-    <input value={val ?? ''} onChange={e => !readOnly && onCh(e.target.value)} readOnly={readOnly}
-      className={`w-full h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`} />
-  );
-  const inpGrow = (val, onCh, editada = false) => (
-    <div style={{ position: 'relative', display: 'inline-block', minWidth: 72, width: '100%' }}>
-      <span style={{
-        visibility: 'hidden', whiteSpace: 'pre', fontSize: 11, padding: '0 4px',
-        position: 'absolute', pointerEvents: 'none', fontFamily: 'inherit',
-      }}>{(val || '') + 'M'}</span>
-      <input
-        value={val ?? ''}
-        onChange={e => !readOnly && onCh(e.target.value)}
-        readOnly={readOnly}
-        className={`h-full text-[11px] border-0 rounded-none text-center p-1 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
-        style={{ width: '100%', minWidth: 72, display: 'block' }}
-      />
-    </div>
-  );
+  const inp = (val, onCh, editada = false) =>
+  <input value={val ?? ''} onChange={(e) => !readOnly && onCh(e.target.value)} readOnly={readOnly}
+  className={`w-full h-6 text-[11px] border-0 rounded-none text-center p-0 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`} />;
 
-  const ExemploCarimbos = () => (
-    <div className="border-2 border-black p-3 bg-white" style={{ width: 900, maxWidth: '100%' }}>
+  const inpGrow = (val, onCh, editada = false) =>
+  <div style={{ position: 'relative', display: 'inline-block', minWidth: 72, width: '100%' }}>
+      <span style={{
+      visibility: 'hidden', whiteSpace: 'pre', fontSize: 11, padding: '0 4px',
+      position: 'absolute', pointerEvents: 'none', fontFamily: 'inherit'
+    }}>{(val || '') + 'M'}</span>
+      <input
+      value={val ?? ''}
+      onChange={(e) => !readOnly && onCh(e.target.value)}
+      readOnly={readOnly}
+      className={`h-full text-[11px] border-0 rounded-none text-center p-1 focus:outline-none focus:ring-1 focus:ring-blue-400 ${editada ? 'bg-yellow-200' : 'bg-transparent'}`}
+      style={{ width: '100%', minWidth: 72, display: 'block' }} />
+    
+    </div>;
+
+
+  const ExemploCarimbos = () =>
+  <div className="border-2 border-black bg-white px-3" style={{ width: 900, maxWidth: '100%' }}>
       <div className="font-bold text-base text-black mb-3">Exemplos carimbos CE2+ / FSC / UKCA / CE4 / PS1-22</div>
 
       {/* 4 carimbos verticais — mesma largura e mesma altura, ocupando o mesmo espaço das etiquetas */}
@@ -140,31 +140,31 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
         {/* Carimbo CE2+ */}
         <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/df79ca88d_image.png"
-          alt="Carimbo CE2+"
-          style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }}
-        />
+        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/df79ca88d_image.png"
+        alt="Carimbo CE2+"
+        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} />
+      
 
         {/* Carimbo CE4 */}
         <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/876188d7c_image.png"
-          alt="Carimbo CE4"
-          style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }}
-        />
+        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/876188d7c_image.png"
+        alt="Carimbo CE4"
+        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} />
+      
 
         {/* Carimbo FSC */}
         <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/29a298f81_image.png"
-          alt="FSC Certified"
-          style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }}
-        />
+        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/29a298f81_image.png"
+        alt="FSC Certified"
+        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} />
+      
 
         {/* Carimbo IBCI / PS1-22 */}
         <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4505c15f5_image.png"
-          alt="Carimbo IBCI PS1-22"
-          style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }}
-        />
+        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4505c15f5_image.png"
+        alt="Carimbo IBCI PS1-22"
+        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} />
+      
 
       </div>
 
@@ -173,31 +173,31 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
 
         {/* Etiqueta CE2+ 9mm UKCA */}
         <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/7d0bc7c7a_image.png"
-          alt="Etiqueta CE2+ 9mm UKCA"
-          style={{ width: '100%', height: 'auto', objectFit: 'contain' }}
-        />
+        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/7d0bc7c7a_image.png"
+        alt="Etiqueta CE2+ 9mm UKCA"
+        style={{ width: '100%', height: 'auto', objectFit: 'contain' }} />
+      
 
         {/* Etiqueta CE2+ 21mm UKCA */}
         <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/f6adfa117_image.png"
-          alt="Etiqueta CE2+ 21mm UKCA"
-          style={{ width: '100%', height: 'auto', objectFit: 'contain' }}
-        />
+        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/f6adfa117_image.png"
+        alt="Etiqueta CE2+ 21mm UKCA"
+        style={{ width: '100%', height: 'auto', objectFit: 'contain' }} />
+      
 
         {/* Etiqueta CE4 9mm */}
         <img
-          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4c88f9511_image.png"
-          alt="Etiqueta CE4 9mm"
-          style={{ width: '100%', height: 'auto', objectFit: 'contain' }}
-        />
+        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4c88f9511_image.png"
+        alt="Etiqueta CE4 9mm"
+        style={{ width: '100%', height: 'auto', objectFit: 'contain' }} />
+      
 
       </div>
-    </div>
-  );
+    </div>;
 
-  const ReferenciaTables = () => (
-    <div className="mb-4">
+
+  const ReferenciaTables = () =>
+  <div className="mb-4">
     <div className="flex gap-6 flex-wrap items-start text-xs">
       <table className="border-collapse">
         <thead>
@@ -209,13 +209,13 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
           </tr>
         </thead>
         <tbody>
-          {CE2_TOLERANCIAS.map(([esp, min, max]) => (
-            <tr key={esp}>
+          {CE2_TOLERANCIAS.map(([esp, min, max]) =>
+          <tr key={esp}>
               <td className="border border-slate-500 px-2 py-0.5 text-center font-medium">{esp}</td>
               <td className="border border-slate-500 px-4 py-0.5 text-center">{min}</td>
               <td className="border border-slate-500 px-4 py-0.5 text-center">{max}</td>
             </tr>
-          ))}
+          )}
         </tbody>
       </table>
       <div className="flex flex-col gap-4">
@@ -230,14 +230,14 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             </tr>
           </thead>
           <tbody>
-            {PS122.map(([mm, pol, min, max]) => (
-              <tr key={mm}>
+            {PS122.map(([mm, pol, min, max]) =>
+            <tr key={mm}>
                 <td className="border border-slate-500 px-2 py-0.5 text-center font-medium">{mm}</td>
                 <td className="border border-slate-500 px-2 py-0.5 text-center">{pol}</td>
                 <td className="border border-slate-500 px-2 py-0.5 text-center">{min}</td>
                 <td className="border border-slate-500 px-2 py-0.5 text-center">{max}</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
         <table className="border-collapse">
@@ -250,21 +250,21 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             </tr>
           </thead>
           <tbody>
-            {ALTURA_FARDOS.map(([mm, min, max]) => (
-              <tr key={mm}>
+            {ALTURA_FARDOS.map(([mm, min, max]) =>
+            <tr key={mm}>
                 <td className="border border-slate-500 px-2 py-0.5 text-center font-medium">{mm}</td>
                 <td className="border border-slate-500 px-4 py-0.5 text-center">{min}</td>
                 <td className="border border-slate-500 px-4 py-0.5 text-center">{max}</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
         <div className="text-[10px] text-slate-600 italic">Especificações Altura dos fardos Ce4: 87cm a 90cm</div>
       </div>
       <ExemploCarimbos />
     </div>
-    </div>
-  );
+    </div>;
+
 
   // ---- FORMATO ANTIGO (arquivo morto) ----
   if (!blocos) {
@@ -293,8 +293,8 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             </tr>
           </thead>
           <tbody>
-            {registros.map((row, idx) => (
-              <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
+            {registros.map((row, idx) =>
+            <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
                 <td className="border border-slate-400 text-center font-medium py-0.5 text-xs">{row.hora}</td>
                 <td className="border border-slate-400 text-center py-0.5 text-xs font-medium">{row.maquina}</td>
                 <td className="border border-slate-400 p-0 text-center text-xs">{row.produto}</td>
@@ -304,19 +304,19 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                 <td className="border border-slate-400 p-0 text-center text-xs">{row.cliente}</td>
                 <td className="border border-slate-400 p-0 text-center text-xs bg-amber-50/30">{row.carimbo_boa}</td>
                 <td className="border border-slate-400 p-0 text-center text-xs bg-amber-50/30">{row.carimbo_ruim}</td>
-                {['cert_ce4','cert_ce2','cert_fsc','cert_ukca','cert_ps122'].map(field => (
-                  <td key={field} className="border border-slate-400 text-center bg-green-50/30">
+                {['cert_ce4', 'cert_ce2', 'cert_fsc', 'cert_ukca', 'cert_ps122'].map((field) =>
+              <td key={field} className="border border-slate-400 text-center bg-green-50/30">
                     <span className={`font-mono text-[11px] ${row[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{row[field] ? '(X)' : '( )'}</span>
                   </td>
-                ))}
+              )}
                 <td className="border border-slate-400 p-0 text-center text-xs bg-blue-50/30">{row.pintura_boa}</td>
                 <td className="border border-slate-400 p-0 text-center text-xs bg-blue-50/30">{row.pintura_ruim}</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
-      </div>
-    );
+      </div>);
+
   }
 
   // ---- FORMATO NOVO ----
@@ -366,9 +366,9 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
             <th className="border border-slate-400 px-1 py-0.5 bg-yellow-50">Fardo 2</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-amber-50">Boa</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-amber-50">Ruim</th>
-            {CERTS.map(c => (
-              <th key={c.field} className="border border-slate-400 px-1 py-0.5 bg-green-50">{c.label}</th>
-            ))}
+            {CERTS.map((c) =>
+            <th key={c.field} className="border border-slate-400 px-1 py-0.5 bg-green-50">{c.label}</th>
+            )}
             <th className="border border-slate-400 px-1 py-0.5 bg-blue-50">Boa</th>
             <th className="border border-slate-400 px-1 py-0.5 bg-blue-50">Ruim</th>
           </tr>
@@ -383,21 +383,21 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
               <React.Fragment key={bIdx}>
                 {bloco.sublinhas.map((sub, sIdx) => {
                   const chapas = sub.chapas && sub.chapas.length >= 2 ? sub.chapas.slice(0, 2) : [
-                    { ch: 'F1', fardo1: '', fardo2: '' },
-                    { ch: 'F2', fardo1: '', fardo2: '' },
-                  ];
+                  { ch: 'F1', fardo1: '', fardo2: '' },
+                  { ch: 'F2', fardo1: '', fardo2: '' }];
+
                   const isLix1 = sIdx === 0;
                   const isFirstMaq = sIdx === 0;
                   // hora: Lix.1 tem bloco.hora, Lix.2 e CAL têm bloco.horaSub (agrupadas)
-                  const horaCell = isLix1
-                    ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle text-[11px]" rowSpan={2}>
+                  const horaCell = isLix1 ?
+                  <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-100 align-middle text-[11px]" rowSpan={2}>
                         {bloco.hora}
-                      </td>
-                    : sIdx === 1
-                      ? <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-200 align-middle text-slate-600 text-[11px]" rowSpan={4}>
+                      </td> :
+                  sIdx === 1 ?
+                  <td className="border border-slate-400 text-center font-bold py-0.5 bg-slate-200 align-middle text-slate-600 text-[11px]" rowSpan={4}>
                           {bloco.horaSub}
-                        </td>
-                      : null;
+                        </td> :
+                  null;
 
                   return (
                     <React.Fragment key={`${bIdx}-${sIdx}`}>
@@ -409,48 +409,48 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                             {isFirstChapa && horaCell}
 
                             {/* Máquina: rowspan=2 cobrindo as 2 linhas */}
-                            {isFirstChapa && (
-                              <td className={`border border-slate-400 text-center font-semibold py-0.5 px-1 text-[10px] align-middle ${isLix1 ? 'text-blue-700' : 'text-slate-600'}`} rowSpan={2}>
+                            {isFirstChapa &&
+                            <td className={`border border-slate-400 text-center font-semibold py-0.5 px-1 text-[10px] align-middle ${isLix1 ? 'text-blue-700' : 'text-slate-600'}`} rowSpan={2}>
                                 {sub.maquina}
                               </td>
-                            )}
+                            }
 
                             {/* Produto: rowspan=2 por sublinha */}
-                            {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={2}>
+                            {isFirstChapa &&
+                            <td className="border border-slate-400 p-0" rowSpan={2}>
                                 <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 56 }}>
-                                  {inpGrow(sub.produto ?? bloco.produto ?? '', v => updateSub(bIdx, sIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:${sIdx}:produto`))}
+                                  {inpGrow(sub.produto ?? bloco.produto ?? '', (v) => updateSub(bIdx, sIdx, 'produto', v), celulasEditadas.includes(`${bIdx}:${sIdx}:produto`))}
                                 </div>
                               </td>
-                            )}
+                            }
 
                             {/* Pedido: rowspan=2 por sublinha */}
-                            {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={2}>
+                            {isFirstChapa &&
+                            <td className="border border-slate-400 p-0" rowSpan={2}>
                                 <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 56 }}>
-                                  {inpGrow(sub.pedido ?? bloco.pedido ?? '', v => updateSub(bIdx, sIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:${sIdx}:pedido`))}
+                                  {inpGrow(sub.pedido ?? bloco.pedido ?? '', (v) => updateSub(bIdx, sIdx, 'pedido', v), celulasEditadas.includes(`${bIdx}:${sIdx}:pedido`))}
                                 </div>
                               </td>
-                            )}
+                            }
 
                             {/* Fardo 1: célula individual por linha */}
                             <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
-                              {inp(chapa.fardo1 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo1`))}
+                              {inp(chapa.fardo1 ?? '', (v) => updateChapa(bIdx, sIdx, cIdx, 'fardo1', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo1`))}
                             </td>
 
                             {/* Fardo 2: célula individual por linha */}
                             <td className="border border-slate-400 p-0 bg-yellow-50/30 align-middle">
-                              {inp(chapa.fardo2 ?? '', v => updateChapa(bIdx, sIdx, cIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo2`))}
+                              {inp(chapa.fardo2 ?? '', (v) => updateChapa(bIdx, sIdx, cIdx, 'fardo2', v), celulasEditadas.includes(`${bIdx}:${sIdx}:${cIdx}:fardo2`))}
                             </td>
 
                             {/* Cliente: rowspan=2 por sublinha */}
-                            {isFirstChapa && (
-                              <td className="border border-slate-400 p-0" rowSpan={2}>
+                            {isFirstChapa &&
+                            <td className="border border-slate-400 p-0" rowSpan={2}>
                                 <div className="flex items-center justify-center h-full w-full" style={{ minHeight: 56 }}>
-                                  {inpGrow(sub.cliente ?? bloco.cliente ?? '', v => updateSub(bIdx, sIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:${sIdx}:cliente`))}
+                                  {inpGrow(sub.cliente ?? bloco.cliente ?? '', (v) => updateSub(bIdx, sIdx, 'cliente', v), celulasEditadas.includes(`${bIdx}:${sIdx}:cliente`))}
                                 </div>
                               </td>
-                            )}
+                            }
 
                             {/* Carimbo Boa: clicável igual Certificação */}
                             <td
@@ -467,13 +467,13 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                             </td>
 
                             {/* Certs: célula individual por chapa */}
-                            {CERTS.map(({ field }) => (
-                              <td key={field}
-                                className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
-                                onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, field, !chapa[field])}>
+                            {CERTS.map(({ field }) =>
+                            <td key={field}
+                            className={`border border-slate-400 text-center align-middle cursor-pointer select-none ${chapa[field] ? 'bg-green-200' : 'bg-green-50/30'}`}
+                            onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, field, !chapa[field])}>
                                 <span className={`font-mono text-[11px] ${chapa[field] ? 'text-green-800 font-bold' : 'text-slate-400'}`}>{chapa[field] ? 'X' : ''}</span>
                               </td>
-                            ))}
+                            )}
 
                             {/* Pintura Boa: clicável igual Certificação */}
                             <td
@@ -488,17 +488,17 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
                               onClick={() => !readOnly && updateChapa(bIdx, sIdx, cIdx, 'pintura_ruim', !chapa.pintura_ruim)}>
                               <span className={`font-mono text-[11px] ${chapa.pintura_ruim ? 'text-blue-800 font-bold' : 'text-slate-400'}`}>{chapa.pintura_ruim ? 'X' : ''}</span>
                             </td>
-                          </tr>
-                        );
+                          </tr>);
+
                       })}
-                    </React.Fragment>
-                  );
+                    </React.Fragment>);
+
                 })}
-              </React.Fragment>
-            );
+              </React.Fragment>);
+
           })}
         </tbody>
       </table>
-    </div>
-  );
+    </div>);
+
 }
