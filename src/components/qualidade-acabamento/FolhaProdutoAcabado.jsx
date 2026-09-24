@@ -139,7 +139,7 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
     <img
       src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/ba59478a0_image.png"
       alt="Especificações e exemplos de carimbos CE2+ / FSC / UKCA / CE4 / PS1-22"
-      style={{ width: '100%', maxWidth: 1321, height: 'auto', objectFit: 'contain' }} className="my-1" />
+      style={{ width: '100%', maxWidth: 1321, height: 'auto', objectFit: 'contain' }} className="mx-40" />
     
   </div>;
 
