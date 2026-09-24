@@ -142,14 +142,14 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         <img
         src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/df79ca88d_image.png"
         alt="Carimbo CE2+"
-        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-3" />
+        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-4" />
       
 
         {/* Carimbo CE4 */}
         <img
         src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/876188d7c_image.png"
         alt="Carimbo CE4"
-        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} />
+        style={{ width: 'calc((100% - 36px) / 4)', height: 375, objectFit: 'contain' }} className="px-2" />
       
 
         {/* Carimbo FSC */}
