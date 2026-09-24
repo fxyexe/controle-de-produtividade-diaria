@@ -166,6 +166,32 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
         />
 
       </div>
+
+      {/* Etiquetas horizontais — empilhadas em ordem */}
+      <div className="flex flex-col gap-3 items-center">
+
+        {/* Etiqueta CE4 9mm */}
+        <img
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/4c88f9511_image.png"
+          alt="Etiqueta CE4 9mm"
+          style={{ width: '100%', maxWidth: 900, height: 'auto', objectFit: 'contain' }}
+        />
+
+        {/* Etiqueta CE2+ 9mm UKCA */}
+        <img
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/7d0bc7c7a_image.png"
+          alt="Etiqueta CE2+ 9mm UKCA"
+          style={{ width: '100%', maxWidth: 900, height: 'auto', objectFit: 'contain' }}
+        />
+
+        {/* Etiqueta CE2+ 21mm UKCA */}
+        <img
+          src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/f6adfa117_image.png"
+          alt="Etiqueta CE2+ 21mm UKCA"
+          style={{ width: '100%', maxWidth: 900, height: 'auto', objectFit: 'contain' }}
+        />
+
+      </div>
     </div>
   );
 
