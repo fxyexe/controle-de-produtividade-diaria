@@ -76,11 +76,11 @@ export default function FolhaProdutoAcabado({ registros = [], onChange, readOnly
   const cabecalhoNovo = (dataFolha || hojeBrasilia) >= '2026-09-24';
 
   const CabecalhoBloco = () => cabecalhoNovo ? (
-    <div className="mb-4">
+    <div className="mb-4 flex justify-center">
       <img
         src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/d82743634_image.png"
         alt="Especificações e exemplos de carimbos — RQ-12"
-        className="w-full"
+        className="w-[85%]"
         style={{ objectFit: 'contain' }}
       />
     </div>
