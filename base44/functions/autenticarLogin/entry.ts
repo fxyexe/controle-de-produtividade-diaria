@@ -3,8 +3,9 @@ import { verificarSenha, hashSenha, MAX_TENTATIVAS, BLOQUEIO_MS } from '../../sh
 
 // Login público do app (usuário/senha internos).
 // Segurança:
-// - Senhas hasheadas com Argon2id (hashes legados PBKDF2/texto são migrados
-//   automaticamente no primeiro login bem-sucedido). Nunca retorna a senha.
+// - Senhas hasheadas com PBKDF2-SHA256 600k iterações (hashes antigos com
+//   menos iterações/texto são migrados automaticamente no primeiro login
+//   bem-sucedido). Nunca retorna a senha.
 // - Mensagem de erro genérica — não revela se o usuário ou a senha está errado.
 // - Anti força bruta: após MAX_TENTATIVAS falhas o usuário fica bloqueado
 //   15 minutos; cada falha também adiciona atraso artificial à resposta.
@@ -40,7 +41,7 @@ export default async function(req) {
       return Response.json({ error: 'Credenciais invalidas' }, { status: 401 });
     }
 
-    // Sucesso: rehash Argon2id para hashes legados e zera o contador de falhas
+    // Sucesso: rehash (iterações atuais) para hashes legados e zera falhas
     const updates = {};
     if (legado) updates.senha = await hashSenha(senha);
     if ((u.tentativas_falhas || 0) > 0) {

@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { hashSenha, validarForcaSenha } from '../../shared/hashSenha.ts';
 
-// Cria ou atualiza um usuário de LoginUsuario com senha hasheada (Argon2id).
+// Cria ou atualiza um usuário de LoginUsuario com senha hasheada (PBKDF2).
 // Apenas admins da plataforma (base44.auth.me().role === 'admin').
 // Em edição, se "senha" vier vazia, mantém a senha atual.
 // Rejeita senhas extremamente fracas (mínimo 8 caracteres, sem senhas triviais).

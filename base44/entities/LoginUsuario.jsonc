@@ -8,7 +8,7 @@
     },
     "senha": {
       "type": "string",
-      "description": "Hash da senha (Argon2id; hashes antigos em PBKDF2 s\u00e3o migrados no login). Nunca texto plano."
+      "description": "Hash da senha (PBKDF2-SHA256 600k itera\u00e7\u00f5es; hashes antigos s\u00e3o migrados no login). Nunca texto plano."
     },
     "nome_completo": {
       "type": "string",
