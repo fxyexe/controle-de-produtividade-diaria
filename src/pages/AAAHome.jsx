@@ -92,6 +92,12 @@ export default function AAAHome() {
     const [folhasSelecionadas, setFolhasSelecionadas] = useState([]);
     const [pedidos, setPedidos] = useState([]);
     const [fechando, setFechando] = useState(false);
+    // Ação destrutiva: exclusão de folha só para IT Developer
+    const [isAdminInterno, setIsAdminInterno] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem('usuarioLogado') || '{}')?.tipo === 'admin';
+        } catch { return false; }
+    });
     const [showFecharDialog, setShowFecharDialog] = useState(false);
     const [mesclando, setMesclando] = useState(false);
 
@@ -1014,20 +1020,22 @@ export default function AAAHome() {
             <div className="px-4 py-4">
                 {folhaAtual ? (
                     <div id="folha-producao-print">
-                            <div className="flex items-center justify-end mb-2 print:hidden">
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 text-xs"
-                                    onClick={() => {
-                                        if (confirm('Tem certeza que deseja excluir esta folha?')) {
-                                            excluirFolhaMutation.mutate(folhaAtual.id);
-                                        }
-                                    }}
-                                >
-                                    <Trash2 className="w-3 h-3 mr-1" /> Excluir
-                                </Button>
-                            </div>
+                            {isAdminInterno && (
+                                <div className="flex items-center justify-end mb-2 print:hidden">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="text-red-500 hover:text-red-700 hover:bg-red-50 h-7 text-xs"
+                                        onClick={() => {
+                                            if (confirm('Tem certeza que deseja excluir esta folha? Esta ação apaga os lançamentos — prefira FECHAR a folha, que arquiva sem perder dados.')) {
+                                                excluirFolhaMutation.mutate(folhaAtual.id);
+                                            }
+                                        }}
+                                    >
+                                        <Trash2 className="w-3 h-3 mr-1" /> Excluir
+                                    </Button>
+                                </div>
+                            )}
                             
                             <CabecalhoFolha data={folhaAtual.data} descricao={folhaAtual.descricao} />
 
