@@ -266,9 +266,16 @@ export default function Layout({ children, currentPageName }) {
         }
     };
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        // Limpa o perfil interno e invalida a sessão real na plataforma —
+        // sem o logout do SDK o token de sessão continuaria válido.
         localStorage.removeItem('usuarioLogado');
-        navigate(createPageUrl('TelaInicial'));
+        try {
+            await base44.auth.logout();
+        } catch (error) {
+            console.error('Erro ao encerrar sessão:', error);
+            navigate(createPageUrl('TelaInicial'));
+        }
     };
 
     const handleDeleteAccount = async () => {

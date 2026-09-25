@@ -51,6 +51,8 @@ export default function TelaInicial() {
             const status = error?.response?.status || error?.status;
             if (status === 401) {
                 setErroLogin(true);
+            } else if (status === 429) {
+                toast.error(error?.response?.data?.error || 'Muitas tentativas de login. Aguarde alguns minutos antes de tentar novamente');
             } else {
                 toast.error('Erro ao fazer login: ' + (error?.message || ''));
                 console.error(error);

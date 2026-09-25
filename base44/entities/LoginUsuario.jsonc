@@ -8,7 +8,7 @@
     },
     "senha": {
       "type": "string",
-      "description": "Hash da senha (PBKDF2). Nunca texto plano."
+      "description": "Hash da senha (Argon2id; hashes antigos em PBKDF2 s\u00e3o migrados no login). Nunca texto plano."
     },
     "nome_completo": {
       "type": "string",
@@ -73,6 +73,16 @@
     "base44_user_id": {
       "type": "string",
       "description": "ID do usu\u00e1rio Base44 autenticado vinculado a este login (atualizado no login interno; usado para autoriza\u00e7\u00e3o server-side)"
+    },
+    "tentativas_falhas": {
+      "type": "number",
+      "default": 0,
+      "description": "Tentativas de login falhas consecutivas (zerada no login bem-sucedido)"
+    },
+    "bloqueado_ate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "At\u00e9 quando o login est\u00e1 bloqueado por excesso de tentativas (for\u00e7a bruta)"
     }
   },
   "required": [

@@ -75,7 +75,8 @@ export default function GerenciarUsuarios() {
             limparForm();
             setShowDialog(false);
             toast.success('Usuário criado com sucesso!');
-        }
+        },
+        onError: (err) => toast.error(err?.response?.data?.error || err?.message || 'Erro ao criar usuário')
     });
 
     const atualizarMutation = useMutation({
@@ -86,7 +87,8 @@ export default function GerenciarUsuarios() {
             setEditando(null);
             setShowDialog(false);
             toast.success('Usuário atualizado!');
-        }
+        },
+        onError: (err) => toast.error(err?.response?.data?.error || err?.message || 'Erro ao atualizar usuário')
     });
 
     const removerMutation = useMutation({
@@ -105,7 +107,8 @@ export default function GerenciarUsuarios() {
             setNovaSenha('');
             setMostrarNovaSenha(false);
             toast.success('Senha redefinida! O usuário usa a nova senha no próximo login (sessões ativas continuam valendo).');
-        }
+        },
+        onError: (err) => toast.error(err?.response?.data?.error || err?.message || 'Erro ao redefinir senha')
     });
 
     const abrirResetSenha = (usuario) => {

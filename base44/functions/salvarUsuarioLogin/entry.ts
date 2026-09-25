@@ -1,8 +1,10 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
+import { hashSenha, validarForcaSenha } from '../../shared/hashSenha.ts';
 
-// Cria ou atualiza um usuario de LoginUsuario com senha hasheada (PBKDF2).
+// Cria ou atualiza um usuário de LoginUsuario com senha hasheada (Argon2id).
 // Apenas admins da plataforma (base44.auth.me().role === 'admin').
-// Em edicao, se "senha" vier vazia, mantem a senha atual.
+// Em edição, se "senha" vier vazia, mantém a senha atual.
+// Rejeita senhas extremamente fracas (mínimo 8 caracteres, sem senhas triviais).
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -17,6 +19,12 @@ export default async function(req) {
       return Response.json({ error: 'Usuario e nome_completo sao obrigatorios' }, { status: 400 });
     }
 
+    // Política de senha: valida sempre que uma senha for definida (novo usuário ou troca)
+    if (senha && String(senha).trim() !== '') {
+      const erro = validarForcaSenha(senha, usuario);
+      if (erro) return Response.json({ error: erro }, { status: 400 });
+    }
+
     const dados = {
       usuario,
       nome_completo,
@@ -29,7 +37,7 @@ export default async function(req) {
     if (id) {
       const updateData = { ...dados };
       if (senha && String(senha).trim() !== '') {
-        updateData.senha = await hashPassword(senha);
+        updateData.senha = await hashSenha(senha);
       }
       const atualizado = await base44.asServiceRole.entities.LoginUsuario.update(id, updateData);
       return Response.json({ ok: true, usuario: sanitize(atualizado) });
@@ -37,12 +45,12 @@ export default async function(req) {
       if (!senha || String(senha).trim() === '') {
         return Response.json({ error: 'Senha obrigatoria para novo usuario' }, { status: 400 });
       }
-      const criado = await base44.asServiceRole.entities.LoginUsuario.create({ ...dados, senha: await hashPassword(senha) });
+      const criado = await base44.asServiceRole.entities.LoginUsuario.create({ ...dados, senha: await hashSenha(senha) });
       return Response.json({ ok: true, usuario: sanitize(criado) });
     }
   } catch (error) {
     console.error('Erro salvar usuario login:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json({ error: 'Erro ao salvar usuario' }, { status: 500 });
   }
 }
 
@@ -50,21 +58,4 @@ function sanitize(u) {
   if (!u) return u;
   const { senha, ...rest } = u;
   return rest;
-}
-
-async function hashPassword(senha) {
-  const enc = new TextEncoder();
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iterations = 100000;
-  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(senha), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
-    keyMaterial,
-    256
-  );
-  return `pbkdf2$${iterations}$${bytesToHex(salt)}$${bytesToHex(new Uint8Array(bits))}`;
-}
-
-function bytesToHex(bytes) {
-  return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
 }
