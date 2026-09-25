@@ -296,13 +296,17 @@ export default function AAAHome() {
         const equipesMescladas = criarEquipesVazias(turnoBase);
         const equipesArray = turnoBase === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
 
-        // Mapear histórico de materiais por equipe e hora
-        const historicoMaterialPorEquipe = {};
-        equipesArray.forEach(eqNum => {
-            historicoMaterialPorEquipe[eqNum] = [];
+        // Índice de horas de cada folha (para resolver o material por hora)
+        const idxHoraPorFolha = new Map();
+        folhasParaMesclar.forEach(folha => {
+            const mapa = {};
+            (folha.producao || []).forEach((row, i) => { if (row?.hora) mapa[row.hora] = i; });
+            idxHoraPorFolha.set(folha.id, mapa);
         });
 
-        // Processar cada folha em ordem
+        // Para cada hora/equipe do dia mesclado, guardar a última folha que lançou peças
+        // (a folha mais recente define o material daquela hora)
+        const folhaResponsavel = {};
         folhasParaMesclar.forEach(folha => {
             if (folha.producao) {
                 const folhaEquipes = folha.turno === 'noite' ? EQUIPES_NOITE : EQUIPES_DIA;
@@ -315,33 +319,66 @@ export default function AAAHome() {
                         if (val && !isNaN(val) && val > 0) {
                             // Somar produção
                             producaoMesclada[idx][key] = (producaoMesclada[idx][key] || 0) + val;
-
-                            // Registrar material usado nessa hora
-                            const config = folha.equipes?.find(e => e.numero === eq);
-                            if (config?.dimensao) {
-                                historicoMaterialPorEquipe[eq].push({
-                                    hora: row.hora,
-                                    horaIdx: idx,
-                                    espessura: config.espessura_mm,
-                                    dimensao: config.dimensao,
-                                    qualidade: config.qualidade || '',
-                                    contrato: config.contrato || '',
-                                    camadas: Number(config.camadas) || 0
-                                });
-                            }
+                            folhaResponsavel[`${idx}:${eq}`] = folha;
                         }
                     });
                 });
             }
         });
 
-        // Para cada equipe, usar a configuração da PRIMEIRA folha (para manter na coluna DIMENSÃO)
+        // Resolver o material em uso por uma equipe numa hora de UMA folha,
+        // respeitando as mudanças de material marcadas dentro da própria folha
+        const materialDaFolhaNaHora = (folha, eq, horaIdxNaFolha) => {
+            const rows = folha.producao || [];
+            for (let i = horaIdxNaFolha; i >= 0; i--) {
+                const m = rows[i]?.mudancasEquipes?.[eq];
+                if (m?.dimensao) {
+                    return { espessura: m.espessura, dimensao: m.dimensao, qualidade: m.qualidade || '', contrato: m.contrato || '' };
+                }
+            }
+            // Nenhuma mudança marcada até essa hora: material inicial da folha.
+            // Se houve mudanças depois, o material inicial vem do materialAnterior da primeira mudança.
+            const primeiraMudanca = rows.find(r => r.mudancasEquipes?.[eq])?.mudancasEquipes?.[eq];
+            if (primeiraMudanca?.materialAnterior?.dimensao) {
+                return primeiraMudanca.materialAnterior;
+            }
+            const config = folha.equipes?.find(e => e.numero === eq);
+            if (config?.dimensao) {
+                return { espessura: config.espessura_mm, dimensao: config.dimensao, qualidade: config.qualidade || '', contrato: config.contrato || '' };
+            }
+            return null;
+        };
+
+        const chaveMaterial = (m) => `${m.espessura}x${m.dimensao}|${m.qualidade || ''}|${m.contrato || ''}`;
+
+        // Primeiro e último material de cada equipe no dia mesclado + mudanças por hora
+        const primeiroMaterial = {};
+        const ultimoMaterial = {};
+        equipesArray.forEach(eq => {
+            let materialPrecedente = null;
+            producaoMesclada.forEach((row, idx) => {
+                const folha = folhaResponsavel[`${idx}:${eq}`];
+                if (!folha) return;
+                const horaIdxNaFolha = idxHoraPorFolha.get(folha.id)?.[row.hora];
+                if (horaIdxNaFolha === undefined) return;
+                const material = materialDaFolhaNaHora(folha, eq, horaIdxNaFolha);
+                if (!material) return;
+                if (!primeiroMaterial[eq]) primeiroMaterial[eq] = material;
+                if (materialPrecedente && chaveMaterial(material) !== chaveMaterial(materialPrecedente)) {
+                    // Mudança de material detectada nessa hora
+                    if (!row.mudancasEquipes) row.mudancasEquipes = {};
+                    row.mudancasEquipes[eq] = { ...material, materialAnterior: { ...materialPrecedente } };
+                }
+                materialPrecedente = material;
+                ultimoMaterial[eq] = material;
+            });
+        });
+
+        // Para cada equipe, usar o primeiro material do dia mesclado (coluna DIMENSÃO)
         // E preservar os períodos de retalho
         equipesArray.forEach((eqNum, idx) => {
-            const historico = historicoMaterialPorEquipe[eqNum];
-            if (historico.length > 0) {
-                const primeiraConfig = historico[0]; // Usar a primeira, não a última
-                
+            const material = primeiroMaterial[eqNum];
+            if (material) {
                 // Buscar períodos de retalho da primeira folha que tinha essa equipe
                 let periodosRetalho = [];
                 for (const folha of folhasParaMesclar) {
@@ -351,60 +388,89 @@ export default function AAAHome() {
                         break; // Usar períodos da primeira folha que tinha essa equipe
                     }
                 }
-                
+
                 // Camadas: usar a primeira configuração que tiver valor definido
-                let camadasEq = Number(primeiraConfig.camadas) || 0;
-                if (!camadasEq) {
-                    for (const folha of folhasParaMesclar) {
-                        const c = folha.equipes?.find(e => e.numero === eqNum);
-                        if (c && Number(c.camadas) > 0) {
-                            camadasEq = Number(c.camadas);
-                            break;
-                        }
+                let camadasEq = 0;
+                for (const folha of folhasParaMesclar) {
+                    const c = folha.equipes?.find(e => e.numero === eqNum);
+                    if (c && Number(c.camadas) > 0) {
+                        camadasEq = Number(c.camadas);
+                        break;
                     }
                 }
 
                 equipesMescladas[idx] = {
                     numero: eqNum,
-                    dimensao: primeiraConfig.dimensao,
-                    espessura_mm: primeiraConfig.espessura,
-                    largura_mm: parseInt(primeiraConfig.dimensao.split('x')[1]) || 0,
-                    comprimento_mm: parseInt(primeiraConfig.dimensao.split('x')[2]) || 0,
-                    qualidade: primeiraConfig.qualidade,
-                    contrato: primeiraConfig.contrato,
+                    dimensao: material.dimensao,
+                    espessura_mm: material.espessura,
+                    largura_mm: parseInt(material.dimensao.split('x')[1]) || 0,
+                    comprimento_mm: parseInt(material.dimensao.split('x')[2]) || 0,
+                    qualidade: material.qualidade,
+                    contrato: material.contrato,
                     camadas: camadasEq,
                     periodos_retalho: periodosRetalho
                 };
             }
         });
 
-        // Detectar mudanças de material (dimensão + produto)
+        // Folha nova com material diferente mas ainda sem peças lançadas:
+        // marcar a mudança na hora seguinte à última hora com produção do dia
         equipesArray.forEach(eq => {
-            const historico = historicoMaterialPorEquipe[eq];
+            let folhaConfig = null;
+            for (let i = folhasParaMesclar.length - 1; i >= 0; i--) {
+                const c = folhasParaMesclar[i].equipes?.find(e => e.numero === eq);
+                if (c?.dimensao) { folhaConfig = { folha: folhasParaMesclar[i], config: c }; break; }
+            }
+            if (!folhaConfig) return;
 
-            // Agrupar por dimensão E produto para detectar mudanças
-            let materialAnterior = null;
-            historico.forEach(registro => {
-                const materialAtual = `${registro.espessura}x${registro.dimensao}|${registro.qualidade || ''}|${registro.contrato || ''}`;
+            // Material atual dessa folha (sua última mudança marcada ou config)
+            const rows = folhaConfig.folha.producao || [];
+            let materialAtual = null;
+            for (let i = rows.length - 1; i >= 0; i--) {
+                const m = rows[i]?.mudancasEquipes?.[eq];
+                if (m?.dimensao) {
+                    materialAtual = { espessura: m.espessura, dimensao: m.dimensao, qualidade: m.qualidade || '', contrato: m.contrato || '' };
+                    break;
+                }
+            }
+            if (!materialAtual) {
+                materialAtual = { espessura: folhaConfig.config.espessura_mm, dimensao: folhaConfig.config.dimensao, qualidade: folhaConfig.config.qualidade || '', contrato: folhaConfig.config.contrato || '' };
+            }
 
-                if (materialAnterior && materialAnterior !== materialAtual) {
-                    // Mudança detectada!
-                    const horaIdx = registro.horaIdx;
+            // Se essa folha já lançou peças para a equipe, a linha do tempo já cobre
+            const produziu = rows.some(r => (r[`equipe${eq}`] || 0) > 0);
+            if (produziu) return;
 
-                    if (!producaoMesclada[horaIdx].mudancasEquipes) {
-                        producaoMesclada[horaIdx].mudancasEquipes = {};
-                    }
-
-                    producaoMesclada[horaIdx].mudancasEquipes[eq] = {
-                        espessura: registro.espessura,
-                        dimensao: registro.dimensao,
-                        qualidade: registro.qualidade,
-                        contrato: registro.contrato
+            if (!primeiroMaterial[eq]) {
+                // Nenhuma peça da equipe no dia: manter o material configurado
+                primeiroMaterial[eq] = materialAtual;
+                const idxEq = equipesMescladas.findIndex(e => e.numero === eq);
+                if (idxEq !== -1) {
+                    equipesMescladas[idxEq] = {
+                        ...equipesMescladas[idxEq],
+                        dimensao: materialAtual.dimensao,
+                        espessura_mm: materialAtual.espessura,
+                        largura_mm: parseInt(materialAtual.dimensao.split('x')[1]) || 0,
+                        comprimento_mm: parseInt(materialAtual.dimensao.split('x')[2]) || 0,
+                        qualidade: materialAtual.qualidade,
+                        contrato: materialAtual.contrato
                     };
                 }
-
-                materialAnterior = materialAtual;
-            });
+                return;
+            }
+            if (ultimoMaterial[eq] && chaveMaterial(materialAtual) !== chaveMaterial(ultimoMaterial[eq])) {
+                let ultimoIdxComPecas = -1;
+                producaoMesclada.forEach((row, idx) => {
+                    if (equipesArray.some(eqX => (row[`equipe${eqX}`] || 0) > 0)) ultimoIdxComPecas = idx;
+                });
+                const idxMarcador = ultimoIdxComPecas + 1;
+                if (idxMarcador > 0 && idxMarcador < producaoMesclada.length) {
+                    const row = producaoMesclada[idxMarcador];
+                    if (!row.mudancasEquipes) row.mudancasEquipes = {};
+                    row.mudancasEquipes[eq] = { ...materialAtual, materialAnterior: { ...ultimoMaterial[eq] } };
+                    ultimoMaterial[eq] = materialAtual;
+                }
+            }
         });
 
         // Recalcular totais de peças
