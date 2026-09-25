@@ -547,8 +547,14 @@ export default function AAAHome() {
         setMesclando(true);
         try {
             const proximoNumero = folhasHoje.length + 1;
+            const dataMesclada = folhasParaMesclar[0]?.data || hoje;
+            // Se a data da mesclada ficou fora da janela visível do dia (ex.: folhas
+            // reabertas do Arquivo Morto), marcar como reaberta para permanecer no
+            // Controle de Produção até ser fechada — senão ela "sumia" após a mesclagem.
+            const manterVisivel = folhasParaMesclar.some(f => f.reaberta) || !datasParaQuery.includes(dataMesclada);
             const novaFolhaMesclada = await base44.entities.FolhaProdutividade.create({
-                data: folhasParaMesclar[0]?.data || hoje,
+                data: dataMesclada,
+                reaberta: manterVisivel,
                 numero_folha: proximoNumero,
                 descricao: `MESCLADO: ${descricoes}`,
                 producao: producaoMesclada,
