@@ -28,7 +28,7 @@ import ControlePedidos from "@/components/produtividade/ControlePedidos";
 import PullToRefresh from "@/components/PullToRefresh";
 import VerificarAcesso from "@/components/VerificarAcesso";
 import { useAutosave } from "@/hooks/useAutosave";
-import { getHorasDia } from "@/lib/calculosProducao";
+import { getHorasDia, calcularMetricasFolha } from "@/lib/calculosProducao";
 
 const HORAS_DIA = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 const HORAS_NOITE = ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00'];
@@ -177,7 +177,20 @@ export default function AAAHome() {
     const salvarMutation = useMutation({
         mutationFn: async () => {
             if (!folhaAtual) return;
-            console.log('Salvando - qualidade:', qualidade, 'contrato:', contrato);
+            // Folha mesclada: recalcular M³, Capa e RT com os lançamentos atuais,
+        // para que novos apontamentos continuem sendo contabilizados
+        let totalM3ParaSalvar = totalM3Mesclado;
+        if (totalM3Mesclado) {
+            const metricas = calcularMetricasFolha({ producao, equipes });
+            totalM3ParaSalvar = {
+                total: Object.values(metricas).reduce((a, m) => a + (m.m3 || 0), 0),
+                porEquipe: Object.fromEntries(Object.entries(metricas).map(([eq, m]) => [eq, m.m3 || 0])),
+                capaPorEquipe: Object.fromEntries(Object.entries(metricas).map(([eq, m]) => [eq, m.capa || 0])),
+                rtPorEquipe: Object.fromEntries(Object.entries(metricas).map(([eq, m]) => [eq, m.rt || 0]))
+            };
+            setTotalM3Mesclado(totalM3ParaSalvar);
+        }
+
             await base44.entities.FolhaProdutividade.update(folhaAtual.id, {
                 producao, 
                 equipes, 
@@ -186,7 +199,7 @@ export default function AAAHome() {
                 observacoes, 
                 qualidade, 
                 contrato, 
-                totalM3Mesclado,
+                totalM3Mesclado: totalM3ParaSalvar,
                 pedidos
             });
         },
@@ -784,22 +797,12 @@ export default function AAAHome() {
             }
 
             // --- CALCULAR M³, CAPA E RT ---
-            // Para folha mesclada: usar valores já calculados durante a mesclagem
-            // Para folha normal: calcular agora
+            // Calcula sempre a partir dos lançamentos atuais (inclui folhas
+            // mescladas, que continuam recebendo novos apontamentos)
             let m3PorEquipe = {};
             let capaPorEquipe = {};
             let rtPorEquipe = {};
-
-            const isMesclada = totalM3Mesclado && totalM3Mesclado.porEquipe && Object.keys(totalM3Mesclado.porEquipe).length > 0;
-
-            if (isMesclada) {
-                // Folha mesclada: usar os valores pré-calculados
-                equipesArray.forEach(eqNum => {
-                    m3PorEquipe[eqNum] = totalM3Mesclado.porEquipe[eqNum] || 0;
-                    capaPorEquipe[eqNum] = totalM3Mesclado.capaPorEquipe?.[eqNum] || 0;
-                    rtPorEquipe[eqNum] = totalM3Mesclado.rtPorEquipe?.[eqNum] || 0;
-                });
-            } else {
+            {
                 // Folha normal: calcular M³, Capa e RT
                 const TABELA_VALORES = {
                     '800': { rt: 15.1, capa: 22.1 },
@@ -1117,7 +1120,7 @@ export default function AAAHome() {
                                     equipes={equipes}
                                     onUpdateProducao={handleUpdateProducao}
                                     onUpdateEquipe={handleUpdateEquipe}
-                                    totalM3Fixo={totalM3Mesclado}
+                                    totalM3Fixo={null}
                                     dataFolha={folhaAtual.data}
                                     folhaAtualId={folhaAtual.id}
                                 />

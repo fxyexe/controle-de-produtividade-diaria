@@ -3,18 +3,9 @@ import React from 'react';
 export default function ResumoProducaoPorEquipe({ producao, equipes, totalM3Mesclado }) {
     const EQUIPES_NUMS = equipes.map(eq => eq.numero);
     
-    // Calcular Capa e RT por equipe
+    // Calcular Capa e RT por equipe (sempre a partir dos lançamentos atuais,
+    // mesmo em folhas mescladas, para que novos apontamentos sejam contabilizados)
     const calcularCapaRT = (eqNum) => {
-        // Se tiver valores pré-calculados (folha mesclada), usar eles
-        if (totalM3Mesclado?.capaPorEquipe && totalM3Mesclado?.rtPorEquipe) {
-            return {
-                capa: totalM3Mesclado.capaPorEquipe[eqNum] || 0,
-                rt: totalM3Mesclado.rtPorEquipe[eqNum] || 0,
-                m3: totalM3Mesclado.porEquipe?.[eqNum] || 0
-            };
-        }
-        
-        // Senão, calcular normalmente
         const config = equipes.find(e => e.numero === eqNum);
         if (!config) return { capa: 0, rt: 0 };
         
