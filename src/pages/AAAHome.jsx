@@ -647,7 +647,12 @@ export default function AAAHome() {
                 turno: turnoBase,
                 folhas_originais: folhasParaMesclar.map(f => f.id),
                 totalM3Mesclado: { total: totalM3Somado, porEquipe: m3PorEquipe, capaPorEquipe, rtPorEquipe },
-                pedidos: pedidosMesclados
+                pedidos: pedidosMesclados,
+                // Backup completo das folhas originais (permite desfazer a mescla)
+                folhas_backup: folhasParaMesclar.map(f => {
+                    const { id, created_date, updated_date, created_by_id, ...resto } = f;
+                    return resto;
+                })
             });
 
             // Excluir as folhas originais — a mesclada já contém a soma de todas elas.
@@ -669,6 +674,27 @@ export default function AAAHome() {
             setMesclando(false);
         }
     };
+
+    // Voltar Mescla: recria as folhas originais (do backup) e exclui a mesclada
+    const desmesclarMutation = useMutation({
+        mutationFn: async () => {
+            const backup = folhaAtual?.folhas_backup || [];
+            if (backup.length === 0) throw new Error('Backup das folhas originais não encontrado');
+            const restauradas = await base44.entities.FolhaProdutividade.bulkCreate(backup);
+            await base44.entities.FolhaProdutividade.delete(folhaAtual.id);
+            return restauradas;
+        },
+        onSuccess: (restauradas) => {
+            queryClient.invalidateQueries(['folhas-hoje']);
+            carregarFolha(restauradas?.[0] || null);
+            setFolhasSelecionadas([]);
+            toast.success('Mescla desfeita! As folhas originais voltaram como estavam.');
+        },
+        onError: (err) => {
+            console.error('Erro ao desfazer mescla:', err);
+            toast.error('Erro ao desfazer mescla: ' + (err.message || 'tente novamente'));
+        }
+    });
 
     const handleUpdateProducao = (newProducao) => {
         setProducao(newProducao);

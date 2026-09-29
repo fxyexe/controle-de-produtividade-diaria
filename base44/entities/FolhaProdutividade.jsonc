@@ -219,6 +219,14 @@
         "type": "string"
       }
     },
+    "folhas_backup": {
+      "type": "array",
+      "description": "Backup completo das folhas originais no momento da mescla (usado pelo bot\u00e3o Voltar Mescla)",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
     "pedidos": {
       "type": "array",
       "description": "Controle de pedidos por material",
