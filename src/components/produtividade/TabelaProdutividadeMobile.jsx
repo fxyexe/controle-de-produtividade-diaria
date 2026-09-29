@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pencil, X, Check, Package, ChevronDown, ChevronUp } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -20,6 +21,54 @@ export default function TabelaProdutividadeMobile({
     const [horaExpandida, setHoraExpandida] = useState(null);
     const [editandoEquipe, setEditandoEquipe] = useState(null);
     const [dimensaoTemp, setDimensaoTemp] = useState({ espessura: '', largura: '', comprimento: '' });
+    const [editandoMudancaHora, setEditandoMudancaHora] = useState(null);
+    const [mudancaTemp, setMudancaTemp] = useState(null);
+    const [anteriorTemp, setAnteriorTemp] = useState(null);
+
+    // Editar material já marcado (corrige descrição sem desfazer mescla)
+    const abrirEdicaoMudanca = (horaIdx) => {
+        const mudanca = producao[horaIdx]?.mudancasEquipes?.[equipeSelecionada];
+        if (!mudanca) return;
+        const [esp, larg, comp] = (mudanca.dimensao || '').split('x');
+        setMudancaTemp({ espessura: esp ?? '', largura: larg ?? '', comprimento: comp ?? '', qualidade: mudanca.qualidade || '', contrato: mudanca.contrato || '' });
+        const ant = mudanca.materialAnterior;
+        if (ant) {
+            const [ae, al, ac] = (ant.dimensao || '').split('x');
+            setAnteriorTemp({ espessura: ae ?? '', largura: al ?? '', comprimento: ac ?? '', qualidade: ant.qualidade || '', contrato: ant.contrato || '' });
+        } else {
+            setAnteriorTemp(null);
+        }
+        setEditandoMudancaHora(horaIdx);
+    };
+
+    const salvarEdicaoMudanca = () => {
+        const horaIdx = editandoMudancaHora;
+        const mudancaAtual = producao[horaIdx]?.mudancasEquipes?.[equipeSelecionada];
+        if (!mudancaAtual) return;
+        const novaMudanca = {
+            ...mudancaAtual,
+            espessura: Number(mudancaTemp.espessura) || 0,
+            dimensao: `${mudancaTemp.espessura || 0}x${mudancaTemp.largura || 0}x${mudancaTemp.comprimento || 0}`,
+            qualidade: mudancaTemp.qualidade || '',
+            contrato: mudancaTemp.contrato || ''
+        };
+        if (anteriorTemp) {
+            novaMudanca.materialAnterior = {
+                ...(mudancaAtual.materialAnterior || {}),
+                espessura: Number(anteriorTemp.espessura) || 0,
+                dimensao: `${anteriorTemp.espessura || 0}x${anteriorTemp.largura || 0}x${anteriorTemp.comprimento || 0}`,
+                qualidade: anteriorTemp.qualidade || '',
+                contrato: anteriorTemp.contrato || ''
+            };
+        }
+        const newProducao = producao.map((row, idx) =>
+            idx === horaIdx
+                ? { ...row, mudancasEquipes: { ...row.mudancasEquipes, [equipeSelecionada]: novaMudanca } }
+                : row
+        );
+        onUpdateProducao(newProducao);
+        setEditandoMudancaHora(null);
+    };
 
     const handleChange = (horaIdx, equipeKey, value) => {
         if (readOnly) return;
@@ -190,7 +239,12 @@ export default function TabelaProdutividadeMobile({
                                         {mudanca && (
                                             <div className="text-xs text-orange-700 mb-2 flex items-center gap-1">
                                                 <Package className="w-3 h-3" />
-                                                Mudança: {mudanca.dimensao}
+                                                <span className="flex-1">Mudança: {mudanca.dimensao}</span>
+                                                {!readOnly && (
+                                                    <button onClick={() => abrirEdicaoMudanca(horaIdx)} className="text-orange-600 hover:text-orange-800 p-1" title="Editar material">
+                                                        <Pencil className="w-3 h-3" />
+                                                    </button>
+                                                )}
                                             </div>
                                         )}
                                         <Input
@@ -209,6 +263,64 @@ export default function TabelaProdutividadeMobile({
                     );
                 })}
             </div>
+
+            {/* Dialog Editar Material da Mudança */}
+            <Dialog open={editandoMudancaHora !== null} onOpenChange={(open) => !open && setEditandoMudancaHora(null)}>
+                <DialogContent className="max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle className="text-base">Editar Material — Equipe {equipeSelecionada} às {HORAS[editandoMudancaHora] || ''}</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-3">
+                        <div className="grid grid-cols-3 gap-2">
+                            <div>
+                                <label className="text-xs text-slate-600">Espessura (mm)</label>
+                                <Input type="number" value={mudancaTemp?.espessura ?? ''} onChange={(e) => setMudancaTemp({ ...mudancaTemp, espessura: e.target.value })} />
+                            </div>
+                            <div>
+                                <label className="text-xs text-slate-600">Largura (mm)</label>
+                                <Input type="number" value={mudancaTemp?.largura ?? ''} onChange={(e) => setMudancaTemp({ ...mudancaTemp, largura: e.target.value })} />
+                            </div>
+                            <div>
+                                <label className="text-xs text-slate-600">Comprimento (mm)</label>
+                                <Input type="number" value={mudancaTemp?.comprimento ?? ''} onChange={(e) => setMudancaTemp({ ...mudancaTemp, comprimento: e.target.value })} />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                            <div>
+                                <label className="text-xs text-slate-600">Contrato</label>
+                                <Input value={mudancaTemp?.contrato ?? ''} onChange={(e) => setMudancaTemp({ ...mudancaTemp, contrato: e.target.value })} />
+                            </div>
+                            <div>
+                                <label className="text-xs text-slate-600">Qualidade</label>
+                                <Input value={mudancaTemp?.qualidade ?? ''} onChange={(e) => setMudancaTemp({ ...mudancaTemp, qualidade: e.target.value })} />
+                            </div>
+                        </div>
+                        {anteriorTemp && (
+                            <div className="border-t border-slate-200 pt-2">
+                                <p className="text-xs font-semibold text-slate-600 mb-1.5">Material anterior (antes da mudança)</p>
+                                <div className="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <label className="text-[10px] text-slate-500">Espessura</label>
+                                        <Input type="number" value={anteriorTemp.espessura} onChange={(e) => setAnteriorTemp({ ...anteriorTemp, espessura: e.target.value })} />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] text-slate-500">Largura</label>
+                                        <Input type="number" value={anteriorTemp.largura} onChange={(e) => setAnteriorTemp({ ...anteriorTemp, largura: e.target.value })} />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] text-slate-500">Comprimento</label>
+                                        <Input type="number" value={anteriorTemp.comprimento} onChange={(e) => setAnteriorTemp({ ...anteriorTemp, comprimento: e.target.value })} />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        <div className="flex justify-end gap-2">
+                            <Button size="sm" variant="outline" onClick={() => setEditandoMudancaHora(null)}>Cancelar</Button>
+                            <Button size="sm" className="bg-orange-600 hover:bg-orange-700" onClick={salvarEdicaoMudanca}>Salvar</Button>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
 
             {/* Dialog Editar Dimensão */}
             <Popover open={editandoEquipe === equipeSelecionada} onOpenChange={(open) => !open && setEditandoEquipe(null)}>

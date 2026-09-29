@@ -37,6 +37,9 @@ export default function TabelaProdutividade({
     const [insumoTemp, setInsumoTemp] = useState({ periodos: [{ inicio: '', fim: '' }] });
     const [marcandoMudanca, setMarcandoMudanca] = useState(null);
     const [equipesComMudanca, setEquipesComMudanca] = useState([]);
+    const [editandoMudanca, setEditandoMudanca] = useState(null); // { horaIdx, eq }
+    const [mudancaTemp, setMudancaTemp] = useState(null);
+    const [anteriorTemp, setAnteriorTemp] = useState(null);
     const [isMobile, setIsMobile] = useState(false);
 
     useEffect(() => {
@@ -551,6 +554,52 @@ export default function TabelaProdutividade({
         setEquipesComMudanca([]);
     };
 
+    // Editar um material já marcado (linha 📐 MATERIAL) — corrige descrição sem desfazer mescla
+    const abrirEdicaoMudanca = (horaIdx, eq) => {
+        const mudanca = producao[horaIdx]?.mudancasEquipes?.[eq];
+        if (!mudanca) return;
+        const [esp, larg, comp] = (mudanca.dimensao || '').split('x');
+        setMudancaTemp({ espessura: esp ?? '', largura: larg ?? '', comprimento: comp ?? '', qualidade: mudanca.qualidade || '', contrato: mudanca.contrato || '' });
+        const ant = mudanca.materialAnterior;
+        if (ant) {
+            const [ae, al, ac] = (ant.dimensao || '').split('x');
+            setAnteriorTemp({ espessura: ae ?? '', largura: al ?? '', comprimento: ac ?? '', qualidade: ant.qualidade || '', contrato: ant.contrato || '' });
+        } else {
+            setAnteriorTemp(null);
+        }
+        setEditandoMudanca({ horaIdx, eq });
+    };
+
+    const salvarEdicaoMudanca = () => {
+        const { horaIdx, eq } = editandoMudanca;
+        const mudancaAtual = producao[horaIdx]?.mudancasEquipes?.[eq];
+        if (!mudancaAtual) return;
+        const novaMudanca = {
+            ...mudancaAtual,
+            espessura: Number(mudancaTemp.espessura) || 0,
+            dimensao: `${mudancaTemp.espessura || 0}x${mudancaTemp.largura || 0}x${mudancaTemp.comprimento || 0}`,
+            qualidade: mudancaTemp.qualidade || '',
+            contrato: mudancaTemp.contrato || ''
+        };
+        if (anteriorTemp) {
+            novaMudanca.materialAnterior = {
+                ...(mudancaAtual.materialAnterior || {}),
+                espessura: Number(anteriorTemp.espessura) || 0,
+                dimensao: `${anteriorTemp.espessura || 0}x${anteriorTemp.largura || 0}x${anteriorTemp.comprimento || 0}`,
+                qualidade: anteriorTemp.qualidade || '',
+                contrato: anteriorTemp.contrato || ''
+            };
+        }
+        const newProducao = producao.map((row, idx) =>
+            idx === horaIdx
+                ? { ...row, mudancasEquipes: { ...row.mudancasEquipes, [eq]: novaMudanca } }
+                : row
+        );
+        onUpdateProducao(newProducao);
+        setEditandoMudanca(null);
+        toast.success('Material atualizado!');
+    };
+
     return (
         <div className="overflow-x-auto">
             <table className="w-full border-collapse text-sm">
@@ -858,11 +907,94 @@ export default function TabelaProdutividade({
                                                    <td key={eq} colSpan="2" className="border border-orange-300 px-1 py-2 text-center">
                                                         {mudanca ? (
                                                             <div className="text-xs">
-                                                                <div className="font-bold text-orange-800">{mudanca.dimensao}</div>
-                                                                {(mudanca.contrato || mudanca.qualidade) && (
-                                                                    <div className="text-slate-700 text-[10px] mt-0.5">
-                                                                        {[mudanca.contrato, mudanca.qualidade].filter(Boolean).join(' ')}
-                                                                    </div>
+                                                                {!readOnly ? (
+                                                                    <Popover
+                                                                        open={editandoMudanca?.horaIdx === horaIdx && editandoMudanca?.eq === eq}
+                                                                        onOpenChange={(open) => !open && setEditandoMudanca(null)}
+                                                                    >
+                                                                        <PopoverTrigger asChild>
+                                                                            <button
+                                                                                onClick={() => abrirEdicaoMudanca(horaIdx, eq)}
+                                                                                className="w-full rounded hover:bg-orange-100 transition-colors group"
+                                                                                title="Clique para corrigir o material"
+                                                                            >
+                                                                                <div className="font-bold text-orange-800 flex items-center justify-center gap-1">
+                                                                                    {mudanca.dimensao}
+                                                                                    <Pencil className="w-2.5 h-2.5 opacity-0 group-hover:opacity-50" />
+                                                                                </div>
+                                                                                {(mudanca.contrato || mudanca.qualidade) && (
+                                                                                    <div className="text-slate-700 text-[10px] mt-0.5">
+                                                                                        {[mudanca.contrato, mudanca.qualidade].filter(Boolean).join(' ')}
+                                                                                    </div>
+                                                                                )}
+                                                                            </button>
+                                                                        </PopoverTrigger>
+                                                                        <PopoverContent className="w-80 p-3" side="top">
+                                                                            <div className="space-y-3">
+                                                                                <p className="font-medium text-sm">Editar Material — Equipe {eq} às {hora}</p>
+                                                                                <div className="grid grid-cols-3 gap-2">
+                                                                                    <div>
+                                                                                        <label className="text-xs text-slate-600">Espessura (mm)</label>
+                                                                                        <Input type="number" value={mudancaTemp?.espessura ?? ''} onChange={(e) => setMudancaTemp({ ...mudancaTemp, espessura: e.target.value })} className="h-8 text-xs" />
+                                                                                    </div>
+                                                                                    <div>
+                                                                                        <label className="text-xs text-slate-600">Largura (mm)</label>
+                                                                                        <Input type="number" value={mudancaTemp?.largura ?? ''} onChange={(e) => setMudancaTemp({ ...mudancaTemp, largura: e.target.value })} className="h-8 text-xs" />
+                                                                                    </div>
+                                                                                    <div>
+                                                                                        <label className="text-xs text-slate-600">Comprimento (mm)</label>
+                                                                                        <Input type="number" value={mudancaTemp?.comprimento ?? ''} onChange={(e) => setMudancaTemp({ ...mudancaTemp, comprimento: e.target.value })} className="h-8 text-xs" />
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div className="grid grid-cols-2 gap-2">
+                                                                                    <div>
+                                                                                        <label className="text-xs text-slate-600">Contrato</label>
+                                                                                        <Input value={mudancaTemp?.contrato ?? ''} onChange={(e) => setMudancaTemp({ ...mudancaTemp, contrato: e.target.value })} className="h-8 text-xs" />
+                                                                                    </div>
+                                                                                    <div>
+                                                                                        <label className="text-xs text-slate-600">Qualidade</label>
+                                                                                        <Input value={mudancaTemp?.qualidade ?? ''} onChange={(e) => setMudancaTemp({ ...mudancaTemp, qualidade: e.target.value })} className="h-8 text-xs" />
+                                                                                    </div>
+                                                                                </div>
+                                                                                {anteriorTemp && (
+                                                                                    <div className="border-t border-slate-200 pt-2">
+                                                                                        <p className="text-xs font-semibold text-slate-600 mb-1.5">Material anterior (antes da mudança)</p>
+                                                                                        <div className="grid grid-cols-3 gap-2">
+                                                                                            <div>
+                                                                                                <label className="text-[10px] text-slate-500">Espessura</label>
+                                                                                                <Input type="number" value={anteriorTemp.espessura} onChange={(e) => setAnteriorTemp({ ...anteriorTemp, espessura: e.target.value })} className="h-8 text-xs" />
+                                                                                            </div>
+                                                                                            <div>
+                                                                                                <label className="text-[10px] text-slate-500">Largura</label>
+                                                                                                <Input type="number" value={anteriorTemp.largura} onChange={(e) => setAnteriorTemp({ ...anteriorTemp, largura: e.target.value })} className="h-8 text-xs" />
+                                                                                            </div>
+                                                                                            <div>
+                                                                                                <label className="text-[10px] text-slate-500">Comprimento</label>
+                                                                                                <Input type="number" value={anteriorTemp.comprimento} onChange={(e) => setAnteriorTemp({ ...anteriorTemp, comprimento: e.target.value })} className="h-8 text-xs" />
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                )}
+                                                                                <div className="flex justify-end gap-2">
+                                                                                    <Button size="sm" variant="outline" onClick={() => setEditandoMudanca(null)}>
+                                                                                        <X className="w-3 h-3 mr-1" /> Cancelar
+                                                                                    </Button>
+                                                                                    <Button size="sm" className="bg-orange-600 hover:bg-orange-700" onClick={salvarEdicaoMudanca}>
+                                                                                        <Check className="w-3 h-3 mr-1" /> Salvar
+                                                                                    </Button>
+                                                                                </div>
+                                                                            </div>
+                                                                        </PopoverContent>
+                                                                    </Popover>
+                                                                ) : (
+                                                                    <>
+                                                                        <div className="font-bold text-orange-800">{mudanca.dimensao}</div>
+                                                                        {(mudanca.contrato || mudanca.qualidade) && (
+                                                                            <div className="text-slate-700 text-[10px] mt-0.5">
+                                                                                {[mudanca.contrato, mudanca.qualidade].filter(Boolean).join(' ')}
+                                                                            </div>
+                                                                        )}
+                                                                    </>
                                                                 )}
                                                             </div>
                                                         ) : (
