@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Printer, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2, Sparkles, BookOpen, Tv } from "lucide-react";
+import { Plus, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2, Sparkles, BookOpen, Tv, Undo2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { format } from "date-fns";
@@ -17,8 +17,6 @@ import {
     DialogFooter,
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 
 import TabelaProdutividade from "@/components/produtividade/TabelaProdutividade";
 import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
@@ -937,78 +935,6 @@ export default function AAAHome() {
         }
     };
 
-    const gerarPDF = async () => {
-        const elemento = document.getElementById('folha-producao-print');
-        if (!elemento) return;
-        
-        toast.loading('Gerando PDF...');
-        
-        const container = elemento.parentElement;
-        const originalOverflow = container.style.overflow;
-        const originalMaxWidth = container.style.maxWidth;
-        
-        container.style.overflow = 'visible';
-        container.style.maxWidth = 'none';
-        
-        await new Promise(resolve => setTimeout(resolve, 100));
-        
-        const canvas = await html2canvas(elemento, {
-            scale: 1.5,
-            useCORS: true,
-            logging: false,
-            scrollX: 0,
-            scrollY: 0
-        });
-        
-        container.style.overflow = originalOverflow;
-        container.style.maxWidth = originalMaxWidth;
-        
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('l', 'mm', 'a4');
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-        
-        const imgWidth = pdfWidth - 10;
-        const imgHeight = (canvas.height * imgWidth) / canvas.width;
-        
-        let yPosition = 5;
-        
-        if (imgHeight > pdfHeight - 10) {
-            let remainingHeight = imgHeight;
-            let sourceY = 0;
-            
-            while (remainingHeight > 0) {
-                const pageHeight = Math.min(pdfHeight - 10, remainingHeight);
-                const sourceHeight = (pageHeight / imgHeight) * canvas.height;
-                
-                const pageCanvas = document.createElement('canvas');
-                pageCanvas.width = canvas.width;
-                pageCanvas.height = sourceHeight;
-                const ctx = pageCanvas.getContext('2d');
-                ctx.drawImage(canvas, 0, sourceY, canvas.width, sourceHeight, 0, 0, canvas.width, sourceHeight);
-                
-                const pageImg = pageCanvas.toDataURL('image/png');
-                
-                if (sourceY > 0) {
-                    pdf.addPage();
-                }
-                
-                pdf.addImage(pageImg, 'PNG', 5, 5, imgWidth, pageHeight);
-                
-                sourceY += sourceHeight;
-                remainingHeight -= pageHeight;
-            }
-        } else {
-            pdf.addImage(imgData, 'PNG', 5, 5, imgWidth, imgHeight);
-        }
-        
-        const nomeArquivo = `producao_${format(new Date(folhaAtual.data), 'dd-MM-yyyy')}_${folhaAtual.descricao?.replace(/[^a-z0-9]/gi, '_') || folhaAtual.numero_folha}.pdf`;
-        pdf.save(nomeArquivo);
-        
-        toast.dismiss();
-        toast.success('PDF gerado com sucesso!');
-    };
-
     if (isLoading) {
         return (
             <div className="min-h-screen bg-black flex items-center justify-center">
@@ -1057,12 +983,21 @@ export default function AAAHome() {
                                                  hasChanges ? <Save className="w-3 h-3 mr-1" /> : <CheckCircle className="w-3 h-3 mr-1" />}
                                                 {hasChanges ? 'Salvar' : 'Salvo'}
                                             </Button>
-                                            <Button onClick={() => window.print()} variant="outline" className="h-8 text-xs">
-                                                <Printer className="w-3 h-3 mr-1" /> Imprimir
-                                            </Button>
-                                            <Button onClick={gerarPDF} variant="outline" className="h-8 text-xs">
-                                                <FileText className="w-3 h-3 mr-1" /> PDF
-                                            </Button>
+                                            {folhaAtual?.folhas_backup?.length > 0 && (
+                                                <Button
+                                                    onClick={() => {
+                                                        if (confirm('Desfazer a mescla? As folhas originais voltam exatamente como estavam antes e a folha mesclada é excluída. Lançamentos feitos na folha mesclada serão descartados.')) {
+                                                            desmesclarMutation.mutate();
+                                                        }
+                                                    }}
+                                                    disabled={desmesclarMutation.isPending}
+                                                    variant="outline"
+                                                    className="h-8 text-xs border-purple-200 text-purple-700 hover:bg-purple-50"
+                                                >
+                                                    {desmesclarMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Undo2 className="w-3 h-3 mr-1" />}
+                                                    Voltar Mescla
+                                                </Button>
+                                            )}
                                             <Button
                                                 className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50"
                                                 disabled={fechando}
@@ -1074,11 +1009,6 @@ export default function AAAHome() {
                                             </Button>
                                         </>
                                     )}
-                                    <Link to={createPageUrl('ArquivoMorto')}>
-                                        <Button variant="outline" className="h-8 text-xs">
-                                            <Archive className="w-3 h-3 mr-1" /> Arquivo
-                                        </Button>
-                                    </Link>
                                     <Link to={createPageUrl('DashboardFabrica')}>
                                         <Button variant="outline" className="h-8 text-xs border-amber-300 text-amber-700 hover:bg-amber-50">
                                             <Tv className="w-3 h-3 mr-1" /> Dashboard Fábrica
