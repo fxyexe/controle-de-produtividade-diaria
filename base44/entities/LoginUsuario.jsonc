@@ -8,7 +8,7 @@
     },
     "senha": {
       "type": "string",
-      "description": "Hash da senha (PBKDF2-SHA256 600k itera\u00e7\u00f5es; hashes antigos s\u00e3o migrados no login). Nunca texto plano."
+      "description": "Hash da senha (PBKDF2-SHA256 100k itera\u00e7\u00f5es; hashes antigos s\u00e3o migrados no login). Nunca texto plano."
     },
     "nome_completo": {
       "type": "string",
@@ -77,12 +77,17 @@
     "tentativas_falhas": {
       "type": "number",
       "default": 0,
-      "description": "Tentativas de login falhas consecutivas (zerada no login bem-sucedido)"
+      "description": "Tentativas de login falhas dentro da janela de 15 minutos (zerada no sucesso, na virada da janela e ap\u00f3s o bloqueio expirar)"
+    },
+    "primeira_falha_janela": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp ISO da primeira falha da janela atual de 15 minutos (base da contagem anti for\u00e7a bruta)"
     },
     "bloqueado_ate": {
       "type": "string",
       "format": "date-time",
-      "description": "At\u00e9 quando o login est\u00e1 bloqueado por excesso de tentativas (for\u00e7a bruta)"
+      "description": "At\u00e9 quando o login est\u00e1 bloqueado por excesso de tentativas (for\u00e7a bruta; dura\u00e7\u00e3o fixa de 15 minutos)"
     }
   },
   "required": [

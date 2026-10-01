@@ -1,0 +1,55 @@
+{
+  "name": "RegistroLoginAuditoria",
+  "type": "object",
+  "properties": {
+    "usuario": {
+      "type": "string",
+      "description": "Nome de usu\u00e1rio informado na tentativa (mesmo que inexistente)"
+    },
+    "ip": {
+      "type": "string",
+      "description": "IP de origem da tentativa"
+    },
+    "evento": {
+      "type": "string",
+      "enum": [
+        "falha",
+        "bloqueio_conta",
+        "bloqueio_ip",
+        "sucesso"
+      ],
+      "description": "Tipo de evento registrado"
+    },
+    "detalhe": {
+      "type": "string",
+      "description": "Detalhe adicional (usu\u00e1rio inexistente, senha incorreta, tentativa durante bloqueio)"
+    }
+  },
+  "required": [
+    "usuario",
+    "ip",
+    "evento"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
