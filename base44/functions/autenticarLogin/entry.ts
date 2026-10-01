@@ -42,7 +42,8 @@ export default async function(req) {
     // ---- Rate limiting por IP (server-side; trocar o usuário na requisição não zera) ----
     const falhasIp = await contar(base44, { ip, evento: 'falha', created_date: { $gte: janelaInicio } });
     if (falhasIp >= MAX_FALHAS_IP) {
-      return Response.json({ error: MSG_BLOQUEIO }, { status: 429 });
+      const segundos = await segundosRestantes(base44, { ip, evento: 'falha' });
+      return Response.json({ error: MSG_BLOQUEIO, bloqueio_segundos: segundos }, { status: 429 });
     }
 
     const usuarios = await base44.asServiceRole.entities.LoginUsuario.filter({ usuario });
@@ -63,8 +64,9 @@ export default async function(req) {
     if (falhasConta >= MAX_TENTATIVAS) {
       // Bloqueio de duração fixa: termina 15 min após a 5ª falha (tentativas
       // durante o bloqueio não geram novos registros nem o prolongam).
+      const segundos = await segundosRestantesConta(base44, u);
       await delay(500); // mesmo atraso de senha errada (não vira oráculo de existência)
-      return Response.json({ error: MSG_BLOQUEIO }, { status: 429 });
+      return Response.json({ error: MSG_BLOQUEIO, bloqueio_segundos: segundos }, { status: 429 });
     }
 
     const { ok, legado } = await verificarSenha(senha, u.senha || '');
@@ -169,6 +171,32 @@ async function registrarAuditoria(base44, usuario, ip, evento, detalhe) {
     });
   } catch (e) {
     console.error('Erro ao gravar auditoria de login:', e);
+  }
+}
+
+// Segundos restantes do bloqueio (alimenta o contador na tela de login).
+// Por conta: usa bloqueado_ate (fixado na 5ª falha); fallback: última falha + 15 min.
+async function segundosRestantesConta(base44, u) {
+  try {
+    if (u.bloqueado_ate) {
+      const rest = Math.ceil((new Date(u.bloqueado_ate).getTime() - Date.now()) / 1000);
+      if (rest > 0) return rest;
+    }
+  } catch (e) { /* segue para o fallback */ }
+  return await segundosRestantes(base44, { usuario: u.usuario, evento: 'falha' });
+}
+
+async function segundosRestantes(base44, query) {
+  try {
+    const ult = await base44.asServiceRole.entities.RegistroLoginAuditoria.filter(
+      query, { sort: '-created_date', limit: 1, fields: ['created_date'] }
+    );
+    const ultimo = (ult.items || [])[0];
+    if (!ultimo) return BLOQUEIO_MS / 1000;
+    const rest = Math.ceil((new Date(ultimo.created_date).getTime() + BLOQUEIO_MS - Date.now()) / 1000);
+    return rest > 0 ? rest : BLOQUEIO_MS / 1000;
+  } catch (e) {
+    return BLOQUEIO_MS / 1000;
   }
 }
 

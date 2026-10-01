@@ -14,6 +14,14 @@ export default function TelaInicial() {
     const [loading, setLoading] = useState(false);
     const [senhaVisivel, setSenhaVisivel] = useState(false);
     const [erroLogin, setErroLogin] = useState(false);
+    const [bloqueioSegundos, setBloqueioSegundos] = useState(0);
+
+    // Contador regressivo do bloqueio por tentativas (15 minutos)
+    React.useEffect(() => {
+        if (bloqueioSegundos <= 0) return undefined;
+        const t = setInterval(() => setBloqueioSegundos(s => Math.max(0, s - 1)), 1000);
+        return () => clearInterval(t);
+    }, [bloqueioSegundos > 0]);
 
     React.useEffect(() => {
         // Verifica se já está logado
@@ -25,7 +33,7 @@ export default function TelaInicial() {
 
     const handleLogin = async (e) => {
         if (e?.preventDefault) e.preventDefault();
-        if (loading) return;
+        if (loading || bloqueioSegundos > 0) return;
         setLoading(true);
 
         try {
@@ -52,7 +60,10 @@ export default function TelaInicial() {
             if (status === 401) {
                 setErroLogin(true);
             } else if (status === 429) {
-                toast.error(error?.response?.data?.error || 'Muitas tentativas de login. Aguarde alguns minutos antes de tentar novamente');
+                setErroLogin(false);
+                const dados = error?.data || error?.response?.data || {};
+                setBloqueioSegundos(Math.max(60, Number(dados.bloqueio_segundos) || 15 * 60));
+                toast.error(dados.error || 'Muitas tentativas de login. Aguarde alguns minutos antes de tentar novamente');
             } else {
                 toast.error('Erro ao fazer login: ' + (error?.message || ''));
                 console.error(error);
@@ -124,17 +135,29 @@ export default function TelaInicial() {
                             </p>
                         )}
 
+                        {bloqueioSegundos > 0 && (
+                            <p className="text-sm text-orange-600 font-medium -mt-2">
+                                🔒 Muitas tentativas de login. Aguarde {Math.floor(bloqueioSegundos / 60)}:{String(bloqueioSegundos % 60).padStart(2, '0')} para tentar novamente.
+                            </p>
+                        )}
+
                         <button
                             onClick={handleLogin}
-                            disabled={loading}
+                            disabled={loading || bloqueioSegundos > 0}
                             style={{ minHeight: 'unset', minWidth: 'unset' }}
-                            className="w-full h-12 text-base bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className={`w-full h-12 text-base rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+                                bloqueioSegundos > 0
+                                    ? 'bg-slate-400 text-white cursor-not-allowed'
+                                    : 'bg-blue-600 hover:bg-blue-700 text-white'
+                            }`}
                         >
                             {loading ? (
                                 <>
                                     <Loader2 className="w-5 h-5 animate-spin" />
                                     Entrando...
                                 </>
+                            ) : bloqueioSegundos > 0 ? (
+                                `Bloqueado — aguarde ${Math.floor(bloqueioSegundos / 60)}:${String(bloqueioSegundos % 60).padStart(2, '0')}`
                             ) : (
                                 'Entrar'
                             )}
