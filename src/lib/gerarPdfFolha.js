@@ -116,10 +116,24 @@ export async function gerarPdfFolha(elemento, nomeArquivo = 'folha.pdf') {
 // Mesma margem do "@page { margin: 10mm }" usado no botão Imprimir.
 const MARGEM_MM = 10;
 
-// Captura a folha como ela aparece na tela, em alta resolução.
-// Nada de forçar largura/altura: o html2canvas recria a página num iframe do mesmo tamanho
-// da tela e recorta exatamente a folha. Era o redimensionamento forçado que esticava o
-// desenho, deixava faixa branca e cortava as informações no PDF.
+// Largura em que a folha é montada para o PDF: a largura do papel A4 (≈718px) com folga
+// para as tabelas largas (Prensa, Produto Acabado) caberem inteiras, sem cortar colunas.
+const LARGURA_CAPTURA = 950;
+
+// O html2canvas fotografa a tela e ignora as regras @media print. Estas regras recriam a
+// impressão dentro da captura: menu e cabeçalhos fora, folha ocupando a largura toda, nada
+// cortado por rolagem/altura máxima e as tabelas com a fonte reduzida da impressão.
+const CSS_IMPRESSAO = `
+  aside, header, nav, .sticky, .print\\:hidden { display: none !important; }
+  .md\\:ml-64, .md\\:ml-14, .ml-64, .ml-14 { margin-left: 0 !important; }
+  html, body { background: #ffffff !important; }
+  * { overflow: visible !important; max-height: none !important; }
+  table { font-size: 8px !important; }
+  th, td { padding: 1px 2px !important; font-size: 8px !important; }
+  input, select, textarea { border: none !important; background: transparent !important; font-size: 8px !important; height: 14px !important; padding: 0 !important; }
+`;
+
+// Captura a folha montada na largura da impressão, em alta resolução.
 async function capturarFolhaAltaResolucao(elemento) {
   const preparo = prepararParaCaptura(elemento);
   await new Promise(r => setTimeout(r, 150));
@@ -135,6 +149,16 @@ async function capturarFolhaAltaResolucao(elemento) {
       logging: false,
       scrollX: 0,
       scrollY: 0,
+      windowWidth: LARGURA_CAPTURA,
+      onclone: (doc, clonado) => {
+        const estilo = doc.createElement('style');
+        estilo.textContent = CSS_IMPRESSAO;
+        doc.head.appendChild(estilo);
+        if (clonado) {
+          clonado.style.width = '100%';
+          clonado.style.minWidth = '0';
+        }
+      },
     });
   } finally {
     restaurarElemento(preparo);
