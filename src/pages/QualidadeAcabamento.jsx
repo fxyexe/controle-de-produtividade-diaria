@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Trash2, RotateCcw, Pencil } from 'lucide-react';
+import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Trash2, RotateCcw, Pencil, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -22,6 +22,7 @@ import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 import TabelasEspecificacoesLixadeira from '@/components/qualidade-acabamento/TabelasEspecificacoesLixadeira';
 import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
+import { gerarPdfQualidadeBase64 } from '@/lib/gerarPdfFolha';
 
 const TIPOS = [
   { key: 'esquadrejadeira', label: 'Esquadrejadeira', titulo: 'RELATÓRIO ESQUADREJADEIRA', codigo: 'RQ-10', rev: 'Revisão: 06', data: '24/09/2026' },
@@ -73,6 +74,8 @@ export default function QualidadeAcabamento() {
   const [hasChanges, setHasChanges] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [showAssinatura, setShowAssinatura] = useState(false);
+  const [salvandoDrive, setSalvandoDrive] = useState(false);
+  const printRef = React.useRef(null);
 
   const [celulasEditadas, setCelulasEditadas] = useState([]);
   const [salvandoEdicao, setSalvandoEdicao] = useState(false);
@@ -243,6 +246,17 @@ export default function QualidadeAcabamento() {
         assinatura_url = res.file_url;
       }
       const tipoReal = folhaAtual.tipo;
+      // Envia a cópia em PDF para o Drive enquanto a folha ainda está na tela,
+      // já com a assinatura visível. Uma falha aqui não impede a finalização.
+      try {
+        setFolhaAtual(prev => (prev ? { ...prev, assinatura_url } : prev));
+        await esperarAssinatura();
+        await salvarPdfNoDrive(folhaAtual);
+        toast.success('PDF salvo no Google Drive!');
+      } catch (e) {
+        console.error('Erro ao salvar PDF no Drive:', e);
+        toast.error('A folha será finalizada, mas o PDF não foi salvo no Drive.');
+      }
       await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
         responsavel, obs, status: 'finalizada', assinatura_url,
         turno: folhaAtual.turno || 'dia',
@@ -346,6 +360,50 @@ export default function QualidadeAcabamento() {
 
   const tipoInfo = TIPOS.find(t => t.key === tipoAtivo);
   const isFinalizada = folhaAtual?.status === 'finalizada';
+
+  const labelDoTipo = (tipo) => TIPOS.find(t => t.key === tipo)?.label || 'Folha';
+
+  // Espera a assinatura aparecer no layout antes de capturar o PDF
+  const esperarAssinatura = async () => {
+    for (let i = 0; i < 25; i++) {
+      const img = printRef.current?.querySelector('img[alt="Assinatura"]');
+      if (!img || (img.complete && img.naturalWidth > 0)) return;
+      await new Promise(r => setTimeout(r, 150));
+    }
+  };
+
+  // Captura o layout de impressão da folha e envia o PDF ao Google Drive,
+  // organizado por setor e tipo (ex.: Arquivo Morto PCP / Acabamento / Esquadrejadeira).
+  const salvarPdfNoDrive = async (folha) => {
+    if (!printRef.current || !folha) return null;
+    const base64 = await gerarPdfQualidadeBase64(printRef.current);
+    if (!base64) return null;
+    const label = labelDoTipo(folha.tipo);
+    const dataArquivo = folha.data
+      ? format(new Date(folha.data + 'T12:00'), 'dd-MM-yyyy')
+      : hoje.split('-').reverse().join('-');
+    const res = await base44.functions.invoke('salvarPdfNoDrive', {
+      pdfBase64: base64,
+      nomeArquivo: `${label} ${dataArquivo}.pdf`,
+      folhaId: folha.id,
+      caminho: ['Arquivo Morto PCP', 'Acabamento', label],
+    });
+    if (res?.data?.error) throw new Error(res.data.error);
+    return res?.data;
+  };
+
+  const handleSalvarNoDrive = async () => {
+    if (salvandoDrive || !folhaAtual) return;
+    setSalvandoDrive(true);
+    try {
+      await salvarPdfNoDrive(folhaAtual);
+      toast.success('PDF salvo no Google Drive!');
+    } catch (e) {
+      toast.error('Erro ao salvar no Drive: ' + (e?.message || String(e)));
+    } finally {
+      setSalvandoDrive(false);
+    }
+  };
   
 
   // Reset folha when switching tipo
@@ -509,6 +567,13 @@ export default function QualidadeAcabamento() {
                   <Printer className="w-3 h-3 mr-1" /> Imprimir
                 </Button>
               )}
+              {folhaAtual && (
+                <Button onClick={handleSalvarNoDrive} disabled={salvandoDrive} variant="outline"
+                  className="h-8 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50">
+                  {salvandoDrive ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Upload className="w-3 h-3 mr-1" />}
+                  {salvandoDrive ? 'Enviando...' : 'Salvar no Drive'}
+                </Button>
+              )}
               </div>
             </div>
 
@@ -590,7 +655,7 @@ export default function QualidadeAcabamento() {
           {/* FOLHAS DO DIA */}
           {abaAtiva === 'folhas' && (
           folhaAtual ? (
-            <div id="qualidade-print">
+            <div id="qualidade-print" ref={printRef}>
               {/* Cabeçalho documento */}
               <div className="mb-4 border border-slate-300 rounded-lg p-3 bg-white">
                 <div className="flex items-start justify-between gap-3">
