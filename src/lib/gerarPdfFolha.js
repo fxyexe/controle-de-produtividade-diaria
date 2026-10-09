@@ -113,41 +113,28 @@ export async function gerarPdfFolha(elemento, nomeArquivo = 'folha.pdf') {
   pdf.save(nomeArquivo);
 }
 
-// Largura útil de uma folha A4 retrato (210mm - 10mm de margem de cada lado ≈ 190mm a 96dpi).
-// É a mesma largura que o navegador usa ao imprimir, então o layout capturado fica idêntico.
-const LARGURA_PAGINA_PX = 718;
 // Mesma margem do "@page { margin: 10mm }" usado no botão Imprimir.
 const MARGEM_MM = 10;
 
-// O html2canvas fotografa a tela e ignora as regras @media print — era por isso que o PDF
-// do Drive saía esticado, cortado e borrado. Estas regras reproduzem a impressão dentro da
-// captura: fontes reduzidas das tabelas, campos sem borda e os elementos que não são impressos.
-const CSS_IMPRESSAO = `
-  aside, header, nav, .sticky, .print\\:hidden { display: none !important; }
-  body { background: #ffffff !important; }
-  table { font-size: 8px !important; }
-  th, td { padding: 1px 2px !important; font-size: 8px !important; }
-  input { border: none !important; background: transparent !important; font-size: 8px !important; height: 14px !important; }
-`;
-
-// Captura a folha já com a largura e o estilo da impressão, em alta resolução.
-async function capturarElementoImpressao(elemento) {
+// Captura a folha como ela aparece na tela, em alta resolução.
+// Nada de forçar largura/altura: o html2canvas recria a página num iframe do mesmo tamanho
+// da tela e recorta exatamente a folha. Era o redimensionamento forçado que esticava o
+// desenho, deixava faixa branca e cortava as informações no PDF.
+async function capturarFolhaAltaResolucao(elemento) {
   const preparo = prepararParaCaptura(elemento);
   await new Promise(r => setTimeout(r, 150));
   try {
+    const altura = Math.max(elemento.scrollHeight, 1);
+    // Escala alta para o texto sair nítido, limitada para o canvas nunca estourar o
+    // tamanho máximo suportado pelo navegador (o que gerava PDF em branco).
+    const escala = Math.min(3, Math.max(1, 20000 / altura));
     return await html2canvas(elemento, {
-      scale: 3,
+      scale: escala,
       backgroundColor: '#ffffff',
       useCORS: true,
       logging: false,
       scrollX: 0,
       scrollY: 0,
-      windowWidth: LARGURA_PAGINA_PX,
-      onclone: (doc) => {
-        const estilo = doc.createElement('style');
-        estilo.textContent = CSS_IMPRESSAO;
-        doc.head.appendChild(estilo);
-      },
     });
   } finally {
     restaurarElemento(preparo);
@@ -159,7 +146,7 @@ async function capturarElementoImpressao(elemento) {
 export async function gerarPdfQualidadeBase64(elemento) {
   if (!elemento) return null;
 
-  const canvas = await capturarElementoImpressao(elemento);
+  const canvas = await capturarFolhaAltaResolucao(elemento);
 
   const pdf = new jsPDF('p', 'mm', 'a4');
   const pdfW = pdf.internal.pageSize.getWidth();
