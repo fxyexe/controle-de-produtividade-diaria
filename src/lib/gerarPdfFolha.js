@@ -113,25 +113,66 @@ export async function gerarPdfFolha(elemento, nomeArquivo = 'folha.pdf') {
   pdf.save(nomeArquivo);
 }
 
+// Largura útil de uma folha A4 retrato (210mm - 10mm de margem de cada lado ≈ 190mm a 96dpi).
+// É a mesma largura que o navegador usa ao imprimir, então o layout capturado fica idêntico.
+const LARGURA_PAGINA_PX = 718;
+// Mesma margem do "@page { margin: 10mm }" usado no botão Imprimir.
+const MARGEM_MM = 10;
+
+// O html2canvas fotografa a tela e ignora as regras @media print — era por isso que o PDF
+// do Drive saía esticado, cortado e borrado. Estas regras reproduzem a impressão dentro da
+// captura: fontes reduzidas das tabelas, campos sem borda e os elementos que não são impressos.
+const CSS_IMPRESSAO = `
+  aside, header, nav, .sticky, .print\\:hidden { display: none !important; }
+  body { background: #ffffff !important; }
+  table { font-size: 8px !important; }
+  th, td { padding: 1px 2px !important; font-size: 8px !important; }
+  input { border: none !important; background: transparent !important; font-size: 8px !important; height: 14px !important; }
+`;
+
+// Captura a folha já com a largura e o estilo da impressão, em alta resolução.
+async function capturarElementoImpressao(elemento) {
+  const preparo = prepararParaCaptura(elemento);
+  await new Promise(r => setTimeout(r, 150));
+  try {
+    return await html2canvas(elemento, {
+      scale: 3,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: LARGURA_PAGINA_PX,
+      onclone: (doc) => {
+        const estilo = doc.createElement('style');
+        estilo.textContent = CSS_IMPRESSAO;
+        doc.head.appendChild(estilo);
+      },
+    });
+  } finally {
+    restaurarElemento(preparo);
+  }
+}
+
 // Gera o PDF (retrato, A4) do layout de impressão de uma folha de qualidade e devolve
 // o conteúdo em base64, pronto para ser enviado ao Google Drive.
 export async function gerarPdfQualidadeBase64(elemento) {
   if (!elemento) return null;
 
-  const canvas = await capturarElemento(elemento);
+  const canvas = await capturarElementoImpressao(elemento);
 
   const pdf = new jsPDF('p', 'mm', 'a4');
   const pdfW = pdf.internal.pageSize.getWidth();
   const pdfH = pdf.internal.pageSize.getHeight();
-  const imgW = pdfW - 10;
+  const imgW = pdfW - MARGEM_MM * 2;
   const imgH = (canvas.height * imgW) / canvas.width;
 
-  if (imgH > pdfH - 10) {
+  if (imgH > pdfH - MARGEM_MM * 2) {
     let remainingHeight = imgH;
     let sourceY = 0;
     let firstPage = true;
     while (remainingHeight > 0) {
-      const pageHeight = Math.min(pdfH - 10, remainingHeight);
+      const pageHeight = Math.min(pdfH - MARGEM_MM * 2, remainingHeight);
       const sourceHeight = (pageHeight / imgH) * canvas.height;
 
       const pageCanvas = document.createElement('canvas');
@@ -143,16 +184,16 @@ export async function gerarPdfQualidadeBase64(elemento) {
       ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
       ctx.drawImage(canvas, 0, sourceY, canvas.width, sourceHeight, 0, 0, canvas.width, sourceHeight);
 
-      const pageImg = pageCanvas.toDataURL('image/jpeg', 0.9);
+      const pageImg = pageCanvas.toDataURL('image/jpeg', 0.95);
       if (!firstPage) pdf.addPage();
-      pdf.addImage(pageImg, 'JPEG', 5, 5, imgW, pageHeight);
+      pdf.addImage(pageImg, 'JPEG', MARGEM_MM, MARGEM_MM, imgW, pageHeight);
 
       firstPage = false;
       sourceY += sourceHeight;
       remainingHeight -= pageHeight;
     }
   } else {
-    pdf.addImage(canvas.toDataURL('image/jpeg', 0.9), 'JPEG', 5, 5, imgW, imgH);
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', MARGEM_MM, MARGEM_MM, imgW, imgH);
   }
 
   return pdf.output('datauristring').split(',')[1];
