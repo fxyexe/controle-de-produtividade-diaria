@@ -141,14 +141,21 @@ async function capturarFolhaAltaResolucao(elemento) {
   }
 }
 
-// Gera o PDF (retrato, A4) do layout de impressão de uma folha de qualidade e devolve
-// o conteúdo em base64, pronto para ser enviado ao Google Drive.
+// Gera o PDF A4 de uma folha de qualidade e devolve o conteúdo em base64, pronto para ser
+// enviado ao Google Drive. A orientação é escolhida folha a folha: as largas (Prensa,
+// Produto Acabado) saem deitadas e as estreitas continuam em pé.
 export async function gerarPdfQualidadeBase64(elemento) {
   if (!elemento) return null;
 
   const canvas = await capturarFolhaAltaResolucao(elemento);
 
-  const pdf = new jsPDF('p', 'mm', 'a4');
+  const utilRetrato = { w: 210 - MARGEM_MM * 2, h: 297 - MARGEM_MM * 2 };
+  const utilPaisagem = { w: utilRetrato.h, h: utilRetrato.w };
+  const escalaRetrato = Math.min(utilRetrato.w / canvas.width, utilRetrato.h / canvas.height);
+  const escalaPaisagem = Math.min(utilPaisagem.w / canvas.width, utilPaisagem.h / canvas.height);
+  const deitada = escalaPaisagem > escalaRetrato;
+
+  const pdf = new jsPDF(deitada ? 'l' : 'p', 'mm', 'a4');
   const pdfW = pdf.internal.pageSize.getWidth();
   const pdfH = pdf.internal.pageSize.getHeight();
   const imgW = pdfW - MARGEM_MM * 2;
