@@ -22,7 +22,7 @@ import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 import TabelasEspecificacoesLixadeira from '@/components/qualidade-acabamento/TabelasEspecificacoesLixadeira';
 import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
-import { gerarPdfQualidadeBase64 } from '@/lib/gerarPdfFolha';
+
 
 const TIPOS = [
   { key: 'esquadrejadeira', label: 'Esquadrejadeira', titulo: 'RELATÓRIO ESQUADREJADEIRA', codigo: 'RQ-10', rev: 'Revisão: 06', data: '24/09/2026' },
@@ -238,37 +238,45 @@ export default function QualidadeAcabamento() {
 
   const fecharMutation = useMutation({
     mutationFn: async (assinaturaDataUrl) => {
-      let assinatura_url = null;
+      const folha = folhaAtualRef.current;
+      if (!folha) throw new Error('Nenhuma folha selecionada.');
+      // Congela os dados antes de qualquer upload; não captura inputs nem depende de renderização.
+      const dados = {
+        responsavel: responsavelRef.current,
+        obs: obsRef.current,
+        [CAMPO_REGISTROS[folha.tipo]]: structuredClone(registrosRef.current),
+        status: 'finalizada',
+        turno: folha.turno || 'dia',
+        assinatura_url: null,
+      };
+      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
       if (assinaturaDataUrl) {
         const blob = await fetch(assinaturaDataUrl).then(r => r.blob());
         const file = new File([blob], 'assinatura.png', { type: 'image/png' });
         const res = await base44.integrations.Core.UploadFile({ file });
-        assinatura_url = res.file_url;
+        dados.assinatura_url = res.file_url;
       }
-      const tipoReal = folhaAtual.tipo;
-      // Envia a cópia em PDF para o Drive enquanto a folha ainda está na tela,
-      // já com a assinatura visível. Uma falha aqui não impede a finalização.
+      // Primeiro persiste a folha completa, inclusive assinatura, e só então gera o PDF.
+      await base44.entities.FolhaQualidadeAcabamento.update(folha.id, dados);
+      const finalizada = { ...folha, ...dados };
+      setFolhaAtual(prev => prev?.id === folha.id ? finalizada : prev);
       try {
-        setFolhaAtual(prev => (prev ? { ...prev, assinatura_url } : prev));
-        await esperarAssinatura();
-        await salvarPdfNoDrive(folhaAtual);
+        await salvarPdfNoDrive(finalizada);
         toast.success('PDF salvo no Google Drive!');
       } catch (e) {
         console.error('Erro ao salvar PDF no Drive:', e);
-        toast.error('A folha será finalizada, mas o PDF não foi salvo no Drive.');
+        toast.error('Folha finalizada, mas o PDF não foi salvo no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
       }
-      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
-        responsavel, obs, status: 'finalizada', assinatura_url,
-        turno: folhaAtual.turno || 'dia',
-        [CAMPO_REGISTROS[tipoReal]]: registros,
-      });
+      return folha.id;
     },
-    onSuccess: () => {
+    onSuccess: (folhaId) => {
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
-      setFolhaAtual(null);
+      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
+      setFolhaAtual(prev => prev?.id === folhaId ? null : prev);
       setShowAssinatura(false);
       toast.success('Folha finalizada!');
-    }
+    },
+    onError: e => toast.error('Não foi possível finalizar a folha: ' + (e?.response?.data?.error || e?.message || String(e))),
   });
 
   const handleChange = (newRegistros) => {
@@ -363,21 +371,19 @@ export default function QualidadeAcabamento() {
 
   const labelDoTipo = (tipo) => TIPOS.find(t => t.key === tipo)?.label || 'Folha';
 
-  // Espera a assinatura aparecer no layout antes de capturar o PDF
-  const esperarAssinatura = async () => {
-    for (let i = 0; i < 25; i++) {
-      const img = printRef.current?.querySelector('img[alt="Assinatura"]');
-      if (!img || (img.complete && img.naturalWidth > 0)) return;
-      await new Promise(r => setTimeout(r, 150));
-    }
-  };
-
-  // Captura o layout de impressão da folha e envia o PDF ao Google Drive,
-  // organizado por setor e tipo (ex.: Arquivo Morto PCP / Acabamento / Esquadrejadeira).
+  // O relatório usa dados completos, com texto e tabelas nativos, sem fotografia da tela.
   const salvarPdfNoDrive = async (folha) => {
-    if (!printRef.current || !folha) return null;
-    const base64 = await gerarPdfQualidadeBase64(printRef.current);
-    if (!base64) return null;
+    if (!folha?.id) throw new Error('Nenhuma folha selecionada para exportar.');
+    const gerado = await base44.functions.invoke('gerarPdfAcabamento', {
+      folhaId: folha.id,
+      dados: {
+        responsavel: folha.responsavel || '',
+        obs: folha.obs || '',
+        registros: folha[CAMPO_REGISTROS[folha.tipo]] || [],
+      },
+    });
+    const base64 = gerado?.data?.pdfBase64;
+    if (!base64) throw new Error(gerado?.data?.error || 'O PDF não foi gerado. Nenhum arquivo foi enviado.');
     const label = labelDoTipo(folha.tipo);
     const dataArquivo = folha.data
       ? format(new Date(folha.data + 'T12:00'), 'dd-MM-yyyy')
@@ -388,18 +394,24 @@ export default function QualidadeAcabamento() {
       folhaId: folha.id,
       caminho: ['Arquivo Morto PCP', 'Acabamento', label],
     });
-    if (res?.data?.error) throw new Error(res.data.error);
-    return res?.data;
+    if (!res?.data?.ok || !res?.data?.arquivo?.id) throw new Error(res?.data?.error || 'O armazenamento não confirmou o recebimento do PDF.');
+    return res.data;
   };
 
   const handleSalvarNoDrive = async () => {
     if (salvandoDrive || !folhaAtual) return;
     setSalvandoDrive(true);
     try {
-      await salvarPdfNoDrive(folhaAtual);
+      const snapshot = {
+        ...folhaAtual,
+        responsavel,
+        obs,
+        [CAMPO_REGISTROS[folhaAtual.tipo]]: structuredClone(registros),
+      };
+      await salvarPdfNoDrive(snapshot);
       toast.success('PDF salvo no Google Drive!');
     } catch (e) {
-      toast.error('Erro ao salvar no Drive: ' + (e?.message || String(e)));
+      toast.error('Erro ao salvar no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
     } finally {
       setSalvandoDrive(false);
     }
