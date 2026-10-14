@@ -24,6 +24,20 @@ export default function PainelExportarDrive({ collapsed }) {
   const [erro, setErro] = useState('');
   const cancelarRef = useRef(false);
 
+  // O Drive e a plataforma limitam chamadas em sequência. Quando isso acontece
+  // (429), espera um pouco e tenta de novo em vez de parar a exportação.
+  const invocarComEspera = async (payload) => {
+    for (let tentativa = 1; tentativa <= 8; tentativa++) {
+      try {
+        const res = await base44.functions.invoke('exportarArquivoMortoDrive', payload);
+        return res?.data;
+      } catch (e) {
+        if (tentativa === 8) throw e;
+        await new Promise(r => setTimeout(r, 5000 * tentativa));
+      }
+    }
+  };
+
   const exportarSetor = async (setor) => {
     let cursor = null;
     let temMais = true;
@@ -41,13 +55,12 @@ export default function PainelExportarDrive({ collapsed }) {
         return;
       }
       const usarIds = restantes.length > 0;
-      const res = await base44.functions.invoke('exportarArquivoMortoDrive', {
+      const d = await invocarComEspera({
         setor,
         limite: 60,
         cursor: usarIds ? undefined : cursor || undefined,
         ids: usarIds ? restantes : undefined,
       });
-      const d = res?.data;
       if (d?.error) throw new Error(d.error);
       if (d?.total) total = d.total;
       soma += d?.enviados || 0;
