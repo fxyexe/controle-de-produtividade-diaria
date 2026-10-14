@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2, Sparkles, BookOpen, Tv, Undo2 } from "lucide-react";
+import { Plus, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2, Sparkles, BookOpen, Tv, Undo2, Upload } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { format } from "date-fns";
@@ -90,6 +90,7 @@ export default function AAAHome() {
     const [folhasSelecionadas, setFolhasSelecionadas] = useState([]);
     const [pedidos, setPedidos] = useState([]);
     const [fechando, setFechando] = useState(false);
+    const [salvandoDrive, setSalvandoDrive] = useState(false);
     // Ação destrutiva: exclusão de folha só para IT Developer
     const [isAdminInterno, setIsAdminInterno] = useState(() => {
         try {
@@ -699,6 +700,51 @@ export default function AAAHome() {
         setHasChanges(true);
     };
 
+    // O relatório usa dados completos, com texto e tabelas nativos, sem fotografia da tela.
+    const salvarPdfNoDrive = async (folha) => {
+        if (!folha?.id) throw new Error('Nenhuma folha selecionada para exportar.');
+        const gerado = await base44.functions.invoke('gerarPdfProdutividade', {
+            folhaId: folha.id,
+            dados: {
+                descricao: folha.descricao || '',
+                qualidade: folha.qualidade || '',
+                contrato: folha.contrato || '',
+                capa: folha.capa || '',
+                retalho: folha.retalho || '',
+                observacoes: folha.observacoes || '',
+                equipes: folha.equipes || [],
+                producao: folha.producao || [],
+                totalM3Mesclado: folha.totalM3Mesclado || null,
+            },
+        });
+        const base64 = gerado?.data?.pdfBase64;
+        if (!base64) throw new Error(gerado?.data?.error || 'O PDF não foi gerado. Nenhum arquivo foi enviado.');
+        const dataArquivo = folha.data ? format(new Date(folha.data + 'T12:00'), 'dd-MM-yyyy') : format(new Date(), 'dd-MM-yyyy');
+        const turnoNome = folha.turno === 'noite' ? 'Noite' : 'Dia';
+        const numero = folha.numero_folha ? ` ${folha.numero_folha}` : '';
+        const res = await base44.functions.invoke('salvarPdfNoDrive', {
+            pdfBase64: base64,
+            nomeArquivo: `Controle de Produção${numero} ${dataArquivo} - ${turnoNome}.pdf`,
+            folhaId: folha.id,
+            caminho: ['Arquivo Morto PCP', 'Colagem', 'Controle de Produção'],
+        });
+        if (!res?.data?.ok || !res?.data?.arquivo?.id) throw new Error(res?.data?.error || 'O armazenamento não confirmou o recebimento do PDF.');
+        return res.data;
+    };
+
+    const handleSalvarNoDrive = async () => {
+        if (salvandoDrive || !folhaAtual) return;
+        setSalvandoDrive(true);
+        try {
+            await salvarPdfNoDrive({ ...folhaAtual, producao, equipes, capa, retalho, observacoes, qualidade, contrato });
+            toast.success('PDF salvo no Google Drive!');
+        } catch (e) {
+            toast.error('Erro ao salvar no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
+        } finally {
+            setSalvandoDrive(false);
+        }
+    };
+
     const handleUpdateEquipe = (numero, config) => {
         const newEquipes = equipes.map(eq => eq.numero === numero ? config : eq);
         setEquipes(newEquipes);
@@ -905,6 +951,12 @@ export default function AAAHome() {
             }
 
             // --- SALVAR E FECHAR ---
+            const totalM3Mesclado = {
+                total: Object.values(m3PorEquipe).reduce((a, b) => a + b, 0),
+                porEquipe: m3PorEquipe,
+                capaPorEquipe,
+                rtPorEquipe
+            };
             await base44.entities.FolhaProdutividade.update(folhaAtual.id, {
                 status: 'finalizada',
                 producao,
@@ -915,18 +967,20 @@ export default function AAAHome() {
                 qualidade,
                 contrato,
                 turno: turnoAtual,
-                totalM3Mesclado: {
-                    total: Object.values(m3PorEquipe).reduce((a, b) => a + b, 0),
-                    porEquipe: m3PorEquipe,
-                    capaPorEquipe,
-                    rtPorEquipe
-                },
+                totalM3Mesclado,
                 pedidos
             });
 
             queryClient.invalidateQueries({ queryKey: ['folhas-hoje'] });
             setFolhaAtual(null);
             toast.success('Folha fechada com sucesso!');
+            try {
+                await salvarPdfNoDrive({ ...folhaAtual, status: 'finalizada', producao, equipes, capa, retalho, observacoes, qualidade, contrato, turno: turnoAtual, totalM3Mesclado, pedidos });
+                toast.success('PDF salvo no Google Drive!');
+            } catch (e) {
+                console.error('Erro ao salvar PDF no Drive:', e);
+                toast.error('Folha fechada, mas o PDF não foi salvo no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
+            }
         } catch (err) {
             console.error('Erro ao fechar folha:', err);
             toast.error('Erro ao fechar: ' + err.message);
@@ -1006,6 +1060,15 @@ export default function AAAHome() {
                                             >
                                                 {fechando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
                                                 {fechando ? 'Fechando...' : 'Fechar'}
+                                            </Button>
+                                            <Button
+                                                onClick={handleSalvarNoDrive}
+                                                disabled={salvandoDrive}
+                                                variant="outline"
+                                                className="h-8 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                                            >
+                                                {salvandoDrive ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Upload className="w-3 h-3 mr-1" />}
+                                                {salvandoDrive ? 'Enviando...' : 'Salvar no Drive'}
                                             </Button>
                                         </>
                                     )}

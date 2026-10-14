@@ -388,9 +388,10 @@ export default function QualidadeAcabamento() {
     const dataArquivo = folha.data
       ? format(new Date(folha.data + 'T12:00'), 'dd-MM-yyyy')
       : hoje.split('-').reverse().join('-');
+    const turnoNome = folha.turno === 'noite' ? 'Noite' : 'Dia';
     const res = await base44.functions.invoke('salvarPdfNoDrive', {
       pdfBase64: base64,
-      nomeArquivo: `${label} ${dataArquivo}.pdf`,
+      nomeArquivo: `${label} ${dataArquivo} - ${turnoNome}.pdf`,
       folhaId: folha.id,
       caminho: ['Arquivo Morto PCP', 'Acabamento', label],
     });

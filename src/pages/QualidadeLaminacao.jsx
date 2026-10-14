@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Plus, FileText, AlertCircle, CheckCircle2, Loader2, BarChart2, ChevronDown, X, Trash2 } from 'lucide-react';
+import { Plus, FileText, AlertCircle, CheckCircle2, Loader2, BarChart2, ChevronDown, X, Trash2, Upload } from 'lucide-react';
 import DashboardQualidadeLaminacao from '@/components/laminacao/DashboardQualidadeLaminacao.jsx';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -233,6 +233,7 @@ export default function QualidadeLaminacao() {
     const [showNovaFolha, setShowNovaFolha] = useState(false);
     const [confirmarExclusao, setConfirmarExclusao] = useState(false);
     const [showAssinatura, setShowAssinatura] = useState(false);
+    const [salvandoDrive, setSalvandoDrive] = useState(false);
     const [user, setUser] = useState(null);
     const [turnoAtivo, setTurnoAtivo] = useState(null);
     const [tornoEscolha, setTornoEscolha] = useState(null);
@@ -610,6 +611,47 @@ export default function QualidadeLaminacao() {
         setConfirmarExclusao(false);
     };
 
+    // O relatório usa dados completos, com texto e tabelas nativos, sem fotografia da tela.
+    const salvarPdfNoDrive = async (folha) => {
+        if (!folha?.id) throw new Error('Nenhuma folha selecionada para exportar.');
+        const gerado = await base44.functions.invoke('gerarPdfLaminacao', {
+            folhaId: folha.id,
+            dados: {
+                nome_inspector: folha.nome_inspector || '',
+                obs_geral: folha.obs_geral || '',
+                materiais_clientes: folha.materiais_clientes || [],
+                registros: folha.registros || [],
+                conferencia_laminas: folha.conferencia_laminas || [],
+            },
+        });
+        const base64 = gerado?.data?.pdfBase64;
+        if (!base64) throw new Error(gerado?.data?.error || 'O PDF não foi gerado. Nenhum arquivo foi enviado.');
+        const dataArquivo = folha.data ? format(new Date(folha.data + 'T12:00'), 'dd-MM-yyyy') : format(new Date(), 'dd-MM-yyyy');
+        const turnoNome = folha.turno === 'noite' ? 'Noite' : 'Dia';
+        const res = await base44.functions.invoke('salvarPdfNoDrive', {
+            pdfBase64: base64,
+            nomeArquivo: `Qualidade Laminadora ${folha.torno || ''} ${dataArquivo} - ${turnoNome}.pdf`.replace(/\s+/g, ' '),
+            folhaId: folha.id,
+            caminho: ['Arquivo Morto PCP', 'Laminadora', 'Qualidade Laminadora'],
+        });
+        if (!res?.data?.ok || !res?.data?.arquivo?.id) throw new Error(res?.data?.error || 'O armazenamento não confirmou o recebimento do PDF.');
+        return res.data;
+    };
+
+    const handleSalvarNoDrive = async () => {
+        const folha = folhaAtualRef.current || folhaAtual;
+        if (salvandoDrive || !folha) return;
+        setSalvandoDrive(true);
+        try {
+            await salvarPdfNoDrive(folha);
+            toast.success('PDF salvo no Google Drive!');
+        } catch (e) {
+            toast.error('Erro ao salvar no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
+        } finally {
+            setSalvandoDrive(false);
+        }
+    };
+
     const finalizarComAssinatura = async (assinaturaDataUrl) => {
         if (!folhaAtual?.id) return;
         // Cancela autosave pendente para evitar reverter o status após finalização
@@ -631,6 +673,13 @@ export default function QualidadeLaminacao() {
         setFolhas(prev => prev.map(f => f.id === atualizada.id ? atualizada : f));
         setFolhaAtual(null);
         setShowAssinatura(false);
+        try {
+            await salvarPdfNoDrive(atualizada);
+            toast.success('PDF salvo no Google Drive!');
+        } catch (e) {
+            console.error('Erro ao salvar PDF no Drive:', e);
+            toast.error('Folha finalizada, mas o PDF não foi salvo no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
+        }
     };
 
     const isAdmin = user?.tipo === 'admin';
@@ -736,6 +785,12 @@ export default function QualidadeLaminacao() {
                             {folhaAtual && folhaAtual.status === 'em_andamento' && (
                                 <button onClick={() => setShowAssinatura(true)} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white rounded-lg text-xs font-semibold h-8">
                                     ✓ Finalizar
+                                </button>
+                            )}
+                            {folhaAtual && (
+                                <button onClick={handleSalvarNoDrive} disabled={salvandoDrive} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold h-8 disabled:opacity-60">
+                                    {salvandoDrive ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+                                    {salvandoDrive ? 'Enviando...' : 'Salvar no Drive'}
                                 </button>
                             )}
                             {folhaAtual && isAdmin && (
