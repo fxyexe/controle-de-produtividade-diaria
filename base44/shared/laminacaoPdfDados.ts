@@ -38,9 +38,9 @@ export function tabelaPrincipalLaminacao(folha) {
       cell('OBS', 1, 5),
     ],
     [
-      cell('FREQ.'), cell('MÍN.'), cell('MÁX.'),
+      cell('FREQ'), cell('MÍN'), cell('MÁX'),
       cell(''), cell(''),
-      cell('FREQ.'), cell('MÍN.'), cell('MÁX.'),
+      cell('FREQ'), cell('MÍN'), cell('MÁX'),
       cell(''), cell(''),
       cell('MÍN.'), cell('MÁX.'),
       ...Array(24).map((_, i) => cell(`P${i % 6 + 1}`)),
@@ -49,13 +49,13 @@ export function tabelaPrincipalLaminacao(folha) {
   ];
   const weights = [
     1.4, 1.6,
-    1, 1, 1,
+    1.2, 1.2, 1.2,
     1, 1,
-    1, 1, 1,
+    1.2, 1.2, 1.2,
     1, 1,
     1, 1,
-    ...Array(24).fill(1),
-    ...Array(5).fill(2),
+    ...Array(24).fill(0.95),
+    ...Array(5).fill(1.5),
   ];
   const groups = registros.map(reg => [[
     cell(reg.hora || ''), cell(reg.data_registro || ''),
