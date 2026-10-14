@@ -50,6 +50,7 @@ import AtualizacaoOverlay from '@/components/AtualizacaoOverlay';
 import GifUploadInitial from '@/components/GifUploadInitial';
 import NotificacaoFlutuante from '@/components/NotificacaoFlutuante';
 import PainelNotificacoes from '@/components/PainelNotificacoes';
+import PainelExportarDrive from '@/components/PainelExportarDrive';
 import IndicadorOnline from '@/components/IndicadorOnline';
 import PainelPedirNomes from '@/components/PainelPedirNomes';
 import ModalPreencherNome from '@/components/ModalPreencherNome';
@@ -480,6 +481,9 @@ export default function Layout({ children, currentPageName }) {
                     )}
                     {user?.tipo === 'admin' && (
                         <PainelNotificacoes collapsed={sidebarColapsada} />
+                    )}
+                    {user?.tipo === 'admin' && (
+                        <PainelExportarDrive collapsed={sidebarColapsada} />
                     )}
                     {!sidebarColapsada && (
                         <button
