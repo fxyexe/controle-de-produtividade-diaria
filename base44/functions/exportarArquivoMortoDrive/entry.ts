@@ -21,7 +21,7 @@ const SETORES = {
   producao: { entidade: 'FolhaProdutividade' },
 };
 
-const LIMITE_TEMPO_MS = 45000;
+const LIMITE_TEMPO_MS = 50000;
 const CONCORRENCIA = 10;
 
 export default async function (req) {
@@ -68,13 +68,14 @@ export default async function (req) {
         const folha = pendentes.shift();
         try {
           const pdf = await gerarPdf(setor, folha);
-          const { nomeArquivo, caminho } = nomear(setor, folha);
+          const { nomeArquivo, caminho, pastaLegada } = nomear(setor, folha);
           await enviarPdfParaDrive({
             accessToken,
             pdfBase64: pdf.pdfBase64,
             nomeArquivo,
             folhaId: folha.id,
             caminho,
+            pastaLegada,
           });
           enviados++;
         } catch (e) {
@@ -116,7 +117,9 @@ function nomear(setor, folha) {
   if (setor === 'laminadora') {
     return {
       nomeArquivo: `Qualidade Laminadora ${folha.torno || ''} ${data} - ${turno}.pdf`.replace(/\s+/g, ' '),
-      caminho: ['Arquivo Morto PCP', 'Laminadora', 'Qualidade Laminadora'],
+      // Uma pasta por torno dentro de Laminadora (BENECK 1, PET 1, TORNO 6...).
+      caminho: ['Arquivo Morto PCP', 'Laminadora', folha.torno || 'Sem torno'],
+      pastaLegada: ['Arquivo Morto PCP', 'Laminadora', 'Qualidade Laminadora'],
     };
   }
 

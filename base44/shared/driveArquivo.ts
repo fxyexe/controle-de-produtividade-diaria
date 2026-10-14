@@ -6,7 +6,7 @@ const FOLDER_MIME = 'application/vnd.google-apps.folder';
 // pastas informada em `caminho`. Quando a folha já foi enviada antes (mesmo
 // folhaId), o arquivo existente é atualizado em vez de duplicado — o que torna
 // a exportação em lote segura para continuar de onde parou.
-export async function enviarPdfParaDrive({ accessToken, pdfBase64, nomeArquivo, folhaId, caminho }) {
+export async function enviarPdfParaDrive({ accessToken, pdfBase64, nomeArquivo, folhaId, caminho, pastaLegada }) {
   let parentId = null;
   for (const nomePasta of (caminho || [])) {
     parentId = await getOrCreateFolder(accessToken, nomePasta, parentId);
@@ -15,22 +15,58 @@ export async function enviarPdfParaDrive({ accessToken, pdfBase64, nomeArquivo, 
   const bytes = base64ParaBytes(pdfBase64);
   const nomeBase = nomeArquivo.replace(/\.pdf$/i, '');
 
-  if (!parentId) return criarArquivo(accessToken, nomeArquivo, null, bytes, folhaId);
-
-  const existentes = await listarPorNome(accessToken, parentId, nomeBase);
-  const daMesmaFolha = folhaId
-    ? existentes.find(f => f.appProperties && f.appProperties.folhaId === String(folhaId))
-    : null;
-  if (daMesmaFolha) return atualizarConteudo(accessToken, daMesmaFolha.id, bytes);
-
-  // Evita sobrescrever o PDF de outra folha do mesmo dia/tipo
-  let nome = nomeArquivo;
-  let n = 2;
-  while (existentes.some(f => f.name === nome)) {
-    nome = `${nomeBase} (${n}).pdf`;
-    n++;
+  let resultado;
+  if (!parentId) {
+    resultado = await criarArquivo(accessToken, nomeArquivo, null, bytes, folhaId);
+  } else {
+    const existentes = await listarPorNome(accessToken, parentId, nomeBase);
+    const daMesmaFolha = folhaId
+      ? existentes.find(f => f.appProperties && f.appProperties.folhaId === String(folhaId))
+      : null;
+    if (daMesmaFolha) {
+      resultado = await atualizarConteudo(accessToken, daMesmaFolha.id, bytes);
+    } else {
+      // Evita sobrescrever o PDF de outra folha do mesmo dia/tipo
+      let nome = nomeArquivo;
+      let n = 2;
+      while (existentes.some(f => f.name === nome)) {
+        nome = `${nomeBase} (${n}).pdf`;
+        n++;
+      }
+      resultado = await criarArquivo(accessToken, nome, parentId, bytes, folhaId);
+    }
   }
-  return criarArquivo(accessToken, nome, parentId, bytes, folhaId);
+
+  // Estrutura antiga: remove a cópia que ficou na pasta anterior, para o
+  // arquivo existir em um único lugar depois da reorganização.
+  if (pastaLegada && pastaLegada.length && folhaId) {
+    await removerDaPasta(accessToken, pastaLegada, folhaId);
+  }
+  return resultado;
+}
+
+// Apaga (vai para a lixeira) o arquivo da folha dentro de uma pasta antiga.
+async function removerDaPasta(token, caminho, folhaId) {
+  let parentId = null;
+  for (const nomePasta of caminho) {
+    parentId = await localizarPasta(token, nomePasta, parentId);
+    if (!parentId) return;
+  }
+  const q = `'${parentId}' in parents and trashed=false and appProperties has { key='folhaId' and value='${escapar(folhaId)}' }`;
+  const res = await fetch(`${DRIVE_API}?q=${encodeURIComponent(q)}&fields=files(id)&pageSize=10`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) return;
+  const data = await res.json();
+  for (const arquivo of (data.files || [])) {
+    await fetch(`${DRIVE_API}/${arquivo.id}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trashed: true }),
+      signal: AbortSignal.timeout(15000),
+    });
+  }
 }
 
 // ─────────────────────────────────────────────
@@ -66,6 +102,18 @@ async function getOrCreateFolder(token, nome, parentId) {
 // ─────────────────────────────────────────────
 // Arquivos
 // ─────────────────────────────────────────────
+async function localizarPasta(token, nome, parentId) {
+  const filtro = parentId ? `'${parentId}' in parents and ` : '';
+  const q = `${filtro}mimeType='${FOLDER_MIME}' and trashed=false and name='${escapar(nome)}'`;
+  const res = await fetch(`${DRIVE_API}?q=${encodeURIComponent(q)}&fields=files(id)&pageSize=1`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  return data.files?.[0]?.id || null;
+}
+
 async function listarPorNome(token, parentId, nomeBase) {
   const q = `'${parentId}' in parents and trashed=false and name contains '${escapar(nomeBase)}'`;
   const res = await fetch(
