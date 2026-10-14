@@ -39,11 +39,18 @@ export default function PainelExportarDrive({ collapsed }) {
   };
 
   const exportarSetor = async (setor) => {
-    let cursor = null;
+    const chave = `driveCursor_${setor}`;
+    let salvo = {};
+    try { salvo = JSON.parse(localStorage.getItem(chave) || '{}'); } catch { salvo = {}; }
+
+    let cursor = salvo.cursor || null;
     let temMais = true;
-    let restantes = [];
+    let restantes = salvo.restantes || [];
     let soma = 0;
     let total = null;
+
+    const guardarProgresso = () =>
+      localStorage.setItem(chave, JSON.stringify({ cursor, restantes }));
 
     const marcar = (status) =>
       setEstado(prev => ({ ...prev, [setor]: { enviados: soma, total, status } }));
@@ -51,6 +58,7 @@ export default function PainelExportarDrive({ collapsed }) {
     marcar('rodando');
     while (restantes.length > 0 || temMais) {
       if (cancelarRef.current) {
+        guardarProgresso();
         marcar('parado');
         return;
       }
@@ -68,12 +76,15 @@ export default function PainelExportarDrive({ collapsed }) {
 
       if (usarIds) {
         restantes = d.restantes || [];
+        guardarProgresso();
         continue;
       }
       temMais = !!d.temMais;
       cursor = d.proximoCursor;
       restantes = d.restantes || [];
+      guardarProgresso();
     }
+    localStorage.removeItem(chave);
     marcar('concluido');
   };
 
