@@ -668,17 +668,35 @@ export default function QualidadeLaminacao() {
         } catch (e) { console.error(e); }
 
         const atualizada = { ...folhaAtual, status: 'finalizada', assinatura_url };
-        await base44.entities.FolhaQualidadeLaminacao.update(folhaAtual.id, { status: 'finalizada', assinatura_url });
-        // Remove do estado local (some da tela principal)
-        setFolhas(prev => prev.map(f => f.id === atualizada.id ? atualizada : f));
-        setFolhaAtual(null);
-        setShowAssinatura(false);
         try {
-            await salvarPdfNoDrive(atualizada);
-            toast.success('PDF salvo no Google Drive!');
+            // Finaliza via função backend (service role) — o update direto falha com
+            // 403 (RLS) quando a folha foi criada por outro colega, o que congelava
+            // a tela de assinatura no certinho.
+            await base44.functions.invoke('finalizarFolhaLaminacao', {
+                folhaId: folhaAtual.id,
+                loginUsuarioId: user?.id,
+                assinatura_url,
+                registros: folhaAtual.registros,
+                conferencia_laminas: folhaAtual.conferencia_laminas,
+                nome_inspector: folhaAtual.nome_inspector,
+                materiais_clientes: folhaAtual.materiais_clientes,
+                obs_geral: folhaAtual.obs_geral,
+            });
+            // Remove do estado local (some da tela principal)
+            setFolhas(prev => prev.map(f => f.id === atualizada.id ? atualizada : f));
+            setFolhaAtual(null);
+            setShowAssinatura(false);
+            try {
+                await salvarPdfNoDrive(atualizada);
+                toast.success('PDF salvo no Google Drive!');
+            } catch (e) {
+                console.error('Erro ao salvar PDF no Drive:', e);
+                toast.error('Folha finalizada, mas o PDF não foi salvo no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
+            }
         } catch (e) {
-            console.error('Erro ao salvar PDF no Drive:', e);
-            toast.error('Folha finalizada, mas o PDF não foi salvo no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
+            console.error('Erro ao finalizar folha:', e);
+            setShowAssinatura(false);
+            toast.error('Erro ao finalizar: ' + (e?.response?.data?.error || e?.message || String(e)) + '. Tente novamente.');
         }
     };
 
