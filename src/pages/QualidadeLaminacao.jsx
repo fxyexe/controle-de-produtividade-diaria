@@ -234,6 +234,7 @@ export default function QualidadeLaminacao() {
     const [confirmarExclusao, setConfirmarExclusao] = useState(false);
     const [showAssinatura, setShowAssinatura] = useState(false);
     const [salvandoDrive, setSalvandoDrive] = useState(false);
+    const [progressoDrive, setProgressoDrive] = useState(0);
     const [user, setUser] = useState(null);
     const [turnoAtivo, setTurnoAtivo] = useState(null);
     const [tornoEscolha, setTornoEscolha] = useState(null);
@@ -614,6 +615,7 @@ export default function QualidadeLaminacao() {
     // O relatório usa dados completos, com texto e tabelas nativos, sem fotografia da tela.
     const salvarPdfNoDrive = async (folha) => {
         if (!folha?.id) throw new Error('Nenhuma folha selecionada para exportar.');
+        setProgressoDrive(15);
         const gerado = await base44.functions.invoke('gerarPdfLaminacao', {
             folhaId: folha.id,
             dados: {
@@ -626,6 +628,7 @@ export default function QualidadeLaminacao() {
         });
         const base64 = gerado?.data?.pdfBase64;
         if (!base64) throw new Error(gerado?.data?.error || 'O PDF não foi gerado. Nenhum arquivo foi enviado.');
+        setProgressoDrive(45);
         const dataArquivo = folha.data ? format(new Date(folha.data + 'T12:00'), 'dd-MM-yyyy') : format(new Date(), 'dd-MM-yyyy');
         const turnoNome = folha.turno === 'noite' ? 'Noite' : 'Dia';
         const res = await base44.functions.invoke('salvarPdfNoDrive', {
@@ -635,6 +638,7 @@ export default function QualidadeLaminacao() {
             caminho: ['Arquivo Morto PCP', 'Laminadora', 'Qualidade Laminadora'],
         });
         if (!res?.data?.ok || !res?.data?.arquivo?.id) throw new Error(res?.data?.error || 'O armazenamento não confirmou o recebimento do PDF.');
+        setProgressoDrive(100);
         return res.data;
     };
 
@@ -649,6 +653,7 @@ export default function QualidadeLaminacao() {
             toast.error('Erro ao salvar no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
         } finally {
             setSalvandoDrive(false);
+            setProgressoDrive(0);
         }
     };
 
@@ -809,6 +814,14 @@ export default function QualidadeLaminacao() {
                                 <button onClick={handleSalvarNoDrive} disabled={salvandoDrive} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold h-8 disabled:opacity-60">
                                     {salvandoDrive ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
                                     {salvandoDrive ? 'Enviando...' : 'Salvar no Drive'}
+                                    {salvandoDrive && (
+                                        <span className="flex items-center gap-1">
+                                            <span className="relative block w-16 h-1.5 bg-white/30 rounded-full overflow-hidden">
+                                                <span className="absolute inset-y-0 left-0 bg-white rounded-full transition-all duration-300" style={{ width: `${progressoDrive}%` }} />
+                                            </span>
+                                            <span className="text-[10px] font-bold tabular-nums">{progressoDrive}%</span>
+                                        </span>
+                                    )}
                                 </button>
                             )}
                             {folhaAtual && isAdmin && (
