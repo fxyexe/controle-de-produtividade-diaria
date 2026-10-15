@@ -26,14 +26,14 @@ export async function enviarPdfParaDrive({ accessToken, pdfBase64, nomeArquivo, 
     if (daMesmaFolha) {
       resultado = await atualizarConteudo(accessToken, daMesmaFolha.id, bytes);
     } else {
-      // Evita sobrescrever o PDF de outra folha do mesmo dia/tipo
-      let nome = nomeArquivo;
-      let n = 2;
-      while (existentes.some(f => f.name === nome)) {
-        nome = `${nomeBase} (${n}).pdf`;
-        n++;
+      // Já existe no Drive um arquivo dessa mesma data/tipo/turno: substitui o
+      // conteúdo pelo da folha sendo exportada agora, em vez de criar "(2)".
+      const mesmoNome = existentes.find(f => f.name === nomeArquivo);
+      if (mesmoNome) {
+        resultado = await atualizarConteudo(accessToken, mesmoNome.id, bytes);
+      } else {
+        resultado = await criarArquivo(accessToken, nomeArquivo, parentId, bytes, folhaId);
       }
-      resultado = await criarArquivo(accessToken, nome, parentId, bytes, folhaId);
     }
   }
 
