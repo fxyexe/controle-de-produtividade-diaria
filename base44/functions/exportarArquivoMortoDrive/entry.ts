@@ -31,7 +31,7 @@ export default async function (req) {
     if (!user) return Response.json({ error: 'Não autenticado.' }, { status: 401 });
 
     const body = await req.json();
-    const { setor, limite, cursor, ids } = body || {};
+    const { setor, limite, cursor, ids, tipo } = body || {};
     const conf = SETORES[setor];
     if (!conf) return Response.json({ error: 'Setor inválido.' }, { status: 400 });
 
@@ -47,14 +47,16 @@ export default async function (req) {
       const buscadas = await Promise.all(ids.map(id => base44.entities[conf.entidade].get(id).catch(() => null)));
       folhas = buscadas.filter(Boolean);
     } else {
+      // filtro opcional por tipo de folha (ex.: lixadeira = RQ-11 no Acabamento)
+      const filtro = { status: 'finalizada', ...(setor === 'acabamento' && tipo ? { tipo } : {}) };
       const pagina = await base44.entities[conf.entidade].filter(
-        { status: 'finalizada' },
+        filtro,
         { sort: 'data', limit: Number(limite) || 20, cursor: cursor || undefined }
       );
       folhas = pagina.items || [];
       proximoCursor = pagina.next_cursor || null;
       temMais = !!pagina.has_more;
-      if (!cursor) total = await base44.entities[conf.entidade].count({ status: 'finalizada' });
+      if (!cursor) total = await base44.entities[conf.entidade].count(filtro);
     }
 
     const inicio = Date.now();

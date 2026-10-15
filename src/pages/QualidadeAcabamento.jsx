@@ -22,6 +22,7 @@ import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 import TabelasEspecificacoesLixadeira from '@/components/qualidade-acabamento/TabelasEspecificacoesLixadeira';
 import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
+import BotaoExportarTipoDrive from '@/components/qualidade-acabamento/BotaoExportarTipoDrive';
 
 
 const TIPOS = [
@@ -620,10 +621,13 @@ export default function QualidadeAcabamento() {
                   }`}>
                   <span className="font-bold text-[10px] opacity-70">{t.codigo}</span>
                   {t.label}
-                </button>
-              ))}
-            </div>
-            )}
+                  </button>
+                  ))}
+                  {isAdmin && tipoInfo && (
+                  <BotaoExportarTipoDrive tipo={tipoAtivo} codigo={tipoInfo.codigo} label={tipoInfo.label} />
+                  )}
+                  </div>
+                  )}
 
             {abaAtiva === 'folhas' && folhas.length > 0 && (
               <div className="flex gap-1.5 mt-2 overflow-x-auto pb-1">
