@@ -24,7 +24,7 @@ export default async function(req) {
       obs: typeof dados?.obs === 'string' ? dados.obs : original.obs,
       [campo]: dados?.registros ?? original[campo] ?? [],
     };
-    const result = await gerarPdfAcabamento(folha);
+    const result = await gerarPdfAcabamento(folha, base44);
     console.info('PDF de acabamento gerado', { tipo: folha.tipo, paginas: result.paginas, linhas: result.linhas });
     return Response.json(result);
   } catch (error) {

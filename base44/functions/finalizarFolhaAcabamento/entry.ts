@@ -1,45 +1,57 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getLoginUsuarioDoChamador } from '../../shared/loginUsuarioAuth.ts';
+import { CAMPOS_ACABAMENTO } from '../../shared/acabamentoPdfDados.ts';
 
-// Finaliza uma folha de qualidade do Acabamento em nome do apontador/encarregado.
-// O RLS da entidade só libera update para o criador da folha ou admin — quando a
-// folha foi criada por outro colega, o update direto falha (403) e a tela de
-// assinatura congela no "certinho". Aqui a autorização é feita pela sessão
-// interna (LoginUsuario, mesmo modelo do finalizarFolhaLaminacao) e o update roda
-// em service role.
-export default async function (req) {
+export default async function(req) {
+  let etapa = 'validar acesso';
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-
-    const body = await req.json();
-    const { folhaId, loginUsuarioId, dados } = body || {};
-
-    if (!folhaId) return Response.json({ error: 'folhaId obrigatório' }, { status: 400 });
-
-    let loginUsuario = null;
-    if (loginUsuarioId) {
-      try {
-        loginUsuario = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
-      } catch (e) {
-        loginUsuario = null;
+    if (!user) return Response.json({ error: 'Não autenticado. Entre novamente.' }, { status: 401 });
+    const { folhaId, dados, assinaturaDataUrl } = await req.json();
+    if (typeof folhaId !== 'string' || !folhaId) return Response.json({ error: 'Selecione uma folha.' }, { status: 400 });
+    if (user.role !== 'admin') {
+      const login = await getLoginUsuarioDoChamador(base44);
+      if (!login || login.ativo === false || (login.tipo !== 'admin' && !login.setores_permitidos?.includes('acabamento'))) {
+        return Response.json({ error: 'Sua sessão não tem acesso ao Acabamento. Entre novamente.' }, { status: 403 });
       }
     }
-    if (!loginUsuario) {
-      loginUsuario = await getLoginUsuarioDoChamador(base44);
+    const folha = await base44.entities.FolhaQualidadeAcabamento.get(folhaId);
+    if (!folha) return Response.json({ error: 'Folha não encontrada.' }, { status: 404 });
+    if (folha.status === 'finalizada') return Response.json({ success: true, folha });
+    const campo = CAMPOS_ACABAMENTO[folha.tipo];
+    if (!campo || !dados || !Array.isArray(dados[campo])) return Response.json({ error: 'Registros da folha inválidos.' }, { status: 400 });
+    const updateData = {
+      responsavel: typeof dados.responsavel === 'string' ? dados.responsavel : folha.responsavel,
+      obs: typeof dados.obs === 'string' ? dados.obs : folha.obs,
+      [campo]: dados[campo],
+      turno: dados.turno === 'noite' ? 'noite' : 'dia',
+      status: 'finalizada',
+    };
+    if (assinaturaDataUrl != null) {
+      if (typeof assinaturaDataUrl !== 'string' || assinaturaDataUrl.length > 2000000 || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(assinaturaDataUrl)) {
+        return Response.json({ error: 'Assinatura inválida. Assine novamente.' }, { status: 400 });
+      }
+      etapa = 'salvar a assinatura';
+      const bytes = Uint8Array.from(atob(assinaturaDataUrl.split(',')[1]), c => c.charCodeAt(0));
+      const file = new File([bytes], `assinatura_${folhaId}.png`, { type: 'image/png' });
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+      if (!file_uri) throw new Error('O armazenamento não confirmou o recebimento da assinatura.');
+      updateData.assinatura_url = file_uri;
+    } else if (typeof dados.assinatura_url === 'string') {
+      updateData.assinatura_url = dados.assinatura_url;
     }
-    if (!loginUsuario || loginUsuario.ativo === false) {
-      return Response.json({ error: 'Forbidden: usuário inativo ou desconhecido' }, { status: 403 });
-    }
-
-    const updateData = { ...(dados || {}) };
-    updateData.status = 'finalizada';
-
-    // Service role: bypassa o RLS que bloqueia o apontador quando a folha não é dele.
+    etapa = 'finalizar a folha';
     const updated = await base44.asServiceRole.entities.FolhaQualidadeAcabamento.update(folhaId, updateData);
+    if (updated?.status !== 'finalizada') throw new Error('A alteração de status não foi confirmada.');
     return Response.json({ success: true, folha: updated });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('Falha na finalização do Acabamento', { etapa, erro: error.message });
+    if (error.message?.includes('limit of integrations')) {
+      return Response.json({
+        error: 'Os créditos de integração do aplicativo se esgotaram e bloquearam o salvamento da assinatura. A folha continua aberta, sem apagar seus dados. O administrador precisa verificar Plano e faturamento.',
+      }, { status: 429 });
+    }
+    return Response.json({ error: `Não foi possível ${etapa}: ${error.message}` }, { status: 500 });
   }
 }

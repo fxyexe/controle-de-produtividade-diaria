@@ -19,6 +19,7 @@ import FolhaLixadeiraV2 from '@/components/qualidade-acabamento/FolhaLixadeiraV2
 import FolhaFormaoV2 from '@/components/qualidade-acabamento/FolhaFormaoV2.jsx';
 import FolhaPrensasV2 from '@/components/qualidade-acabamento/FolhaPrensasV2.jsx';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
+import AssinaturaFolha from '@/components/qualidade-acabamento/AssinaturaFolha';
 import TabelasEspecificacoesLixadeira from '@/components/qualidade-acabamento/TabelasEspecificacoesLixadeira';
 import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
@@ -241,39 +242,36 @@ export default function QualidadeAcabamento() {
     mutationFn: async (assinaturaDataUrl) => {
       const folha = folhaAtualRef.current;
       if (!folha) throw new Error('Nenhuma folha selecionada.');
-      // Congela os dados antes de qualquer upload; não captura inputs nem depende de renderização.
       const dados = {
         responsavel: responsavelRef.current,
         obs: obsRef.current,
-        [CAMPO_REGISTROS[folha.tipo]]: structuredClone(registrosRef.current),
-        status: 'finalizada',
+        [CAMPO_REGISTROS[folha.tipo]]: JSON.parse(JSON.stringify(registrosRef.current)),
         turno: folha.turno || 'dia',
-        assinatura_url: null,
       };
       if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
-      if (assinaturaDataUrl) {
-        const blob = await fetch(assinaturaDataUrl).then(r => r.blob());
-        const file = new File([blob], 'assinatura.png', { type: 'image/png' });
-        const res = await base44.integrations.Core.UploadFile({ file });
-        dados.assinatura_url = res.file_url;
-      }
-      // Finaliza via função backend (service role): o RLS bloqueia o update
-      // direto quando a folha foi criada por outro colega — causa do
-      // congelamento na tela de assinatura.
-      await base44.functions.invoke('finalizarFolhaAcabamento', {
+      // Uma única chamada salva a assinatura e confirma o status no servidor.
+      const response = await base44.functions.invoke('finalizarFolhaAcabamento', {
         folhaId: folha.id,
         loginUsuarioId: user?.id,
+        assinaturaDataUrl,
         dados,
       });
-      const finalizada = { ...folha, ...dados };
-      setFolhaAtual(prev => prev?.id === folha.id ? finalizada : prev);
+      const finalizada = response?.data?.folha;
+      if (!response?.data?.success || finalizada?.id !== folha.id || finalizada?.status !== 'finalizada') {
+        throw new Error(response?.data?.error || 'O servidor não confirmou a finalização. A folha permanece aberta.');
+      }
       return { folhaId: folha.id, finalizada };
     },
-    onSuccess: ({ folhaId, finalizada }) => {
+    onSuccess: ({ folhaId }) => {
+      queryClient.setQueriesData({ queryKey: ['qualidade-acabamento'] }, anteriores =>
+        Array.isArray(anteriores) ? anteriores.filter(f => f.id !== folhaId) : anteriores
+      );
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
+      folhaAtualRef.current = null;
       setFolhaAtual(prev => prev?.id === folhaId ? null : prev);
-      setShowAssinatura(false);
+      setHasChanges(false);
+      setAutoSaveStatus('idle');
       toast.success('Folha finalizada!');
       // Exporta o PDF para o Drive em segundo plano pelo mesmo caminho da
       // exportação em lote: o PDF é gerado no servidor e reenviado até 3x.
@@ -285,6 +283,7 @@ export default function QualidadeAcabamento() {
               ids: [folhaId],
             });
             if (res?.data?.falhas?.length) throw new Error(res.data.falhas[0]?.erro || 'Falha no envio.');
+            if (res?.data?.enviados !== 1) throw new Error(res?.data?.error || 'O Drive não confirmou o envio do PDF.');
             toast.success('PDF salvo no Google Drive!');
             return;
           } catch (e) {
@@ -297,10 +296,6 @@ export default function QualidadeAcabamento() {
           }
         }
       })();
-    },
-    onError: e => {
-      setShowAssinatura(false);
-      toast.error('Não foi possível finalizar a folha: ' + (e?.response?.data?.error || e?.message || String(e)));
     },
   });
 
@@ -775,11 +770,7 @@ export default function QualidadeAcabamento() {
               <div className="mt-6 text-center">
                 {folhaAtual?.assinatura_url ? (
                   <div className="inline-block">
-                    <img
-                      src={folhaAtual.assinatura_url}
-                      alt="Assinatura"
-                      className="h-24 object-contain mx-auto"
-                    />
+                    <AssinaturaFolha arquivo={folhaAtual.assinatura_url} />
                     <div className="border-t-2 border-slate-400 pt-1 mt-1">
                       <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
                     </div>
@@ -819,8 +810,9 @@ export default function QualidadeAcabamento() {
 
       {showAssinatura && (
         <AssinaturaModal
-          onConfirmar={(assinaturaDataUrl) => fecharMutation.mutate(assinaturaDataUrl)}
+          onConfirmar={(assinaturaDataUrl) => fecharMutation.mutateAsync(assinaturaDataUrl)}
           onCancelar={() => setShowAssinatura(false)}
+          onConcluido={() => setShowAssinatura(false)}
         />
       )}
 

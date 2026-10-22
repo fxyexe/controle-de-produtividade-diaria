@@ -1,12 +1,18 @@
 const BASE = 'https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/';
 const LOGO = BASE + 'a12e97d1f_brasnile.jpg';
-export async function carregarImagensAcabamento(folha) {
+export async function carregarImagensAcabamento(folha, base44) {
   const urls = { logo: LOGO };
   if (folha.assinatura_url) {
-    const url = new URL(folha.assinatura_url);
-    const permitido = url.protocol === 'https:' && (url.hostname === 'base44.app' || url.hostname === 'media.base44.com' || url.hostname.endsWith('.supabase.co')) && url.pathname.includes('6932e02052a59cfe50d4ca00');
-    if (!permitido) throw new Error('A assinatura não está no armazenamento deste aplicativo.');
-    urls.assinatura = folha.assinatura_url;
+    if (!folha.assinatura_url.startsWith('https://')) {
+      const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: folha.assinatura_url, expires_in: 300 });
+      if (!signed_url) throw new Error('Não foi possível acessar a assinatura privada.');
+      urls.assinatura = signed_url;
+    } else {
+      const url = new URL(folha.assinatura_url);
+      const permitido = url.protocol === 'https:' && (url.hostname === 'base44.app' || url.hostname === 'media.base44.com' || url.hostname.endsWith('.supabase.co')) && url.pathname.includes('6932e02052a59cfe50d4ca00');
+      if (!permitido) throw new Error('A assinatura não está no armazenamento deste aplicativo.');
+      urls.assinatura = folha.assinatura_url;
+    }
   }
   if (folha.tipo === 'produto_acabado') {
     if (folha.data >= '2026-09-24') urls.referencia = BASE + 'd82743634_image.png';

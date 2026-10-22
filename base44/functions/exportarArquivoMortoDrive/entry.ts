@@ -69,7 +69,7 @@ export default async function (req) {
         if (Date.now() - inicio > LIMITE_TEMPO_MS) return;
         const folha = pendentes.shift();
         try {
-          const pdf = await gerarPdf(setor, folha);
+          const pdf = await gerarPdf(setor, folha, base44);
           const { nomeArquivo, caminho, pastaLegada } = nomear(setor, folha);
           await enviarPdfParaDrive({
             accessToken,
@@ -98,8 +98,8 @@ export default async function (req) {
   }
 }
 
-function gerarPdf(setor, folha) {
-  if (setor === 'acabamento') return gerarPdfAcabamento(folha);
+function gerarPdf(setor, folha, base44) {
+  if (setor === 'acabamento') return gerarPdfAcabamento(folha, base44);
   if (setor === 'laminadora') return gerarPdfLaminacao(folha);
   return gerarPdfProdutividade(folha);
 }

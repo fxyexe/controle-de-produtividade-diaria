@@ -4,10 +4,10 @@ import { desenharTabelaAcabamento } from './acabamentoPdfTabela.ts';
 import { carregarImagensAcabamento, inserirImagemAcabamento } from './acabamentoPdfImagens.ts';
 import { criarContextoAcabamento, escreverObservacoesAcabamento, numerarPaginasAcabamento } from './acabamentoPdfPagina.ts';
 
-export async function gerarPdfAcabamento(folha) {
+export async function gerarPdfAcabamento(folha, base44) {
   const table = tabelaRegistrosAcabamento(folha);
   if (!table.groups.length) throw new Error('A folha não contém linhas para gerar o relatório.');
-  const imgs = await carregarImagensAcabamento(folha);
+  const imgs = await carregarImagensAcabamento(folha, base44);
   const wide = ['produto_acabado', 'lixadeira', 'prensa', 'formao'].includes(folha.tipo);
   const pdf = new jsPDF({ orientation: wide ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: false });
   const doc = documentoAcabamento(folha);
