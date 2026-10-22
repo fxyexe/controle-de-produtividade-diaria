@@ -257,27 +257,39 @@ export default function QualidadeAcabamento() {
         const res = await base44.integrations.Core.UploadFile({ file });
         dados.assinatura_url = res.file_url;
       }
-      // Primeiro persiste a folha completa, inclusive assinatura, e só então gera o PDF.
-      await base44.entities.FolhaQualidadeAcabamento.update(folha.id, dados);
+      // Finaliza via função backend (service role): o RLS bloqueia o update
+      // direto quando a folha foi criada por outro colega — causa do
+      // congelamento na tela de assinatura.
+      await base44.functions.invoke('finalizarFolhaAcabamento', {
+        folhaId: folha.id,
+        loginUsuarioId: user?.id,
+        dados,
+      });
       const finalizada = { ...folha, ...dados };
       setFolhaAtual(prev => prev?.id === folha.id ? finalizada : prev);
-      try {
-        await salvarPdfNoDrive(finalizada);
-        toast.success('PDF salvo no Google Drive!');
-      } catch (e) {
-        console.error('Erro ao salvar PDF no Drive:', e);
-        toast.error('Folha finalizada, mas o PDF não foi salvo no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
-      }
-      return folha.id;
+      return { folhaId: folha.id, finalizada };
     },
-    onSuccess: (folhaId) => {
+    onSuccess: ({ folhaId, finalizada }) => {
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
       setFolhaAtual(prev => prev?.id === folhaId ? null : prev);
       setShowAssinatura(false);
       toast.success('Folha finalizada!');
+      // Exporta o PDF para o Drive em segundo plano, sem travar o fechamento.
+      (async () => {
+        try {
+          await salvarPdfNoDrive(finalizada);
+          toast.success('PDF salvo no Google Drive!');
+        } catch (e) {
+          console.error('Erro ao salvar PDF no Drive:', e);
+          toast.error('Folha finalizada, mas o PDF não foi salvo no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
+        }
+      })();
     },
-    onError: e => toast.error('Não foi possível finalizar a folha: ' + (e?.response?.data?.error || e?.message || String(e))),
+    onError: e => {
+      setShowAssinatura(false);
+      toast.error('Não foi possível finalizar a folha: ' + (e?.response?.data?.error || e?.message || String(e)));
+    },
   });
 
   const handleChange = (newRegistros) => {
