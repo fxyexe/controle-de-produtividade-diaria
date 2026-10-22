@@ -275,14 +275,26 @@ export default function QualidadeAcabamento() {
       setFolhaAtual(prev => prev?.id === folhaId ? null : prev);
       setShowAssinatura(false);
       toast.success('Folha finalizada!');
-      // Exporta o PDF para o Drive em segundo plano, sem travar o fechamento.
+      // Exporta o PDF para o Drive em segundo plano pelo mesmo caminho da
+      // exportação em lote: o PDF é gerado no servidor e reenviado até 3x.
       (async () => {
-        try {
-          await salvarPdfNoDrive(finalizada);
-          toast.success('PDF salvo no Google Drive!');
-        } catch (e) {
-          console.error('Erro ao salvar PDF no Drive:', e);
-          toast.error('Folha finalizada, mas o PDF não foi salvo no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
+        for (let tentativa = 1; tentativa <= 3; tentativa++) {
+          try {
+            const res = await base44.functions.invoke('exportarArquivoMortoDrive', {
+              setor: 'acabamento',
+              ids: [folhaId],
+            });
+            if (res?.data?.falhas?.length) throw new Error(res.data.falhas[0]?.erro || 'Falha no envio.');
+            toast.success('PDF salvo no Google Drive!');
+            return;
+          } catch (e) {
+            if (tentativa === 3) {
+              console.error('Erro ao salvar PDF no Drive:', e);
+              toast.error('Folha finalizada, mas o PDF não foi salvo no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
+            } else {
+              await new Promise(r => setTimeout(r, 5000));
+            }
+          }
         }
       })();
     },
