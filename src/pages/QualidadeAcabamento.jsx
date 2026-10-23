@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Save, Plus, Printer, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Trash2, RotateCcw, Pencil, Upload } from 'lucide-react';
+import { Save, Plus, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Trash2, Pencil, Upload, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -24,6 +24,7 @@ import TabelasEspecificacoesLixadeira from '@/components/qualidade-acabamento/Ta
 import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 import BotaoExportarTipoDrive from '@/components/qualidade-acabamento/BotaoExportarTipoDrive';
+import ModalOcultarFolhas from '@/components/qualidade-acabamento/ModalOcultarFolhas';
 
 
 const TIPOS = [
@@ -77,6 +78,7 @@ export default function QualidadeAcabamento() {
   const [salvando, setSalvando] = useState(false);
   const [showAssinatura, setShowAssinatura] = useState(false);
   const [salvandoDrive, setSalvandoDrive] = useState(false);
+  const [showOcultarModal, setShowOcultarModal] = useState(false);
   const printRef = React.useRef(null);
 
   const [celulasEditadas, setCelulasEditadas] = useState([]);
@@ -333,23 +335,6 @@ export default function QualidadeAcabamento() {
 
   const isEncarregado = user?.tipo === 'encarregado_qualidade' || user?.tipo === 'encarregado_producao';
 
-  const recuperarFolhasPerdidas = async () => {
-    if (!window.confirm('Isso vai finalizar todas as folhas de qualidade que ficaram como "em_andamento" em datas anteriores a hoje. Continuar?')) return;
-    const hoje30 = new Date();
-    hoje30.setDate(hoje30.getDate() - 30);
-    const dataLimite = hoje30.toISOString().split('T')[0];
-    const todasFolhas = await base44.entities.FolhaQualidadeAcabamento.filter({ status: 'em_andamento' }, '-created_date', 200);
-    const perdidas = todasFolhas.filter(f => f.data < hoje && f.data >= dataLimite);
-    if (perdidas.length === 0) { toast.info('Nenhuma folha perdida encontrada.'); return; }
-    let count = 0;
-    for (const f of perdidas) {
-      await base44.entities.FolhaQualidadeAcabamento.update(f.id, { status: 'finalizada' });
-      count++;
-    }
-    queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
-    toast.success(`${count} folha(s) recuperada(s) e movidas para o Arquivo Morto!`);
-  };
-
   const handleCelulaEditada = (chave) => {
     setCelulasEditadas(prev => prev.includes(chave) ? prev : [...prev, chave]);
     setHasChanges(true);
@@ -383,6 +368,28 @@ export default function QualidadeAcabamento() {
       toast.error('Erro ao salvar edição: ' + (e?.response?.data?.error || e?.message || String(e)));
     } finally {
       setSalvandoEdicao(false);
+    }
+  };
+
+  // Folhas ocultas só aparecem para o admin; para os demais, some de tudo
+  const folhasVisiveis = isAdmin ? folhas.filter(f => !f.oculta) : folhas;
+
+  const ocultarFolhaAtual = async () => {
+    if (!folhaAtual) return;
+    const dataFmt = folhaAtual.data ? format(new Date(folhaAtual.data + 'T12:00'), 'dd/MM/yyyy') : 'sem data';
+    if (!window.confirm(`Ocultar a folha de ${dataFmt}? Ela desaparece para todos, exceto você.`)) return;
+    try {
+      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
+        oculta: true,
+        oculta_por: user?.nome_completo || 'Administrador',
+      });
+      toast.success('Folha oculta. Apenas você pode vê-la.');
+      setFolhaAtual(null);
+      setRegistros([]);
+      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
+      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
+    } catch (e) {
+      toast.error('Erro ao ocultar: ' + (e?.message || String(e)));
     }
   };
 
@@ -505,11 +512,6 @@ export default function QualidadeAcabamento() {
                     🌙 Noite
                   </button>
                 </div>
-                {isAdmin && (
-                  <Button onClick={recuperarFolhasPerdidas} variant="outline" className="h-8 text-xs border-purple-400 text-purple-700 hover:bg-purple-50" title="Finaliza folhas em_andamento de datas passadas">
-                    <RotateCcw className="w-3 h-3 mr-1" /> Recuperar Perdidas
-                  </Button>
-                )}
                 <Button onClick={() => novaFolhaMutation.mutate()} disabled={novaFolhaMutation.isPending} className="h-8 text-xs bg-blue-600 hover:bg-blue-700">
                   {novaFolhaMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Plus className="w-3 h-3 mr-1" />}
                   Nova Folha
@@ -596,15 +598,22 @@ export default function QualidadeAcabamento() {
                 </Button>
               )}
               {folhaAtual && (
-                <Button onClick={() => window.print()} variant="outline" className="h-8 text-xs">
-                  <Printer className="w-3 h-3 mr-1" /> Imprimir
-                </Button>
-              )}
-              {folhaAtual && (
                 <Button onClick={handleSalvarNoDrive} disabled={salvandoDrive} variant="outline"
                   className="h-8 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50">
                   {salvandoDrive ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Upload className="w-3 h-3 mr-1" />}
                   {salvandoDrive ? 'Enviando...' : 'Salvar no Drive'}
+                </Button>
+              )}
+              {isAdmin && folhaAtual && (
+                <Button onClick={ocultarFolhaAtual} variant="outline"
+                  className="h-8 text-xs border-slate-400 text-slate-700 hover:bg-slate-100">
+                  <EyeOff className="w-3 h-3 mr-1" /> Ocultar Folha
+                </Button>
+              )}
+              {isAdmin && (
+                <Button onClick={() => setShowOcultarModal(true)} variant="outline"
+                  className="h-8 text-xs border-purple-300 text-purple-700 hover:bg-purple-50">
+                  <EyeOff className="w-3 h-3 mr-1" /> Selecionar para Ocultar
                 </Button>
               )}
               </div>
@@ -648,9 +657,9 @@ export default function QualidadeAcabamento() {
                   </div>
                   )}
 
-            {abaAtiva === 'folhas' && folhas.length > 0 && (
+            {abaAtiva === 'folhas' && folhasVisiveis.length > 0 && (
               <div className="flex gap-1.5 mt-2 overflow-x-auto pb-1">
-                {folhas.map((f, i) => (
+                {folhasVisiveis.map((f, i) => (
                   <button key={f.id} onClick={() => carregarFolha(f)}
                     className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs whitespace-nowrap transition-all border ${
                       folhaAtual?.id === f.id
@@ -791,9 +800,9 @@ export default function QualidadeAcabamento() {
                 {tipoInfo?.codigo} — Relatório {tipoInfo?.label}
               </h2>
               <p className="text-sm text-muted-foreground mb-5">
-                {folhas.length === 0
+                {folhasVisiveis.length === 0
                   ? 'Nenhuma folha para hoje. Crie uma nova.'
-                  : `${folhas.length} folha(s) hoje. Selecione uma acima ou crie nova.`}
+                  : `${folhasVisiveis.length} folha(s) hoje. Selecione uma acima ou crie nova.`}
               </p>
               <Button onClick={() => novaFolhaMutation.mutate()} disabled={novaFolhaMutation.isPending}
                 className="bg-blue-600 hover:bg-blue-700">
@@ -815,6 +824,14 @@ export default function QualidadeAcabamento() {
           onConcluido={() => setShowAssinatura(false)}
         />
       )}
+
+      <ModalOcultarFolhas
+        aberto={showOcultarModal}
+        onFechar={() => setShowOcultarModal(false)}
+        tipoInfo={tipoInfo}
+        folhaAtualId={folhaAtual?.id}
+        onFolhaOculta={() => { setFolhaAtual(null); setRegistros([]); }}
+      />
 
       <style>{`
         @keyframes fadeInOut {

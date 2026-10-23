@@ -53,6 +53,15 @@
       },
       "description": "Lista de chaves 'idx:campo' editadas ap\u00f3s finaliza\u00e7\u00e3o"
     },
+    "oculta": {
+      "type": "boolean",
+      "default": false,
+      "description": "Folha oculta pelo admin: invis\u00edvel para todos os outros usu\u00e1rios (RLS)"
+    },
+    "oculta_por": {
+      "type": "string",
+      "description": "Nome de quem ocultou a folha"
+    },
     "registros_esquadrejadeira": {
       "type": "array",
       "items": {
@@ -95,7 +104,20 @@
   ],
   "rls": {
     "create": null,
-    "read": null,
+    "read": {
+      "$or": [
+        {
+          "data.oculta": {
+            "$ne": true
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
     "update": {
       "$or": [
         {
