@@ -24,12 +24,12 @@ export default function ModalOcultarFolhas({ aberto, onFechar, tipoInfo, folhaAt
     if (!tipoInfo) return;
     setCarregando(true);
     try {
-      const { items } = await base44.entities.FolhaQualidadeAcabamento.filter(
+      const resposta = await base44.entities.FolhaQualidadeAcabamento.filter(
         { tipo: tipoInfo.key },
         '-created_date',
         2000
       );
-      setFolhas(items);
+      setFolhas(Array.isArray(resposta) ? resposta : (resposta?.items || []));
     } catch (e) {
       toast.error('Erro ao carregar folhas: ' + (e?.message || String(e)));
     } finally {
