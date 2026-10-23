@@ -542,11 +542,13 @@ export default function QualidadeAcabamento() {
               )}
               {folhaAtual && !isFinalizada && (
                 <>
-                  <Button onClick={salvarDireto} disabled={salvando}
-                    className="h-8 text-xs bg-green-600 hover:bg-green-700">
-                    {salvando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
-                    Salvar
-                  </Button>
+                  {isAdmin && (
+                    <Button onClick={salvarDireto} disabled={salvando}
+                      className="h-8 text-xs bg-green-600 hover:bg-green-700">
+                      {salvando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
+                      Salvar
+                    </Button>
+                  )}
                   <Button onClick={async () => {
                     const confirmacao = window.prompt('Para excluir esta folha permanentemente, digite EXCLUIR:');
                     if (confirmacao === 'EXCLUIR') {
