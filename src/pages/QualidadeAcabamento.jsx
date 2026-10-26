@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Save, Plus, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Trash2, Pencil, Upload, EyeOff } from 'lucide-react';
+import { Save, Plus, Archive, Loader2, FileText, CheckCircle, ArrowLeft, Trash2, Pencil, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -24,7 +24,7 @@ import TabelasEspecificacoesLixadeira from '@/components/qualidade-acabamento/Ta
 import OfflineBanner from '@/components/OfflineBanner';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 import BotaoExportarTipoDrive from '@/components/qualidade-acabamento/BotaoExportarTipoDrive';
-import ModalOcultarFolhas from '@/components/qualidade-acabamento/ModalOcultarFolhas';
+import ModalSelecionarSalvar from '@/components/qualidade-acabamento/ModalSelecionarSalvar';
 
 
 const TIPOS = [
@@ -78,7 +78,8 @@ export default function QualidadeAcabamento() {
   const [salvando, setSalvando] = useState(false);
   const [showAssinatura, setShowAssinatura] = useState(false);
   const [salvandoDrive, setSalvandoDrive] = useState(false);
-  const [showOcultarModal, setShowOcultarModal] = useState(false);
+  const [showSelecionarSalvar, setShowSelecionarSalvar] = useState(false);
+  const [fechandoLote, setFechandoLote] = useState(false);
   const printRef = React.useRef(null);
 
   const [celulasEditadas, setCelulasEditadas] = useState([]);
@@ -371,25 +372,62 @@ export default function QualidadeAcabamento() {
     }
   };
 
-  // Folhas ocultas só aparecem para o admin; para os demais, some de tudo
-  const folhasVisiveis = isAdmin ? folhas.filter(f => !f.oculta) : folhas;
+  const folhasVisiveis = folhas;
 
-  const ocultarFolhaAtual = async () => {
-    if (!folhaAtual) return;
-    const dataFmt = folhaAtual.data ? format(new Date(folhaAtual.data + 'T12:00'), 'dd/MM/yyyy') : 'sem data';
-    if (!window.confirm(`Ocultar a folha de ${dataFmt}? Ela desaparece para todos, exceto você.`)) return;
+  // Fecha várias folhas abertas de uma vez. Cada folha é salva com a data
+  // em que foi aberta (o campo data nunca é alterado na finalização).
+  const fecharFolhasEmLote = async (lista) => {
+    if (!lista?.length || fechandoLote) return;
+    setFechandoLote(true);
+    const falhas = [];
+    let fechadas = 0;
     try {
-      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, {
-        oculta: true,
-        oculta_por: user?.nome_completo || 'Administrador',
-      });
-      toast.success('Folha oculta. Apenas você pode vê-la.');
-      setFolhaAtual(null);
-      setRegistros([]);
-      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
-      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
-    } catch (e) {
-      toast.error('Erro ao ocultar: ' + (e?.message || String(e)));
+      for (const folha of lista) {
+        const campo = CAMPO_REGISTROS[folha.tipo];
+        const editadaAqui = folhaAtualRef.current?.id === folha.id;
+        const dados = {
+          responsavel: editadaAqui ? responsavelRef.current : (folha.responsavel || ''),
+          obs: editadaAqui ? obsRef.current : (folha.obs || ''),
+          [campo]: editadaAqui
+            ? JSON.parse(JSON.stringify(registrosRef.current))
+            : (folha[campo] || []),
+          turno: folha.turno || 'dia',
+        };
+        try {
+          const response = await base44.functions.invoke('finalizarFolhaAcabamento', {
+            folhaId: folha.id,
+            loginUsuarioId: user?.id,
+            dados,
+          });
+          const finalizada = response?.data?.folha;
+          if (response?.data?.success && finalizada?.status === 'finalizada') {
+            fechadas += 1;
+          } else {
+            falhas.push(`${labelDoTipo(folha.tipo)} ${folha.data ? format(new Date(folha.data + 'T12:00'), 'dd/MM') : ''}: ${response?.data?.error || 'não confirmado'}`);
+          }
+        } catch (e) {
+          falhas.push(`${labelDoTipo(folha.tipo)}: ${e?.response?.data?.error || e?.message || String(e)}`);
+        }
+      }
+
+      if (fechadas > 0) {
+        const atualFechada = folhaAtualRef.current && lista.some(f => f.id === folhaAtualRef.current.id);
+        if (atualFechada) {
+          folhaAtualRef.current = null;
+          setFolhaAtual(null);
+          setRegistros([]);
+          setHasChanges(false);
+        }
+        queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
+        queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
+        toast.success(`${fechadas} folha(s) fechada(s) e salva(s) na data de abertura.`);
+      }
+      if (falhas.length > 0) {
+        toast.error(`Não foi possível fechar ${falhas.length} folha(s). ${falhas[0]}`);
+      }
+      setShowSelecionarSalvar(false);
+    } finally {
+      setFechandoLote(false);
     }
   };
 
@@ -604,18 +642,10 @@ export default function QualidadeAcabamento() {
                   {salvandoDrive ? 'Enviando...' : 'Salvar no Drive'}
                 </Button>
               )}
-              {isAdmin && folhaAtual && (
-                <Button onClick={ocultarFolhaAtual} variant="outline"
-                  className="h-8 text-xs border-slate-400 text-slate-700 hover:bg-slate-100">
-                  <EyeOff className="w-3 h-3 mr-1" /> Ocultar Folha
-                </Button>
-              )}
-              {isAdmin && (
-                <Button onClick={() => setShowOcultarModal(true)} variant="outline"
-                  className="h-8 text-xs border-purple-300 text-purple-700 hover:bg-purple-50">
-                  <EyeOff className="w-3 h-3 mr-1" /> Selecionar para Ocultar
-                </Button>
-              )}
+              <Button onClick={() => setShowSelecionarSalvar(true)} variant="outline"
+                className="h-8 text-xs border-green-300 text-green-700 hover:bg-green-50">
+                <Save className="w-3 h-3 mr-1" /> Selecionar e Salvar
+              </Button>
               </div>
             </div>
 
@@ -825,12 +855,11 @@ export default function QualidadeAcabamento() {
         />
       )}
 
-      <ModalOcultarFolhas
-        aberto={showOcultarModal}
-        onFechar={() => setShowOcultarModal(false)}
-        tipoInfo={tipoInfo}
-        folhaAtualId={folhaAtual?.id}
-        onFolhaOculta={() => { setFolhaAtual(null); setRegistros([]); }}
+      <ModalSelecionarSalvar
+        aberto={showSelecionarSalvar}
+        onFechar={() => setShowSelecionarSalvar(false)}
+        onSalvar={fecharFolhasEmLote}
+        salvando={fechandoLote}
       />
 
       <style>{`
