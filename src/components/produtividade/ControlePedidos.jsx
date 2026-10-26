@@ -8,6 +8,17 @@ import SeletorComposicao from './SeletorComposicao';
 import { COMPOSICOES_EXPORTACAO, COMPOSICOES_FALLDOWN, isFalldown, getTipoLamina } from './ComposicoesCompensado';
 import TabelasLaminas from './TabelasLaminas';
 
+// Normaliza um valor para comparação: 15 e "15" / 4173 e "4173" viram a mesma chave
+const normalizar = (valor) => {
+    if (valor === null || valor === undefined) return '';
+    if (typeof valor === 'number') return String(valor);
+    return String(valor).trim().toUpperCase();
+};
+
+// Chave única de um material (espessura + dimensão + contrato + qualidade)
+const chaveMaterial = (espessura, dimensao, contrato, qualidade) =>
+    `${normalizar(espessura)}|${normalizar(dimensao)}|${normalizar(contrato)}|${normalizar(qualidade)}`;
+
 export default function ControlePedidos({ pedidos = [], onUpdatePedidos, producao, equipes, dataFolha }) {
     // Detectar automaticamente materiais únicos das equipes E das mudanças
     const detectarMateriais = () => {
@@ -16,7 +27,7 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
         // Materiais das equipes
         equipes.forEach(eq => {
             if (eq.espessura_mm && eq.dimensao) {
-                const chave = `${eq.espessura_mm}x${eq.dimensao}_${eq.contrato || ''}_${eq.qualidade || ''}`;
+                const chave = chaveMaterial(eq.espessura_mm, eq.dimensao, eq.contrato, eq.qualidade);
                 
                 if (!materiaisUnicos.has(chave)) {
                     materiaisUnicos.set(chave, {
@@ -37,7 +48,7 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
             if (row.mudancasEquipes) {
                 Object.values(row.mudancasEquipes).forEach(mudanca => {
                     if (mudanca.espessura && mudanca.dimensao) {
-                        const chave = `${mudanca.espessura}x${mudanca.dimensao}_${mudanca.contrato || ''}_${mudanca.qualidade || ''}`;
+                        const chave = chaveMaterial(mudanca.espessura, mudanca.dimensao, mudanca.contrato, mudanca.qualidade);
                         
                         if (!materiaisUnicos.has(chave)) {
                             const dims = mudanca.dimensao.split('x');
@@ -83,11 +94,11 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                 }
                 
                 // Verificar se o material atual corresponde ao material buscado
-                const matchDimensao = materialAtual.espessura === material.espessura && materialAtual.dimensao === material.dimensao;
-                const matchQualidade = materialAtual.qualidade === material.qualidade || (!materialAtual.qualidade && !material.qualidade);
-                const matchContrato = materialAtual.contrato === material.contrato || (!materialAtual.contrato && !material.contrato);
-                
-                if (matchDimensao && matchQualidade && matchContrato) {
+                const mesmoMaterial =
+                    chaveMaterial(materialAtual.espessura, materialAtual.dimensao, materialAtual.contrato, materialAtual.qualidade) ===
+                    chaveMaterial(material.espessura, material.dimensao, material.contrato, material.qualidade);
+
+                if (mesmoMaterial) {
                     const qtd = row[`equipe${eq.numero}`] || 0;
                     totalProduzido += qtd;
                 }
@@ -98,12 +109,8 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
     };
 
     const getPedidoParaMaterial = (material) => {
-        return pedidos.find(p => 
-            p.espessura === material.espessura &&
-            p.dimensao === material.dimensao &&
-            p.qualidade === material.qualidade &&
-            p.contrato === material.contrato
-        );
+        const chave = chaveMaterial(material.espessura, material.dimensao, material.contrato, material.qualidade);
+        return pedidos.find(p => chaveMaterial(p.espessura, p.dimensao, p.contrato, p.qualidade) === chave);
     };
 
     const atualizarTotalPedido = (material, totalPedido) => {
@@ -203,11 +210,11 @@ export default function ControlePedidos({ pedidos = [], onUpdatePedidos, produca
                 }
                 
                 const materialAtual = materialPorEquipe[eq.numero];
-                const matchDimensao = materialAtual.espessura === material.espessura && materialAtual.dimensao === material.dimensao;
-                const matchQualidade = materialAtual.qualidade === material.qualidade || (!materialAtual.qualidade && !material.qualidade);
-                const matchContrato = materialAtual.contrato === material.contrato || (!materialAtual.contrato && !material.contrato);
-                
-                if (matchDimensao && matchQualidade && matchContrato) {
+                const mesmoMaterial =
+                    chaveMaterial(materialAtual.espessura, materialAtual.dimensao, materialAtual.contrato, materialAtual.qualidade) ===
+                    chaveMaterial(material.espessura, material.dimensao, material.contrato, material.qualidade);
+
+                if (mesmoMaterial) {
                     const qtd = row[`equipe${eq.numero}`] || 0;
                     produzidoNaHora += qtd;
                 }
