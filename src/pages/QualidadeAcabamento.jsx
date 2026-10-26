@@ -75,7 +75,6 @@ export default function QualidadeAcabamento() {
   const [obs, setObs] = useState('');
   const [registros, setRegistros] = useState([]);
   const [hasChanges, setHasChanges] = useState(false);
-  const [salvando, setSalvando] = useState(false);
   const [showAssinatura, setShowAssinatura] = useState(false);
   const [salvandoDrive, setSalvandoDrive] = useState(false);
   const [showSelecionarSalvar, setShowSelecionarSalvar] = useState(false);
@@ -213,33 +212,6 @@ export default function QualidadeAcabamento() {
       toast.success('Nova folha criada!');
     }
   });
-
-  const salvarDireto = async () => {
-    if (!folhaAtual) {
-      toast.error('Nenhuma folha selecionada');
-      return;
-    }
-    if (salvando) return;
-    const campoRegistros = CAMPO_REGISTROS[folhaAtual.tipo];
-    console.log('[SAVE] iniciando | id:', folhaAtual.id, '| tipo:', folhaAtual.tipo, '| campo:', campoRegistros, '| registros:', registros?.length);
-    setSalvando(true);
-    try {
-      const payload = { responsavel, obs, [campoRegistros]: registros };
-      console.log('[SAVE] payload campo:', campoRegistros, 'valor:', JSON.stringify(payload[campoRegistros])?.slice(0,100));
-      await base44.entities.FolhaQualidadeAcabamento.update(folhaAtual.id, payload);
-      setHasChanges(false);
-      setAutoSaveStatus('saved');
-      if (savedStatusTimerRef.current) clearTimeout(savedStatusTimerRef.current);
-      savedStatusTimerRef.current = setTimeout(() => setAutoSaveStatus('idle'), 3000);
-      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
-      toast.success('Salvo com sucesso!');
-    } catch (e) {
-      console.error('[SAVE] erro:', e);
-      toast.error('Erro ao salvar: ' + (e?.message || String(e)));
-    } finally {
-      setSalvando(false);
-    }
-  };
 
   const fecharMutation = useMutation({
     mutationFn: async (assinaturaDataUrl) => {
@@ -580,9 +552,9 @@ export default function QualidadeAcabamento() {
               )}
               {folhaAtual && !isFinalizada && (
                 <>
-                  <Button onClick={salvarDireto} disabled={salvando}
+                  <Button onClick={() => setShowAssinatura(true)} disabled={fecharMutation.isPending}
                     className="h-8 text-xs bg-green-600 hover:bg-green-700">
-                    {salvando ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
+                    {fecharMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
                     Salvar
                   </Button>
                   <Button onClick={async () => {
@@ -598,12 +570,6 @@ export default function QualidadeAcabamento() {
                     }
                   }} variant="outline" className="h-8 text-xs border-red-300 text-red-700 hover:bg-red-50">
                     <Trash2 className="w-3 h-3 mr-1" /> Excluir Folha
-                  </Button>
-                  <Button onClick={() => setShowAssinatura(true)}
-                    disabled={fecharMutation.isPending} variant="outline"
-                    className="h-8 text-xs border-orange-300 text-orange-700 hover:bg-orange-50">
-                    {fecharMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Archive className="w-3 h-3 mr-1" />}
-                    Finalizar esta Folha
                   </Button>
                 </>
               )}
@@ -635,17 +601,22 @@ export default function QualidadeAcabamento() {
                   Cancelar
                 </Button>
               )}
-              {folhaAtual && (
-                <Button onClick={handleSalvarNoDrive} disabled={salvandoDrive} variant="outline"
-                  className="h-8 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50">
-                  {salvandoDrive ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Upload className="w-3 h-3 mr-1" />}
-                  {salvandoDrive ? 'Enviando...' : 'Salvar no Drive'}
-                </Button>
+              {/* Exportação manual para o Drive: apenas admin e encarregados */}
+              {user?.tipo !== 'usuario' && (
+                <>
+                  {folhaAtual && (
+                    <Button onClick={handleSalvarNoDrive} disabled={salvandoDrive} variant="outline"
+                      className="h-8 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50">
+                      {salvandoDrive ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Upload className="w-3 h-3 mr-1" />}
+                      {salvandoDrive ? 'Enviando...' : 'Salvar no Drive'}
+                    </Button>
+                  )}
+                  <Button onClick={() => setShowSelecionarSalvar(true)} variant="outline"
+                    className="h-8 text-xs border-green-300 text-green-700 hover:bg-green-50">
+                    <Save className="w-3 h-3 mr-1" /> Selecionar e Salvar
+                  </Button>
+                </>
               )}
-              <Button onClick={() => setShowSelecionarSalvar(true)} variant="outline"
-                className="h-8 text-xs border-green-300 text-green-700 hover:bg-green-50">
-                <Save className="w-3 h-3 mr-1" /> Selecionar e Salvar
-              </Button>
               </div>
             </div>
 
