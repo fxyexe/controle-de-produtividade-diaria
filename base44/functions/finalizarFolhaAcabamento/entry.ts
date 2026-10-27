@@ -19,6 +19,10 @@ export default async function(req) {
     const folha = await base44.entities.FolhaQualidadeAcabamento.get(folhaId);
     if (!folha) return Response.json({ error: 'Folha não encontrada.' }, { status: 404 });
     if (folha.status === 'finalizada') return Response.json({ success: true, folha });
+    // A assinatura do responsável é obrigatória para finalizar a folha.
+    if (!(typeof assinaturaDataUrl === 'string' && assinaturaDataUrl) && !folha.assinatura_url) {
+      return Response.json({ error: 'A assinatura do responsável é obrigatória para finalizar a folha.' }, { status: 400 });
+    }
     const campo = CAMPOS_ACABAMENTO[folha.tipo];
     if (!campo || !dados || !Array.isArray(dados[campo])) return Response.json({ error: 'Registros da folha inválidos.' }, { status: 400 });
     const updateData = {

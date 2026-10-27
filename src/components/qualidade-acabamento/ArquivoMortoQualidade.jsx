@@ -4,8 +4,9 @@ import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Lock, CheckCircle, RotateCcw, Trash2, Eye, ChevronDown, Search, Pencil, Check, X, Loader2 } from 'lucide-react';
+import { Lock, CheckCircle, RotateCcw, Trash2, Eye, ChevronDown, Search, Pencil, Check, X, Loader2, AlertTriangle } from 'lucide-react';
 import { Input } from "@/components/ui/input";
+import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 
 const TIPOS = [
   { key: 'esquadrejadeira', label: 'Esquadrejadeira', codigo: 'RQ-10' },
@@ -27,6 +28,7 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
   const [novoResponsavel, setNovoResponsavel] = useState('');
   const [editandoData, setEditandoData] = useState(null); // id da folha editando data
   const [novaData, setNovaData] = useState('');
+  const [folhaParaAssinar, setFolhaParaAssinar] = useState(null); // folha finalizada sem assinatura
 
   const toggleTipo = (key) =>
     setTiposExpandidos(prev => ({ ...prev, [key]: !prev[key] }));
@@ -113,6 +115,26 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
       toast.success('Data atualizada!');
     } catch (e) {
       toast.error('Erro ao alterar data: ' + (e?.response?.data?.error || e?.message || String(e)));
+    } finally {
+      setExecutando(null);
+    }
+  };
+
+  // Assina uma folha finalizada que ficou sem assinatura. Erros sobem para o
+  // modal de assinatura, que os exibe ao usuário.
+  const assinarFolha = async (assinaturaDataUrl) => {
+    const f = folhaParaAssinar;
+    if (!f) throw new Error('Nenhuma folha selecionada.');
+    setExecutando(f.id);
+    try {
+      await base44.functions.invoke('salvarEdicaoFolhaAcabamento', {
+        folhaId: f.id,
+        loginUsuarioId,
+        assinaturaDataUrl,
+      });
+      queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
+      queryClient.invalidateQueries(['qualidade-acabamento']);
+      toast.success('Folha assinada!');
     } finally {
       setExecutando(null);
     }
@@ -211,10 +233,13 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
                   <div className="divide-y divide-slate-100">
                     {folhasDoTipo.map(f => {
                       const turno = f.turno || 'dia';
+                      const semAssinatura = !f.assinatura_url;
                       return (
-                        <div key={f.id} className="flex items-center justify-between px-4 py-2.5 bg-white hover:bg-slate-50 transition-colors">
+                        <div key={f.id} className={`flex items-center justify-between px-4 py-2.5 transition-colors ${semAssinatura ? 'bg-red-50 hover:bg-red-100' : 'bg-white hover:bg-slate-50'}`}>
                           <div className="flex items-center gap-3">
-                            <CheckCircle className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                            {semAssinatura
+                              ? <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                              : <CheckCircle className="w-3.5 h-3.5 text-green-500 shrink-0" />}
                             <div className="flex items-center">
                               {editandoData === f.id ? (
                                 <span className="flex items-center gap-1">
@@ -290,9 +315,20 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
                               className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full transition-opacity ${turno === 'noite' ? 'bg-slate-700 text-white' : 'bg-amber-400 text-amber-900'} ${isAdmin ? 'cursor-pointer hover:opacity-75' : 'cursor-default'}`}>
                               {turno === 'noite' ? '🌙' : '☀️'} {turno === 'noite' ? 'Noite' : 'Dia'}
                             </button>
+                            {semAssinatura && (
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-600 text-white">
+                                ⚠ Falta assinatura
+                              </span>
+                            )}
                           </div>
 
                           <div className="flex items-center gap-1.5">
+                            {semAssinatura && (
+                              <button onClick={() => setFolhaParaAssinar(f)} disabled={!!executando}
+                                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition-colors disabled:opacity-50">
+                                <Pencil className="w-3 h-3" /> Assinar
+                              </button>
+                            )}
                             <button onClick={() => onVisualizar(f)}
                               className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-medium hover:bg-blue-100 transition-colors">
                               <Eye className="w-3 h-3" /> Ver
@@ -319,6 +355,14 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
             );
           })}
         </div>
+      )}
+
+      {folhaParaAssinar && (
+        <AssinaturaModal
+          onConfirmar={assinarFolha}
+          onCancelar={() => setFolhaParaAssinar(null)}
+          onConcluido={() => setFolhaParaAssinar(null)}
+        />
       )}
     </div>
   );

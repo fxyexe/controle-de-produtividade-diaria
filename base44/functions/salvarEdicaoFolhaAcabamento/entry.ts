@@ -26,6 +26,7 @@ export default async function(req) {
       turno,
       celulas_editadas,
       editado_por,
+      assinaturaDataUrl,
     } = body;
 
     if (!folhaId) {
@@ -62,6 +63,20 @@ export default async function(req) {
     if (turno !== undefined) updateData.turno = turno;
     if (celulas_editadas !== undefined) updateData.celulas_editadas = celulas_editadas;
     if (editado_por !== undefined) updateData.editado_por = editado_por;
+
+    // Assinatura de folha já finalizada (Arquivo Morto sem assinatura).
+    if (assinaturaDataUrl !== undefined && assinaturaDataUrl !== null) {
+      if (typeof assinaturaDataUrl !== 'string'
+        || assinaturaDataUrl.length > 2000000
+        || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(assinaturaDataUrl)) {
+        return Response.json({ error: 'Assinatura inválida. Assine novamente.' }, { status: 400 });
+      }
+      const bytes = Uint8Array.from(atob(assinaturaDataUrl.split(',')[1]), c => c.charCodeAt(0));
+      const file = new File([bytes], `assinatura_${folhaId}.png`, { type: 'image/png' });
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+      if (!file_uri) return Response.json({ error: 'O armazenamento não confirmou o recebimento da assinatura.' }, { status: 502 });
+      updateData.assinatura_url = file_uri;
+    }
 
     if (Object.keys(updateData).length === 0) {
       return Response.json({ error: 'Nada para atualizar' }, { status: 400 });

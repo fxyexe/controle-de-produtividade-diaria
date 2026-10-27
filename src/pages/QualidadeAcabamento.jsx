@@ -76,6 +76,7 @@ export default function QualidadeAcabamento() {
   const [registros, setRegistros] = useState([]);
   const [hasChanges, setHasChanges] = useState(false);
   const [showAssinatura, setShowAssinatura] = useState(false);
+  const [assinaturaLote, setAssinaturaLote] = useState(null);
   const [salvandoDrive, setSalvandoDrive] = useState(false);
   const [showSelecionarSalvar, setShowSelecionarSalvar] = useState(false);
   const [fechandoLote, setFechandoLote] = useState(false);
@@ -217,6 +218,9 @@ export default function QualidadeAcabamento() {
     mutationFn: async (assinaturaDataUrl) => {
       const folha = folhaAtualRef.current;
       if (!folha) throw new Error('Nenhuma folha selecionada.');
+      if (typeof assinaturaDataUrl !== 'string' || !assinaturaDataUrl.startsWith('data:image/png')) {
+        throw new Error('A assinatura do responsável é obrigatória para finalizar a folha.');
+      }
       const dados = {
         responsavel: responsavelRef.current,
         obs: obsRef.current,
@@ -274,12 +278,9 @@ export default function QualidadeAcabamento() {
     },
   });
 
-  const handleChange = (newRegistros) => {
-    setRegistros(newRegistros);
-    setHasChanges(true);
-    setAutoSaveStatus('idle');
-
-    // Autosave com debounce de 1.5 segundos
+  // Salvamento automático (debounce de 1,5s) de tudo o que é preenchido na
+  // folha: registros, responsável e observação.
+  const agendarAutosave = () => {
     if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
     if (savedStatusTimerRef.current) clearTimeout(savedStatusTimerRef.current);
     autosaveTimerRef.current = setTimeout(async () => {
@@ -290,7 +291,7 @@ export default function QualidadeAcabamento() {
         await base44.entities.FolhaQualidadeAcabamento.update(folha.id, {
           responsavel: responsavelRef.current,
           obs: obsRef.current,
-          [CAMPO_REGISTROS[folha.tipo]]: newRegistros,
+          [CAMPO_REGISTROS[folha.tipo]]: registrosRef.current,
         });
         setHasChanges(false);
         setAutoSaveStatus('saved');
@@ -302,6 +303,20 @@ export default function QualidadeAcabamento() {
         // Mantém hasChanges true para o usuário poder salvar manualmente
       }
     }, 1500);
+  };
+
+  const handleChange = (newRegistros) => {
+    setRegistros(newRegistros);
+    setHasChanges(true);
+    setAutoSaveStatus('idle');
+    agendarAutosave();
+  };
+
+  const handleResponsavelChange = (valor) => {
+    setResponsavel(valor);
+    setHasChanges(true);
+    setAutoSaveStatus('idle');
+    agendarAutosave();
   };
 
 
@@ -348,8 +363,11 @@ export default function QualidadeAcabamento() {
 
   // Fecha várias folhas abertas de uma vez. Cada folha é salva com a data
   // em que foi aberta (o campo data nunca é alterado na finalização).
-  const fecharFolhasEmLote = async (lista) => {
+  const fecharFolhasEmLote = async (lista, assinaturaDataUrl) => {
     if (!lista?.length || fechandoLote) return;
+    if (typeof assinaturaDataUrl !== 'string' || !assinaturaDataUrl.startsWith('data:image/png')) {
+      throw new Error('A assinatura do responsável é obrigatória para finalizar as folhas.');
+    }
     setFechandoLote(true);
     const falhas = [];
     let fechadas = 0;
@@ -369,6 +387,7 @@ export default function QualidadeAcabamento() {
           const response = await base44.functions.invoke('finalizarFolhaAcabamento', {
             folhaId: folha.id,
             loginUsuarioId: user?.id,
+            assinaturaDataUrl,
             dados,
           });
           const finalizada = response?.data?.folha;
@@ -396,11 +415,21 @@ export default function QualidadeAcabamento() {
       }
       if (falhas.length > 0) {
         toast.error(`Não foi possível fechar ${falhas.length} folha(s). ${falhas[0]}`);
+        if (fechadas === 0) throw new Error(falhas[0]);
       }
       setShowSelecionarSalvar(false);
     } finally {
       setFechandoLote(false);
     }
+  };
+
+  // Fechamento em lote também exige assinatura: uma assinatura é aplicada a
+  // todas as folhas selecionadas.
+  const solicitarAssinaturaLote = (lista) => {
+    if (!lista?.length) return;
+    setShowSelecionarSalvar(false);
+    setAssinaturaLote(lista);
+    setShowAssinatura(true);
   };
 
   const tipoInfo = TIPOS.find(t => t.key === tipoAtivo);
@@ -552,7 +581,7 @@ export default function QualidadeAcabamento() {
               )}
               {folhaAtual && !isFinalizada && (
                 <>
-                  <Button onClick={() => setShowAssinatura(true)} disabled={fecharMutation.isPending}
+                  <Button onClick={() => { setAssinaturaLote(null); setShowAssinatura(true); }} disabled={fecharMutation.isPending}
                     className="h-8 text-xs bg-green-600 hover:bg-green-700">
                     {fecharMutation.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
                     Salvar
@@ -748,7 +777,7 @@ export default function QualidadeAcabamento() {
                   {isFinalizada && !modoEdicaoFinalizada ? (
                     <span className="text-sm text-slate-800">{responsavel}</span>
                   ) : (
-                    <Input value={responsavel} onChange={e => { setResponsavel(e.target.value); setHasChanges(true); }}
+                    <Input value={responsavel} onChange={e => handleResponsavelChange(e.target.value)}
                       className="h-7 text-sm max-w-xs" placeholder="Nome do responsável" />
                   )}
                 </div>
@@ -820,16 +849,20 @@ export default function QualidadeAcabamento() {
 
       {showAssinatura && (
         <AssinaturaModal
-          onConfirmar={(assinaturaDataUrl) => fecharMutation.mutateAsync(assinaturaDataUrl)}
-          onCancelar={() => setShowAssinatura(false)}
-          onConcluido={() => setShowAssinatura(false)}
+          onConfirmar={(assinaturaDataUrl) =>
+            assinaturaLote
+              ? fecharFolhasEmLote(assinaturaLote, assinaturaDataUrl)
+              : fecharMutation.mutateAsync(assinaturaDataUrl)
+          }
+          onCancelar={() => { setShowAssinatura(false); setAssinaturaLote(null); }}
+          onConcluido={() => { setShowAssinatura(false); setAssinaturaLote(null); }}
         />
       )}
 
       <ModalSelecionarSalvar
         aberto={showSelecionarSalvar}
         onFechar={() => setShowSelecionarSalvar(false)}
-        onSalvar={fecharFolhasEmLote}
+        onSalvar={solicitarAssinaturaLote}
         salvando={fechandoLote}
       />
 
