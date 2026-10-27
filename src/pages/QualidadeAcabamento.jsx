@@ -138,9 +138,11 @@ export default function QualidadeAcabamento() {
   // para manter a lista atualizada. A sobrescrita causava perda de dados quando
   // o autosave terminava e o evento chegava antes do hasChanges ser atualizado.
   useEffect(() => {
-    const unsubscribe = base44.entities.FolhaQualidadeAcabamento.subscribe((event) => {
+    const unsubscribe = base44.entities.FolhaQualidadeAcabamento.subscribe(() => {
+      // Só a lista de folhas abertas é recarregada aqui. O Arquivo Morto tem
+      // milhares de folhas (leitura pesada) e não pode ser recarregado a cada
+      // autosave — isso estourava o limite de leitura de dados do aplicativo.
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
-      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
     });
     return () => unsubscribe();
   }, [queryClient]);
@@ -149,8 +151,7 @@ export default function QualidadeAcabamento() {
     queryKey: ['qualidade-acabamento-arquivo'],
     queryFn: () => base44.entities.FolhaQualidadeAcabamento.filter({ status: 'finalizada' }, '-created_date', 2000),
     enabled: abaAtiva === 'arquivo' && (isAdmin || (user?.tipo === 'encarregado_qualidade' || user?.tipo === 'encarregado_producao')),
-    staleTime: 0,
-    gcTime: 0,
+    staleTime: 5 * 60 * 1000,
   });
 
   // Assinatura padrão cadastrada pelo IT Developer (uso exclusivo dele)
@@ -249,12 +250,21 @@ export default function QualidadeAcabamento() {
       }
       return { folhaId: folha.id, finalizada };
     },
-    onSuccess: ({ folhaId }) => {
+    onSuccess: ({ folhaId, finalizada }) => {
       queryClient.setQueriesData({ queryKey: ['qualidade-acabamento'] }, anteriores =>
         Array.isArray(anteriores) ? anteriores.filter(f => f.id !== folhaId) : anteriores
       );
       queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
-      queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
+      // Insere a folha no Arquivo Morto já carregado em vez de reler as
+      // milhares de folhas finalizadas do banco.
+      const arquivoAtual = queryClient.getQueryData(['qualidade-acabamento-arquivo']);
+      if (Array.isArray(arquivoAtual) && finalizada) {
+        queryClient.setQueryData(['qualidade-acabamento-arquivo'], anteriores =>
+          Array.isArray(anteriores)
+            ? [finalizada, ...anteriores.filter(f => f.id !== finalizada.id)]
+            : anteriores
+        );
+      }
       folhaAtualRef.current = null;
       setFolhaAtual(prev => prev?.id === folhaId ? null : prev);
       setHasChanges(false);

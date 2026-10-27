@@ -78,6 +78,11 @@ export default async function(req) {
     return Response.json({ success: true, folha: updated });
   } catch (error) {
     console.error('Falha na finalização do Acabamento', { etapa, erro: error.message });
+    if (/traffic volume|rate limit|too many requests/i.test(error.message || '')) {
+      return Response.json({
+        error: 'O sistema está com muito acesso agora e o limite de leitura de dados foi atingido por alguns instantes. Aguarde um minuto e toque em Confirmar novamente — a folha continua aberta e nada foi perdido.',
+      }, { status: 429 });
+    }
     if (error.message?.includes('limit of integrations')) {
       return Response.json({
         error: 'Os créditos de integração do aplicativo se esgotaram e bloquearam o salvamento da assinatura. A folha continua aberta, sem apagar seus dados. O administrador precisa verificar Plano e faturamento.',

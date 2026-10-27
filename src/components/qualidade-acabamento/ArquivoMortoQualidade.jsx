@@ -128,14 +128,15 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
     }
   };
 
-  // Reflete a assinatura na lista na hora e revalida com o servidor.
+  // Reflete a assinatura na lista na hora. Não relê o Arquivo Morto inteiro:
+  // esse recarregamento (milhares de folhas) estourava o limite de leitura de
+  // dados do aplicativo a cada assinatura.
   const marcarAssinada = (folhaId, assinaturaUrl) => {
     queryClient.setQueryData(['qualidade-acabamento-arquivo'], (anteriores) =>
       Array.isArray(anteriores)
         ? anteriores.map(x => (x.id === folhaId ? { ...x, assinatura_url: assinaturaUrl } : x))
         : anteriores
     );
-    queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
     queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
   };
 
