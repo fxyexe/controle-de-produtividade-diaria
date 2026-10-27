@@ -337,6 +337,14 @@ export default function QualidadeAcabamento() {
     agendarAutosave();
   };
 
+  // OBS também entra no salvamento automático, como registros e responsável.
+  const handleObsChange = (valor) => {
+    setObs(valor);
+    setHasChanges(true);
+    setAutoSaveStatus('idle');
+    agendarAutosave();
+  };
+
 
 
   const isEncarregado = user?.tipo === 'encarregado_qualidade' || user?.tipo === 'encarregado_producao';
@@ -817,7 +825,7 @@ export default function QualidadeAcabamento() {
                 {isFinalizada && !modoEdicaoFinalizada ? (
                   <p className="text-sm text-slate-700 whitespace-pre-wrap min-h-[40px]">{obs}</p>
                 ) : (
-                  <textarea value={obs} onChange={e => { setObs(e.target.value); setHasChanges(true); }}
+                  <textarea value={obs} onChange={e => handleObsChange(e.target.value)}
                     rows={3} className="w-full text-sm border border-slate-200 rounded p-2 resize-none focus:outline-none focus:ring-1 focus:ring-blue-400"
                     placeholder="Observações..." />
                 )}
