@@ -25,6 +25,10 @@
       "type": "string",
       "format": "date-time",
       "description": "Data/hora em que o pedido de nomes foi enviado (base do prazo de 2 dias para exclus\u00e3o autom\u00e1tica do usu\u00e1rio)"
+    },
+    "assinatura_padrao_url": {
+      "type": "string",
+      "description": "Arquivo da assinatura padr\u00e3o do Acabamento (uso exclusivo do IT Developer)"
     }
   },
   "required": [],

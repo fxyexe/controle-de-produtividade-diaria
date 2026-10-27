@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Lock, CheckCircle, RotateCcw, Trash2, Eye, ChevronDown, Search, Pencil, Check, X, Loader2, AlertTriangle } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
+import AssinaturaPadraoBotao from '@/components/qualidade-acabamento/AssinaturaPadraoBotao';
 
 const TIPOS = [
   { key: 'esquadrejadeira', label: 'Esquadrejadeira', codigo: 'RQ-10' },
@@ -29,6 +30,13 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
   const [editandoData, setEditandoData] = useState(null); // id da folha editando data
   const [novaData, setNovaData] = useState('');
   const [folhaParaAssinar, setFolhaParaAssinar] = useState(null); // folha finalizada sem assinatura
+
+  const souITDeveloper = usuarioLogado?.tipo === 'admin';
+  const { data: configs = [] } = useQuery({
+    queryKey: ['config-sistema'],
+    queryFn: () => base44.entities.ConfigSistema.list(),
+  });
+  const temAssinaturaPadrao = !!configs?.[0]?.assinatura_padrao_url;
 
   const toggleTipo = (key) =>
     setTiposExpandidos(prev => ({ ...prev, [key]: !prev[key] }));
@@ -120,6 +128,17 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
     }
   };
 
+  // Reflete a assinatura na lista na hora e revalida com o servidor.
+  const marcarAssinada = (folhaId, assinaturaUrl) => {
+    queryClient.setQueryData(['qualidade-acabamento-arquivo'], (anteriores) =>
+      Array.isArray(anteriores)
+        ? anteriores.map(x => (x.id === folhaId ? { ...x, assinatura_url: assinaturaUrl } : x))
+        : anteriores
+    );
+    queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento-arquivo'] });
+    queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
+  };
+
   // Assina uma folha finalizada que ficou sem assinatura. Erros sobem para o
   // modal de assinatura, que os exibe ao usuário.
   const assinarFolha = async (assinaturaDataUrl) => {
@@ -127,14 +146,35 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
     if (!f) throw new Error('Nenhuma folha selecionada.');
     setExecutando(f.id);
     try {
-      await base44.functions.invoke('salvarEdicaoFolhaAcabamento', {
+      const res = await base44.functions.invoke('salvarEdicaoFolhaAcabamento', {
         folhaId: f.id,
         loginUsuarioId,
         assinaturaDataUrl,
       });
-      queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
-      queryClient.invalidateQueries(['qualidade-acabamento']);
+      const salva = res?.data?.folha?.assinatura_url;
+      if (!res?.data?.success || !salva) throw new Error(res?.data?.error || 'A assinatura não foi salva.');
+      marcarAssinada(f.id, salva);
       toast.success('Folha assinada!');
+    } finally {
+      setExecutando(null);
+    }
+  };
+
+  // Aplica a assinatura padrão (exclusiva do IT Developer).
+  const assinarComPadrao = async () => {
+    const f = folhaParaAssinar;
+    if (!f) throw new Error('Nenhuma folha selecionada.');
+    setExecutando(f.id);
+    try {
+      const res = await base44.functions.invoke('assinaturaPadraoAcabamento', {
+        acao: 'aplicar',
+        folhaId: f.id,
+        loginUsuarioId,
+      });
+      const salva = res?.data?.folha?.assinatura_url;
+      if (!res?.data?.success || !salva) throw new Error(res?.data?.error || 'A assinatura não foi salva.');
+      marcarAssinada(f.id, salva);
+      toast.success('Folha assinada com a assinatura padrão!');
     } finally {
       setExecutando(null);
     }
@@ -172,6 +212,7 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
           Arquivo Morto
           <span className="text-xs font-normal text-slate-400">({totalGeral} folha{totalGeral !== 1 ? 's' : ''})</span>
         </h2>
+        {souITDeveloper && <AssinaturaPadraoBotao loginUsuarioId={loginUsuarioId} />}
       </div>
 
       {/* Filtros */}
@@ -360,6 +401,9 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
       {folhaParaAssinar && (
         <AssinaturaModal
           onConfirmar={assinarFolha}
+          onUsarPadrao={souITDeveloper && temAssinaturaPadrao ? assinarComPadrao : undefined}
+          textoCarregando="Salvando assinatura da folha..."
+          textoSucesso="Folha assinada!"
           onCancelar={() => setFolhaParaAssinar(null)}
           onConcluido={() => setFolhaParaAssinar(null)}
         />

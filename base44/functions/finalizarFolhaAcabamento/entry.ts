@@ -8,10 +8,11 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Não autenticado. Entre novamente.' }, { status: 401 });
-    const { folhaId, dados, assinaturaDataUrl } = await req.json();
+    const { folhaId, dados, assinaturaDataUrl, usarAssinaturaPadrao, loginUsuarioId } = await req.json();
     if (typeof folhaId !== 'string' || !folhaId) return Response.json({ error: 'Selecione uma folha.' }, { status: 400 });
+    const loginChamador = await getLoginUsuarioDoChamador(base44);
     if (user.role !== 'admin') {
-      const login = await getLoginUsuarioDoChamador(base44);
+      const login = loginChamador;
       if (!login || login.ativo === false || (login.tipo !== 'admin' && !login.setores_permitidos?.includes('acabamento'))) {
         return Response.json({ error: 'Sua sessão não tem acesso ao Acabamento. Entre novamente.' }, { status: 403 });
       }
@@ -19,8 +20,28 @@ export default async function(req) {
     const folha = await base44.entities.FolhaQualidadeAcabamento.get(folhaId);
     if (!folha) return Response.json({ error: 'Folha não encontrada.' }, { status: 404 });
     if (folha.status === 'finalizada') return Response.json({ success: true, folha });
+    // A assinatura padrão é exclusiva do IT Developer. Vários funcionários
+    // compartilham a mesma identidade da plataforma, então consideramos também
+    // o registro de login informado pelo app.
+    if (usarAssinaturaPadrao) {
+      let itDev = loginChamador?.tipo === 'admin';
+      if (!itDev && typeof loginUsuarioId === 'string' && loginUsuarioId) {
+        try {
+          const l = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
+          itDev = l?.tipo === 'admin' && l.ativo !== false;
+        } catch (e) {
+          itDev = false;
+        }
+      }
+      if (!itDev) {
+        return Response.json({ error: 'Apenas o IT Developer pode usar a assinatura padrão.' }, { status: 403 });
+      }
+    }
     // A assinatura do responsável é obrigatória para finalizar a folha.
-    if (!(typeof assinaturaDataUrl === 'string' && assinaturaDataUrl) && !folha.assinatura_url) {
+    const temAssinatura = !!usarAssinaturaPadrao
+      || (typeof assinaturaDataUrl === 'string' && !!assinaturaDataUrl)
+      || !!folha.assinatura_url;
+    if (!temAssinatura) {
       return Response.json({ error: 'A assinatura do responsável é obrigatória para finalizar a folha.' }, { status: 400 });
     }
     const campo = CAMPOS_ACABAMENTO[folha.tipo];
@@ -44,6 +65,12 @@ export default async function(req) {
       updateData.assinatura_url = file_uri;
     } else if (typeof dados.assinatura_url === 'string') {
       updateData.assinatura_url = dados.assinatura_url;
+    }
+    if (usarAssinaturaPadrao) {
+      const configs = await base44.asServiceRole.entities.ConfigSistema.list();
+      const padrao = configs?.[0]?.assinatura_padrao_url;
+      if (!padrao) return Response.json({ error: 'Nenhuma assinatura padrão cadastrada.' }, { status: 400 });
+      updateData.assinatura_url = padrao;
     }
     etapa = 'finalizar a folha';
     const updated = await base44.asServiceRole.entities.FolhaQualidadeAcabamento.update(folhaId, updateData);

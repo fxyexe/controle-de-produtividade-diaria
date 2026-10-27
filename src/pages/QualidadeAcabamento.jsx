@@ -153,6 +153,13 @@ export default function QualidadeAcabamento() {
     gcTime: 0,
   });
 
+  // Assinatura padrão cadastrada pelo IT Developer (uso exclusivo dele)
+  const { data: configSistema = [] } = useQuery({
+    queryKey: ['config-sistema'],
+    queryFn: () => base44.entities.ConfigSistema.list(),
+  });
+  const assinaturaPadraoUrl = configSistema?.[0]?.assinatura_padrao_url || '';
+
   const salvarImediato = async (folha, regs, resp, observacao, tipo) => {
     if (!folha || folha.status === 'finalizada') return;
     try {
@@ -215,10 +222,10 @@ export default function QualidadeAcabamento() {
   });
 
   const fecharMutation = useMutation({
-    mutationFn: async (assinaturaDataUrl) => {
+    mutationFn: async ({ dataUrl, padrao } = {}) => {
       const folha = folhaAtualRef.current;
       if (!folha) throw new Error('Nenhuma folha selecionada.');
-      if (typeof assinaturaDataUrl !== 'string' || !assinaturaDataUrl.startsWith('data:image/png')) {
+      if (!padrao && (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/png'))) {
         throw new Error('A assinatura do responsável é obrigatória para finalizar a folha.');
       }
       const dados = {
@@ -232,7 +239,8 @@ export default function QualidadeAcabamento() {
       const response = await base44.functions.invoke('finalizarFolhaAcabamento', {
         folhaId: folha.id,
         loginUsuarioId: user?.id,
-        assinaturaDataUrl,
+        assinaturaDataUrl: padrao ? undefined : dataUrl,
+        usarAssinaturaPadrao: !!padrao,
         dados,
       });
       const finalizada = response?.data?.folha;
@@ -852,7 +860,12 @@ export default function QualidadeAcabamento() {
           onConfirmar={(assinaturaDataUrl) =>
             assinaturaLote
               ? fecharFolhasEmLote(assinaturaLote, assinaturaDataUrl)
-              : fecharMutation.mutateAsync(assinaturaDataUrl)
+              : fecharMutation.mutateAsync({ dataUrl: assinaturaDataUrl })
+          }
+          onUsarPadrao={
+            !assinaturaLote && isAdmin && assinaturaPadraoUrl
+              ? () => fecharMutation.mutateAsync({ padrao: true })
+              : undefined
           }
           onCancelar={() => { setShowAssinatura(false); setAssinaturaLote(null); }}
           onConcluido={() => { setShowAssinatura(false); setAssinaturaLote(null); }}
