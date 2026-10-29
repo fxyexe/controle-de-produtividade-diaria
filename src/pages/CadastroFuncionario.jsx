@@ -71,7 +71,11 @@ export default function CadastroFuncionario() {
     setSalvando(true);
     try {
       if (editando) {
-        await base44.entities.Funcionario.update(editando.id, form);
+        // A matrícula é restrita (só criador/admin leem). Não envia vazio para
+        // não apagar o valor de quem não tem permissão de leitura.
+        const payload = { ...form };
+        if (!payload.matricula) delete payload.matricula;
+        await base44.entities.Funcionario.update(editando.id, payload);
         toast.success('Funcionário atualizado!');
       } else {
         await base44.entities.Funcionario.create(form);

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { getLoginUsuarioDoChamador } from '../../shared/loginUsuarioAuth.ts';
+import { CAMPOS_ACABAMENTO } from '../../shared/acabamentoPdfDados.ts';
 
 // Tipos autorizados a editar folhas de qualidade do acabamento (inclusive
 // finalizadas — Arquivo Morto). O RLS da entidade só libera update para o
@@ -32,22 +33,11 @@ export default async function(req) {
     if (!folhaId) {
       return Response.json({ error: 'folhaId obrigatório' }, { status: 400 });
     }
-    // Autoriza pela SESSÃO INTERNA do chamador (loginUsuarioId, estabelecido no
-    // login interno com senha — mesmo modelo do heartbeat de presença). O app
-    // usa logins internos próprios e vários funcionários compartilham a mesma
-    // identidade da plataforma, então o vínculo base44_user_id é ambíguo e
-    // deixava encarregados legítimos bloqueados (403) no Arquivo Morto.
-    let loginUsuario = null;
-    if (body.loginUsuarioId) {
-      try {
-        loginUsuario = await base44.asServiceRole.entities.LoginUsuario.get(body.loginUsuarioId);
-      } catch (e) {
-        loginUsuario = null;
-      }
-    }
-    if (!loginUsuario) {
-      loginUsuario = await getLoginUsuarioDoChamador(base44);
-    }
+    // Autoriza pelo VÍNCULO server-side (base44_user_id) entre a identidade
+    // autenticada e o LoginUsuario. O id enviado pelo cliente só é aceito se
+    // estiver entre os registros vinculados — aceitá-lo cegamente permitia
+    // impersonar encarregados.
+    const loginUsuario = await getLoginUsuarioDoChamador(base44, body.loginUsuarioId);
     if (!loginUsuario || loginUsuario.ativo === false || !TIPOS_AUTORIZADOS.includes(loginUsuario.tipo)) {
       return Response.json({ error: 'Forbidden: sem permissão para editar folhas' }, { status: 403 });
     }
@@ -55,12 +45,21 @@ export default async function(req) {
     // Constrói o payload apenas com os campos fornecidos.
     const updateData = {};
     if (campoRegistros && registros !== undefined) {
+      // O nome do campo não pode vir arbitrário do cliente: só os campos de
+      // registros conhecidos são gravados (antes dava para reescrever
+      // status/assinatura_url via service role).
+      if (!Object.values(CAMPOS_ACABAMENTO).includes(campoRegistros)) {
+        return Response.json({ error: 'Campo de registros inválido' }, { status: 400 });
+      }
+      if (!Array.isArray(registros)) {
+        return Response.json({ error: 'Registros inválidos' }, { status: 400 });
+      }
       updateData[campoRegistros] = registros;
     }
     if (data !== undefined) updateData.data = data;
     if (responsavel !== undefined) updateData.responsavel = responsavel;
     if (obs !== undefined) updateData.obs = obs;
-    if (turno !== undefined) updateData.turno = turno;
+    if (turno !== undefined) updateData.turno = turno === 'noite' ? 'noite' : 'dia';
     if (celulas_editadas !== undefined) updateData.celulas_editadas = celulas_editadas;
     if (editado_por !== undefined) updateData.editado_por = editado_por;
 

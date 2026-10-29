@@ -1,41 +1,35 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.46';
+import { getLoginUsuarioComUsuario } from '../../shared/loginUsuarioAuth.ts';
 
 // Heartbeat de presença: atualiza o last_seen do usuário logado e retorna
-// quantos usuários estão online no momento (last_seen nos últimos 3 minutos).
-// Autorização via LoginUsuario (service role — LoginUsuario tem RLS admin-only),
-// sem depender do auth da plataforma (o app usa login próprio).
+// quem está online no momento (last_seen nos últimos 90s).
+// Segurança: exige sessão autenticada E vínculo server-side (base44_user_id)
+// com o LoginUsuario — o id enviado pelo cliente não autoriza escrever na conta
+// de outra pessoa. A resposta não divulga os ids de terceiros.
 const JANELA_MS = 90 * 1000; // 90 segundos — quem sair some em até 1,5min
 
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Não autenticado.' }, { status: 401 });
+
     const { loginUsuarioId, visualizando } = await req.json().catch(() => ({}));
 
-    if (!loginUsuarioId) {
-      return Response.json({ error: 'loginUsuarioId obrigatório' }, { status: 400 });
-    }
-
-    // Valida que o usuário existe (service role).
-    let loginUsuario;
-    try {
-      loginUsuario = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
-    } catch (e) {
-      return Response.json({ error: 'Forbidden: usuário não encontrado' }, { status: 403 });
-    }
-    if (!loginUsuario || loginUsuario.ativo === false) {
-      return Response.json({ error: 'Forbidden: usuário inativo' }, { status: 403 });
+    const { login } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
+    if (!login || login.ativo === false) {
+      return Response.json({ error: 'Forbidden: usuário inativo ou não vinculado' }, { status: 403 });
     }
 
     const agora = new Date().toISOString();
 
-    // Atualiza last_seen (e o que está visualizando, se informado) do próprio
-    // usuário (service role — bypassa RLS).
+    // Atualiza somente o próprio registro (service role — bypassa RLS).
     const payload = { last_seen: agora };
     if (visualizando !== undefined) {
-      payload.visualizando = String(visualizando || '');
+      payload.visualizando = String(visualizando || '').slice(0, 120);
     }
     try {
-      await base44.asServiceRole.entities.LoginUsuario.update(loginUsuarioId, payload);
+      await base44.asServiceRole.entities.LoginUsuario.update(login.id, payload);
     } catch (e) {
       console.error('Erro ao atualizar last_seen:', e);
     }
@@ -47,11 +41,12 @@ export default async function(req) {
       last_seen: { $gte: limite }
     });
 
+    // Sem ids de terceiros: cada item indica apenas se é o próprio chamador.
     const usuarios = (online || []).map(u => ({
-      id: u.id,
       nome: u.nome_completo || u.usuario,
       tipo: u.tipo,
-      visualizando: u.visualizando || ''
+      visualizando: u.visualizando || '',
+      eu: u.id === login.id
     }));
 
     return Response.json({ online: usuarios.length, usuarios });

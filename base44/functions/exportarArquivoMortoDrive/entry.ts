@@ -3,22 +3,20 @@ import { enviarPdfParaDrive } from '../../shared/driveArquivo.ts';
 import { gerarPdfAcabamento } from '../../shared/gerarPdfAcabamento.ts';
 import { gerarPdfLaminacao } from '../../shared/gerarPdfLaminacao.ts';
 import { gerarPdfProdutividade } from '../../shared/gerarPdfProdutividade.ts';
+import { SETORES_DRIVE, nomearParaDrive } from '../../shared/driveNomes.ts';
+import { getLoginUsuarioComUsuario } from '../../shared/loginUsuarioAuth.ts';
 
 // Exporta o Arquivo Morto (folhas finalizadas) para o Google Drive, uma pasta por
 // setor. Roda em lotes: cada chamada envia o que couber no tempo disponível e
 // devolve o cursor e os ids que faltaram, para a próxima chamada continuar.
-const LABELS_ACABAMENTO = {
-  esquadrejadeira: 'Esquadrejadeira',
-  lixadeira: 'Lixadeira',
-  produto_acabado: 'Produto Acabado',
-  formao: 'Formão',
-  prensa: 'Prensa',
-};
+// Exportação em lote é exclusiva de admin/encarregados; o apontador só pode
+// arquivar a folha que acabou de finalizar (um único id).
+const TIPOS_LOTE = ['admin', 'encarregado_qualidade', 'encarregado_producao'];
 
 const SETORES = {
-  acabamento: { entidade: 'FolhaQualidadeAcabamento' },
-  laminadora: { entidade: 'FolhaQualidadeLaminacao' },
-  producao: { entidade: 'FolhaProdutividade' },
+  acabamento: { entidade: SETORES_DRIVE.acabamento },
+  laminadora: { entidade: SETORES_DRIVE.laminadora },
+  producao: { entidade: SETORES_DRIVE.producao },
 };
 
 const LIMITE_TEMPO_MS = 50000;
@@ -30,10 +28,22 @@ export default async function (req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Não autenticado.' }, { status: 401 });
 
+    // Perfil do chamador pelo vínculo server-side (nunca por id do cliente).
+    const { login } = await getLoginUsuarioComUsuario(base44);
+    if (!login || login.ativo === false) {
+      return Response.json({ error: 'Sua sessão interna não está ativa. Entre novamente.' }, { status: 403 });
+    }
+
     const body = await req.json();
     const { setor, limite, cursor, ids, tipo } = body || {};
     const conf = SETORES[setor];
     if (!conf) return Response.json({ error: 'Setor inválido.' }, { status: 400 });
+
+    const idsUnicos = Array.isArray(ids) ? ids.filter(i => typeof i === 'string' && i) : [];
+    const ehSupervisor = user.role === 'admin' || TIPOS_LOTE.includes(login.tipo);
+    if (!ehSupervisor && idsUnicos.length !== 1) {
+      return Response.json({ error: 'Apenas encarregados ou administradores podem exportar o arquivo morto em lote.' }, { status: 403 });
+    }
 
     const { accessToken } = await base44.asServiceRole.connectors.getConnection('googlesheets');
     if (!accessToken) return Response.json({ error: 'Conta do Google não conectada.' }, { status: 400 });
@@ -43,8 +53,8 @@ export default async function (req) {
     let temMais = false;
     let total = null;
 
-    if (Array.isArray(ids) && ids.length) {
-      const buscadas = await Promise.all(ids.map(id => base44.entities[conf.entidade].get(id).catch(() => null)));
+    if (idsUnicos.length) {
+      const buscadas = await Promise.all(idsUnicos.map(id => base44.entities[conf.entidade].get(id).catch(() => null)));
       folhas = buscadas.filter(Boolean);
     } else {
       // filtro opcional por tipo de folha (ex.: lixadeira = RQ-11 no Acabamento)
@@ -70,7 +80,7 @@ export default async function (req) {
         const folha = pendentes.shift();
         try {
           const pdf = await gerarPdf(setor, folha, base44);
-          const { nomeArquivo, caminho, pastaLegada } = nomear(setor, folha);
+          const { nomeArquivo, caminho, pastaLegada } = nomearParaDrive(setor, folha);
           await enviarPdfParaDrive({
             accessToken,
             pdfBase64: pdf.pdfBase64,
@@ -102,32 +112,4 @@ function gerarPdf(setor, folha, base44) {
   if (setor === 'acabamento') return gerarPdfAcabamento(folha, base44);
   if (setor === 'laminadora') return gerarPdfLaminacao(folha);
   return gerarPdfProdutividade(folha);
-}
-
-function nomear(setor, folha) {
-  const data = folha.data ? String(folha.data).split('-').reverse().join('-') : '';
-  const turno = folha.turno === 'noite' ? 'Noite' : 'Dia';
-
-  if (setor === 'acabamento') {
-    const label = LABELS_ACABAMENTO[folha.tipo] || 'Folha';
-    return {
-      nomeArquivo: `${label} ${data} - ${turno}.pdf`.replace(/\s+/g, ' '),
-      caminho: ['Arquivo Morto PCP', 'Acabamento', label],
-    };
-  }
-
-  if (setor === 'laminadora') {
-    return {
-      nomeArquivo: `Qualidade Laminadora ${folha.torno || ''} ${data} - ${turno}.pdf`.replace(/\s+/g, ' '),
-      // Uma pasta por torno dentro de Laminadora (BENECK 1, PET 1, TORNO 6...).
-      caminho: ['Arquivo Morto PCP', 'Laminadora', folha.torno || 'Sem torno'],
-      pastaLegada: ['Arquivo Morto PCP', 'Laminadora', 'Qualidade Laminadora'],
-    };
-  }
-
-  const numero = folha.numero_folha ? ` ${folha.numero_folha}` : '';
-  return {
-    nomeArquivo: `Controle de Produção${numero} ${data} - ${turno}.pdf`.replace(/\s+/g, ' '),
-    caminho: ['Arquivo Morto PCP', 'Colagem', 'Controle de Produção'],
-  };
 }

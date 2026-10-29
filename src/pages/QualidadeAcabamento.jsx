@@ -476,16 +476,11 @@ export default function QualidadeAcabamento() {
     });
     const base64 = gerado?.data?.pdfBase64;
     if (!base64) throw new Error(gerado?.data?.error || 'O PDF não foi gerado. Nenhum arquivo foi enviado.');
-    const label = labelDoTipo(folha.tipo);
-    const dataArquivo = folha.data
-      ? format(new Date(folha.data + 'T12:00'), 'dd-MM-yyyy')
-      : hoje.split('-').reverse().join('-');
-    const turnoNome = folha.turno === 'noite' ? 'Noite' : 'Dia';
+    // Nome do arquivo e pasta são definidos pelo backend a partir da folha.
     const res = await base44.functions.invoke('salvarPdfNoDrive', {
-      pdfBase64: base64,
-      nomeArquivo: `${label} ${dataArquivo} - ${turnoNome}.pdf`,
+      setor: 'acabamento',
       folhaId: folha.id,
-      caminho: ['Arquivo Morto PCP', 'Acabamento', label],
+      pdfBase64: base64,
     });
     if (!res?.data?.ok || !res?.data?.arquivo?.id) throw new Error(res?.data?.error || 'O armazenamento não confirmou o recebimento do PDF.');
     return res.data;

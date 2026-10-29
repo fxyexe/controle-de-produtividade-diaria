@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { getLoginUsuarioDoChamador } from '../../shared/loginUsuarioAuth.ts';
+import { ehITDeveloperDoChamador } from '../../shared/loginUsuarioAuth.ts';
 
 // Assinatura padrão do Acabamento (RQ-08 a RQ-12).
 // Cadastro e uso são exclusivos do IT Developer (LoginUsuario.tipo === 'admin').
@@ -13,23 +13,10 @@ export default async function (req) {
     const body = await req.json();
     const { acao, folhaId, assinaturaDataUrl } = body;
 
-    // Autorização: precisa de uma sessão interna de IT Developer. Vários
-    // funcionários compartilham a mesma identidade da plataforma, então o
-    // vínculo base44_user_id pode apontar para mais de um LoginUsuario —
-    // por isso verificamos o registro informado e todos os vinculados.
-    let login = null;
-    if (body.loginUsuarioId) {
-      try {
-        login = await base44.asServiceRole.entities.LoginUsuario.get(body.loginUsuarioId);
-      } catch (e) {
-        login = null;
-      }
-    }
-    let ehITDeveloper = !!login && login.ativo !== false && login.tipo === 'admin';
-    if (!ehITDeveloper) {
-      const vinculados = await base44.asServiceRole.entities.LoginUsuario.filter({ base44_user_id: user.id });
-      ehITDeveloper = (vinculados || []).some(r => r.tipo === 'admin' && r.ativo !== false);
-    }
+    // Autorização SOMENTE pelo vínculo server-side entre a identidade
+    // autenticada e um LoginUsuario tipo 'admin'. O loginUsuarioId enviado pelo
+    // cliente é ignorado — aceitá-lo permitia impersonar o IT Developer.
+    const ehITDeveloper = await ehITDeveloperDoChamador(base44, user);
     if (!ehITDeveloper) {
       return Response.json({ error: 'Apenas o IT Developer pode cadastrar ou usar a assinatura padrão.' }, { status: 403 });
     }

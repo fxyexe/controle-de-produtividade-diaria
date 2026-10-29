@@ -12,7 +12,6 @@ const tagPorTipo = (tipo) => {
 export default function IndicadorOnline({ collapsed }) {
   const [online, setOnline] = useState(null);
   const [usuarios, setUsuarios] = useState([]);
-  const [meuId, setMeuId] = useState(null);
   const [showList, setShowList] = useState(false);
   const timerRef = useRef(null);
 
@@ -20,15 +19,14 @@ export default function IndicadorOnline({ collapsed }) {
     try {
       const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
       if (!usuarioLogado?.id) return;
-      setMeuId(usuarioLogado.id);
       const res = await base44.functions.invoke('atualizarPresenca', {
         loginUsuarioId: usuarioLogado.id,
         visualizando: getContextoVisualizacao()
       });
       const lista = res.data?.usuarios ?? [];
       setUsuariosOnline(lista);
-      // Coloca o próprio usuário sempre no topo
-      lista.sort((a, b) => (a.id === usuarioLogado.id ? -1 : b.id === usuarioLogado.id ? 1 : 0));
+      // Coloca o próprio usuário sempre no topo (a função indica quem é você)
+      lista.sort((a, b) => (a.eu ? -1 : b.eu ? 1 : 0));
       setOnline(res.data?.online ?? 0);
       setUsuarios(lista);
     } catch (e) {
@@ -45,7 +43,7 @@ export default function IndicadorOnline({ collapsed }) {
   const renderNome = (u) => (
     <>
       <span className="text-slate-400 font-mono text-[10px]">{tagPorTipo(u.tipo)}</span>
-      <span className={`truncate ${u.id === meuId ? 'font-bold text-slate-900' : ''}`}>{u.nome}</span>
+      <span className={`truncate ${u.eu ? 'font-bold text-slate-900' : ''}`}>{u.nome}</span>
     </>
   );
 

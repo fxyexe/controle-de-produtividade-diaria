@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { getLoginUsuarioDoChamador } from '../../shared/loginUsuarioAuth.ts';
+import { getLoginUsuarioDoChamador, ehITDeveloperDoChamador } from '../../shared/loginUsuarioAuth.ts';
 import { CAMPOS_ACABAMENTO } from '../../shared/acabamentoPdfDados.ts';
 
 export default async function(req) {
@@ -8,7 +8,7 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Não autenticado. Entre novamente.' }, { status: 401 });
-    const { folhaId, dados, assinaturaDataUrl, usarAssinaturaPadrao, loginUsuarioId } = await req.json();
+    const { folhaId, dados, assinaturaDataUrl, usarAssinaturaPadrao } = await req.json();
     if (typeof folhaId !== 'string' || !folhaId) return Response.json({ error: 'Selecione uma folha.' }, { status: 400 });
     const loginChamador = await getLoginUsuarioDoChamador(base44);
     if (user.role !== 'admin') {
@@ -20,19 +20,10 @@ export default async function(req) {
     const folha = await base44.entities.FolhaQualidadeAcabamento.get(folhaId);
     if (!folha) return Response.json({ error: 'Folha não encontrada.' }, { status: 404 });
     if (folha.status === 'finalizada') return Response.json({ success: true, folha });
-    // A assinatura padrão é exclusiva do IT Developer. Vários funcionários
-    // compartilham a mesma identidade da plataforma, então consideramos também
-    // o registro de login informado pelo app.
+    // A assinatura padrão é exclusiva do IT Developer. Autoriza pelo vínculo
+    // server-side (nunca por id enviado pelo cliente).
     if (usarAssinaturaPadrao) {
-      let itDev = loginChamador?.tipo === 'admin';
-      if (!itDev && typeof loginUsuarioId === 'string' && loginUsuarioId) {
-        try {
-          const l = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
-          itDev = l?.tipo === 'admin' && l.ativo !== false;
-        } catch (e) {
-          itDev = false;
-        }
-      }
+      const itDev = await ehITDeveloperDoChamador(base44, user);
       if (!itDev) {
         return Response.json({ error: 'Apenas o IT Developer pode usar a assinatura padrão.' }, { status: 403 });
       }
@@ -63,8 +54,6 @@ export default async function(req) {
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
       if (!file_uri) throw new Error('O armazenamento não confirmou o recebimento da assinatura.');
       updateData.assinatura_url = file_uri;
-    } else if (typeof dados.assinatura_url === 'string') {
-      updateData.assinatura_url = dados.assinatura_url;
     }
     if (usarAssinaturaPadrao) {
       const configs = await base44.asServiceRole.entities.ConfigSistema.list();

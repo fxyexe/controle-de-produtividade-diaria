@@ -11,7 +11,6 @@ const tagPorTipo = (tipo) => {
 
 export default function AvisoVisualizacao({ folhaId }) {
   const [usuarios, setUsuarios] = useState([]);
-  const [meuId, setMeuId] = useState(null);
 
   // Anuncia o que este usuário está visualizando (limpa ao sair da folha)
   useEffect(() => {
@@ -21,8 +20,6 @@ export default function AvisoVisualizacao({ folhaId }) {
 
   // Recebe a lista atualizada a cada heartbeat da sidebar
   useEffect(() => {
-    const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
-    setMeuId(usuarioLogado?.id || null);
     return inscreverUsuariosOnline(setUsuarios);
   }, []);
 
@@ -40,7 +37,7 @@ export default function AvisoVisualizacao({ folhaId }) {
   }
 
   // Próprio usuário sempre por último, em destaque
-  const ordenados = [...vendo.filter(u => u.id !== meuId), ...vendo.filter(u => u.id === meuId)];
+  const ordenados = [...vendo.filter(u => !u.eu), ...vendo.filter(u => u.eu)];
 
   return (
     <div className="print:hidden flex items-center gap-2 flex-wrap mt-2 px-2.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200">
@@ -48,14 +45,14 @@ export default function AvisoVisualizacao({ folhaId }) {
       <span className="text-[11px] font-semibold text-blue-800">
         {ordenados.length > 1 ? `${ordenados.length} pessoas vendo esta folha agora:` : 'Vendo esta folha agora:'}
       </span>
-      {ordenados.map(u => (
-        <span key={u.id}
+      {ordenados.map((u, i) => (
+        <span key={`${u.nome}-${i}`}
           className={`text-[11px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap border ${
-            u.id === meuId
+            u.eu
               ? 'bg-blue-600 text-white border-blue-600'
               : 'bg-white border-blue-200 text-slate-700'
           }`}>
-          <span className={u.id === meuId ? 'font-mono text-blue-100' : 'text-blue-600 font-mono'}>{tagPorTipo(u.tipo)}</span> {u.nome}
+          <span className={u.eu ? 'font-mono text-blue-100' : 'text-blue-600 font-mono'}>{tagPorTipo(u.tipo)}</span> {u.nome}
         </span>
       ))}
     </div>

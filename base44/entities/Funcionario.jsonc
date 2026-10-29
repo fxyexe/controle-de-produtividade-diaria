@@ -4,7 +4,21 @@
   "properties": {
     "matricula": {
       "type": "string",
-      "description": "N\u00famero de matr\u00edcula"
+      "description": "N\u00famero de matr\u00edcula",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "nome": {
       "type": "string",

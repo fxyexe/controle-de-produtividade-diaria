@@ -719,14 +719,11 @@ export default function AAAHome() {
         });
         const base64 = gerado?.data?.pdfBase64;
         if (!base64) throw new Error(gerado?.data?.error || 'O PDF não foi gerado. Nenhum arquivo foi enviado.');
-        const dataArquivo = folha.data ? format(new Date(folha.data + 'T12:00'), 'dd-MM-yyyy') : format(new Date(), 'dd-MM-yyyy');
-        const turnoNome = folha.turno === 'noite' ? 'Noite' : 'Dia';
-        const numero = folha.numero_folha ? ` ${folha.numero_folha}` : '';
+        // Nome do arquivo e pasta são definidos pelo backend a partir da folha.
         const res = await base44.functions.invoke('salvarPdfNoDrive', {
-            pdfBase64: base64,
-            nomeArquivo: `Controle de Produção${numero} ${dataArquivo} - ${turnoNome}.pdf`,
+            setor: 'producao',
             folhaId: folha.id,
-            caminho: ['Arquivo Morto PCP', 'Colagem', 'Controle de Produção'],
+            pdfBase64: base64,
         });
         if (!res?.data?.ok || !res?.data?.arquivo?.id) throw new Error(res?.data?.error || 'O armazenamento não confirmou o recebimento do PDF.');
         return res.data;

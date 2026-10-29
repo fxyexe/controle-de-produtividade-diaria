@@ -629,13 +629,11 @@ export default function QualidadeLaminacao() {
         const base64 = gerado?.data?.pdfBase64;
         if (!base64) throw new Error(gerado?.data?.error || 'O PDF não foi gerado. Nenhum arquivo foi enviado.');
         setProgressoDrive(45);
-        const dataArquivo = folha.data ? format(new Date(folha.data + 'T12:00'), 'dd-MM-yyyy') : format(new Date(), 'dd-MM-yyyy');
-        const turnoNome = folha.turno === 'noite' ? 'Noite' : 'Dia';
+        // Nome do arquivo e pasta são definidos pelo backend a partir da folha.
         const res = await base44.functions.invoke('salvarPdfNoDrive', {
-            pdfBase64: base64,
-            nomeArquivo: `Qualidade Laminadora ${folha.torno || ''} ${dataArquivo} - ${turnoNome}.pdf`.replace(/\s+/g, ' '),
+            setor: 'laminadora',
             folhaId: folha.id,
-            caminho: ['Arquivo Morto PCP', 'Laminadora', 'Qualidade Laminadora'],
+            pdfBase64: base64,
         });
         if (!res?.data?.ok || !res?.data?.arquivo?.id) throw new Error(res?.data?.error || 'O armazenamento não confirmou o recebimento do PDF.');
         setProgressoDrive(100);
@@ -663,16 +661,8 @@ export default function QualidadeLaminacao() {
         const existingTimeout = saveTimeouts.current.get(folhaAtual.id);
         if (existingTimeout) { clearTimeout(existingTimeout); saveTimeouts.current.delete(folhaAtual.id); }
         limparBackup(folhaAtual.id);
-        // Faz upload da assinatura
-        let assinatura_url = '';
-        try {
-            const file = await fetch(assinaturaDataUrl).then(r => r.blob());
-            const fileObj = new File([file], 'assinatura_laminacao.png', { type: 'image/png' });
-            const { file_url } = await base44.integrations.Core.UploadFile({ file: fileObj });
-            assinatura_url = file_url;
-        } catch (e) { console.error(e); }
-
-        const atualizada = { ...folhaAtual, status: 'finalizada', assinatura_url };
+        // A assinatura vai em base64 para o backend, que a guarda em armazenamento privado.
+        const atualizada = { ...folhaAtual, status: 'finalizada', assinatura_url: folhaAtual.assinatura_url || '' };
         try {
             // Finaliza via função backend (service role) — o update direto falha com
             // 403 (RLS) quando a folha foi criada por outro colega, o que congelava
@@ -680,7 +670,7 @@ export default function QualidadeLaminacao() {
             await base44.functions.invoke('finalizarFolhaLaminacao', {
                 folhaId: folhaAtual.id,
                 loginUsuarioId: user?.id,
-                assinatura_url,
+                assinaturaDataUrl,
                 registros: folhaAtual.registros,
                 conferencia_laminas: folhaAtual.conferencia_laminas,
                 nome_inspector: folhaAtual.nome_inspector,

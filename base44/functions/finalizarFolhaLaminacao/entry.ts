@@ -1,12 +1,14 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { getLoginUsuarioDoChamador } from '../../shared/loginUsuarioAuth.ts';
+import { getLoginUsuarioComUsuario } from '../../shared/loginUsuarioAuth.ts';
 
 // Finaliza uma folha de qualidade da laminação em nome do apontador/encarregado.
 // O RLS da entidade só libera update para o criador da folha ou admin — quando a
 // folha foi criada por outro colega (ex.: BENECK 2 criada pelo encarregado), o
 // update direto do apontador falha (403) e a tela de assinatura congela no
-// "certinho". Aqui a autorização é feita pela sessão interna (LoginUsuario,
-// mesmo modelo do heartbeat de presença) e o update roda em service role.
+// "certinho". Aqui a autorização é feita pelo VÍNCULO server-side do chamador
+// (getLoginUsuarioComUsuario) e o update roda em service role.
+// A assinatura NUNCA vem como URL pronta do cliente: chega em base64 e é
+// guardada no armazenamento privado por esta função.
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -17,7 +19,7 @@ export default async function (req) {
     const {
       folhaId,
       loginUsuarioId,
-      assinatura_url,
+      assinaturaDataUrl,
       registros,
       conferencia_laminas,
       nome_inspector,
@@ -25,30 +27,42 @@ export default async function (req) {
       obs_geral,
     } = body || {};
 
-    if (!folhaId) return Response.json({ error: 'folhaId obrigatório' }, { status: 400 });
+    if (typeof folhaId !== 'string' || !folhaId) {
+      return Response.json({ error: 'folhaId obrigatório' }, { status: 400 });
+    }
 
-    let loginUsuario = null;
-    if (loginUsuarioId) {
-      try {
-        loginUsuario = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
-      } catch (e) {
-        loginUsuario = null;
-      }
-    }
-    if (!loginUsuario) {
-      loginUsuario = await getLoginUsuarioDoChamador(base44);
-    }
-    if (!loginUsuario || loginUsuario.ativo === false) {
-      return Response.json({ error: 'Forbidden: usuário inativo ou desconhecido' }, { status: 403 });
+    // Autoriza apenas o registro vinculado à identidade autenticada — o id
+    // enviado pelo cliente só é aceito se estiver entre os vinculados.
+    const { login } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
+    if (!login || login.ativo === false) {
+      return Response.json({ error: 'Forbidden: usuário inativo ou não vinculado' }, { status: 403 });
     }
 
     const updateData = { status: 'finalizada' };
-    if (assinatura_url) updateData.assinatura_url = assinatura_url;
-    if (registros !== undefined) updateData.registros = registros;
-    if (conferencia_laminas !== undefined) updateData.conferencia_laminas = conferencia_laminas;
-    if (nome_inspector !== undefined) updateData.nome_inspector = nome_inspector;
-    if (materiais_clientes !== undefined) updateData.materiais_clientes = materiais_clientes;
-    if (obs_geral !== undefined) updateData.obs_geral = obs_geral;
+    if (registros !== undefined) {
+      if (!Array.isArray(registros)) return Response.json({ error: 'Registros inválidos' }, { status: 400 });
+      updateData.registros = registros;
+    }
+    if (conferencia_laminas !== undefined) {
+      if (!Array.isArray(conferencia_laminas)) return Response.json({ error: 'Conferência inválida' }, { status: 400 });
+      updateData.conferencia_laminas = conferencia_laminas;
+    }
+    if (nome_inspector !== undefined) updateData.nome_inspector = String(nome_inspector || '');
+    if (Array.isArray(materiais_clientes)) updateData.materiais_clientes = materiais_clientes;
+    if (obs_geral !== undefined) updateData.obs_geral = String(obs_geral || '');
+
+    if (assinaturaDataUrl != null && assinaturaDataUrl !== '') {
+      if (typeof assinaturaDataUrl !== 'string'
+        || assinaturaDataUrl.length > 2000000
+        || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(assinaturaDataUrl)) {
+        return Response.json({ error: 'Assinatura inválida. Assine novamente.' }, { status: 400 });
+      }
+      const bytes = Uint8Array.from(atob(assinaturaDataUrl.split(',')[1]), c => c.charCodeAt(0));
+      const file = new File([bytes], `assinatura_${folhaId}.png`, { type: 'image/png' });
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+      if (!file_uri) return Response.json({ error: 'O armazenamento não confirmou o recebimento da assinatura.' }, { status: 502 });
+      updateData.assinatura_url = file_uri;
+    }
 
     // Service role: bypassa o RLS que bloqueia o apontador quando a folha não é dele.
     const updated = await base44.asServiceRole.entities.FolhaQualidadeLaminacao.update(folhaId, updateData);

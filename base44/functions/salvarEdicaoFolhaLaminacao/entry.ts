@@ -27,22 +27,10 @@ export default async function(req) {
     } = body;
 
     if (!folhaId) return Response.json({ error: 'folhaId obrigatório' }, { status: 400 });
-    // Autoriza pela SESSÃO INTERNA do chamador (loginUsuarioId, estabelecido no
-    // login interno com senha — mesmo modelo do heartbeat de presença). O app
-    // usa logins internos próprios e vários funcionários compartilham a mesma
-    // identidade da plataforma, então o vínculo base44_user_id é ambíguo e
-    // deixava encarregados legítimos bloqueados (403) no Arquivo Morto.
-    let loginUsuario = null;
-    if (loginUsuarioId) {
-      try {
-        loginUsuario = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
-      } catch (e) {
-        loginUsuario = null;
-      }
-    }
-    if (!loginUsuario) {
-      loginUsuario = await getLoginUsuarioDoChamador(base44);
-    }
+    // Autoriza pelo VÍNCULO server-side (base44_user_id) entre a identidade
+    // autenticada e o LoginUsuario. O id enviado pelo cliente só é aceito se
+    // estiver entre os registros vinculados.
+    const loginUsuario = await getLoginUsuarioDoChamador(base44, loginUsuarioId);
     if (!loginUsuario || loginUsuario.ativo === false || !TIPOS_AUTORIZADOS.includes(loginUsuario.tipo)) {
       return Response.json({ error: 'Forbidden: sem permissão para editar folhas' }, { status: 403 });
     }
