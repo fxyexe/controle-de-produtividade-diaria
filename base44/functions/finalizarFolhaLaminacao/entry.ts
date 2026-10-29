@@ -33,9 +33,12 @@ export default async function (req) {
 
     // Autoriza apenas o registro vinculado à identidade autenticada — o id
     // enviado pelo cliente só é aceito se estiver entre os vinculados.
+    // Administrador da plataforma (IT Developer) também pode finalizar.
     const { login } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
-    if (!login || login.ativo === false) {
-      return Response.json({ error: 'Forbidden: usuário inativo ou não vinculado' }, { status: 403 });
+    if (user.role !== 'admin' && (!login || login.ativo === false)) {
+      return Response.json({
+        error: 'Sua sessão interna não está ligada a este acesso. Saia do sistema e entre novamente para finalizar a folha.'
+      }, { status: 403 });
     }
 
     const updateData = { status: 'finalizada' };

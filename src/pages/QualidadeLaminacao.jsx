@@ -663,35 +663,29 @@ export default function QualidadeLaminacao() {
         limparBackup(folhaAtual.id);
         // A assinatura vai em base64 para o backend, que a guarda em armazenamento privado.
         const atualizada = { ...folhaAtual, status: 'finalizada', assinatura_url: folhaAtual.assinatura_url || '' };
+        // Finaliza via função backend (service role) — o update direto falha com
+        // 403 (RLS) quando a folha foi criada por outro colega, o que congelava
+        // a tela de assinatura no certinho. Se falhar, o erro sobe para o modal
+        // mostrar o motivo e a folha continua aberta para nova tentativa.
+        await base44.functions.invoke('finalizarFolhaLaminacao', {
+            folhaId: folhaAtual.id,
+            loginUsuarioId: user?.id,
+            assinaturaDataUrl,
+            registros: folhaAtual.registros,
+            conferencia_laminas: folhaAtual.conferencia_laminas,
+            nome_inspector: folhaAtual.nome_inspector,
+            materiais_clientes: folhaAtual.materiais_clientes,
+            obs_geral: folhaAtual.obs_geral,
+        });
+        // Remove do estado local (some da tela principal)
+        setFolhas(prev => prev.map(f => f.id === atualizada.id ? atualizada : f));
+        setFolhaAtual(null);
         try {
-            // Finaliza via função backend (service role) — o update direto falha com
-            // 403 (RLS) quando a folha foi criada por outro colega, o que congelava
-            // a tela de assinatura no certinho.
-            await base44.functions.invoke('finalizarFolhaLaminacao', {
-                folhaId: folhaAtual.id,
-                loginUsuarioId: user?.id,
-                assinaturaDataUrl,
-                registros: folhaAtual.registros,
-                conferencia_laminas: folhaAtual.conferencia_laminas,
-                nome_inspector: folhaAtual.nome_inspector,
-                materiais_clientes: folhaAtual.materiais_clientes,
-                obs_geral: folhaAtual.obs_geral,
-            });
-            // Remove do estado local (some da tela principal)
-            setFolhas(prev => prev.map(f => f.id === atualizada.id ? atualizada : f));
-            setFolhaAtual(null);
-            setShowAssinatura(false);
-            try {
-                await salvarPdfNoDrive(atualizada);
-                toast.success('PDF salvo no Google Drive!');
-            } catch (e) {
-                console.error('Erro ao salvar PDF no Drive:', e);
-                toast.error('Folha finalizada, mas o PDF não foi salvo no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
-            }
+            await salvarPdfNoDrive(atualizada);
+            toast.success('Folha finalizada e PDF salvo no Google Drive!');
         } catch (e) {
-            console.error('Erro ao finalizar folha:', e);
-            setShowAssinatura(false);
-            toast.error('Erro ao finalizar: ' + (e?.response?.data?.error || e?.message || String(e)) + '. Tente novamente.');
+            console.error('Erro ao salvar PDF no Drive:', e);
+            toast.error('Folha finalizada, mas o PDF não foi salvo no Drive: ' + (e?.response?.data?.error || e?.message || String(e)));
         }
     };
 
@@ -929,6 +923,7 @@ export default function QualidadeLaminacao() {
                 <AssinaturaModal
                     onConfirmar={finalizarComAssinatura}
                     onCancelar={() => setShowAssinatura(false)}
+                    onConcluido={() => setShowAssinatura(false)}
                 />
             )}
 
