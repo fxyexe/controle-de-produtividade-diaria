@@ -9,7 +9,7 @@ import {
     RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend
 } from 'recharts';
 
-const TORNOS = ['BENECK 1', 'BENECK 2', 'PET 1', 'PET 2', 'PET 5', 'TORNO 6'];
+const TORNOS = ['BENECK 1', 'BENECK 2', 'PET 1', 'PET 2', 'PET 5', 'TORNO 6', 'PET NOVO'];
 const CORES = {
     'BENECK 1': { prim: '#6366f1', glow: 'rgba(99,102,241,0.35)' },
     'BENECK 2': { prim: '#06b6d4', glow: 'rgba(6,182,212,0.35)' },
@@ -17,6 +17,7 @@ const CORES = {
     'PET 2':    { prim: '#ec4899', glow: 'rgba(236,72,153,0.35)' },
     'PET 5':    { prim: '#22c55e', glow: 'rgba(34,197,94,0.35)' },
     'TORNO 6':  { prim: '#a78bfa', glow: 'rgba(167,139,250,0.35)' },
+    'PET NOVO': { prim: '#0ea5e9', glow: 'rgba(14,165,233,0.35)' },
 };
 
 function fmt(v, dec = 1) { return v != null && !isNaN(v) && v > 0 ? Number(v).toFixed(dec) : '—'; }

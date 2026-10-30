@@ -10,7 +10,7 @@ import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 import BotaoGerarPdf from '@/components/BotaoGerarPdf';
 import { toast } from 'sonner';
 
-const TORNOS = ['BENECK 1', 'BENECK 2', 'PET 1', 'PET 2', 'PET 5', 'TORNO 6'];
+const TORNOS = ['BENECK 1', 'BENECK 2', 'PET 1', 'PET 2', 'PET 5', 'TORNO 6', 'PET NOVO'];
 const BACKUP_PREFIX = 'laminacao_backup_';
 const TORNO_ATIVO_KEY = 'laminacao_torno_ativo';
 
