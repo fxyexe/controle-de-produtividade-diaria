@@ -35,7 +35,26 @@ export default async function (req) {
     // enviado pelo cliente só é aceito se estiver entre os vinculados.
     // Administrador da plataforma (IT Developer) também pode finalizar.
     const { login } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
-    if (user.role !== 'admin' && (!login || login.ativo === false)) {
+    let loginAutorizado = login && login.ativo !== false ? login : null;
+
+    // Exceção necessária: contas de APONTADOR que ainda não têm vínculo
+    // (base44_user_id) — são os tablets que mantêm a sessão interna antiga e
+    // nunca refizeram o login depois que o vínculo passou a ser gravado. Sem
+    // isso o apontador recebia 403 e a folha continuava aberta mesmo após
+    // assinar. A exceção só vale para registro SEM vínculo e do tipo 'usuario',
+    // ou seja, conta já vinculada continua aceitando apenas o próprio dono.
+    if (!loginAutorizado && typeof loginUsuarioId === 'string' && loginUsuarioId) {
+      try {
+        const registro = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
+        if (registro && registro.ativo !== false && registro.tipo === 'usuario' && !registro.base44_user_id) {
+          loginAutorizado = registro;
+        }
+      } catch (e) {
+        loginAutorizado = null;
+      }
+    }
+
+    if (user.role !== 'admin' && !loginAutorizado) {
       return Response.json({
         error: 'Sua sessão interna não está ligada a este acesso. Saia do sistema e entre novamente para finalizar a folha.'
       }, { status: 403 });

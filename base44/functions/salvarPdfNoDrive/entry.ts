@@ -14,13 +14,28 @@ export default async function (req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Não autenticado.' }, { status: 401 });
 
-    const { login } = await getLoginUsuarioComUsuario(base44);
-    if (!login || login.ativo === false) {
-      return Response.json({ error: 'Sua sessão interna não está ativa. Entre novamente.' }, { status: 403 });
+    const body = await req.json();
+    const { setor, folhaId, pdfBase64, loginUsuarioId } = body || {};
+
+    const { login } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
+    let loginAutorizado = login && login.ativo !== false ? login : null;
+
+    // Mesma exceção da finalização: conta de APONTADOR ainda sem vínculo
+    // (base44_user_id) continua podendo gravar o PDF da folha que finalizou.
+    if (!loginAutorizado && typeof loginUsuarioId === 'string' && loginUsuarioId) {
+      try {
+        const registro = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
+        if (registro && registro.ativo !== false && registro.tipo === 'usuario' && !registro.base44_user_id) {
+          loginAutorizado = registro;
+        }
+      } catch (e) {
+        loginAutorizado = null;
+      }
     }
 
-    const body = await req.json();
-    const { setor, folhaId, pdfBase64 } = body || {};
+    if (!loginAutorizado) {
+      return Response.json({ error: 'Sua sessão interna não está ativa. Entre novamente.' }, { status: 403 });
+    }
 
     const entidade = SETORES_DRIVE[setor];
     if (!entidade) return Response.json({ error: 'Setor inválido.' }, { status: 400 });

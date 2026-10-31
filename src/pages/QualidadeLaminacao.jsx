@@ -634,6 +634,7 @@ export default function QualidadeLaminacao() {
             setor: 'laminadora',
             folhaId: folha.id,
             pdfBase64: base64,
+            loginUsuarioId: user?.id,
         });
         if (!res?.data?.ok || !res?.data?.arquivo?.id) throw new Error(res?.data?.error || 'O armazenamento não confirmou o recebimento do PDF.');
         setProgressoDrive(100);
