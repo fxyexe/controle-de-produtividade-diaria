@@ -11,7 +11,8 @@ export default async function gerarPdfEtiquetas(dados, quantidade) {
   const logo = await window.createImageBitmap(await resposta.blob());
   const agora = new Date();
   pdf.setProperties({ title: 'Etiquetas Secador - 100x150 mm' });
-  pdf.viewerPreferences({ PrintScaling: 'None', PickTrayByPDFSize: true, NumCopies: 1 });
+  // Permite ao navegador ajustar a etiqueta à área imprimível do papel selecionado.
+  pdf.viewerPreferences({ PrintScaling: 'AppDefault', PickTrayByPDFSize: true, NumCopies: 1 });
   for (let indice = 1; indice <= total; indice += 1) {
     if (indice > 1) pdf.addPage([100, 150], 'portrait');
     desenharEtiquetaPdf(pdf, dados, logo, indice, total, agora);
