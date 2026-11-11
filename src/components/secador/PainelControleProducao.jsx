@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Layers, RotateCcw, ChevronRight, Check } from 'lucide-react';
+import { Layers, RotateCcw, ChevronRight, Check, Printer } from 'lucide-react';
+import ModalImprimirEtiquetas from '@/components/secador/ModalImprimirEtiquetas';
+import EtiquetaProducao from '@/components/secador/EtiquetaProducao';
 
 // ── Configuração base (ajustar conforme a necessidade) ──
 const MEDIDAS_CAPA = ['2,57X1,30', '2,52X1,28', '2,32X1,62', '2,91X1,30', '2,57X0,95'];
@@ -76,6 +78,8 @@ function Botao({ label, sub, onClick, cor, selecionado }) {
 
 export default function PainelControleProducao({ secador, turno }) {
   const [sel, setSel] = useState({ produto: null, qualidade: null, medida: null, espessura: null });
+  const [modalImprimir, setModalImprimir] = useState(false);
+  const [qtdImpressao, setQtdImpressao] = useState(0);
   const produto = PRODUTOS.find(p => p.key === sel.produto) || null;
 
   const etapa = !sel.produto
@@ -230,10 +234,10 @@ export default function PainelControleProducao({ secador, turno }) {
                     </div>
                   </div>
                   <button
-                    onClick={reset}
+                    onClick={() => setModalImprimir(true)}
                     className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm transition-all"
                   >
-                    <RotateCcw className="w-4 h-4" /> Nova Seleção
+                    <Printer className="w-4 h-4" /> Imprimir Etiquetas
                   </button>
                 </div>
               )}
@@ -245,6 +249,36 @@ export default function PainelControleProducao({ secador, turno }) {
       <p className="text-center text-[11px] text-slate-400 font-medium">
         Painel base do controle de produção por produto — será aprimorado conforme a necessidade.
       </p>
+
+      <ModalImprimirEtiquetas
+        aberto={modalImprimir}
+        onFechar={() => setModalImprimir(false)}
+        onImprimir={(q) => {
+          setModalImprimir(false);
+          setTimeout(() => setQtdImpressao(q), 200);
+        }}
+        resumo={{
+          produto: produto?.nome,
+          qualidade: sel.qualidade,
+          medida: sel.medida,
+          espessura: sel.espessura,
+        }}
+      />
+
+      {qtdImpressao > 0 && (
+        <EtiquetaProducao
+          quantidade={qtdImpressao}
+          dados={{
+            produto: produto?.nome,
+            qualidade: sel.qualidade,
+            medida: sel.medida,
+            espessura: sel.espessura,
+            secador,
+            turno,
+          }}
+          onFim={() => setQtdImpressao(0)}
+        />
+      )}
     </div>
   );
 }
