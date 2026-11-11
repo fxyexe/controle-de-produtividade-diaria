@@ -30,7 +30,7 @@ export default function ModalImprimirEtiquetas({ aberto, onFechar, onImprimir, r
             <Printer className="w-5 h-5" /> Imprimir Etiquetas
           </DialogTitle>
           <DialogDescription>
-            Papel 100 × 150 mm, texto na horizontal. Na Elgin L42 Pro, use escala 100%, sem ajustar à página ou girar automaticamente.
+            Etiqueta em pé, 100 mm de largura × 150 mm de altura, com conteúdo do topo à base e margem de 2 mm. Na Elgin L42 Pro, selecione papel 100 × 150 mm e tamanho real (100%), sem ajustar à página. O lote de exemplo serve apenas para conferir o preenchimento.
           </DialogDescription>
         </DialogHeader>
 
