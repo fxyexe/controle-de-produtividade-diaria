@@ -1,12 +1,16 @@
 export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, agora) {
-  // Desenho direto em 8 pontos/mm: 800 × 1200 pontos, sem rotação ou captura de HTML.
-  const largura = pdf.internal.pageSize.getWidth();
-  const altura = pdf.internal.pageSize.getHeight();
+  // Papel físico 100 × 150 mm; conteúdo horizontal 150 × 100 mm já girado na imagem.
+  const papelLargura = pdf.internal.pageSize.getWidth();
+  const papelAltura = pdf.internal.pageSize.getHeight();
+  const largura = papelAltura;
+  const altura = papelLargura;
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(largura * 8);
-  canvas.height = Math.round(altura * 8);
+  canvas.width = Math.round(papelLargura * 8);
+  canvas.height = Math.round(papelAltura * 8);
   const ctx = canvas.getContext('2d');
-  ctx.scale(canvas.width / largura, canvas.height / altura);
+  ctx.scale(canvas.width / papelLargura, canvas.height / papelAltura);
+  ctx.translate(papelLargura, 0);
+  ctx.rotate(Math.PI / 2);
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, largura, altura);
   ctx.fillStyle = '#000000';
@@ -30,18 +34,18 @@ export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, ago
   ctx.strokeRect(2, 2, largura - 4, altura - 4);
   const escalaLogo = Math.min(36 / logo.width, 13 / logo.height);
   ctx.drawImage(logo, 5, 5, logo.width * escalaLogo, logo.height * escalaLogo);
-  texto('BRASNILE', 72, 9, 5.5, 46, true);
-  texto('ETIQUETA 100 x 150 mm', 72, 17, 2.7, 46);
-  caixa('PRODUTO', dados.produto, 2, 22, 96, 28, 10);
-  caixa('QUALIDADE', dados.qualidade || 'PADRÃO (EXEMPLO)', 2, 50, 96, 20, 8);
-  caixa('MEDIDA', dados.medida, 2, 70, 96, 24, 9);
-  caixa('ESPESSURA', dados.espessura ? `${dados.espessura} mm` : '-', 2, 94, 48, 24, 8);
-  caixa('SECADOR', dados.secador, 50, 94, 48, 24, 7);
-  caixa('LOTE (EXEMPLO)', 'TESTE 001', 2, 118, 48, 18, 5.5);
-  caixa('TURNO', dados.turno, 50, 118, 48, 18, 5.5);
-  texto(agora.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }), 5, 140, 2.6, 64, false, 'left');
-  texto(`${indice}/${total}`, 95, 140, 3, 22, true, 'right');
-  texto('BASE DA ETIQUETA - 100 x 150 mm', 50, 145.5, 2.5, 90);
-  // Uma única imagem cobre a página física inteira, sem matrizes de transformação.
-  pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, largura, altura, `etiqueta-${indice}`, 'FAST');
+  texto('BRASNILE', 112, 9, 5.5, 66, true);
+  texto('ETIQUETA 100 x 150 mm', 112, 17, 2.7, 66);
+  caixa('PRODUTO', dados.produto, 2, 22, 146, 18, 10);
+  caixa('QUALIDADE', dados.qualidade || 'PADRÃO (EXEMPLO)', 2, 40, 73, 18, 8);
+  caixa('MEDIDA', dados.medida, 75, 40, 73, 18, 9);
+  caixa('ESPESSURA', dados.espessura ? `${dados.espessura} mm` : '-', 2, 58, 73, 16, 8);
+  caixa('SECADOR', dados.secador, 75, 58, 73, 16, 7);
+  caixa('LOTE (EXEMPLO)', 'TESTE 001', 2, 74, 73, 14, 5.5);
+  caixa('TURNO', dados.turno, 75, 74, 73, 14, 5.5);
+  texto(agora.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }), 5, 91.5, 2.6, 110, false, 'left');
+  texto(`${indice}/${total}`, 145, 91.5, 3, 22, true, 'right');
+  texto('BASE DA ETIQUETA - 100 x 150 mm', 75, 96, 2.5, 140);
+  // A rotação está nos pixels, sem depender da orientação automática do navegador.
+  pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, papelLargura, papelAltura, `etiqueta-${indice}`, 'FAST');
 }

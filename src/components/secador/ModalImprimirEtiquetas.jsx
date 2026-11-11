@@ -30,7 +30,7 @@ export default function ModalImprimirEtiquetas({ aberto, onFechar, onImprimir, r
             <Printer className="w-5 h-5" /> Imprimir Etiquetas
           </DialogTitle>
           <DialogDescription>
-            Etiqueta em pé, com 100 mm de largura × 150 mm de altura. Em Escala, selecione Ajustar à área imprimível ou Ajustar ao papel para evitar cortes. Se o papel aparecer como USER, confira nas preferências da Elgin se esse formato tem largura de 100 mm e altura de 150 mm: o nome USER sozinho não informa as medidas. O aplicativo não consegue alterar essa configuração da impressora.
+            Conteúdo na horizontal, girado em 90° na própria etiqueta. Mantenha o papel da Elgin em 100 mm de largura × 150 mm de altura, sem aplicar rotação adicional na impressão.
           </DialogDescription>
         </DialogHeader>
 

@@ -5,6 +5,7 @@ const LOGO = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/
 
 export default async function gerarPdfEtiquetas(dados, quantidade) {
   const total = Math.min(999, Math.max(1, Math.floor(Number(quantidade) || 1)));
+  // Mantém a largura física da impressora; o desenho gira o conteúdo em 90°.
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [100, 150], compress: true });
   const resposta = await fetch(LOGO);
   if (!resposta.ok) throw new Error('Não foi possível carregar a marca da etiqueta. Tente novamente.');
