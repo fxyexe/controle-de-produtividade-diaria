@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Printer, Minus, Plus } from 'lucide-react';
+import { Printer, Minus, Plus, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 const ATALHOS = [1, 2, 5, 10];
 
-export default function ModalImprimirEtiquetas({ aberto, onFechar, onImprimir, resumo }) {
+export default function ModalImprimirEtiquetas({ aberto, onFechar, onImprimir, resumo, imprimindo = false, erro = '' }) {
   const [qtd, setQtd] = useState(1);
   const [qtdTexto, setQtdTexto] = useState('1');
 
@@ -23,14 +23,14 @@ export default function ModalImprimirEtiquetas({ aberto, onFechar, onImprimir, r
   };
 
   return (
-    <Dialog open={aberto} onOpenChange={(v) => !v && onFechar()}>
+    <Dialog open={aberto} onOpenChange={(v) => !v && !imprimindo && onFechar()}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Printer className="w-5 h-5" /> Imprimir Etiquetas
           </DialogTitle>
           <DialogDescription>
-            Etiqueta 100x150 mm — Elgin L42 Pro Full
+            Papel 100 × 150 mm, texto na horizontal. Na Elgin L42 Pro, use escala 100%, sem ajustar à página ou girar automaticamente.
           </DialogDescription>
         </DialogHeader>
 
@@ -43,7 +43,7 @@ export default function ModalImprimirEtiquetas({ aberto, onFechar, onImprimir, r
           </div>
         </div>
 
-        <div>
+        <fieldset disabled={imprimindo}>
           <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
             Quantidade de etiquetas
           </div>
@@ -92,10 +92,11 @@ export default function ModalImprimirEtiquetas({ aberto, onFechar, onImprimir, r
               </button>
             ))}
           </div>
-        </div>
+        </fieldset>
 
-        <Button onClick={() => onImprimir(qtd)} className="w-full h-12 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-base">
-          <Printer className="w-5 h-5 mr-2" /> Imprimir {qtd} {qtd === 1 ? 'etiqueta' : 'etiquetas'}
+        {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
+        <Button disabled={imprimindo} onClick={() => onImprimir(qtd)} className="w-full h-12 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-base">
+          {imprimindo ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Preparando etiquetas...</> : <><Printer className="w-5 h-5 mr-2" /> Imprimir {qtd} {qtd === 1 ? 'etiqueta' : 'etiquetas'}</>}
         </Button>
       </DialogContent>
     </Dialog>
