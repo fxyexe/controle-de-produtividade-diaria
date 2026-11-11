@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Layers, RotateCcw, ChevronRight, Check, Printer } from 'lucide-react';
 import ModalImprimirEtiquetas from '@/components/secador/ModalImprimirEtiquetas';
 import EtiquetaProducao from '@/components/secador/EtiquetaProducao';
-import { montarDadosEtiqueta } from '@/components/secador/etiquetaDados';
+import { montarDadosEtiqueta, calcularM3 } from '@/components/secador/etiquetaDados';
 
 // ── Configuração base (ajustar conforme a necessidade) ──
 const MEDIDAS_CAPA = ['2,57X1,30', '2,52X1,28', '2,32X1,62', '2,91X1,30', '2,57X0,95'];
@@ -79,6 +79,7 @@ function Botao({ label, sub, onClick, cor, selecionado }) {
 
 export default function PainelControleProducao({ secador, turno }) {
   const [sel, setSel] = useState({ produto: null, qualidade: null, medida: null, espessura: null });
+  const [qtdPecas, setQtdPecas] = useState('');
   const [modalImprimir, setModalImprimir] = useState(false);
   const [impressao, setImpressao] = useState(null);
   const [imprimindo, setImprimindo] = useState(false);
@@ -98,7 +99,8 @@ export default function PainelControleProducao({ secador, turno }) {
   const escolherProduto = (p) => setSel({ produto: p.key, qualidade: null, medida: null, espessura: null });
   const escolherQualidade = (q) => setSel(s => ({ ...s, qualidade: q, medida: null, espessura: null }));
   const escolherMedida = (m) => setSel(s => ({ ...s, medida: m, espessura: null }));
-  const reset = () => setSel({ produto: null, qualidade: null, medida: null, espessura: null });
+  const reset = () => { setSel({ produto: null, qualidade: null, medida: null, espessura: null }); setQtdPecas(''); };
+  const m3 = calcularM3(sel.medida, sel.espessura, qtdPecas);
 
   return (
     <div className="px-3 py-4 max-w-5xl mx-auto space-y-4">
@@ -236,10 +238,29 @@ export default function PainelControleProducao({ secador, turno }) {
                       </div>
                     </div>
                   </div>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                    <label className="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">
+                      Quantidade de peças do pacote
+                    </label>
+                    <div className="flex items-center gap-3 mt-1.5">
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        value={qtdPecas}
+                        onChange={(e) => setQtdPecas(e.target.value)}
+                        placeholder="Ex: 200"
+                        className="w-32 h-12 text-center text-2xl font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 focus:outline-none focus:border-slate-800"
+                      />
+                      <div className="text-sm text-slate-600">
+                        Volume: <span className="text-lg font-bold text-slate-800">{m3 ? `${m3} M³` : '—'}</span>
+                      </div>
+                    </div>
+                  </div>
                   <button
-                    disabled={imprimindo}
+                    disabled={imprimindo || !m3}
                     onClick={() => { setErroImpressao(''); setModalImprimir(true); }}
-                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm transition-all"
+                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm transition-all disabled:opacity-50"
                   >
                     <Printer className="w-4 h-4" /> Imprimir Etiquetas
                   </button>
@@ -275,6 +296,8 @@ export default function PainelControleProducao({ secador, turno }) {
               produto: produto?.nome,
               medida: sel.medida,
               espessura: sel.espessura,
+              m3,
+              pecas: qtdPecas,
               secador,
               turno,
             },

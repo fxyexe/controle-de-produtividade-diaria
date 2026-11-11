@@ -51,8 +51,7 @@ export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, ago
 
   const escalaLogo = Math.min(36 / logo.width, 13 / logo.height);
   ctx.drawImage(logo, 5, 5, logo.width * escalaLogo, logo.height * escalaLogo);
-  texto('BRASNILE', 95, 9, 5.5, 70, true);
-  texto('ETIQUETA 100 x 150 mm', 95, 16.5, 2.7, 70);
+  texto(`${dados.m3 || '-'} M³`, 95, 13, 11, 70, true);
   texto(`${indice}/${total}`, 146, 9, 4, 16, true, 'right');
 
   // Código de barras único do produto, no lugar do campo PRODUTO.

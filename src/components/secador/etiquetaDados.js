@@ -7,6 +7,26 @@ export function abreviarQualidade(qualidade) {
   return ABREVIACOES[chave] || String(qualidade);
 }
 
+// Converte "2,57X1,30" em [2.57, 1.3]
+function lerMedida(medida) {
+  const partes = String(medida || '')
+    .toLowerCase()
+    .split('x')
+    .map((p) => Number(p.replace(',', '.')))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  return partes.length === 2 ? partes : null;
+}
+
+// M³ = (espessura/1000) × comprimento × largura × peças, arredondado em 3 casas.
+export function calcularM3(medida, espessura, quantidadePecas) {
+  const dims = lerMedida(medida);
+  const esp = Number(String(espessura || '').replace(',', '.'));
+  const qtd = Number(quantidadePecas);
+  if (!dims || !Number.isFinite(esp) || esp <= 0 || !Number.isFinite(qtd) || qtd <= 0) return '';
+  const m3 = (esp / 1000) * dims[0] * dims[1] * qtd;
+  return m3.toFixed(3).replace('.', ',');
+}
+
 // Monta a qualidade exibida (ex: "CAPA C", "CAPA AZUL") e o código de barras
 // único daquele produto (mesma combinação = mesmo código).
 export function montarDadosEtiqueta({ produto, qualidade, medida, espessura }) {
