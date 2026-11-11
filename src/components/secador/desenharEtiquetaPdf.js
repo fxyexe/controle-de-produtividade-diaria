@@ -58,19 +58,18 @@ export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, ago
   // Código de barras único do produto, no lugar do campo PRODUTO.
   ctx.strokeRect(2, 22, 146, 18);
   const barras = desenharCodigoBarras(dados.codigo || 'BR-SEM-CODIGO');
-  const limiteBarras = 92;
+  const limiteBarras = 140;
   const limiteAltura = 13;
   const escalaBarras = Math.min(limiteBarras / barras.width, limiteAltura / barras.height);
   const larguraBarras = barras.width * escalaBarras;
   const alturaBarras = barras.height * escalaBarras;
   ctx.drawImage(
     barras,
-    6 + (limiteBarras - larguraBarras) / 2,
+    5 + (limiteBarras - larguraBarras) / 2,
     23.5 + (limiteAltura - alturaBarras) / 2,
     larguraBarras,
     alturaBarras
   );
-  texto(dados.descricao, 123, 31, 9, 44, true);
 
   caixa('QUALIDADE', dados.qualidade || '-', 2, 40, 73, 18, 10);
   caixa('MEDIDA', dados.medida, 75, 40, 73, 18, 9);

@@ -7,12 +7,11 @@ export function abreviarQualidade(qualidade) {
   return ABREVIACOES[chave] || String(qualidade);
 }
 
-// Monta a descrição (ex: "CAPA C"), a qualidade curta (ex: "C") e o código de
-// barras único daquele produto (mesma combinação = mesmo código).
+// Monta a qualidade exibida (ex: "CAPA C", "CAPA AZUL") e o código de barras
+// único daquele produto (mesma combinação = mesmo código).
 export function montarDadosEtiqueta({ produto, qualidade, medida, espessura }) {
   const nome = String(produto || '').toUpperCase();
   const qual = abreviarQualidade(qualidade);
-  const descricao = [nome, qual].filter(Boolean).join(' ');
   const codigo = [
     'BR',
     nome.replace(/\s+/g, ''),
@@ -20,5 +19,5 @@ export function montarDadosEtiqueta({ produto, qualidade, medida, espessura }) {
     String(medida || '').replace(/\s+/g, ''),
     String(espessura || '').replace(',', '.'),
   ].filter(Boolean).join('-');
-  return { descricao, qualidade: qual, codigo };
+  return { qualidade: [nome, qual].filter(Boolean).join(' '), codigo };
 }
