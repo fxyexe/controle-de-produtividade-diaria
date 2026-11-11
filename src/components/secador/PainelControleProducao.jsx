@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Layers, RotateCcw, ChevronRight, Check, Printer } from 'lucide-react';
 import ModalImprimirEtiquetas from '@/components/secador/ModalImprimirEtiquetas';
 import EtiquetaProducao from '@/components/secador/EtiquetaProducao';
+import { montarDadosEtiqueta } from '@/components/secador/etiquetaDados';
 
 // ── Configuração base (ajustar conforme a necessidade) ──
 const MEDIDAS_CAPA = ['2,57X1,30', '2,52X1,28', '2,32X1,62', '2,91X1,30', '2,57X0,95'];
@@ -264,7 +265,19 @@ export default function PainelControleProducao({ secador, turno }) {
           setImpressao({
             id: crypto.randomUUID(),
             quantidade: q,
-            dados: { produto: produto?.nome, qualidade: sel.qualidade, medida: sel.medida, espessura: sel.espessura, secador, turno },
+            dados: {
+              ...montarDadosEtiqueta({
+                produto: produto?.nome,
+                qualidade: sel.qualidade,
+                medida: sel.medida,
+                espessura: sel.espessura,
+              }),
+              produto: produto?.nome,
+              medida: sel.medida,
+              espessura: sel.espessura,
+              secador,
+              turno,
+            },
           });
         }}
         resumo={{
