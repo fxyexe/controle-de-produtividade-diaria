@@ -12,7 +12,7 @@ function lerMedida(medida) {
   const partes = String(medida || '')
     .toLowerCase()
     .split('x')
-    .map((p) => Number(p.replace(',', '.')))
+    .map((p) => Number(p.replace(',', '.').replace(/[^\d.]/g, '')))
     .filter((n) => Number.isFinite(n) && n > 0);
   return partes.length === 2 ? partes : null;
 }

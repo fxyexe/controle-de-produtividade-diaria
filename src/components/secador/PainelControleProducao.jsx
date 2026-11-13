@@ -18,6 +18,7 @@ const MEDIDAS_MIOLO_SECO = ['2,57', '2,52', '2,32', '2,91'];
 const QUALIDADES_CAPA = ['AZULADA', 'C', 'CDX', 'A'];
 const ESPESSURAS = ['1,8', '2,2', '3,1', '3,3', '3,8', '4,0'];
 const MEDIDAS_MIOLO_COLA = ['1,30X1,29', '1,28X1,26', '2,91X1,30'];
+const MEDIDAS_MIOLO_COLA_RW = MEDIDAS_MIOLO_COLA.map(m => `${m.split('X')[0]}X2,44 RW`);
 
 const PRODUTOS = [
   {
@@ -36,25 +37,12 @@ const PRODUTOS = [
     key: 'miolo_cola',
     nome: 'MIOLO COLA',
     qualidades: [],
-    medidas: MEDIDAS_MIOLO_COLA,
+    medidas: [...MEDIDAS_MIOLO_COLA, ...MEDIDAS_MIOLO_COLA_RW],
     espessuras: ESPESSURAS,
     cor: {
       solid: 'bg-green-600 hover:bg-green-700 text-white border-green-700',
       outline: 'border-green-200 bg-white hover:border-green-400 text-green-700',
       chip: 'bg-green-600 text-white',
-    },
-  },
-  {
-    key: 'miolo_cola_rw',
-    nome: 'MIOLO COLA RW',
-    qualidades: [],
-    medidas: MEDIDAS_MIOLO_COLA,
-    espessuras: ESPESSURAS,
-    retalho: true,
-    cor: {
-      solid: 'bg-teal-600 hover:bg-teal-700 text-white border-teal-700',
-      outline: 'border-teal-200 bg-white hover:border-teal-400 text-teal-700',
-      chip: 'bg-teal-600 text-white',
     },
   },
   {
@@ -123,14 +111,11 @@ export default function PainelControleProducao({ secador, turno }) {
   const escolherQualidade = (q) => setSel(s => ({ ...s, qualidade: q, medida: null, espessura: null }));
   const escolherMedida = (m) => setSel(s => ({ ...s, medida: m, espessura: null }));
   const ehMioloSeco = sel.produto === 'miolo_seco';
-  const ehRetalhoCola = sel.produto === 'miolo_cola_rw';
+  // Medidas do MIOLO COLA terminadas em "RW" são retalho (largura × 2,44 × altura − 50%).
+  const ehRetalhoCola = /RW$/.test(sel.medida || '');
   // MIOLO SECO e RW do MIOLO COLA usam altura no lugar da quantidade.
   const usaAltura = ehMioloSeco || ehRetalhoCola;
-  const medidaEtiqueta = ehMioloSeco && sel.medida
-    ? `${sel.medida} X 1,22`
-    : ehRetalhoCola && sel.medida
-      ? `${sel.medida} RW`
-      : sel.medida;
+  const medidaEtiqueta = ehMioloSeco && sel.medida ? `${sel.medida} X 1,22` : sel.medida;
   const reset = () => { setSel({ produto: null, qualidade: null, medida: null, espessura: null }); setQtdPecas(''); setAltura(''); };
   const m3 = ehMioloSeco
     ? calcularM3MioloSeco(sel.medida, altura)
@@ -219,7 +204,7 @@ export default function PainelControleProducao({ secador, turno }) {
             >
               {/* ETAPA 1 — Produto */}
               {etapa === 'produto' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {PRODUTOS.map(p => (
                     <Botao
                       key={p.key}
@@ -243,9 +228,9 @@ export default function PainelControleProducao({ secador, turno }) {
 
               {/* ETAPA 3 — Medida */}
               {etapa === 'medida' && produto && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {produto.medidas.map(m => (
-                    <Botao key={m} label={m} sub={produto.retalho ? 'RW' : undefined} cor={produto.cor} onClick={() => escolherMedida(m)} />
+                    <Botao key={m} label={m} cor={produto.cor} onClick={() => escolherMedida(m)} />
                   ))}
                 </div>
               )}
