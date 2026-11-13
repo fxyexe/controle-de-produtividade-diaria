@@ -8,7 +8,7 @@ const COLUNAS = [
   { label: 'Comprimento', campo: 'comprimento', largura: 'min-w-[130px]', alinhamento: 'text-center' },
   { label: 'Largura', campo: 'largura', largura: 'min-w-[110px]', alinhamento: 'text-center' },
   { label: 'Nº Folhas Altura', campo: 'folhas_altura', largura: 'min-w-[140px]', alinhamento: 'text-center' },
-  { label: 'Desconto 30%', campo: 'desconto', largura: 'min-w-[130px]', alinhamento: 'text-center' },
+  { label: 'Desconto 50%', campo: 'desconto', largura: 'min-w-[130px]', alinhamento: 'text-center' },
   { label: 'M³', campo: 'm3', largura: 'min-w-[130px]', alinhamento: 'text-right' },
 ];
 
