@@ -1,30 +1,21 @@
 import JsBarcode from 'jsbarcode';
 
 const PT_POR_MM = 72 / 25.4;
+const PONTO_IMPRESSORA_MM = 25.4 / 203;
 // Resolução usada só para girar a marca (o restante é vetorial).
 const RES_LOGO = 16;
 
-// A etiqueta é desenhada em VETOR: textos e barras saem nítidos em qualquer
-// resolução da impressora (nada de imagem borrada/“tremida”).
+// Textos e barras são vetoriais; a largura das barras segue os pontos da L42 Pro.
 // Conteúdo em mm, 150 × 100 (paisagem), girado para o papel 100 × 150.
 // Ponto do conteúdo (x, y) → papel (100 − y, x).
 
-// Lê o desenho do código de barras como blocos de barras (só geometria).
+// Usa a sequência original do CODE128, sem ler pixels de uma imagem intermediária.
 function lerBarras(codigo) {
-  const canvas = document.createElement('canvas');
-  JsBarcode(canvas, codigo, { format: 'CODE128', width: 1, height: 10, displayValue: false, margin: 0 });
-  const dados = canvas.getContext('2d').getImageData(0, 0, canvas.width, 1).data;
-  const barras = [];
-  let inicio = -1;
-  for (let i = 0; i < canvas.width; i += 1) {
-    const escuro = dados[i * 4 + 3] > 0 && dados[i * 4] < 128;
-    if (escuro && inicio < 0) inicio = i;
-    if (inicio >= 0 && (!escuro || i === canvas.width - 1)) {
-      barras.push([inicio, (escuro ? i + 1 : i) - inicio]);
-      inicio = -1;
-    }
-  }
-  return { modulos: canvas.width, barras };
+  const resultado = {};
+  JsBarcode(resultado, codigo, { format: 'CODE128', displayValue: false, margin: 0 });
+  const sequencia = resultado.encodings.map(({ data }) => data).join('');
+  const barras = Array.from(sequencia.matchAll(/1+/g), (trecho) => [trecho.index, trecho[0].length]);
+  return { modulos: sequencia.length, barras };
 }
 
 // A marca entra como bitmap girado (só ela é imagem; o texto é vetorial).
@@ -54,31 +45,31 @@ export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, ago
   pdf.setTextColor(0);
   pdf.setLineWidth(0.35);
 
-  const medir = (conteudo, tamanhoMm, negrito) => {
-    pdf.setFont('helvetica', negrito ? 'bold' : 'normal');
+  const medir = (conteudo, tamanhoMm) => {
+    pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(tamanhoMm * PT_POR_MM);
     return pdf.getTextWidth(conteudo);
   };
 
-  // Escreve o texto começando em `inicioX` (eixo do conteúdo), centrado em cy.
-  const escrever = (conteudo, inicioX, cy, tamanhoMm, negrito) => {
-    pdf.setFont('helvetica', negrito ? 'bold' : 'normal');
+  // Todos os textos da etiqueta usam a fonte regular, inclusive valores e M³.
+  const escrever = (conteudo, inicioX, cy, tamanhoMm) => {
+    pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(tamanhoMm * PT_POR_MM);
     pdf.text(conteudo, papelLargura - cy - 0.35 * tamanhoMm, inicioX, { angle: 270 });
   };
 
-  const texto = (valor, cx, cy, tamanhoMm, limiteMm, negrito = false, alinhamento = 'center') => {
+  const texto = (valor, cx, cy, tamanhoMm, limiteMm, alinhamento = 'center') => {
     const conteudo = limpar(valor);
     let tamanho = tamanhoMm;
-    let largura = medir(conteudo, tamanho, negrito);
+    let largura = medir(conteudo, tamanho);
     if (largura > limiteMm) {
       tamanho *= limiteMm / largura;
-      largura = medir(conteudo, tamanho, negrito);
+      largura = medir(conteudo, tamanho);
     }
     let inicio = cx;
     if (alinhamento === 'center') inicio = cx - largura / 2;
     else if (alinhamento === 'right') inicio = cx - largura;
-    escrever(conteudo, inicio, cy, tamanho, negrito);
+    escrever(conteudo, inicio, cy, tamanho);
   };
 
   // Volume em M³ com o 3 sobrescrito (o "³" solto quebra no PDF).
@@ -88,25 +79,24 @@ export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, ago
     const vao = 0.4;
     let tamBase = tamanhoMm;
     let tamExp = tamanhoMm * 0.62;
-    const totalInicial =
-      medir(base, tamBase, true) + medir(expoente, tamExp, true) + vao;
+    const totalInicial = medir(base, tamBase) + medir(expoente, tamExp) + vao;
     if (totalInicial > limiteMm) {
       const fator = limiteMm / totalInicial;
       tamBase *= fator;
       tamExp *= fator;
     }
-    const larguraBase = medir(base, tamBase, true);
-    const larguraExp = medir(expoente, tamExp, true);
+    const larguraBase = medir(base, tamBase);
+    const larguraExp = medir(expoente, tamExp);
     const inicio = cx - (larguraBase + larguraExp + vao) / 2;
-    escrever(base, inicio, cy, tamBase, true);
-    escrever(expoente, inicio + larguraBase + vao, cy - 0.32 * tamBase, tamExp, true);
+    escrever(base, inicio, cy, tamBase);
+    escrever(expoente, inicio + larguraBase + vao, cy - 0.32 * tamBase, tamExp);
   };
 
   const caixa = (rotulo, valor, x, y, w, h, tamanho = 9) => {
     // Retângulo girado: continua sendo um retângulo alinhado no papel.
     pdf.rect(papelLargura - y - h, x, h, w, 'S');
     texto(rotulo, x + w / 2, y + 4, 2.8, w - 5);
-    texto(valor, x + w / 2, y + h * 0.66, tamanho, w - 6, true);
+    texto(valor, x + w / 2, y + h * 0.66, tamanho, w - 6);
   };
 
   // Moldura sem a linha de baixo: o fundo da linha do lote fecha a etiqueta.
@@ -128,19 +118,20 @@ export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, ago
   );
 
   textoM3(dados.m3 || '-', 95, 13, 11, 70);
-  texto(`${indice}/${total}`, 146, 9, 4, 16, true, 'right');
+  texto(`${indice}/${total}`, 146, 9, 4, 16, 'right');
 
-  // Código de barras: barras vetoriais, módulo de largura uniforme.
+  // Tamanho natural do CODE128, sem esticar cada código para preencher 100 mm.
+  // Dois pontos por módulo preservam barras e espaços; as laterais ficam livres.
   pdf.rect(papelLargura - 22 - 18, 2, 18, 146, 'S');
   const codigoBarras = limpar(dados.codigo || 'BR-SEM-CODIGO');
   const { modulos, barras } = lerBarras(codigoBarras);
-  const larguraMaxima = 100;
-  const moduloMm = larguraMaxima / modulos;
+  const moduloMm = 2 * PONTO_IMPRESSORA_MM;
   const larguraBarras = modulos * moduloMm;
-  const alturaBarra = 10;
-  const x0 = 2 + (146 - larguraBarras) / 2;
+  const alturaBarra = 72 * PONTO_IMPRESSORA_MM;
+  const alinharPonto = (mm) => Math.round(mm / PONTO_IMPRESSORA_MM) * PONTO_IMPRESSORA_MM;
+  const x0 = alinharPonto(2 + (146 - larguraBarras) / 2);
   const y0 = 22 + (18 - alturaBarra) / 2;
-  const esquerda = papelLargura - y0 - alturaBarra;
+  const esquerda = alinharPonto(papelLargura - y0 - alturaBarra);
   barras.forEach(([inicio, quantidade]) => {
     pdf.rect(esquerda, x0 + inicio * moduloMm, alturaBarra, quantidade * moduloMm, 'F');
   });
