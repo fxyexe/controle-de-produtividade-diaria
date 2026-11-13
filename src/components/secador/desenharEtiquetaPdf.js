@@ -1,10 +1,24 @@
 import JsBarcode from 'jsbarcode';
 
 // Código de barras CODE128 desenhado num canvas próprio para entrar no PDF.
-function desenharCodigoBarras(codigo) {
+// A largura da barra (módulo) é em pixels inteiros para não borrar na impressão.
+function desenharCodigoBarras(codigo, modulo, alturaPx) {
   const canvas = document.createElement('canvas');
-  JsBarcode(canvas, codigo, { format: 'CODE128', width: 3, height: 90, displayValue: false, margin: 0 });
+  JsBarcode(canvas, codigo, {
+    format: 'CODE128',
+    width: modulo,
+    height: alturaPx,
+    displayValue: false,
+    margin: 0,
+  });
   return canvas;
+}
+
+// Conta quantos módulos o código ocupa (desenhando com 1 pixel por módulo).
+function contarModulos(codigo) {
+  const canvas = document.createElement('canvas');
+  JsBarcode(canvas, codigo, { format: 'CODE128', width: 1, height: 10, displayValue: false, margin: 0 });
+  return canvas.width;
 }
 
 export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, agora) {
@@ -55,13 +69,17 @@ export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, ago
   texto(`${indice}/${total}`, 146, 9, 4, 16, true, 'right');
 
   // Código de barras único do produto, no lugar do campo PRODUTO.
+  // Ocupa quase toda a largura da faixa e as barras são desenhadas em pixels
+  // inteiros (1:1 com a impressora), senão o leitor não consegue decodificar.
   ctx.strokeRect(2, 22, 146, 18);
-  const barras = desenharCodigoBarras(dados.codigo || 'BR-SEM-CODIGO');
-  const limiteBarras = 76;
-  const limiteAltura = 9;
-  const escalaBarras = Math.min(limiteBarras / barras.width, limiteAltura / barras.height);
-  const larguraBarras = barras.width * escalaBarras;
-  const alturaBarras = barras.height * escalaBarras;
+  const codigoBarras = String(dados.codigo || 'BR-SEM-CODIGO');
+  const pxPorMm = canvas.width / papelLargura;
+  const modulo = Math.max(1, Math.floor((142 * pxPorMm) / contarModulos(codigoBarras)));
+  const alturaBarraMm = 12;
+  const barras = desenharCodigoBarras(codigoBarras, modulo, Math.round(alturaBarraMm * pxPorMm));
+  const larguraBarras = barras.width / pxPorMm;
+  const alturaBarras = barras.height / pxPorMm;
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(
     barras,
     2 + (146 - larguraBarras) / 2,
@@ -69,6 +87,7 @@ export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, ago
     larguraBarras,
     alturaBarras
   );
+  ctx.imageSmoothingEnabled = true;
 
   caixa('QUALIDADE', dados.qualidade || '-', 2, 40, 73, 18, 10);
   caixa('MEDIDA', dados.medida, 75, 40, 73, 18, 9);
