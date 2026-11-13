@@ -58,11 +58,6 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
   const [linhas, setLinhas] = useState(() => Array.from({ length: LINHAS_INICIAIS }, criarLinha));
   const [codigoLido, setCodigoLido] = useState('');
   const [aviso, setAviso] = useState(null);
-  const leitorRef = useRef(null);
-
-  useEffect(() => {
-    leitorRef.current?.focus({ preventScroll: true });
-  }, []);
 
   const atualizar = (idx, campo, valor) => {
     setLinhas((prev) => {
@@ -111,11 +106,60 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
     setAviso({ tipo: 'ok', texto: `${medidaExibir} + ${formatarM3(leitura.m3)} M³` });
   };
 
+  const lancarRef = useRef(lancarEtiqueta);
+  useEffect(() => { lancarRef.current = lancarEtiqueta; });
+
+  // Leitor global: a etiqueta é lançada mesmo com o foco em qualquer campo da tela.
+  useEffect(() => {
+    let buffer = '';
+    let ultimo = 0;
+    let campo = null;
+    let valorAntes = null;
+
+    const zerar = () => { buffer = ''; campo = null; valorAntes = null; };
+
+    const aoTeclar = (e) => {
+      const agora = Date.now();
+      // Leitura do leitor vem em rajada; pausa longa indica digitação manual.
+      if (agora - ultimo > 120) zerar();
+      ultimo = agora;
+
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        if (buffer.length >= 10 && /^BR;/i.test(buffer)) {
+          e.preventDefault();
+          e.stopPropagation();
+          // Desfaz o que a leitura digitou no campo que estava em foco.
+          if (campo && valorAntes !== null) {
+            const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+            setter.call(campo, valorAntes);
+            campo.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          lancarRef.current(buffer);
+        }
+        zerar();
+        return;
+      }
+
+      if (e.key.length !== 1) return;
+
+      if (!buffer) {
+        const el = document.activeElement;
+        if (el && el.tagName === 'INPUT' && el.type !== 'checkbox') {
+          campo = el;
+          valorAntes = el.value;
+        }
+      }
+      buffer += e.key;
+    };
+
+    document.addEventListener('keydown', aoTeclar, true);
+    return () => document.removeEventListener('keydown', aoTeclar, true);
+  }, []);
+
   const enviarLeitura = () => {
     if (!codigoLido.trim()) return;
     lancarEtiqueta(codigoLido);
     setCodigoLido('');
-    leitorRef.current?.focus({ preventScroll: true });
   };
 
   const totalM3 = linhas.reduce((acc, l) => {
@@ -144,7 +188,6 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
         <ScanLine className="w-5 h-5 shrink-0" />
         <span className="text-[11px] font-bold uppercase tracking-wide shrink-0">Leitor</span>
         <input
-          ref={leitorRef}
           value={codigoLido}
           onChange={(e) => setCodigoLido(e.target.value)}
           onKeyDown={(e) => {
@@ -153,7 +196,7 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
               enviarLeitura();
             }
           }}
-          placeholder="Leia o código de barras da etiqueta"
+          placeholder="Leitor ativo — pode ler a etiqueta de qualquer lugar da tela"
           className="flex-1 min-w-[220px] h-9 px-2 rounded border-2 border-black bg-white text-sm outline-none"
         />
         <button
