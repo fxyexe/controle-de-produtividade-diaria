@@ -125,7 +125,7 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
       ultimo = agora;
 
       if (e.key === 'Enter' || e.key === 'Tab') {
-        if (buffer.length >= 10 && /^BR;/i.test(buffer)) {
+        if (buffer.length >= 10 && (/^BR;/i.test(buffer) || /^91\d{10}$/.test(buffer))) {
           e.preventDefault();
           e.stopPropagation();
           // Desfaz o que a leitura digitou no campo que estava em foco.

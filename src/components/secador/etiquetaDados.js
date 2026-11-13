@@ -1,3 +1,5 @@
+import { criarCodigoCompacto, lerCodigoCompacto } from '@/components/secador/codigoEtiquetaCompacto';
+
 // Abreviações usadas na etiqueta: AZULADA vira AZUL, etc.
 const ABREVIACOES = { AZULADA: 'AZUL', FALLDOWN: 'FALL', 'SHOP GRADE': 'SHOP' };
 
@@ -67,15 +69,15 @@ export function calcularM3RetalhoCola(largura, altura) {
   return calcularM3PorAltura(largura, COMPRIMENTO_RETALHO_COLA, altura);
 }
 
-// Código de barras lido pela folha de produção:
-// BR;PRODUTO;QUALIDADE;MEDIDA;ESPESSURA;M³  →  BR;MC;1,30X2,44RW;3.3;1,72447
+// Novas etiquetas usam 12 dígitos numéricos, compactados em pares pelo CODE128.
+// O formato BR;PRODUTO;QUALIDADE;MEDIDA;ESPESSURA;M³ continua aceito para etiquetas antigas.
 const CODIGO_PRODUTO = { CAPA: 'CAPA', 'MIOLO COLA': 'MC', 'MIOLO SECO': 'MS' };
 const PRODUTO_CODIGO = { CAPA: 'CAPA', MC: 'MIOLO COLA', MS: 'MIOLO SECO' };
 
 export function montarDadosEtiqueta({ produto, qualidade, medida, espessura, m3 }) {
   const nome = String(produto || '').toUpperCase();
   const qual = abreviarQualidade(qualidade);
-  const codigo = [
+  const codigo = criarCodigoCompacto({ produto: nome, qualidade: qual, medida, espessura, m3 }) || [
     'BR',
     CODIGO_PRODUTO[nome] || nome.replace(/\s+/g, ''),
     qual,
@@ -89,6 +91,8 @@ export function montarDadosEtiqueta({ produto, qualidade, medida, espessura, m3 
 // Lê o código de barras impresso na etiqueta. Devolve null se não for reconhecido.
 export function lerCodigoEtiqueta(codigo) {
   const bruto = String(codigo || '').trim();
+  const compacto = lerCodigoCompacto(bruto);
+  if (compacto) return compacto;
   const partes = bruto.split(';');
   if (partes.length !== 6 || partes[0].toUpperCase() !== 'BR') return null;
   const [, prod, qual, medida, esp, m3] = partes;
