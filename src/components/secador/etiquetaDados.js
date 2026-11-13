@@ -27,17 +27,32 @@ export function calcularM3(medida, espessura, quantidadePecas) {
   return m3.toFixed(3).replace('.', ',');
 }
 
-// MIOLO SECO: M³ = largura × 1,22 × altura × 50% (espessura não entra).
+// MIOLO SECO e RW (retalho do MIOLO COLA): M³ = largura × comprimento × altura − 50%.
+// A altura é digitada no resumo no lugar da quantidade; a espessura não entra.
 export const COMPRIMENTO_MIOLO_SECO = 1.22;
+export const COMPRIMENTO_RETALHO_COLA = 2.44;
 
-export function calcularM3MioloSeco(largura, altura) {
+export function larguraDaMedida(medida) {
+  const dims = lerMedida(medida);
+  return dims ? dims[0] : '';
+}
+
+export function calcularM3PorAltura(largura, comprimento, altura) {
   const larg = Number(String(largura || '').replace(',', '.'));
   const alt = Number(String(altura || '').replace(',', '.'));
   if (!Number.isFinite(larg) || larg <= 0 || !Number.isFinite(alt) || alt <= 0) return '';
-  const m3 = larg * COMPRIMENTO_MIOLO_SECO * alt * 0.5;
-  // Até 5 casas, sem zeros sobrando (mínimo 3 casas): 1,72447 / 1,5677 / 1,500
+  const m3 = larg * comprimento * alt * 0.5;
+  // Até 5 casas, sem zeros sobrando (mínimo 3 casas): 1,72447 / 1,7446 / 1,500
   const texto = m3.toFixed(5).replace(/(\.\d{3}\d*?)0+$/, '$1').replace(/\.$/, '');
   return texto.replace('.', ',');
+}
+
+export function calcularM3MioloSeco(largura, altura) {
+  return calcularM3PorAltura(largura, COMPRIMENTO_MIOLO_SECO, altura);
+}
+
+export function calcularM3RetalhoCola(largura, altura) {
+  return calcularM3PorAltura(largura, COMPRIMENTO_RETALHO_COLA, altura);
 }
 
 // Monta a qualidade exibida (ex: "CAPA C", "CAPA AZUL") e o código de barras
