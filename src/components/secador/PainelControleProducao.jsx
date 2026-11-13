@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Layers, RotateCcw, ChevronRight, Check, Printer } from 'lucide-react';
+import { Layers, RotateCcw, ChevronRight, Check, Printer, ArrowLeft } from 'lucide-react';
 import ModalImprimirEtiquetas from '@/components/secador/ModalImprimirEtiquetas';
 import EtiquetaProducao from '@/components/secador/EtiquetaProducao';
 import { montarDadosEtiqueta, calcularM3 } from '@/components/secador/etiquetaDados';
@@ -154,12 +154,22 @@ export default function PainelControleProducao({ secador, turno }) {
 
       {/* Etapa atual */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="px-4 py-3 bg-slate-800 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4" />
-            <span className="font-semibold text-sm tracking-wide uppercase">{ETAPA_TITULO[etapa]}</span>
+        <div className="px-4 py-3 bg-slate-800 text-white flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Layers className="w-4 h-4 shrink-0" />
+            <span className="font-semibold text-sm tracking-wide uppercase truncate">{ETAPA_TITULO[etapa]}</span>
           </div>
-          <span className="text-[11px] text-white/60 font-semibold">Etapa {ETAPA_INDICE[etapa]} de 4</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-[11px] text-white/60 font-semibold">Etapa {ETAPA_INDICE[etapa]} de 4</span>
+            {etapa !== 'produto' && (
+              <button
+                onClick={() => setSel({ produto: null, qualidade: null, medida: null, espessura: null })}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-800 text-xs font-bold hover:bg-slate-100 transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> Voltar
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="p-4">
