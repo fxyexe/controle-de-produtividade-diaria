@@ -27,6 +27,19 @@ export function calcularM3(medida, espessura, quantidadePecas) {
   return m3.toFixed(3).replace('.', ',');
 }
 
+// MIOLO SECO: M³ = largura × 1,22 × altura × 50% (espessura não entra).
+export const COMPRIMENTO_MIOLO_SECO = 1.22;
+
+export function calcularM3MioloSeco(largura, altura) {
+  const larg = Number(String(largura || '').replace(',', '.'));
+  const alt = Number(String(altura || '').replace(',', '.'));
+  if (!Number.isFinite(larg) || larg <= 0 || !Number.isFinite(alt) || alt <= 0) return '';
+  const m3 = larg * COMPRIMENTO_MIOLO_SECO * alt * 0.5;
+  // Até 5 casas, sem zeros sobrando (mínimo 3 casas): 1,72447 / 1,5677 / 1,500
+  const texto = m3.toFixed(5).replace(/(\.\d{3}\d*?)0+$/, '$1').replace(/\.$/, '');
+  return texto.replace('.', ',');
+}
+
 // Monta a qualidade exibida (ex: "CAPA C", "CAPA AZUL") e o código de barras
 // único daquele produto (mesma combinação = mesmo código).
 export function montarDadosEtiqueta({ produto, qualidade, medida, espessura }) {

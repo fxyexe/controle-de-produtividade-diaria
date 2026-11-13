@@ -3,10 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Layers, RotateCcw, ChevronRight, Check, Printer, ArrowLeft } from 'lucide-react';
 import ModalImprimirEtiquetas from '@/components/secador/ModalImprimirEtiquetas';
 import EtiquetaProducao from '@/components/secador/EtiquetaProducao';
-import { montarDadosEtiqueta, calcularM3 } from '@/components/secador/etiquetaDados';
+import { montarDadosEtiqueta, calcularM3, calcularM3MioloSeco } from '@/components/secador/etiquetaDados';
 
 // ── Configuração base (ajustar conforme a necessidade) ──
 const MEDIDAS_CAPA = ['2,57X1,30', '2,52X1,28', '2,32X1,62', '2,91X1,30', '2,57X0,95'];
+// MIOLO SECO: a altura é digitada no resumo, então aqui só entra a largura.
+const MEDIDAS_MIOLO_SECO = ['2,57', '2,52', '2,32', '2,91'];
 const QUALIDADES_CAPA = ['AZULADA', 'C', 'CDX', 'A'];
 const ESPESSURAS = ['1,8', '2,2', '3,1', '3,3', '3,8', '4,0'];
 
@@ -39,7 +41,7 @@ const PRODUTOS = [
     key: 'miolo_seco',
     nome: 'MIOLO SECO',
     qualidades: [],
-    medidas: MEDIDAS_CAPA,
+    medidas: MEDIDAS_MIOLO_SECO,
     espessuras: ESPESSURAS,
     cor: {
       solid: 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600',
@@ -80,6 +82,7 @@ function Botao({ label, sub, onClick, cor, selecionado }) {
 export default function PainelControleProducao({ secador, turno }) {
   const [sel, setSel] = useState({ produto: null, qualidade: null, medida: null, espessura: null });
   const [qtdPecas, setQtdPecas] = useState('');
+  const [altura, setAltura] = useState('');
   const [modalImprimir, setModalImprimir] = useState(false);
   const [impressao, setImpressao] = useState(null);
   const [imprimindo, setImprimindo] = useState(false);
@@ -99,8 +102,12 @@ export default function PainelControleProducao({ secador, turno }) {
   const escolherProduto = (p) => setSel({ produto: p.key, qualidade: null, medida: null, espessura: null });
   const escolherQualidade = (q) => setSel(s => ({ ...s, qualidade: q, medida: null, espessura: null }));
   const escolherMedida = (m) => setSel(s => ({ ...s, medida: m, espessura: null }));
-  const reset = () => { setSel({ produto: null, qualidade: null, medida: null, espessura: null }); setQtdPecas(''); };
-  const m3 = calcularM3(sel.medida, sel.espessura, qtdPecas);
+  const ehMioloSeco = sel.produto === 'miolo_seco';
+  const medidaEtiqueta = ehMioloSeco && sel.medida ? `${sel.medida} X 1,22` : sel.medida;
+  const reset = () => { setSel({ produto: null, qualidade: null, medida: null, espessura: null }); setQtdPecas(''); setAltura(''); };
+  const m3 = ehMioloSeco
+    ? calcularM3MioloSeco(sel.medida, altura)
+    : calcularM3(sel.medida, sel.espessura, qtdPecas);
 
   return (
     <div className="px-3 py-4 max-w-5xl mx-auto space-y-4">
@@ -240,7 +247,7 @@ export default function PainelControleProducao({ secador, turno }) {
                       )}
                       <div className="rounded-xl px-3 py-2.5 border border-slate-200 bg-slate-50">
                         <div className="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Medida</div>
-                        <div className="font-bold text-slate-800">{sel.medida}</div>
+                        <div className="font-bold text-slate-800">{medidaEtiqueta}</div>
                       </div>
                       <div className="rounded-xl px-3 py-2.5 border border-slate-200 bg-slate-50">
                         <div className="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Espessura</div>
@@ -250,16 +257,16 @@ export default function PainelControleProducao({ secador, turno }) {
                   </div>
                   <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                     <label className="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">
-                      Quantidade de peças do pacote
+                      {ehMioloSeco ? 'Altura (m)' : 'Quantidade de peças do pacote'}
                     </label>
                     <div className="flex items-center gap-3 mt-1.5">
                       <input
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        value={qtdPecas}
-                        onChange={(e) => setQtdPecas(e.target.value)}
-                        placeholder="Ex: 200"
+                        type={ehMioloSeco ? 'text' : 'number'}
+                        inputMode={ehMioloSeco ? 'decimal' : 'numeric'}
+                        min={ehMioloSeco ? undefined : 1}
+                        value={ehMioloSeco ? altura : qtdPecas}
+                        onChange={(e) => (ehMioloSeco ? setAltura(e.target.value) : setQtdPecas(e.target.value))}
+                        placeholder={ehMioloSeco ? 'Ex: 1,10' : 'Ex: 200'}
                         className="w-32 h-12 text-center text-2xl font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 focus:outline-none focus:border-slate-800"
                       />
                       <div className="text-sm text-slate-600">
@@ -300,14 +307,14 @@ export default function PainelControleProducao({ secador, turno }) {
               ...montarDadosEtiqueta({
                 produto: produto?.nome,
                 qualidade: sel.qualidade,
-                medida: sel.medida,
+                medida: medidaEtiqueta,
                 espessura: sel.espessura,
               }),
               produto: produto?.nome,
-              medida: sel.medida,
+              medida: medidaEtiqueta,
               espessura: sel.espessura,
               m3,
-              pecas: qtdPecas,
+              pecas: ehMioloSeco ? altura : qtdPecas,
               secador,
               turno,
             },
@@ -316,7 +323,7 @@ export default function PainelControleProducao({ secador, turno }) {
         resumo={{
           produto: produto?.nome,
           qualidade: sel.qualidade,
-          medida: sel.medida,
+          medida: medidaEtiqueta,
           espessura: sel.espessura,
         }}
       />
