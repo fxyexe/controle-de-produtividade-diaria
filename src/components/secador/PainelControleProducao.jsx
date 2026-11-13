@@ -17,6 +17,7 @@ const MEDIDAS_CAPA = ['2,57X1,30', '2,52X1,28', '2,32X1,62', '2,91X1,30', '2,57X
 const MEDIDAS_MIOLO_SECO = ['2,57', '2,52', '2,32', '2,91'];
 const QUALIDADES_CAPA = ['AZULADA', 'C', 'CDX', 'A'];
 const ESPESSURAS = ['1,8', '2,2', '3,1', '3,3', '3,8', '4,0'];
+const MEDIDAS_MIOLO_COLA = ['1,30X1,29', '1,28X1,26', '2,91X1,30'];
 
 const PRODUTOS = [
   {
@@ -35,13 +36,25 @@ const PRODUTOS = [
     key: 'miolo_cola',
     nome: 'MIOLO COLA',
     qualidades: [],
-    medidas: ['1,30X1,29', '1,28X1,26', '2,91X1,30'],
+    medidas: MEDIDAS_MIOLO_COLA,
     espessuras: ESPESSURAS,
-    retalho: true,
     cor: {
       solid: 'bg-green-600 hover:bg-green-700 text-white border-green-700',
       outline: 'border-green-200 bg-white hover:border-green-400 text-green-700',
       chip: 'bg-green-600 text-white',
+    },
+  },
+  {
+    key: 'miolo_cola_rw',
+    nome: 'MIOLO COLA RW',
+    qualidades: [],
+    medidas: MEDIDAS_MIOLO_COLA,
+    espessuras: ESPESSURAS,
+    retalho: true,
+    cor: {
+      solid: 'bg-teal-600 hover:bg-teal-700 text-white border-teal-700',
+      outline: 'border-teal-200 bg-white hover:border-teal-400 text-teal-700',
+      chip: 'bg-teal-600 text-white',
     },
   },
   {
@@ -110,7 +123,7 @@ export default function PainelControleProducao({ secador, turno }) {
   const escolherQualidade = (q) => setSel(s => ({ ...s, qualidade: q, medida: null, espessura: null }));
   const escolherMedida = (m) => setSel(s => ({ ...s, medida: m, espessura: null }));
   const ehMioloSeco = sel.produto === 'miolo_seco';
-  const ehRetalhoCola = sel.produto === 'miolo_cola';
+  const ehRetalhoCola = sel.produto === 'miolo_cola_rw';
   // MIOLO SECO e RW do MIOLO COLA usam altura no lugar da quantidade.
   const usaAltura = ehMioloSeco || ehRetalhoCola;
   const medidaEtiqueta = ehMioloSeco && sel.medida
@@ -206,7 +219,7 @@ export default function PainelControleProducao({ secador, turno }) {
             >
               {/* ETAPA 1 — Produto */}
               {etapa === 'produto' && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {PRODUTOS.map(p => (
                     <Botao
                       key={p.key}
