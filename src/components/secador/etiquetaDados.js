@@ -37,12 +37,11 @@ export function larguraDaMedida(medida) {
   return dims ? dims[0] : '';
 }
 
-// Até 5 casas, sem zeros sobrando (mínimo 3 casas): 1,72447 / 1,7446 / 1,500
+// M³ sempre com exatamente 3 casas após a vírgula: 1,724 / 1,745 / 1,500.
 export function formatarM3(valor) {
-  const n = Number(valor);
+  const n = Number(String(valor).replace(',', '.'));
   if (!Number.isFinite(n)) return '';
-  const texto = n.toFixed(5).replace(/(\.\d{3}\d*?)0+$/, '$1').replace(/\.$/, '');
-  return texto.replace('.', ',');
+  return n.toFixed(3).replace('.', ',');
 }
 
 export function calcularM3PorAltura(largura, comprimento, altura) {

@@ -1,4 +1,5 @@
 import JsBarcode from 'jsbarcode';
+import { formatarM3 } from '@/components/secador/etiquetaDados';
 
 const PT_POR_MM = 72 / 25.4;
 const PONTO_IMPRESSORA_MM = 25.4 / 203;
@@ -117,7 +118,7 @@ export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, ago
     `logo-${indice}`
   );
 
-  textoM3(dados.m3 || '-', 95, 13, 11, 70);
+  textoM3(dados.m3 ? formatarM3(dados.m3) : '-', 95, 13, 11, 70);
   texto(`${indice}/${total}`, 146, 9, 4, 16, 'right');
 
   // Tamanho natural do CODE128, sem esticar cada código para preencher 100 mm.
@@ -127,7 +128,8 @@ export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, ago
   const { modulos, barras } = lerBarras(codigoBarras);
   const moduloMm = 2 * PONTO_IMPRESSORA_MM;
   const larguraBarras = modulos * moduloMm;
-  const alturaBarra = 72 * PONTO_IMPRESSORA_MM;
+  // Altura reduzida em um terço; mantém dois pontos por módulo para não afinar a leitura.
+  const alturaBarra = 48 * PONTO_IMPRESSORA_MM;
   const alinharPonto = (mm) => Math.round(mm / PONTO_IMPRESSORA_MM) * PONTO_IMPRESSORA_MM;
   const x0 = alinharPonto(2 + (146 - larguraBarras) / 2);
   const y0 = 22 + (18 - alturaBarra) / 2;
