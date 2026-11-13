@@ -1,7 +1,18 @@
 import React, { useState } from 'react';
 
-const LINHAS = 14;
-const COLUNAS = ['Espécie', '% Umidade', 'Espessura', 'Comprimento', 'Largura', 'Nº Folhas Altura', 'Desconto 30%', 'M³'];
+const LINHAS_INICIAIS = 6;
+const COLUNAS = [
+  { label: 'Espécie', campo: 'especie', largura: 'min-w-[240px]', alinhamento: 'text-left' },
+  { label: '% Umidade', campo: 'umidade', largura: 'min-w-[110px]', alinhamento: 'text-center' },
+  { label: 'Espessura', campo: 'espessura', largura: 'min-w-[110px]', alinhamento: 'text-center' },
+  { label: 'Comprimento', campo: 'comprimento', largura: 'min-w-[130px]', alinhamento: 'text-center' },
+  { label: 'Largura', campo: 'largura', largura: 'min-w-[110px]', alinhamento: 'text-center' },
+  { label: 'Nº Folhas Altura', campo: 'folhas_altura', largura: 'min-w-[140px]', alinhamento: 'text-center' },
+  { label: 'Desconto 30%', campo: 'desconto', largura: 'min-w-[130px]', alinhamento: 'text-center' },
+  { label: 'M³', campo: 'm3', largura: 'min-w-[130px]', alinhamento: 'text-right' },
+];
+
+const criarLinha = () => ({ especie: '', umidade: '', espessura: '', comprimento: '', largura: '', folhas_altura: '', desconto: '', m3: '' });
 const TURNOS = ['1', '2', '3', '4'];
 const TURMAS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -35,6 +46,16 @@ function dataHoje() {
 export default function FolhaProducaoSecador({ secador = '', equipe = '', operador = '' }) {
   const horario = HORARIOS[equipe] || { inicio: '', fim: '' };
   const [turno, setTurno] = useState(null);
+  const [linhas, setLinhas] = useState(() => Array.from({ length: LINHAS_INICIAIS }, criarLinha));
+
+  const atualizar = (idx, campo, valor) => {
+    setLinhas((prev) => {
+      const copia = prev.map((l, i) => (i === idx ? { ...l, [campo]: valor } : l));
+      const ultima = copia[copia.length - 1];
+      if (Object.values(ultima).some((v) => String(v).trim() !== '')) copia.push(criarLinha());
+      return copia;
+    });
+  };
 
   return (
     <div className="bg-white border-2 border-black text-black font-sans">
@@ -101,21 +122,24 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
       <table className="w-full border-collapse text-[13px]">
         <thead>
           <tr>
-            {COLUNAS.map((c, i) => (
-              <th
-                key={c}
-                className={`border border-black px-2 py-2 font-semibold text-center ${i === 0 ? 'min-w-[120px]' : ''} ${i === 7 ? 'min-w-[90px]' : ''}`}
-              >
-                {c}
+            {COLUNAS.map((c) => (
+              <th key={c.campo} className={`border border-black px-2 py-2 font-semibold text-center ${c.largura}`}>
+                {c.label}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {Array.from({ length: LINHAS }, (_, r) => (
-            <tr key={r}>
-              {COLUNAS.map((c, i) => (
-                <td key={c} className={`border border-black h-9 px-2 ${i === 7 ? 'text-right' : ''}`}>&nbsp;</td>
+          {linhas.map((linha, idx) => (
+            <tr key={idx}>
+              {COLUNAS.map((c) => (
+                <td key={c.campo} className="border border-black h-9 px-1">
+                  <input
+                    value={linha[c.campo]}
+                    onChange={(e) => atualizar(idx, c.campo, e.target.value)}
+                    className={`w-full h-full bg-transparent border-0 outline-none text-[13px] px-1 ${c.alinhamento}`}
+                  />
+                </td>
               ))}
             </tr>
           ))}

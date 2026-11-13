@@ -246,7 +246,7 @@ export default function Secador() {
 
         <PainelControleProducao secador={secadorAtivo} turno={equipeAtiva} />
 
-        <div className="px-3 pb-24 max-w-5xl mx-auto">
+        <div className="px-3 pb-24 max-w-[1700px] mx-auto">
           <FolhaProducaoSecador
             secador={secadorAtivo || ''}
             equipe={equipeAtiva || ''}
