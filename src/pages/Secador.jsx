@@ -8,6 +8,7 @@ import VerificarAcesso from '@/components/VerificarAcesso';
 import ArquivoMortoSecador from '@/components/secador/ArquivoMortoSecador';
 import SeletorTurnoSecador, { turnoPorHora } from '@/components/secador/SeletorTurnoSecador';
 import PainelControleProducao from '@/components/secador/PainelControleProducao';
+import FolhaProducaoSecador from '@/components/secador/FolhaProducaoSecador';
 
 const SECADORES = ['INDUMEC', 'OMECO 01', 'OMECO 02', 'FEZER'];
 const EQUIPES = [
@@ -244,6 +245,14 @@ export default function Secador() {
         </div>
 
         <PainelControleProducao secador={secadorAtivo} turno={equipeAtiva} />
+
+        <div className="px-3 pb-24 max-w-5xl mx-auto">
+          <FolhaProducaoSecador
+            secador={secadorAtivo || ''}
+            equipe={equipeAtiva || ''}
+            operador={usuarioLogado?.nome_completo || ''}
+          />
+        </div>
 
         {/* Botão de preview de turno — só admin */}
         {isAdmin && (
