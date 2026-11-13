@@ -1,4 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { ScanLine } from 'lucide-react';
+import {
+  lerCodigoEtiqueta,
+  dimensoesDaMedida,
+  formatarM3,
+} from '@/components/secador/etiquetaDados';
 
 const LINHAS_INICIAIS = 6;
 const COLUNAS = [
@@ -12,7 +18,7 @@ const COLUNAS = [
   { label: 'M³', campo: 'm3', largura: 'min-w-[130px]', alinhamento: 'text-right' },
 ];
 
-const criarLinha = () => ({ especie: '', umidade: '', espessura: '', comprimento: '', largura: '', folhas_altura: '', desconto: '', m3: '' });
+const criarLinha = () => ({ codigo: '', especie: '', umidade: '', espessura: '', comprimento: '', largura: '', folhas_altura: '', desconto: '', m3: '' });
 const TURNOS = ['1', '2', '3', '4'];
 const TURMAS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -23,6 +29,9 @@ const HORARIOS = {
   D: { inicio: '18:00', fim: '00:00' },
   E: { inicio: '', fim: '' },
 };
+
+// Converte "1,72447" em 1.72447
+const numero = (valor) => Number(String(valor || '').replace(',', '.'));
 
 function Caixa({ marcado, onClick }) {
   return (
@@ -47,6 +56,13 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
   const horario = HORARIOS[equipe] || { inicio: '', fim: '' };
   const [turno, setTurno] = useState(null);
   const [linhas, setLinhas] = useState(() => Array.from({ length: LINHAS_INICIAIS }, criarLinha));
+  const [codigoLido, setCodigoLido] = useState('');
+  const [aviso, setAviso] = useState(null);
+  const leitorRef = useRef(null);
+
+  useEffect(() => {
+    leitorRef.current?.focus({ preventScroll: true });
+  }, []);
 
   const atualizar = (idx, campo, valor) => {
     setLinhas((prev) => {
@@ -56,6 +72,56 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
       return copia;
     });
   };
+
+  // Lança a etiqueta lida na folha: mesma etiqueta somada na mesma linha.
+  const lancarEtiqueta = (bruto) => {
+    const leitura = lerCodigoEtiqueta(bruto);
+    if (!leitura) {
+      setAviso({ tipo: 'erro', texto: 'Etiqueta não reconhecida. Leia novamente.' });
+      return;
+    }
+    const retalho = leitura.produto === 'MIOLO SECO' || /RW$/i.test(leitura.medida);
+    const medidaExibir = leitura.medida.replace(/RW$/i, ' RW');
+    const { largura, comprimento } = dimensoesDaMedida(leitura.medida);
+
+    setLinhas((prev) => {
+      const existente = prev.findIndex((l) => l.codigo && l.codigo === leitura.codigo);
+      if (existente >= 0) {
+        return prev.map((l, i) => (i === existente
+          ? { ...l, m3: formatarM3(numero(l.m3) + leitura.m3) }
+          : l));
+      }
+      const nova = {
+        ...criarLinha(),
+        codigo: leitura.codigo,
+        especie: [leitura.produto, leitura.qualidade, medidaExibir].filter(Boolean).join(' '),
+        espessura: leitura.espessura.replace('.', ','),
+        comprimento,
+        largura,
+        desconto: retalho ? '50%' : '',
+        m3: formatarM3(leitura.m3),
+      };
+      const copia = [...prev];
+      const vazia = copia.findIndex((l) => Object.entries(l).every(([k, v]) => k === 'codigo' || String(v).trim() === ''));
+      if (vazia >= 0) copia[vazia] = nova; else copia.push(nova);
+      if (copia[copia.length - 1].codigo) copia.push(criarLinha());
+      return copia;
+    });
+
+    setAviso({ tipo: 'ok', texto: `${medidaExibir} + ${formatarM3(leitura.m3)} M³` });
+  };
+
+  const enviarLeitura = () => {
+    if (!codigoLido.trim()) return;
+    lancarEtiqueta(codigoLido);
+    setCodigoLido('');
+    leitorRef.current?.focus({ preventScroll: true });
+  };
+
+  const totalM3 = linhas.reduce((acc, l) => {
+    const n = numero(l.m3);
+    return Number.isFinite(n) ? acc + n : acc;
+  }, 0);
 
   return (
     <div className="bg-white border-2 border-black text-black font-sans">
@@ -71,6 +137,36 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
           <div className="px-3 py-1.5 border-r border-black">Data: 17/09/2024</div>
           <div className="px-3 py-1.5">Aprovado: Marcos</div>
         </div>
+      </div>
+
+      {/* Leitor de etiquetas */}
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b-2 border-black bg-yellow-50">
+        <ScanLine className="w-5 h-5 shrink-0" />
+        <span className="text-[11px] font-bold uppercase tracking-wide shrink-0">Leitor</span>
+        <input
+          ref={leitorRef}
+          value={codigoLido}
+          onChange={(e) => setCodigoLido(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              enviarLeitura();
+            }
+          }}
+          placeholder="Leia o código de barras da etiqueta"
+          className="flex-1 min-w-[220px] h-9 px-2 rounded border-2 border-black bg-white text-sm outline-none"
+        />
+        <button
+          onClick={enviarLeitura}
+          className="h-9 px-4 rounded border-2 border-black bg-slate-900 text-white text-xs font-bold uppercase"
+        >
+          Lançar
+        </button>
+        {aviso && (
+          <span className={`text-xs font-semibold ${aviso.tipo === 'erro' ? 'text-red-600' : 'text-green-700'}`}>
+            {aviso.texto}
+          </span>
+        )}
       </div>
 
       {/* Dados da folha */}
@@ -114,7 +210,9 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
         </div>
         <div className="col-span-2 px-3 py-2 text-xs text-slate-600">
           Total da Produção M³:{' '}
-          <span className="inline-block w-32 text-center border-b border-black text-black font-semibold text-base">&nbsp;</span>
+          <span className="inline-block min-w-32 px-2 text-center border-b border-black text-black font-semibold text-base">
+            {formatarM3(totalM3)}
+          </span>
         </div>
       </div>
 
@@ -147,7 +245,7 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
             <td colSpan={7} className="border border-black px-3 py-2 font-bold text-right text-sm">
               Total da Produção M³:
             </td>
-            <td className="border border-black h-10 px-2 text-right font-bold">&nbsp;</td>
+            <td className="border border-black h-10 px-2 text-right font-bold">{formatarM3(totalM3)}</td>
           </tr>
         </tbody>
       </table>

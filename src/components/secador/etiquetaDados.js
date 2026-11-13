@@ -37,14 +37,27 @@ export function larguraDaMedida(medida) {
   return dims ? dims[0] : '';
 }
 
+// Até 5 casas, sem zeros sobrando (mínimo 3 casas): 1,72447 / 1,7446 / 1,500
+export function formatarM3(valor) {
+  const n = Number(valor);
+  if (!Number.isFinite(n)) return '';
+  const texto = n.toFixed(5).replace(/(\.\d{3}\d*?)0+$/, '$1').replace(/\.$/, '');
+  return texto.replace('.', ',');
+}
+
 export function calcularM3PorAltura(largura, comprimento, altura) {
   const larg = Number(String(largura || '').replace(',', '.'));
   const alt = Number(String(altura || '').replace(',', '.'));
   if (!Number.isFinite(larg) || larg <= 0 || !Number.isFinite(alt) || alt <= 0) return '';
-  const m3 = larg * comprimento * alt * 0.5;
-  // Até 5 casas, sem zeros sobrando (mínimo 3 casas): 1,72447 / 1,7446 / 1,500
-  const texto = m3.toFixed(5).replace(/(\.\d{3}\d*?)0+$/, '$1').replace(/\.$/, '');
-  return texto.replace('.', ',');
+  return formatarM3(larg * comprimento * alt * 0.5);
+}
+
+// Largura e comprimento da medida (ex: "2,57X1,22" → largura 2,57 / comprimento 1,22).
+export function dimensoesDaMedida(medida) {
+  const dims = lerMedida(medida);
+  if (!dims) return { largura: '', comprimento: '' };
+  const fmt = (n) => String(n).replace('.', ',');
+  return { largura: fmt(dims[0]), comprimento: fmt(dims[1]) };
 }
 
 export function calcularM3MioloSeco(largura, altura) {
@@ -55,17 +68,39 @@ export function calcularM3RetalhoCola(largura, altura) {
   return calcularM3PorAltura(largura, COMPRIMENTO_RETALHO_COLA, altura);
 }
 
-// Monta a qualidade exibida (ex: "CAPA C", "CAPA AZUL") e o código de barras
-// único daquele produto (mesma combinação = mesmo código).
-export function montarDadosEtiqueta({ produto, qualidade, medida, espessura }) {
+// Código de barras lido pela folha de produção:
+// BR;PRODUTO;QUALIDADE;MEDIDA;ESPESSURA;M³  →  BR;MC;1,30X2,44RW;3.3;1,72447
+const CODIGO_PRODUTO = { CAPA: 'CAPA', 'MIOLO COLA': 'MC', 'MIOLO SECO': 'MS' };
+const PRODUTO_CODIGO = { CAPA: 'CAPA', MC: 'MIOLO COLA', MS: 'MIOLO SECO' };
+
+export function montarDadosEtiqueta({ produto, qualidade, medida, espessura, m3 }) {
   const nome = String(produto || '').toUpperCase();
   const qual = abreviarQualidade(qualidade);
   const codigo = [
     'BR',
-    nome.replace(/\s+/g, ''),
+    CODIGO_PRODUTO[nome] || nome.replace(/\s+/g, ''),
     qual,
     String(medida || '').replace(/\s+/g, ''),
     String(espessura || '').replace(',', '.'),
-  ].filter(Boolean).join('-');
+    String(m3 || ''),
+  ].join(';');
   return { qualidade: [nome, qual].filter(Boolean).join(' '), codigo };
+}
+
+// Lê o código de barras impresso na etiqueta. Devolve null se não for reconhecido.
+export function lerCodigoEtiqueta(codigo) {
+  const bruto = String(codigo || '').trim();
+  const partes = bruto.split(';');
+  if (partes.length !== 6 || partes[0].toUpperCase() !== 'BR') return null;
+  const [, prod, qual, medida, esp, m3] = partes;
+  const volume = Number(String(m3).replace(',', '.'));
+  if (!prod || !medida || !Number.isFinite(volume)) return null;
+  return {
+    codigo: bruto,
+    produto: PRODUTO_CODIGO[prod.toUpperCase()] || prod,
+    qualidade: qual || '',
+    medida,
+    espessura: esp,
+    m3: volume,
+  };
 }

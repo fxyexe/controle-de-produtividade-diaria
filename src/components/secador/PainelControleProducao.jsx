@@ -323,6 +323,7 @@ export default function PainelControleProducao({ secador, turno }) {
                 qualidade: sel.qualidade,
                 medida: medidaEtiqueta,
                 espessura: sel.espessura,
+                m3,
               }),
               produto: produto?.nome,
               medida: medidaEtiqueta,
