@@ -51,7 +51,7 @@ function dataHoje() {
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${String(d.getFullYear()).slice(-2)}`;
 }
 
-const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador = '', equipe = '', operador = '' }, ref) {
+const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador = '', equipe = '', operador = '', isAdmin = false }, ref) {
   const horario = HORARIOS[equipe] || { inicio: '', fim: '' };
   const [turno, setTurno] = useState(null);
   const [linhas, setLinhas] = useState(() => Array.from({ length: LINHAS_INICIAIS }, criarLinha));
@@ -61,8 +61,28 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
   const [salvando, setSalvando] = useState(false);
   const [erroFechamento, setErroFechamento] = useState('');
   const [motivoFechamento, setMotivoFechamento] = useState('');
+  const [previewAviso, setPreviewAviso] = useState(null);
   const leitorRef = useRef(null);
   const folhaIdRef = useRef(null);
+  const previewRef = useRef(null);
+
+  // Prévia do aviso de fim de turno (só admin): conta 30s e não fecha nada.
+  const previewarAviso = () => {
+    clearInterval(previewRef.current);
+    let segundos = 30;
+    setPreviewAviso(segundos);
+    previewRef.current = setInterval(() => {
+      segundos -= 1;
+      if (segundos <= 0) {
+        clearInterval(previewRef.current);
+        previewRef.current = null;
+        setPreviewAviso(null);
+        setAviso({ tipo: 'ok', texto: 'Prévia do aviso concluída — nada foi fechado.' });
+        return;
+      }
+      setPreviewAviso(segundos);
+    }, 1000);
+  };
 
   // Mantém o leitor sempre selecionado: qualquer clique fora de um campo editável devolve o foco a ele.
   useEffect(() => {
@@ -76,7 +96,10 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
       if (!editavel && !emDialogo) focarLeitor();
     };
     document.addEventListener('click', aoClicar);
-    return () => document.removeEventListener('click', aoClicar);
+    return () => {
+      document.removeEventListener('click', aoClicar);
+      clearInterval(previewRef.current);
+    };
   }, []);
 
   const queryClient = useQueryClient();
@@ -271,7 +294,7 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
 
   return (
     <div className="bg-white border-2 border-black text-black font-sans">
-      <AvisoFechamentoTurno segundos={restantes} />
+      <AvisoFechamentoTurno segundos={previewAviso ?? restantes} />
 
       {/* Cabeçalho: empresa/título + dados do documento */}
       <div className="grid grid-cols-[1fr_auto] border-b-2 border-black">
@@ -312,6 +335,16 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
         >
           Lançar
         </button>
+        {isAdmin && (
+          <button
+            onClick={previewarAviso}
+            disabled={!!previewAviso}
+            className="h-9 px-3 rounded border-2 border-amber-600 bg-amber-100 text-amber-800 text-xs font-bold uppercase disabled:opacity-50"
+            title="Prévia do aviso de fim de turno"
+          >
+            Prévia aviso
+          </button>
+        )}
         {aviso && (
           <span className={`text-xs font-semibold ${aviso.tipo === 'erro' ? 'text-red-600' : 'text-green-700'}`}>
             {aviso.texto}

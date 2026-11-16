@@ -260,6 +260,7 @@ export default function Secador() {
             secador={secadorAtivo || ''}
             equipe={equipeAtiva || ''}
             operador={usuarioLogado?.nome_completo || ''}
+            isAdmin={isAdmin}
           />
         </div>
 
