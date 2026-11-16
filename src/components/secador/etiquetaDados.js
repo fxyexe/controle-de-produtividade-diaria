@@ -57,12 +57,12 @@ export function calcularM3PorAltura(largura, comprimento, altura, fator = FATOR_
   return formatarM3(larg * comprimento * alt * fator);
 }
 
-// Largura e comprimento da medida (ex: "2,57X1,22" → largura 2,57 / comprimento 1,22).
+// Comprimento e largura da medida (ex: "2,57X1,27" → comprimento 2,57 / largura 1,27).
 export function dimensoesDaMedida(medida) {
   const dims = lerMedida(medida);
   if (!dims) return { largura: '', comprimento: '' };
   const fmt = (n) => String(n).replace('.', ',');
-  return { largura: fmt(dims[0]), comprimento: fmt(dims[1]) };
+  return { comprimento: fmt(dims[0]), largura: fmt(dims[1]) };
 }
 
 export function calcularM3MioloSeco(largura, altura, comprimento = COMPRIMENTO_MIOLO_SECO, fator = FATOR_PINUS) {
