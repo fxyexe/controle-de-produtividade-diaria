@@ -142,7 +142,13 @@ export default function desenharEtiquetaPdf(pdf, dados, logo, indice, total, ago
   caixa('MEDIDA', dados.medida, 75, 40, 73, 18, 9);
   caixa('ESPESSURA', dados.espessura ? `${dados.espessura} mm` : '-', 2, 58, 73, 16, 8);
   caixa('SECADOR', dados.secador, 75, 58, 73, 16, 7);
-  caixa('LOTE (EXEMPLO)', 'TESTE 001', 2, 74, 73, 14, 5.5);
+  if (dados.lote) {
+    // EUCALIPTO em 2,6 / 3,3 / 4,0 mm: o lote é a marca ASIA PLYWOOD.
+    caixa('', '', 2, 74, 73, 14, 5.5);
+    texto(dados.lote, 2 + 73 / 2, 74 + 8, 6.5, 66);
+  } else {
+    caixa('LOTE (EXEMPLO)', 'TESTE 001', 2, 74, 73, 14, 5.5);
+  }
   caixa('TURNO', dados.turno, 75, 74, 34, 14, 8);
 
   const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });

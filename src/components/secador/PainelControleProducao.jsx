@@ -24,6 +24,11 @@ const MEDIDAS_MIOLO_COLA = ['1,30X1,29', '1,28X1,26', '2,91X1,30'];
 const MEDIDAS_MIOLO_COLA_RW = MEDIDAS_MIOLO_COLA.map(m => `${m.split('X')[0]}X2,44 RW`);
 // EUCALIPTO tem uma única medida (2,57 x 1,27) e só trabalha com CAPA e MIOLO SECO.
 const MEDIDA_EUCALIPTO = '2,57X1,27';
+// A CAPA do EUCALIPTO só existe na qualidade C e as espessuras são próprias.
+const QUALIDADES_CAPA_EUCALIPTO = ['C'];
+const ESPESSURAS_EUCALIPTO = ['2,6', '3,0', '3,3', '4,0'];
+// 2,6 / 3,3 / 4,0 mm do EUCALIPTO saem marcados como ASIA PLYWOOD no lugar do lote.
+const LOTES_EUCALIPTO = { '2,6': 'ASIA PLYWOOD', '3,3': 'ASIA PLYWOOD', '4,0': 'ASIA PLYWOOD' };
 
 const ESPECIES = [
   {
@@ -54,9 +59,11 @@ const PRODUTOS = [
     nome: 'CAPA',
     especies: ['pinus', 'eucalipto'],
     qualidades: QUALIDADES_CAPA,
+    qualidadesEucalipto: QUALIDADES_CAPA_EUCALIPTO,
     medidas: MEDIDAS_CAPA,
     medidasEucalipto: [MEDIDA_EUCALIPTO],
     espessuras: ESPESSURAS,
+    espessurasEucalipto: ESPESSURAS_EUCALIPTO,
     cor: {
       solid: 'bg-blue-600 hover:bg-blue-700 text-white border-blue-700',
       outline: 'border-blue-200 bg-white hover:border-blue-400 text-blue-700',
@@ -84,6 +91,7 @@ const PRODUTOS = [
     medidas: MEDIDAS_MIOLO_SECO,
     medidasEucalipto: ['2,57'],
     espessuras: ESPESSURAS,
+    espessurasEucalipto: ESPESSURAS_EUCALIPTO,
     cor: {
       solid: 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600',
       outline: 'border-amber-200 bg-white hover:border-amber-400 text-amber-700',
@@ -132,12 +140,14 @@ export default function PainelControleProducao({ secador, turno }) {
   const produto = PRODUTOS.find(p => p.key === sel.produto) || null;
   const especieInfo = ESPECIES.find(e => e.key === sel.especie) || null;
   const ehEucalipto = sel.especie === 'eucalipto';
+  const qualidadesProduto = ehEucalipto && produto?.qualidadesEucalipto ? produto.qualidadesEucalipto : (produto?.qualidades || []);
+  const espessurasProduto = ehEucalipto && produto?.espessurasEucalipto ? produto.espessurasEucalipto : (produto?.espessuras || []);
 
   const etapa = !sel.especie
     ? 'especie'
     : !sel.produto
       ? 'produto'
-      : produto?.qualidades?.length > 0 && !sel.qualidade
+      : qualidadesProduto.length > 0 && !sel.qualidade
         ? 'qualidade'
         : !sel.medida
           ? 'medida'
@@ -146,17 +156,26 @@ export default function PainelControleProducao({ secador, turno }) {
             : 'resumo';
 
   const escolherEspecie = (key) => setSel({ especie: key, produto: null, qualidade: null, medida: null, espessura: null });
-  const escolherProduto = (p) => setSel(s => ({ ...s, produto: p.key, qualidade: null, medida: null, espessura: null }));
+  // No EUCALIPTO a qualidade da CAPA (C) já vem pré-definida.
+  const escolherProduto = (p) => setSel(s => ({
+    ...s,
+    produto: p.key,
+    qualidade: s.especie === 'eucalipto' ? (p.qualidadesEucalipto?.[0] ?? null) : null,
+    medida: null,
+    espessura: null,
+  }));
   const escolherQualidade = (q) => setSel(s => ({ ...s, qualidade: q, medida: null, espessura: null }));
   const escolherMedida = (m) => setSel(s => ({ ...s, medida: m, espessura: null }));
   // Voltar uma etapa, mantendo a espécie escolhida.
   const voltar = () => setSel((s) => {
     const p = PRODUTOS.find(item => item.key === s.produto);
     if (!p) return { ...s, especie: null };
+    const semProduto = { ...s, produto: null, qualidade: null, medida: null, espessura: null };
+    const qs = s.especie === 'eucalipto' && p.qualidadesEucalipto ? p.qualidadesEucalipto : p.qualidades;
+    if (s.especie !== 'eucalipto' && qs.length > 0 && !s.qualidade) return semProduto;
     if (!s.medida) {
-      return p.qualidades.length > 0 && !s.qualidade
-        ? { ...s, produto: null, qualidade: null, medida: null, espessura: null }
-        : { ...s, qualidade: null };
+      if (s.especie === 'eucalipto' || qs.length === 0) return semProduto;
+      return { ...s, qualidade: null };
     }
     if (!s.espessura) return { ...s, medida: null, espessura: null };
     return { ...s, espessura: null };
@@ -180,6 +199,8 @@ export default function PainelControleProducao({ secador, turno }) {
     : ehRetalhoCola
       ? calcularM3RetalhoCola(larguraDaMedida(sel.medida), altura)
       : calcularM3(sel.medida, sel.espessura, qtdPecas);
+  // Lote automático do EUCALIPTO em 2,6 / 3,3 / 4,0 mm.
+  const marcaLote = ehEucalipto ? LOTES_EUCALIPTO[sel.espessura] || '' : '';
 
   return (
     <div className="px-3 py-4 max-w-5xl mx-auto space-y-4">
@@ -301,7 +322,7 @@ export default function PainelControleProducao({ secador, turno }) {
               {/* ETAPA 2 — Qualidade (apenas produtos com qualidades) */}
               {etapa === 'qualidade' && produto && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {produto.qualidades.map(q => (
+                  {qualidadesProduto.map(q => (
                     <Botao key={q} label={q} cor={produto.cor} onClick={() => escolherQualidade(q)} />
                   ))}
                 </div>
@@ -319,7 +340,7 @@ export default function PainelControleProducao({ secador, turno }) {
               {/* ETAPA 4 — Espessura */}
               {etapa === 'espessura' && produto && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {produto.espessuras.map(e => (
+                  {espessurasProduto.map(e => (
                     <Botao key={e} label={`${e} mm`} cor={produto.cor} onClick={() => setSel(s => ({ ...s, espessura: e }))} />
                   ))}
                 </div>
@@ -413,6 +434,7 @@ export default function PainelControleProducao({ secador, turno }) {
               produto: produto?.nome,
               medida: medidaEtiqueta,
               espessura: sel.espessura,
+              lote: marcaLote,
               m3,
               pecas: usaAltura ? altura : qtdPecas,
               secador,
