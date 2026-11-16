@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import {
   lerCodigoEtiqueta,
+  montarDadosEtiqueta,
   dimensoesDaMedida,
   formatarM3,
 } from '@/components/secador/etiquetaDados';
@@ -168,9 +169,6 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
     onFechar: () => fecharProducao('automatico'),
   });
 
-  // Permite que a tela feche a produção atual quando o operador troca de equipe.
-  useImperativeHandle(ref, () => ({ fecharProducao }), [fecharProducao]);
-
   const novaFolha = () => {
     setLinhas(Array.from({ length: LINHAS_INICIAIS }, criarLinha));
     setTurno(null);
@@ -193,7 +191,10 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
 
   // Lança a etiqueta lida na folha: mesma etiqueta somada na mesma linha.
   const lancarEtiqueta = (bruto) => {
-    if (fechada) return;
+    if (fechada) {
+      setAviso({ tipo: 'erro', texto: 'Produção fechada — não é possível lançar.' });
+      return;
+    }
     const leitura = lerCodigoEtiqueta(bruto);
     if (!leitura) {
       setAviso({ tipo: 'erro', texto: 'Etiqueta não reconhecida. Leia novamente.' });
@@ -238,6 +239,21 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
 
   const lancarRef = useRef(lancarEtiqueta);
   useEffect(() => { lancarRef.current = lancarEtiqueta; });
+
+  // Permite que a tela feche a produção atual e lance a etiqueta do painel sem leitura.
+  useImperativeHandle(ref, () => ({
+    fecharProducao,
+    lancarEtiqueta: (dados) => {
+      const { codigo } = montarDadosEtiqueta({
+        produto: dados.produto,
+        qualidade: dados.qualidade,
+        medida: dados.medida,
+        espessura: dados.espessura,
+        m3: dados.m3,
+      });
+      lancarRef.current(codigo);
+    },
+  }), [fecharProducao]);
 
   // Leitor global: a etiqueta é lançada mesmo com o foco em qualquer campo da tela.
   useEffect(() => {

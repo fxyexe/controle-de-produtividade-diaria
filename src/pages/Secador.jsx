@@ -252,7 +252,11 @@ export default function Secador() {
           </div>
         </div>
 
-        <PainelControleProducao secador={secadorAtivo} turno={equipeAtiva} />
+        <PainelControleProducao
+          secador={secadorAtivo}
+          turno={equipeAtiva}
+          onLancarEtiqueta={isAdmin ? (dados) => folhaRef.current?.lancarEtiqueta?.(dados) : undefined}
+        />
 
         <div className="px-3 pb-24 max-w-[1700px] mx-auto">
           <FolhaProducaoSecador

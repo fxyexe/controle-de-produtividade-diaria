@@ -129,7 +129,7 @@ function Botao({ label, sub, onClick, cor, selecionado }) {
   );
 }
 
-export default function PainelControleProducao({ secador, turno }) {
+export default function PainelControleProducao({ secador, turno, onLancarEtiqueta }) {
   const [sel, setSel] = useState({ especie: null, produto: null, qualidade: null, medida: null, espessura: null });
   const [qtdPecas, setQtdPecas] = useState('');
   const [altura, setAltura] = useState('');
@@ -137,6 +137,7 @@ export default function PainelControleProducao({ secador, turno }) {
   const [impressao, setImpressao] = useState(null);
   const [imprimindo, setImprimindo] = useState(false);
   const [erroImpressao, setErroImpressao] = useState('');
+  const [avisoLancar, setAvisoLancar] = useState('');
   const produto = PRODUTOS.find(p => p.key === sel.produto) || null;
   const especieInfo = ESPECIES.find(e => e.key === sel.especie) || null;
   const ehEucalipto = sel.especie === 'eucalipto';
@@ -201,6 +202,14 @@ export default function PainelControleProducao({ secador, turno }) {
       : calcularM3(sel.medida, sel.espessura, qtdPecas);
   // Lote automático do EUCALIPTO em 2,6 / 3,3 / 4,0 mm.
   const marcaLote = ehEucalipto ? LOTES_EUCALIPTO[sel.espessura] || '' : '';
+  // Etiqueta preparada, usada na impressão e no lançamento direto na folha.
+  const dadosEtiqueta = {
+    produto: produto?.nome,
+    qualidade: sel.qualidade,
+    medida: medidaEtiqueta,
+    espessura: sel.espessura,
+    m3,
+  };
 
   return (
     <div className="px-3 py-4 max-w-5xl mx-auto space-y-4">
@@ -401,6 +410,25 @@ export default function PainelControleProducao({ secador, turno }) {
                   >
                     <Printer className="w-4 h-4" /> Imprimir Etiquetas
                   </button>
+                  {/* Lançamento direto na folha — exclusivo do IT Developer (Ruan). */}
+                  {onLancarEtiqueta && (
+                    <div className="space-y-1">
+                      <button
+                        disabled={!m3}
+                        onClick={() => {
+                          onLancarEtiqueta(dadosEtiqueta);
+                          setAvisoLancar('Etiqueta lançada na folha');
+                          setTimeout(() => setAvisoLancar(''), 3000);
+                        }}
+                        className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-all disabled:opacity-50"
+                      >
+                        <Check className="w-4 h-4" /> Lançar na Folha
+                      </button>
+                      {avisoLancar && (
+                        <p className="text-center text-xs font-semibold text-emerald-700">{avisoLancar}</p>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </motion.div>
