@@ -201,7 +201,11 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
     }
     const retalho = leitura.produto === 'MIOLO SECO' || /RW$/i.test(leitura.medida);
     // EUCALIPTO: medida única 2,57 x 1,27 — o MIOLO SECO tem desconto de 30%.
-    const eucalipto = /X1,27$/i.test(String(leitura.medida || '').replace(/\s+/g, ''));
+    // Espessuras 2,6 e 3,0 mm também só existem no EUCALIPTO.
+    const eucalipto = /X1,27$/i.test(String(leitura.medida || '').replace(/\s+/g, ''))
+      || ['2.6', '3.0'].includes(String(leitura.espessura));
+    // A espécie é preenchida automaticamente ao lançar a etiqueta.
+    const especie = eucalipto ? 'EUCALIPTO' : 'PINUS';
     const medidaExibir = leitura.medida.replace(/RW$/i, ' RW');
     const { largura, comprimento } = dimensoesDaMedida(leitura.medida);
 
@@ -215,7 +219,7 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
       const nova = {
         ...criarLinha(),
         codigo: leitura.codigo,
-        especie: [eucalipto ? 'EUCALIPTO' : '', leitura.produto, leitura.qualidade, medidaExibir].filter(Boolean).join(' '),
+        especie: [especie, leitura.produto, leitura.qualidade, medidaExibir].filter(Boolean).join(' '),
         espessura: leitura.espessura.replace('.', ','),
         comprimento,
         largura,
