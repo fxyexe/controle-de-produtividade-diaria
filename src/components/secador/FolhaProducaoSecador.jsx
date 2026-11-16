@@ -58,6 +58,21 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
   const [linhas, setLinhas] = useState(() => Array.from({ length: LINHAS_INICIAIS }, criarLinha));
   const [codigoLido, setCodigoLido] = useState('');
   const [aviso, setAviso] = useState(null);
+  const leitorRef = useRef(null);
+
+  // Mantém o leitor sempre selecionado: qualquer clique fora de um campo editável devolve o foco a ele.
+  useEffect(() => {
+    const focarLeitor = () => leitorRef.current?.focus({ preventScroll: true });
+    focarLeitor();
+    const aoClicar = (e) => {
+      const alvo = e.target;
+      const editavel = alvo instanceof HTMLElement
+        && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName));
+      if (!editavel) focarLeitor();
+    };
+    document.addEventListener('click', aoClicar);
+    return () => document.removeEventListener('click', aoClicar);
+  }, []);
 
   const atualizar = (idx, campo, valor) => {
     setLinhas((prev) => {
@@ -160,6 +175,7 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
     if (!codigoLido.trim()) return;
     lancarEtiqueta(codigoLido);
     setCodigoLido('');
+    leitorRef.current?.focus({ preventScroll: true });
   };
 
   const totalM3 = linhas.reduce((acc, l) => {
@@ -188,6 +204,7 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
         <ScanLine className="w-5 h-5 shrink-0" />
         <span className="text-[11px] font-bold uppercase tracking-wide shrink-0">Leitor</span>
         <input
+          ref={leitorRef}
           value={codigoLido}
           onChange={(e) => setCodigoLido(e.target.value)}
           onKeyDown={(e) => {
@@ -197,7 +214,7 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
             }
           }}
           placeholder="Leitor ativo — pode ler a etiqueta de qualquer lugar da tela"
-          className="flex-1 min-w-[220px] h-9 px-2 rounded border-2 border-black bg-white text-sm outline-none"
+          className="flex-1 min-w-[220px] h-9 px-2 rounded border-2 border-black bg-white text-sm outline-none focus:ring-4 focus:ring-yellow-400"
         />
         <button
           onClick={enviarLeitura}
