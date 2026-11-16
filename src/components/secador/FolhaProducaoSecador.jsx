@@ -209,6 +209,12 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
     const especie = eucalipto ? 'EUCALIPTO' : 'PINUS';
     const medidaExibir = leitura.medida.replace(/RW$/i, ' RW');
     const { largura, comprimento } = dimensoesDaMedida(leitura.medida);
+    // Rótulo da linha: CAPA → "CAPA EUCALIPTO 2,57X1,27" / MIOLO SECO → "RW EUCALIPTO 2,57X1,27".
+    const rotulo = leitura.produto === 'CAPA'
+      ? `CAPA ${especie} ${medidaExibir}`
+      : leitura.produto === 'MIOLO SECO'
+        ? `RW ${especie} ${medidaExibir}`
+        : [especie, leitura.produto, leitura.qualidade, medidaExibir].filter(Boolean).join(' ');
 
     setLinhas((prev) => {
       const existente = prev.findIndex((l) => l.codigo && l.codigo === leitura.codigo);
@@ -220,7 +226,7 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
       const nova = {
         ...criarLinha(),
         codigo: leitura.codigo,
-        especie: [especie, leitura.produto, leitura.qualidade, medidaExibir].filter(Boolean).join(' '),
+        especie: rotulo,
         espessura: leitura.espessura.replace('.', ','),
         comprimento,
         largura,
