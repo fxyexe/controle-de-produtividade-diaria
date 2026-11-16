@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Archive, ChevronRight, Wind, Users, Clock } from 'lucide-react';
-import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import VerificarAcesso from '@/components/VerificarAcesso';
 import ArquivoMortoSecador from '@/components/secador/ArquivoMortoSecador';
@@ -210,7 +209,6 @@ export default function Secador() {
             <ArquivoMortoSecador
               arquivo={arquivo}
               isAdmin={isAdmin}
-              onVisualizar={() => toast.info('Visualização de folhas desativada temporariamente')}
             />
           </div>
         </div>

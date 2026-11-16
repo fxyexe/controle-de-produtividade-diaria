@@ -6,16 +6,18 @@ import { ptBR } from 'date-fns/locale';
 import { Search, Eye, RotateCcw, Trash2, ChevronDown, CheckCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import VisualizarFolhaSecador from '@/components/secador/VisualizarFolhaSecador';
 
 const SECADORES = ['Todos', 'INDUMEC', 'OMECO 01', 'OMECO 02', 'FEZER'];
 const EQUIPES = ['Todas', 'A', 'B', 'C', 'D', 'E'];
 
-export default function ArquivoMortoSecador({ arquivo = [], isAdmin, onVisualizar }) {
+export default function ArquivoMortoSecador({ arquivo = [], isAdmin }) {
   const queryClient = useQueryClient();
   const [busca, setBusca] = useState('');
   const [filtroSecador, setFiltroSecador] = useState('Todos');
   const [filtroEquipe, setFiltroEquipe] = useState('Todas');
   const [executando, setExecutando] = useState(null);
+  const [folhaSelecionada, setFolhaSelecionada] = useState(null);
 
   const reabrir = async (f) => {
     if (!window.confirm('Reabrir esta folha?')) return;
@@ -97,7 +99,7 @@ export default function ArquivoMortoSecador({ arquivo = [], isAdmin, onVisualiza
                     <span className="text-xs text-slate-400">{(f.itens || []).length} itens</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <button onClick={() => onVisualizar(f)}
+                    <button onClick={() => setFolhaSelecionada(f)}
                       className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-medium hover:bg-blue-100 transition-colors">
                       <Eye className="w-3 h-3" /> Ver
                     </button>
@@ -120,6 +122,8 @@ export default function ArquivoMortoSecador({ arquivo = [], isAdmin, onVisualiza
           </div>
         </div>
       )}
+
+      <VisualizarFolhaSecador folha={folhaSelecionada} onFechar={() => setFolhaSelecionada(null)} />
     </div>
   );
 }

@@ -1,10 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ScanLine } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 import {
   lerCodigoEtiqueta,
   dimensoesDaMedida,
   formatarM3,
 } from '@/components/secador/etiquetaDados';
+import { HORARIOS } from '@/components/secador/horariosTurno';
+import { montarFolhaSecador } from '@/components/secador/folhaSecadorService';
+import useFechamentoTurno from '@/components/secador/useFechamentoTurno';
+import AvisoFechamentoTurno from '@/components/secador/AvisoFechamentoTurno';
+import RodapeFecharProducao from '@/components/secador/RodapeFecharProducao';
 
 const LINHAS_INICIAIS = 6;
 const COLUNAS = [
@@ -21,14 +28,6 @@ const COLUNAS = [
 const criarLinha = () => ({ codigo: '', especie: '', umidade: '', espessura: '', comprimento: '', largura: '', folhas_altura: '', desconto: '', m3: '' });
 const TURNOS = ['1', '2', '3', '4'];
 const TURMAS = ['A', 'B', 'C', 'D', 'E'];
-
-const HORARIOS = {
-  A: { inicio: '00:00', fim: '06:00' },
-  B: { inicio: '06:00', fim: '12:00' },
-  C: { inicio: '12:00', fim: '18:00' },
-  D: { inicio: '18:00', fim: '00:00' },
-  E: { inicio: '', fim: '' },
-};
 
 // Converte "1,72447" em 1.72447
 const numero = (valor) => Number(String(valor || '').replace(',', '.'));
@@ -58,7 +57,12 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
   const [linhas, setLinhas] = useState(() => Array.from({ length: LINHAS_INICIAIS }, criarLinha));
   const [codigoLido, setCodigoLido] = useState('');
   const [aviso, setAviso] = useState(null);
+  const [fechada, setFechada] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+  const [erroFechamento, setErroFechamento] = useState('');
+  const [motivoFechamento, setMotivoFechamento] = useState('');
   const leitorRef = useRef(null);
+  const folhaIdRef = useRef(null);
 
   // Mantém o leitor sempre selecionado: qualquer clique fora de um campo editável devolve o foco a ele.
   useEffect(() => {
@@ -68,11 +72,85 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
       const alvo = e.target;
       const editavel = alvo instanceof HTMLElement
         && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName));
-      if (!editavel) focarLeitor();
+      const emDialogo = alvo instanceof HTMLElement && alvo.closest('[role="dialog"]');
+      if (!editavel && !emDialogo) focarLeitor();
     };
     document.addEventListener('click', aoClicar);
     return () => document.removeEventListener('click', aoClicar);
   }, []);
+
+  const queryClient = useQueryClient();
+  const temDados = linhas.some((l) => String(l.especie).trim() || String(l.m3).trim());
+
+  // Rascunho salvo durante o turno: ao fechar, o mesmo registro vira folha finalizada no Arquivo Morto.
+  useEffect(() => {
+    if (fechada || !temDados) return undefined;
+    const timer = setTimeout(async () => {
+      const registro = montarFolhaSecador({ secador, equipe, operador, turno, linhas });
+      if (!registro) return;
+      try {
+        if (folhaIdRef.current) {
+          await base44.entities.FolhaSecador.update(folhaIdRef.current, registro);
+        } else {
+          const criada = await base44.entities.FolhaSecador.create({ ...registro, status: 'em_andamento' });
+          folhaIdRef.current = criada.id;
+        }
+      } catch (erro) {
+        console.error('Erro ao salvar rascunho da folha do secador:', erro);
+      }
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [fechada, temDados, linhas, turno, secador, equipe, operador]);
+
+  const fecharProducao = async (motivo = 'manual') => {
+    if (fechada || salvando) return;
+    const registro = montarFolhaSecador({ secador, equipe, operador, turno, linhas });
+    if (!registro || registro.itens.length === 0) {
+      setErroFechamento('Nenhuma produção lançada para fechar.');
+      return;
+    }
+    setSalvando(true);
+    setErroFechamento('');
+    try {
+      const dados = {
+        ...registro,
+        status: 'finalizada',
+        obs: motivo === 'automatico' ? 'Fechada automaticamente no fim do turno' : 'Fechada manualmente',
+      };
+      if (folhaIdRef.current) {
+        await base44.entities.FolhaSecador.update(folhaIdRef.current, dados);
+      } else {
+        const criada = await base44.entities.FolhaSecador.create(dados);
+        folhaIdRef.current = criada.id;
+      }
+      setMotivoFechamento(motivo);
+      setFechada(true);
+      setAviso({ tipo: 'ok', texto: `Folha fechada — ${formatarM3(registro.total_m3)} M³ no Arquivo Morto` });
+      queryClient.invalidateQueries({ queryKey: ['secador-arquivo'] });
+    } catch (erro) {
+      console.error('Erro ao fechar a folha do secador:', erro);
+      setErroFechamento('Não foi possível fechar a folha. Tente novamente.');
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  const { restantes } = useFechamentoTurno({
+    equipe,
+    ativo: !fechada,
+    onFechar: () => fecharProducao('automatico'),
+  });
+
+  const novaFolha = () => {
+    setLinhas(Array.from({ length: LINHAS_INICIAIS }, criarLinha));
+    setTurno(null);
+    setFechada(false);
+    setSalvando(false);
+    setErroFechamento('');
+    setMotivoFechamento('');
+    setAviso(null);
+    folhaIdRef.current = null;
+  };
 
   const atualizar = (idx, campo, valor) => {
     setLinhas((prev) => {
@@ -85,6 +163,7 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
 
   // Lança a etiqueta lida na folha: mesma etiqueta somada na mesma linha.
   const lancarEtiqueta = (bruto) => {
+    if (fechada) return;
     const leitura = lerCodigoEtiqueta(bruto);
     if (!leitura) {
       setAviso({ tipo: 'erro', texto: 'Etiqueta não reconhecida. Leia novamente.' });
@@ -185,6 +264,8 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
 
   return (
     <div className="bg-white border-2 border-black text-black font-sans">
+      <AvisoFechamentoTurno segundos={restantes} />
+
       {/* Cabeçalho: empresa/título + dados do documento */}
       <div className="grid grid-cols-[1fr_auto] border-b-2 border-black">
         <div className="px-4 py-3 border-r border-black">
@@ -213,12 +294,14 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
               enviarLeitura();
             }
           }}
-          placeholder="Leitor ativo — pode ler a etiqueta de qualquer lugar da tela"
-          className="flex-1 min-w-[220px] h-9 px-2 rounded border-2 border-black bg-white text-sm outline-none focus:ring-4 focus:ring-yellow-400"
+          disabled={fechada}
+          placeholder={fechada ? 'Produção fechada' : 'Leitor ativo — pode ler a etiqueta de qualquer lugar da tela'}
+          className="flex-1 min-w-[220px] h-9 px-2 rounded border-2 border-black bg-white text-sm outline-none focus:ring-4 focus:ring-yellow-400 disabled:bg-slate-100"
         />
         <button
           onClick={enviarLeitura}
-          className="h-9 px-4 rounded border-2 border-black bg-slate-900 text-white text-xs font-bold uppercase"
+          disabled={fechada}
+          className="h-9 px-4 rounded border-2 border-black bg-slate-900 text-white text-xs font-bold uppercase disabled:opacity-50"
         >
           Lançar
         </button>
@@ -240,7 +323,7 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
           {TURNOS.map((t) => (
             <span key={t} className="flex items-center gap-1.5">
               <span className="font-semibold">{t}</span>
-              <Caixa marcado={turno === t} onClick={() => setTurno(t)} />
+              <Caixa marcado={turno === t} onClick={fechada ? undefined : () => setTurno(t)} />
             </span>
           ))}
         </div>
@@ -294,8 +377,9 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
                 <td key={c.campo} className="border border-black h-9 px-1">
                   <input
                     value={linha[c.campo]}
+                    readOnly={fechada}
                     onChange={(e) => atualizar(idx, c.campo, e.target.value)}
-                    className={`w-full h-full bg-transparent border-0 outline-none text-[13px] px-1 ${c.alinhamento}`}
+                    className={`w-full h-full border-0 outline-none text-[13px] px-1 ${fechada ? 'bg-slate-50 text-slate-600' : 'bg-transparent'} ${c.alinhamento}`}
                   />
                 </td>
               ))}
@@ -309,6 +393,16 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
           </tr>
         </tbody>
       </table>
+
+      <RodapeFecharProducao
+        total={totalM3}
+        fechada={fechada}
+        salvando={salvando}
+        erro={erroFechamento}
+        motivo={motivoFechamento}
+        onFechar={() => fecharProducao('manual')}
+        onNovaFolha={novaFolha}
+      />
     </div>
   );
 }

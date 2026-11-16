@@ -32,6 +32,14 @@
       "type": "string",
       "description": "Nome do operador"
     },
+    "turno": {
+      "type": "string",
+      "description": "Turno selecionado na folha (1 a 4)"
+    },
+    "total_m3": {
+      "type": "number",
+      "description": "Total de M\u00b3 da folha"
+    },
     "status": {
       "type": "string",
       "enum": [
@@ -42,7 +50,7 @@
     },
     "obs": {
       "type": "string",
-      "description": "Observa\u00e7\u00f5es gerais"
+      "description": "Observa\u00e7\u00f5es sobre o fechamento da folha"
     },
     "itens": {
       "type": "array",
