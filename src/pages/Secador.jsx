@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Archive, ChevronRight, Wind, Users, Clock } from 'lucide-react';
@@ -30,6 +30,12 @@ export default function Secador() {
   const [secadorAtivo, setSecadorAtivo] = useState(secadorVinculado || null);
   const [equipeAtiva, setEquipeAtiva] = useState(null);
   const [turnoConfirmado, setTurnoConfirmado] = useState(null);
+  const folhaRef = useRef(null);
+
+  // Trocou de equipe / saiu da folha: fecha a produção anterior automaticamente.
+  const fecharProducaoAtual = () => {
+    folhaRef.current?.fecharProducao?.('troca_equipe');
+  };
 
   // Re-detecta turno nos horários-limite (00, 06, 12, 18) e volta p/ tela de confirmação
   useEffect(() => {
@@ -37,6 +43,7 @@ export default function Secador() {
     const checar = () => {
       const turnoAtual = turnoPorHora();
       if (turnoConfirmado && turnoAtual !== turnoConfirmado) {
+        fecharProducaoAtual();
         setTurnoConfirmado(null);
         setEquipeAtiva(null);
         setTela('confirmar_turno');
@@ -223,7 +230,10 @@ export default function Secador() {
         <div className="sticky top-0 z-10 shadow-md" style={{ background: 'linear-gradient(135deg, #1e7e34 0%, #15803d 100%)' }}>
           <div className="px-4 py-3 flex items-center justify-between gap-3">
             <button
-              onClick={() => setTela(secadorVinculado ? 'confirmar_turno' : 'equipes')}
+              onClick={() => {
+                fecharProducaoAtual();
+                setTela(secadorVinculado ? 'confirmar_turno' : 'equipes');
+              }}
               className="flex items-center gap-1.5 text-white/90 hover:text-white text-sm font-medium transition-colors px-3 py-1.5 rounded-lg hover:bg-white/10"
             >
               <ArrowLeft className="w-4 h-4" /> Voltar
@@ -246,6 +256,7 @@ export default function Secador() {
 
         <div className="px-3 pb-24 max-w-[1700px] mx-auto">
           <FolhaProducaoSecador
+            ref={folhaRef}
             secador={secadorAtivo || ''}
             equipe={equipeAtiva || ''}
             operador={usuarioLogado?.nome_completo || ''}
@@ -256,6 +267,7 @@ export default function Secador() {
         {isAdmin && (
           <button
             onClick={() => {
+              fecharProducaoAtual();
               if (!secadorAtivo) setSecadorAtivo(SECADORES[0]);
               setTurnoConfirmado(null);
               setEquipeAtiva(null);

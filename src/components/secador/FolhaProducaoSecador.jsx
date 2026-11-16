@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
 import { ScanLine } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -51,7 +51,7 @@ function dataHoje() {
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${String(d.getFullYear()).slice(-2)}`;
 }
 
-export default function FolhaProducaoSecador({ secador = '', equipe = '', operador = '' }) {
+const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador = '', equipe = '', operador = '' }, ref) {
   const horario = HORARIOS[equipe] || { inicio: '', fim: '' };
   const [turno, setTurno] = useState(null);
   const [linhas, setLinhas] = useState(() => Array.from({ length: LINHAS_INICIAIS }, criarLinha));
@@ -115,7 +115,11 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
       const dados = {
         ...registro,
         status: 'finalizada',
-        obs: motivo === 'automatico' ? 'Fechada automaticamente no fim do turno' : 'Fechada manualmente',
+        obs: motivo === 'automatico'
+          ? 'Fechada automaticamente no fim do turno'
+          : motivo === 'troca_equipe'
+            ? 'Fechada na troca de equipe'
+            : 'Fechada manualmente',
       };
       if (folhaIdRef.current) {
         await base44.entities.FolhaSecador.update(folhaIdRef.current, dados);
@@ -140,6 +144,9 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
     ativo: !fechada,
     onFechar: () => fecharProducao('automatico'),
   });
+
+  // Permite que a tela feche a produção atual quando o operador troca de equipe.
+  useImperativeHandle(ref, () => ({ fecharProducao }), [fecharProducao]);
 
   const novaFolha = () => {
     setLinhas(Array.from({ length: LINHAS_INICIAIS }, criarLinha));
@@ -405,4 +412,6 @@ export default function FolhaProducaoSecador({ secador = '', equipe = '', operad
       />
     </div>
   );
-}
+});
+
+export default FolhaProducaoSecador;

@@ -23,7 +23,9 @@ export default function RodapeFecharProducao({ total, fechada, salvando, erro, m
             <div className="text-xs text-green-700">
               {motivo === 'automatico'
                 ? 'Fechada automaticamente no fim do turno.'
-                : 'Fechada pelo operador.'}{' '}
+                : motivo === 'troca_equipe'
+                  ? 'Fechada ao trocar de equipe.'
+                  : 'Fechada pelo operador.'}{' '}
               Total {formatarM3(total)} M³ — salva no Arquivo Morto.
             </div>
           </div>
