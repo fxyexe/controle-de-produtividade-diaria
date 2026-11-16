@@ -3,7 +3,7 @@ import { segundosAteFimTurno } from '@/components/secador/horariosTurno';
 
 const AVISO_SEGUNDOS = 30;
 
-// Avisa 30 segundos antes do fim do turno e dispara o fechamento no horário exato.
+// Conta 30 segundos e dispara o fechamento 30 segundos antes do fim do turno.
 export default function useFechamentoTurno({ equipe, ativo, onFechar }) {
   const [restantes, setRestantes] = useState(null);
   const fechouRef = useRef(false);

@@ -35,17 +35,23 @@ export function dataBrasiliaISO() {
   return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 }
 
-// Segundos até o fim do turno. Devolve 0 quando o horário acabou de passar
-// (janela de 2 minutos, para não perder o fechamento se a aba ficar em segundo plano).
+// A folha fecha 30 segundos antes do fim do turno (ex.: turno A fecha às 05:59:30),
+// para o operador ver o aviso antes do fechamento automático.
+export const MARGEM_FECHAMENTO_SEGUNDOS = 30;
+
+// Segundos até o fechamento (fim do turno menos a margem). Devolve 0 quando o
+// momento do fechamento acabou de passar (janela de 2 minutos, para não perder
+// o fechamento se a aba ficar em segundo plano).
 export function segundosAteFimTurno(equipe) {
   const horario = HORARIOS[equipe];
   if (!horario?.fim) return null;
   const [horaFim, minutoFim] = horario.fim.split(':').map(Number);
   const fim = (horaFim === 0 ? 24 : horaFim) * 3600 + minutoFim * 60;
   const { hora, minuto, segundo } = agoraBrasilia();
-  const restante = fim - (hora * 3600 + minuto * 60 + segundo);
+  const ateFimTurno = fim - (hora * 3600 + minuto * 60 + segundo);
+  const restante = ateFimTurno - MARGEM_FECHAMENTO_SEGUNDOS;
   if (restante <= 0) return restante >= -120 ? 0 : null;
-  if (restante <= 6 * 3600) return restante;
-  const desdeFim = 86400 - restante;
+  if (ateFimTurno <= 6 * 3600) return restante;
+  const desdeFim = 86400 - ateFimTurno;
   return desdeFim <= 120 ? 0 : null;
 }
