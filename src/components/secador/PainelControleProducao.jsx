@@ -28,7 +28,7 @@ const MEDIDA_EUCALIPTO = '2,57X1,27';
 const QUALIDADES_CAPA_EUCALIPTO = ['C'];
 const ESPESSURAS_EUCALIPTO = ['2,6', '3,0', '3,3', '4,0'];
 // 2,6 / 3,3 / 4,0 mm do EUCALIPTO saem marcados como ASIA PLYWOOD no lugar do lote.
-const LOTES_EUCALIPTO = { '2,6': 'ASIA PLYWOOD', '3,3': 'ASIA PLYWOOD', '4,0': 'ASIA PLYWOOD' };
+const LOTES_EUCALIPTO = { '2,6': 'ASIA PLYWOOD', '3,0': 'JES PANELS', '3,3': 'ASIA PLYWOOD', '4,0': 'ASIA PLYWOOD' };
 
 const ESPECIES = [
   {
