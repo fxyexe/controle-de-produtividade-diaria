@@ -200,6 +200,8 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
       return;
     }
     const retalho = leitura.produto === 'MIOLO SECO' || /RW$/i.test(leitura.medida);
+    // EUCALIPTO: medida única 2,57 x 1,27 — o MIOLO SECO tem desconto de 30%.
+    const eucalipto = /X1,27$/i.test(String(leitura.medida || '').replace(/\s+/g, ''));
     const medidaExibir = leitura.medida.replace(/RW$/i, ' RW');
     const { largura, comprimento } = dimensoesDaMedida(leitura.medida);
 
@@ -213,11 +215,11 @@ const FolhaProducaoSecador = forwardRef(function FolhaProducaoSecador({ secador 
       const nova = {
         ...criarLinha(),
         codigo: leitura.codigo,
-        especie: [leitura.produto, leitura.qualidade, medidaExibir].filter(Boolean).join(' '),
+        especie: [eucalipto ? 'EUCALIPTO' : '', leitura.produto, leitura.qualidade, medidaExibir].filter(Boolean).join(' '),
         espessura: leitura.espessura.replace('.', ','),
         comprimento,
         largura,
-        desconto: retalho ? '50%' : '',
+        desconto: retalho ? (eucalipto ? '30%' : '50%') : '',
         m3: formatarM3(leitura.m3),
       };
       const copia = [...prev];

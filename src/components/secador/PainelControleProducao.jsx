@@ -9,6 +9,9 @@ import {
   calcularM3MioloSeco,
   calcularM3RetalhoCola,
   larguraDaMedida,
+  COMPRIMENTO_MIOLO_SECO,
+  COMPRIMENTO_EUCALIPTO,
+  FATOR_EUCALIPTO,
 } from '@/components/secador/etiquetaDados';
 
 // ── Configuração base (ajustar conforme a necessidade) ──
@@ -19,13 +22,40 @@ const QUALIDADES_CAPA = ['AZULADA', 'C', 'CDX', 'A'];
 const ESPESSURAS = ['1,8', '2,2', '3,1', '3,3', '3,8', '4,0'];
 const MEDIDAS_MIOLO_COLA = ['1,30X1,29', '1,28X1,26', '2,91X1,30'];
 const MEDIDAS_MIOLO_COLA_RW = MEDIDAS_MIOLO_COLA.map(m => `${m.split('X')[0]}X2,44 RW`);
+// EUCALIPTO tem uma única medida (2,57 x 1,27) e só trabalha com CAPA e MIOLO SECO.
+const MEDIDA_EUCALIPTO = '2,57X1,27';
+
+const ESPECIES = [
+  {
+    key: 'pinus',
+    nome: 'PINUS',
+    sub: 'Medidas atuais',
+    cor: {
+      solid: 'bg-amber-800 hover:bg-amber-900 text-white border-amber-900',
+      outline: 'border-amber-200 bg-white hover:border-amber-400 text-amber-800',
+      chip: 'bg-amber-800 text-white',
+    },
+  },
+  {
+    key: 'eucalipto',
+    nome: 'EUCALIPTO',
+    sub: '2,57 x 1,27',
+    cor: {
+      solid: 'bg-teal-700 hover:bg-teal-800 text-white border-teal-800',
+      outline: 'border-teal-200 bg-white hover:border-teal-400 text-teal-800',
+      chip: 'bg-teal-700 text-white',
+    },
+  },
+];
 
 const PRODUTOS = [
   {
     key: 'capa',
     nome: 'CAPA',
+    especies: ['pinus', 'eucalipto'],
     qualidades: QUALIDADES_CAPA,
     medidas: MEDIDAS_CAPA,
+    medidasEucalipto: [MEDIDA_EUCALIPTO],
     espessuras: ESPESSURAS,
     cor: {
       solid: 'bg-blue-600 hover:bg-blue-700 text-white border-blue-700',
@@ -36,6 +66,7 @@ const PRODUTOS = [
   {
     key: 'miolo_cola',
     nome: 'MIOLO COLA',
+    especies: ['pinus'],
     qualidades: [],
     medidas: [...MEDIDAS_MIOLO_COLA, ...MEDIDAS_MIOLO_COLA_RW],
     espessuras: ESPESSURAS,
@@ -48,8 +79,10 @@ const PRODUTOS = [
   {
     key: 'miolo_seco',
     nome: 'MIOLO SECO',
+    especies: ['pinus', 'eucalipto'],
     qualidades: [],
     medidas: MEDIDAS_MIOLO_SECO,
+    medidasEucalipto: ['2,57'],
     espessuras: ESPESSURAS,
     cor: {
       solid: 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600',
@@ -60,6 +93,7 @@ const PRODUTOS = [
 ];
 
 const ETAPA_TITULO = {
+  especie: 'Selecione a Espécie',
   produto: 'Selecione o Produto',
   qualidade: 'Selecione a Qualidade',
   medida: 'Selecione a Medida',
@@ -67,7 +101,7 @@ const ETAPA_TITULO = {
   resumo: 'Seleção Concluída',
 };
 
-const ETAPA_INDICE = { produto: 1, qualidade: 2, medida: 3, espessura: 4, resumo: 4 };
+const ETAPA_INDICE = { especie: 1, produto: 2, qualidade: 3, medida: 4, espessura: 5, resumo: 5 };
 
 function Botao({ label, sub, onClick, cor, selecionado }) {
   return (
@@ -88,7 +122,7 @@ function Botao({ label, sub, onClick, cor, selecionado }) {
 }
 
 export default function PainelControleProducao({ secador, turno }) {
-  const [sel, setSel] = useState({ produto: null, qualidade: null, medida: null, espessura: null });
+  const [sel, setSel] = useState({ especie: null, produto: null, qualidade: null, medida: null, espessura: null });
   const [qtdPecas, setQtdPecas] = useState('');
   const [altura, setAltura] = useState('');
   const [modalImprimir, setModalImprimir] = useState(false);
@@ -96,29 +130,53 @@ export default function PainelControleProducao({ secador, turno }) {
   const [imprimindo, setImprimindo] = useState(false);
   const [erroImpressao, setErroImpressao] = useState('');
   const produto = PRODUTOS.find(p => p.key === sel.produto) || null;
+  const especieInfo = ESPECIES.find(e => e.key === sel.especie) || null;
+  const ehEucalipto = sel.especie === 'eucalipto';
 
-  const etapa = !sel.produto
-    ? 'produto'
-    : produto?.qualidades?.length > 0 && !sel.qualidade
-      ? 'qualidade'
-      : !sel.medida
-        ? 'medida'
-        : !sel.espessura
-          ? 'espessura'
-          : 'resumo';
+  const etapa = !sel.especie
+    ? 'especie'
+    : !sel.produto
+      ? 'produto'
+      : produto?.qualidades?.length > 0 && !sel.qualidade
+        ? 'qualidade'
+        : !sel.medida
+          ? 'medida'
+          : !sel.espessura
+            ? 'espessura'
+            : 'resumo';
 
-  const escolherProduto = (p) => setSel({ produto: p.key, qualidade: null, medida: null, espessura: null });
+  const escolherEspecie = (key) => setSel({ especie: key, produto: null, qualidade: null, medida: null, espessura: null });
+  const escolherProduto = (p) => setSel(s => ({ ...s, produto: p.key, qualidade: null, medida: null, espessura: null }));
   const escolherQualidade = (q) => setSel(s => ({ ...s, qualidade: q, medida: null, espessura: null }));
   const escolherMedida = (m) => setSel(s => ({ ...s, medida: m, espessura: null }));
+  // Voltar uma etapa, mantendo a espécie escolhida.
+  const voltar = () => setSel((s) => {
+    const p = PRODUTOS.find(item => item.key === s.produto);
+    if (!p) return { ...s, especie: null };
+    if (!s.medida) {
+      return p.qualidades.length > 0 && !s.qualidade
+        ? { ...s, produto: null, qualidade: null, medida: null, espessura: null }
+        : { ...s, qualidade: null };
+    }
+    if (!s.espessura) return { ...s, medida: null, espessura: null };
+    return { ...s, espessura: null };
+  });
   const ehMioloSeco = sel.produto === 'miolo_seco';
   // Medidas do MIOLO COLA terminadas em "RW" são retalho (largura × 2,44 × altura − 50%).
   const ehRetalhoCola = /RW$/.test(sel.medida || '');
   // MIOLO SECO e RW do MIOLO COLA usam altura no lugar da quantidade.
   const usaAltura = ehMioloSeco || ehRetalhoCola;
-  const medidaEtiqueta = ehMioloSeco && sel.medida ? `${sel.medida} X 1,22` : sel.medida;
-  const reset = () => { setSel({ produto: null, qualidade: null, medida: null, espessura: null }); setQtdPecas(''); setAltura(''); };
+  // No EUCALIPTO o MIOLO SECO usa 1,27 de comprimento e desconto de 30% (fator 0,7).
+  const comprimentoMioloSeco = ehEucalipto ? COMPRIMENTO_EUCALIPTO : COMPRIMENTO_MIOLO_SECO;
+  const medidaEtiqueta = ehMioloSeco && sel.medida
+    ? `${sel.medida} X ${String(comprimentoMioloSeco).replace('.', ',')}`
+    : sel.medida;
+  const medidasProduto = !produto
+    ? []
+    : ehEucalipto && produto.medidasEucalipto ? produto.medidasEucalipto : produto.medidas;
+  const reset = () => { setSel({ especie: null, produto: null, qualidade: null, medida: null, espessura: null }); setQtdPecas(''); setAltura(''); };
   const m3 = ehMioloSeco
-    ? calcularM3MioloSeco(sel.medida, altura)
+    ? calcularM3MioloSeco(sel.medida, altura, comprimentoMioloSeco, ehEucalipto ? FATOR_EUCALIPTO : 0.5)
     : ehRetalhoCola
       ? calcularM3RetalhoCola(larguraDaMedida(sel.medida), altura)
       : calcularM3(sel.medida, sel.espessura, qtdPecas);
@@ -136,8 +194,16 @@ export default function PainelControleProducao({ secador, turno }) {
       </div>
 
       {/* Trilha de seleção (breadcrumb clicável) */}
-      {(sel.produto || sel.medida || sel.espessura) && (
+      {(sel.especie || sel.produto || sel.medida || sel.espessura) && (
         <div className="flex items-center gap-1.5 flex-wrap text-xs font-semibold">
+          {especieInfo && (
+            <>
+              <button onClick={() => escolherEspecie(null)} className={`px-2.5 py-1 rounded-full ${especieInfo.cor.chip}`}>
+                {especieInfo.nome}
+              </button>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+            </>
+          )}
           {produto && (
             <>
               <button onClick={() => escolherProduto(produto)} className={`px-2.5 py-1 rounded-full ${produto.cor.chip}`}>
@@ -181,10 +247,10 @@ export default function PainelControleProducao({ secador, turno }) {
             <span className="font-semibold text-sm tracking-wide uppercase truncate">{ETAPA_TITULO[etapa]}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-[11px] text-white/60 font-semibold">Etapa {ETAPA_INDICE[etapa]} de 4</span>
-            {etapa !== 'produto' && (
+            <span className="text-[11px] text-white/60 font-semibold">Etapa {ETAPA_INDICE[etapa]} de 5</span>
+            {etapa !== 'especie' && (
               <button
-                onClick={() => setSel({ produto: null, qualidade: null, medida: null, espessura: null })}
+                onClick={voltar}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-800 text-xs font-bold hover:bg-slate-100 transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Voltar
@@ -202,14 +268,29 @@ export default function PainelControleProducao({ secador, turno }) {
               exit={{ opacity: 0, x: -12 }}
               transition={{ duration: 0.18 }}
             >
-              {/* ETAPA 1 — Produto */}
+              {/* ETAPA 1 — Espécie */}
+              {etapa === 'especie' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {ESPECIES.map(e => (
+                    <Botao
+                      key={e.key}
+                      label={e.nome}
+                      sub={e.sub}
+                      cor={e.cor}
+                      onClick={() => escolherEspecie(e.key)}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* ETAPA 2 — Produto */}
               {etapa === 'produto' && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {PRODUTOS.map(p => (
+                  {PRODUTOS.filter(p => p.especies.includes(sel.especie)).map(p => (
                     <Botao
                       key={p.key}
                       label={p.nome}
-                      sub={p.qualidades.length > 0 ? `${p.qualidades.length} qualidades` : `${p.medidas.length} medidas`}
+                      sub={ehEucalipto ? '2,57 x 1,27' : p.qualidades.length > 0 ? `${p.qualidades.length} qualidades` : `${p.medidas.length} medidas`}
                       cor={p.cor}
                       onClick={() => escolherProduto(p)}
                     />
@@ -229,7 +310,7 @@ export default function PainelControleProducao({ secador, turno }) {
               {/* ETAPA 3 — Medida */}
               {etapa === 'medida' && produto && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {produto.medidas.map(m => (
+                  {medidasProduto.map(m => (
                     <Botao key={m} label={m} cor={produto.cor} onClick={() => escolherMedida(m)} />
                   ))}
                 </div>
@@ -249,6 +330,10 @@ export default function PainelControleProducao({ secador, turno }) {
                 <div className="space-y-4">
                   <div className="rounded-xl border-2 p-4" style={{ borderColor: 'transparent' }}>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      <div className="rounded-xl px-3 py-2.5 border border-slate-200 bg-slate-50">
+                        <div className="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Espécie</div>
+                        <div className="font-bold text-slate-800">{especieInfo?.nome}</div>
+                      </div>
                       <div className="rounded-xl px-3 py-2.5 border border-slate-200 bg-slate-50">
                         <div className="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Produto</div>
                         <div className="font-bold text-slate-800">{produto.nome}</div>
