@@ -10,7 +10,7 @@ const COLUNAS = [
     { key: 'gramatura_2', label: 'Gramatura 2', tipo: 'number', classe: 'min-w-[95px]' },
 ];
 
-export default function TabelaGramatura({ blocos, onItem, onHora, bloqueada }) {
+export default function TabelaGramatura({ blocos, onItem, bloqueada }) {
     return (
         <div className="border-2 border-t-0 border-slate-800 bg-white">
             <div className="overflow-auto max-h-[62vh]">
@@ -40,14 +40,9 @@ export default function TabelaGramatura({ blocos, onItem, onHora, bloqueada }) {
                                         {ii === 0 && (
                                             <td
                                                 rowSpan={bloco.itens.length}
-                                                className="border border-slate-600 bg-slate-50 p-1 align-middle"
+                                                className="border border-slate-600 bg-slate-50 px-1 h-8 text-center text-[13px] font-semibold text-slate-700 tabular-nums align-middle"
                                             >
-                                                <input
-                                                    value={bloco.hora || ''}
-                                                    onChange={(e) => onHora(bi, e.target.value)}
-                                                    readOnly={bloqueada}
-                                                    className="w-full h-7 bg-transparent text-center text-xs font-semibold text-slate-700 focus:outline-none focus:bg-amber-50"
-                                                />
+                                                {bloco.hora}
                                             </td>
                                         )}
                                         <td className="border border-slate-600 bg-slate-50 px-1 py-0.5 text-center font-semibold text-slate-600 tabular-nums">

@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, Loader2, Lock, Save, Unlock } from 'lucide-react';
 import CabecalhoGramatura from './CabecalhoGramatura';
 import TabelaGramatura from './TabelaGramatura';
-import { blocosPadrao } from './horariosGramatura';
+import { normalizarBlocos } from './horariosGramatura';
 
 function hojeLocal() {
     const agora = new Date();
@@ -42,12 +42,12 @@ export default function RelatorioGramatura() {
                 setFolhaId(folha.id);
                 setResponsavel(folha.responsavel || '');
                 setStatus(folha.status || 'em_andamento');
-                setBlocos(folha.blocos?.length ? folha.blocos : blocosPadrao(turno));
+                setBlocos(normalizarBlocos(folha.blocos, turno));
             } else {
                 setFolhaId(null);
                 setResponsavel('');
                 setStatus('em_andamento');
-                setBlocos(blocosPadrao(turno));
+                setBlocos(normalizarBlocos(null, turno));
             }
             setAlterado(false);
             setCarregando(false);
@@ -76,11 +76,6 @@ export default function RelatorioGramatura() {
                       }
             )
         );
-        setAlterado(true);
-    };
-
-    const onHora = (bi, valor) => {
-        setBlocos((prev) => prev.map((bloco, b) => (b !== bi ? bloco : { ...bloco, hora: valor })));
         setAlterado(true);
     };
 
@@ -212,12 +207,7 @@ export default function RelatorioGramatura() {
                             onCampo={onCampo}
                             bloqueada={bloqueada}
                         />
-                        <TabelaGramatura
-                            blocos={blocos}
-                            onItem={onItem}
-                            onHora={onHora}
-                            bloqueada={bloqueada}
-                        />
+                        <TabelaGramatura blocos={blocos} onItem={onItem} bloqueada={bloqueada} />
                     </div>
                 )}
             </div>
