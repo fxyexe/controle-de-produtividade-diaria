@@ -49,9 +49,7 @@ import BotaoPublicar from '@/components/BotaoPublicar';
 import AtualizacaoOverlay from '@/components/AtualizacaoOverlay';
 import NotificacaoFlutuante from '@/components/NotificacaoFlutuante';
 import PainelNotificacoes from '@/components/PainelNotificacoes';
-import PainelExportarDrive from '@/components/PainelExportarDrive';
 import IndicadorOnline from '@/components/IndicadorOnline';
-import PainelPedirNomes from '@/components/PainelPedirNomes';
 import ModalPreencherNome from '@/components/ModalPreencherNome';
 
 
@@ -459,13 +457,7 @@ export default function Layout({ children, currentPageName }) {
                         <BotaoPublicar collapsed={sidebarColapsada} />
                     )}
                     {user?.tipo === 'admin' && (
-                        <PainelPedirNomes collapsed={sidebarColapsada} />
-                    )}
-                    {user?.tipo === 'admin' && (
                         <PainelNotificacoes collapsed={sidebarColapsada} />
-                    )}
-                    {user?.tipo === 'admin' && (
-                        <PainelExportarDrive collapsed={sidebarColapsada} />
                     )}
                     {!sidebarColapsada && (
                         <button
