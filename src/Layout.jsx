@@ -47,7 +47,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import ChatAtendimento from '@/components/ChatAtendimento';
 import BotaoPublicar from '@/components/BotaoPublicar';
 import AtualizacaoOverlay from '@/components/AtualizacaoOverlay';
-import GifUploadInitial from '@/components/GifUploadInitial';
 import NotificacaoFlutuante from '@/components/NotificacaoFlutuante';
 import PainelNotificacoes from '@/components/PainelNotificacoes';
 import PainelExportarDrive from '@/components/PainelExportarDrive';
@@ -71,7 +70,6 @@ export default function Layout({ children, currentPageName }) {
     const [rhExpanded, setRhExpanded] = React.useState(false);
     const [laboratorioExpanded, setLaboratorioExpanded] = React.useState(false);
     const [permissao, setPermissao] = React.useState(null);
-    const [gifUrl, setGifUrl] = React.useState('');
     const [mostrarChat, setMostrarChat] = React.useState(false);
     const [modoTablet, setModoTablet] = React.useState(() => localStorage.getItem('modoTablet') === 'true');
     const [sidebarColapsada, setSidebarColapsada] = React.useState(() => localStorage.getItem('sidebarColapsada') === 'true');
@@ -147,22 +145,6 @@ export default function Layout({ children, currentPageName }) {
         carregarUsuario();
     }, []);
 
-    React.useEffect(() => {
-        const carregarGif = async () => {
-            try {
-                const configs = await base44.entities.ConfigSistema.list();
-                if (configs.length > 0 && configs[0].gifUrl) {
-                    setGifUrl(configs[0].gifUrl);
-                } else {
-                    setGifUrl('');
-                }
-            } catch (error) {
-                console.error('Erro ao carregar GIF:', error);
-                setGifUrl('');
-            }
-        };
-        carregarGif();
-    }, []);
 
 
     
@@ -632,8 +614,6 @@ export default function Layout({ children, currentPageName }) {
                         </main>
                         </div>
 
-                        {/* GIF Upload - Acessível em todo o sistema */}
-                        <GifUploadInitial onGifUrlChange={setGifUrl} currentGifUrl={gifUrl} />
 
                         {/* Mobile Bottom Tab Bar */}
             <nav className={`${modoTablet ? 'hidden' : 'md:hidden'} fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-border z-50`} style={{ paddingBottom: 'env(safe-area-inset-bottom, 0)' }}>
