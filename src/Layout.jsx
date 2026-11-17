@@ -48,7 +48,6 @@ import ChatAtendimento from '@/components/ChatAtendimento';
 import BotaoPublicar from '@/components/BotaoPublicar';
 import AtualizacaoOverlay from '@/components/AtualizacaoOverlay';
 import NotificacaoFlutuante from '@/components/NotificacaoFlutuante';
-import NeveNatal from '@/components/NeveNatal';
 import PainelNotificacoes from '@/components/PainelNotificacoes';
 import IndicadorOnline from '@/components/IndicadorOnline';
 import ModalPreencherNome from '@/components/ModalPreencherNome';
@@ -677,9 +676,6 @@ export default function Layout({ children, currentPageName }) {
 
             {/* Notificações flutuantes em tempo real para todos */}
             <NotificacaoFlutuante />
-
-            {/* Neve temática de Natal */}
-            <NeveNatal />
 
             </div>
             );
