@@ -17,7 +17,8 @@ export default function TabelaGramatura({ blocos, onItem, bloqueada }) {
                 <table className="w-full border-collapse text-[13px]">
                     <thead className="sticky top-0 z-20 bg-slate-200">
                         <tr className="text-slate-800">
-                            <th className="border border-slate-700 px-2 py-2 font-bold w-[96px]">Horário</th>
+                            <th className="border border-slate-700 px-2 py-2 font-bold w-[88px]">Horas</th>
+                            <th className="border border-slate-700 px-2 py-2 font-bold w-[58px]">Nº Pass.</th>
                             {COLUNAS.map((col) => (
                                 <th
                                     key={col.key}
@@ -29,31 +30,40 @@ export default function TabelaGramatura({ blocos, onItem, bloqueada }) {
                         </tr>
                     </thead>
                     <tbody>
-                        {blocos.map((bloco, bi) => {
-                            const item = bloco.itens[0] || {};
-                            return (
-                                <tr key={bi}>
-                                    <td className="border border-slate-600 bg-slate-50 px-1 h-8 text-center text-[13px] font-semibold text-slate-700 tabular-nums">
-                                        {bloco.hora}
-                                    </td>
-                                    {COLUNAS.map((col) => (
-                                        <td key={col.key} className="border border-slate-600 p-0">
-                                            <input
-                                                type={col.tipo === 'number' ? 'number' : 'text'}
-                                                inputMode={col.tipo === 'number' ? 'decimal' : 'text'}
-                                                step="0.01"
-                                                value={item[col.key] ?? ''}
-                                                onChange={(e) => onItem(bi, 0, col.key, e.target.value)}
-                                                readOnly={bloqueada}
-                                                className={`w-full h-8 bg-transparent px-1.5 text-[13px] text-slate-900 focus:outline-none focus:bg-amber-50 ${
-                                                    col.tipo === 'number' ? 'text-center tabular-nums' : ''
-                                                }`}
-                                            />
+                        {blocos.map((bloco, bi) => (
+                            <React.Fragment key={bi}>
+                                {bloco.itens.map((item, ii) => (
+                                    <tr key={`${bi}-${ii}`}>
+                                        {ii === 0 && (
+                                            <td
+                                                rowSpan={bloco.itens.length}
+                                                className="border border-slate-700 bg-slate-50 px-1 text-center text-xs font-semibold text-slate-700 tabular-nums align-middle"
+                                            >
+                                                {bloco.hora}
+                                            </td>
+                                        )}
+                                        <td className="border border-slate-600 bg-slate-50 px-1 py-0 text-center text-[11px] font-semibold text-slate-600 tabular-nums">
+                                            {item.pass}
                                         </td>
-                                    ))}
-                                </tr>
-                            );
-                        })}
+                                        {COLUNAS.map((col) => (
+                                            <td key={col.key} className="border border-slate-600 p-0">
+                                                <input
+                                                    type={col.tipo === 'number' ? 'number' : 'text'}
+                                                    inputMode={col.tipo === 'number' ? 'decimal' : 'text'}
+                                                    step="0.01"
+                                                    value={item[col.key] ?? ''}
+                                                    onChange={(e) => onItem(bi, ii, col.key, e.target.value)}
+                                                    readOnly={bloqueada}
+                                                    className={`w-full h-7 bg-transparent px-1.5 text-[13px] text-slate-900 focus:outline-none focus:bg-amber-50 ${
+                                                        col.tipo === 'number' ? 'text-center tabular-nums' : ''
+                                                    }`}
+                                                />
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </React.Fragment>
+                        ))}
                     </tbody>
                 </table>
             </div>

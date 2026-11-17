@@ -6,7 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, Loader2, Lock, Save, Unlock } from 'lucide-react';
 import CabecalhoGramatura from './CabecalhoGramatura';
 import TabelaGramatura from './TabelaGramatura';
-import { normalizarBlocos } from './horariosGramatura';
+import TabelaComposicoes from './TabelaComposicoes';
+import { composicoesVazias, normalizarBlocos } from './horariosGramatura';
 
 function hojeLocal() {
     const agora = new Date();
@@ -24,6 +25,7 @@ export default function RelatorioGramatura() {
     const [turno, setTurno] = useState('dia');
     const [responsavel, setResponsavel] = useState('');
     const [blocos, setBlocos] = useState([]);
+    const [composicoes, setComposicoes] = useState(composicoesVazias);
     const [folhaId, setFolhaId] = useState(null);
     const [status, setStatus] = useState('em_andamento');
     const [carregando, setCarregando] = useState(true);
@@ -43,11 +45,17 @@ export default function RelatorioGramatura() {
                 setResponsavel(folha.responsavel || '');
                 setStatus(folha.status || 'em_andamento');
                 setBlocos(normalizarBlocos(folha.blocos, turno));
+                setComposicoes(
+                    folha.composicoes?.length
+                        ? folha.composicoes.map((linha) => ({ ...linha }))
+                        : composicoesVazias()
+                );
             } else {
                 setFolhaId(null);
                 setResponsavel('');
                 setStatus('em_andamento');
                 setBlocos(normalizarBlocos(null, turno));
+                setComposicoes(composicoesVazias());
             }
             setAlterado(false);
             setCarregando(false);
@@ -79,6 +87,13 @@ export default function RelatorioGramatura() {
         setAlterado(true);
     };
 
+    const onComposicao = (linha, campo, valor) => {
+        setComposicoes((prev) =>
+            prev.map((atual, i) => (i !== linha ? atual : { ...atual, [campo]: valor }))
+        );
+        setAlterado(true);
+    };
+
     const salvar = async (finalizar = false) => {
         if (salvando) return;
         setSalvando(true);
@@ -97,6 +112,7 @@ export default function RelatorioGramatura() {
                         gramatura_2: numero(item.gramatura_2),
                     })),
                 })),
+                composicoes,
             };
             if (folhaId) {
                 await base44.entities.FolhaGramatura.update(folhaId, payload);
@@ -208,6 +224,13 @@ export default function RelatorioGramatura() {
                             bloqueada={bloqueada}
                         />
                         <TabelaGramatura blocos={blocos} onItem={onItem} bloqueada={bloqueada} />
+                        <div className="border-2 border-t-0 border-slate-800 bg-white">
+                            <TabelaComposicoes
+                                composicoes={composicoes}
+                                onCelula={onComposicao}
+                                bloqueada={bloqueada}
+                            />
+                        </div>
                     </div>
                 )}
             </div>

@@ -1,4 +1,4 @@
-export const DIAS_PASSES = 7;
+export const PASSES_POR_HORARIO = 7;
 
 // Horários fixos de coleta por passada
 const HORARIOS_DIA = ['07:30', '09:00', '10:00', '11:00', '13:30', '15:00', '16:00'];
@@ -21,22 +21,39 @@ export function itemVazio(pass) {
     };
 }
 
+function itensVazios() {
+    return Array.from({ length: PASSES_POR_HORARIO }, (_, i) => itemVazio(i + 1));
+}
+
 export function blocosPadrao(turno) {
-    return horariosTurno(turno).map((hora, i) => ({
+    return horariosTurno(turno).map((hora) => ({
         hora,
-        itens: [itemVazio(i + 1)],
+        itens: itensVazios(),
     }));
 }
 
-// Aceita folhas antigas (blocos com vários passes) e reorganiza em 7 passadas
+// Aceita folhas antigas (1 pass por horário) e reorganiza em 7 passes por horário
 export function normalizarBlocos(blocos, turno) {
     const horarios = horariosTurno(turno);
     const itens = (blocos || []).flatMap((bloco) => bloco?.itens || []);
     return horarios.map((hora, i) => {
-        const antigo = itens[i] || {};
+        const inicio = i * PASSES_POR_HORARIO;
         return {
             hora,
-            itens: [{ ...itemVazio(i + 1), ...antigo, pass: i + 1 }],
+            itens: itensVazios().map((vazio, j) => {
+                const antigo = itens[inicio + j] || {};
+                return { ...vazio, ...antigo, pass: j + 1 };
+            }),
         };
     });
+}
+
+export function composicoesVazias() {
+    return Array.from({ length: 5 }, () => ({
+        cliente_pedido: '',
+        capa: '',
+        enchimento: '',
+        miolo: '',
+        camadas: '',
+    }));
 }

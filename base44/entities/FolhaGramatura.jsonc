@@ -30,14 +30,14 @@
     },
     "blocos": {
       "type": "array",
-      "description": "Blocos de hora, cada um com 7 passes",
+      "description": "Blocos de hor\u00e1rio (07:30, 09:00, ...), cada um com 7 passes",
       "items": {
         "type": "object",
         "additionalProperties": true,
         "properties": {
           "hora": {
             "type": "string",
-            "description": "Ex: 07:00-08:00"
+            "description": "Ex: 07:30"
           },
           "itens": {
             "type": "array",
@@ -71,6 +71,31 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "composicoes": {
+      "type": "array",
+      "description": "Tabela de composi\u00e7\u00e3o do rodap\u00e9 (cliente/pedido, capa, enchimento, miolo, camadas)",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "cliente_pedido": {
+            "type": "string"
+          },
+          "capa": {
+            "type": "string"
+          },
+          "enchimento": {
+            "type": "string"
+          },
+          "miolo": {
+            "type": "string"
+          },
+          "camadas": {
+            "type": "string"
           }
         }
       }
