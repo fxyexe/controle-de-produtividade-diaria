@@ -196,6 +196,33 @@ button:focus-visible {
   }
 }
 
+/* ===== Neve de Natal: flocos pequenos caindo devagar ===== */
+.neve-floco {
+  animation-name: neve-cair;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes neve-cair {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  50% {
+    transform: translate3d(var(--deriva, 0px), 50vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 110vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neve-floco {
+    animation: none;
+    display: none;
+  }
+}
+
 /* ===== Logo LintraxProd (telas de carregamento/atualização) ===== */
 .lintraxprod-shimmer {
   background: linear-gradient(100deg, #000000 42%, #ff8c00 47%, #ffffff 50%, #ff8c00 53%, #000000 58%);
