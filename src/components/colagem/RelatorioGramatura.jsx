@@ -1,0 +1,226 @@
+import React, { useEffect, useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useAutosave } from '@/hooks/useAutosave';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { CheckCircle2, Loader2, Lock, Save, Unlock } from 'lucide-react';
+import CabecalhoGramatura from './CabecalhoGramatura';
+import TabelaGramatura from './TabelaGramatura';
+import { blocosPadrao } from './horariosGramatura';
+
+function hojeLocal() {
+    const agora = new Date();
+    return new Date(agora.getTime() - agora.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function numero(valor) {
+    if (valor === '' || valor === null || valor === undefined) return null;
+    const n = Number(String(valor).replace(',', '.'));
+    return Number.isFinite(n) ? n : null;
+}
+
+export default function RelatorioGramatura() {
+    const [data, setData] = useState(hojeLocal());
+    const [turno, setTurno] = useState('dia');
+    const [responsavel, setResponsavel] = useState('');
+    const [blocos, setBlocos] = useState([]);
+    const [folhaId, setFolhaId] = useState(null);
+    const [status, setStatus] = useState('em_andamento');
+    const [carregando, setCarregando] = useState(true);
+    const [salvando, setSalvando] = useState(false);
+    const [alterado, setAlterado] = useState(false);
+    const [salvoEm, setSalvoEm] = useState(null);
+
+    useEffect(() => {
+        let ativo = true;
+        setCarregando(true);
+        (async () => {
+            const lista = await base44.entities.FolhaGramatura.filter({ data, turno });
+            if (!ativo) return;
+            const folha = Array.isArray(lista) ? lista[0] : lista?.items?.[0];
+            if (folha) {
+                setFolhaId(folha.id);
+                setResponsavel(folha.responsavel || '');
+                setStatus(folha.status || 'em_andamento');
+                setBlocos(folha.blocos?.length ? folha.blocos : blocosPadrao(turno));
+            } else {
+                setFolhaId(null);
+                setResponsavel('');
+                setStatus('em_andamento');
+                setBlocos(blocosPadrao(turno));
+            }
+            setAlterado(false);
+            setCarregando(false);
+        })();
+        return () => {
+            ativo = false;
+        };
+    }, [data, turno]);
+
+    const bloqueada = status === 'finalizada';
+
+    const onCampo = (campo, valor) => {
+        if (campo === 'responsavel') setResponsavel(valor);
+        if (campo === 'turno') setTurno(valor);
+        setAlterado(true);
+    };
+
+    const onItem = (bi, ii, campo, valor) => {
+        setBlocos((prev) =>
+            prev.map((bloco, b) =>
+                b !== bi
+                    ? bloco
+                    : {
+                          ...bloco,
+                          itens: bloco.itens.map((item, i) => (i !== ii ? item : { ...item, [campo]: valor })),
+                      }
+            )
+        );
+        setAlterado(true);
+    };
+
+    const onHora = (bi, valor) => {
+        setBlocos((prev) => prev.map((bloco, b) => (b !== bi ? bloco : { ...bloco, hora: valor })));
+        setAlterado(true);
+    };
+
+    const salvar = async (finalizar = false) => {
+        if (salvando) return;
+        setSalvando(true);
+        try {
+            const payload = {
+                data,
+                turno,
+                responsavel,
+                status: finalizar ? 'finalizada' : status,
+                blocos: blocos.map((bloco) => ({
+                    hora: bloco.hora,
+                    itens: bloco.itens.map((item) => ({
+                        ...item,
+                        alvo: numero(item.alvo),
+                        gramatura_1: numero(item.gramatura_1),
+                        gramatura_2: numero(item.gramatura_2),
+                    })),
+                })),
+            };
+            if (folhaId) {
+                await base44.entities.FolhaGramatura.update(folhaId, payload);
+            } else {
+                const nova = await base44.entities.FolhaGramatura.create(payload);
+                setFolhaId(nova.id);
+            }
+            if (finalizar) setStatus('finalizada');
+            setAlterado(false);
+            setSalvoEm(new Date());
+        } finally {
+            setSalvando(false);
+        }
+    };
+
+    useAutosave(() => salvar(false), alterado && !bloqueada, 120000);
+
+    const reabrir = async () => {
+        setSalvando(true);
+        try {
+            if (folhaId) await base44.entities.FolhaGramatura.update(folhaId, { status: 'em_andamento' });
+            setStatus('em_andamento');
+        } finally {
+            setSalvando(false);
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-slate-100 p-3 md:p-6">
+            <div className="max-w-[1500px] mx-auto space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-xl border border-slate-200 shadow-sm px-4 py-3">
+                    <div>
+                        <h2 className="text-lg font-bold text-slate-900">Controle de Cola — Relatório Gramatura</h2>
+                        <p className="text-xs text-slate-500">Preenchimento diário por turno (RQ-07)</p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                        <input
+                            type="date"
+                            value={data}
+                            onChange={(e) => setData(e.target.value)}
+                            className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-700"
+                        />
+
+                        {bloqueada ? (
+                            <Badge className="bg-red-100 text-red-700 border border-red-300 hover:bg-red-100">
+                                <Lock className="w-3 h-3 mr-1" /> Finalizada
+                            </Badge>
+                        ) : (
+                            <Badge className="bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-100">
+                                Em andamento
+                            </Badge>
+                        )}
+
+                        <span className="text-xs text-slate-500 min-w-[110px]">
+                            {salvando ? (
+                                <span className="inline-flex items-center gap-1">
+                                    <Loader2 className="w-3 h-3 animate-spin" /> Salvando...
+                                </span>
+                            ) : salvoEm ? (
+                                <span className="inline-flex items-center gap-1 text-emerald-600">
+                                    <CheckCircle2 className="w-3 h-3" /> Salvo{' '}
+                                    {salvoEm.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                            ) : alterado ? (
+                                'Alterações não salvas'
+                            ) : (
+                                ''
+                            )}
+                        </span>
+
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => salvar(false)}
+                            disabled={salvando || bloqueada}
+                        >
+                            <Save className="w-4 h-4 mr-1" /> Salvar
+                        </Button>
+
+                        {bloqueada ? (
+                            <Button variant="outline" size="sm" onClick={reabrir} disabled={salvando}>
+                                <Unlock className="w-4 h-4 mr-1" /> Reabrir
+                            </Button>
+                        ) : (
+                            <Button
+                                size="sm"
+                                className="bg-slate-900 hover:bg-slate-800 text-white"
+                                onClick={() => salvar(true)}
+                                disabled={salvando}
+                            >
+                                <Lock className="w-4 h-4 mr-1" /> Finalizar
+                            </Button>
+                        )}
+                    </div>
+                </div>
+
+                {carregando ? (
+                    <div className="flex items-center justify-center py-24 text-slate-500 gap-2">
+                        <Loader2 className="w-5 h-5 animate-spin" /> Carregando folha...
+                    </div>
+                ) : (
+                    <div className="shadow-sm">
+                        <CabecalhoGramatura
+                            data={data}
+                            responsavel={responsavel}
+                            turno={turno}
+                            onCampo={onCampo}
+                            bloqueada={bloqueada}
+                        />
+                        <TabelaGramatura
+                            blocos={blocos}
+                            onItem={onItem}
+                            onHora={onHora}
+                            bloqueada={bloqueada}
+                        />
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}

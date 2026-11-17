@@ -1,0 +1,110 @@
+{
+  "name": "FolhaGramatura",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "string",
+      "format": "date",
+      "description": "Data do relat\u00f3rio"
+    },
+    "turno": {
+      "type": "string",
+      "enum": [
+        "dia",
+        "noite"
+      ],
+      "default": "dia",
+      "description": "Turno do relat\u00f3rio"
+    },
+    "responsavel": {
+      "type": "string",
+      "description": "Respons\u00e1vel pelo preenchimento"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "em_andamento",
+        "finalizada"
+      ],
+      "default": "em_andamento"
+    },
+    "blocos": {
+      "type": "array",
+      "description": "Blocos de hora, cada um com 7 passes",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "hora": {
+            "type": "string",
+            "description": "Ex: 07:00-08:00"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "pass": {
+                  "type": "number"
+                },
+                "produto": {
+                  "type": "string"
+                },
+                "pedido": {
+                  "type": "string"
+                },
+                "cliente": {
+                  "type": "string"
+                },
+                "bitola": {
+                  "type": "string"
+                },
+                "alvo": {
+                  "type": "number"
+                },
+                "gramatura_1": {
+                  "type": "number"
+                },
+                "gramatura_2": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "data"
+  ],
+  "rls": {
+    "create": null,
+    "read": null,
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
