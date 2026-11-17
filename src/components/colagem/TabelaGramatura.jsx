@@ -5,7 +5,7 @@ const COLUNAS = [
     { key: 'pedido', label: 'Pedido', tipo: 'text', classe: 'min-w-[100px]' },
     { key: 'cliente', label: 'Cliente', tipo: 'text', classe: 'min-w-[130px]' },
     { key: 'bitola', label: 'Bitola', tipo: 'text', classe: 'min-w-[85px]' },
-    { key: 'alvo', label: 'Alvo', tipo: 'number', classe: 'min-w-[70px]' },
+    { key: 'alvo', label: 'Alvo', tipo: 'number', classe: 'w-[64px] min-w-[64px] max-w-[64px]' },
     { key: 'gramatura_1', label: 'Gramatura 1', tipo: 'number', classe: 'min-w-[95px]' },
     { key: 'gramatura_2', label: 'Gramatura 2', tipo: 'number', classe: 'min-w-[95px]' },
 ];
@@ -46,7 +46,10 @@ export default function TabelaGramatura({ blocos, onItem, bloqueada }) {
                                             {item.pass}
                                         </td>
                                         {COLUNAS.map((col) => (
-                                            <td key={col.key} className="border border-slate-600 p-0">
+                                            <td
+                                                key={col.key}
+                                                className={`border border-slate-600 p-0 ${col.key === 'alvo' ? 'w-[64px] min-w-[64px] max-w-[64px]' : ''}`}
+                                            >
                                                 <input
                                                     type={col.tipo === 'number' ? 'number' : 'text'}
                                                     inputMode={col.tipo === 'number' ? 'decimal' : 'text'}
