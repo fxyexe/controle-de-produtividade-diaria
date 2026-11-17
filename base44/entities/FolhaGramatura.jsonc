@@ -60,8 +60,17 @@
                 "bitola": {
                   "type": "string"
                 },
+                "alvo_min": {
+                  "type": "number",
+                  "description": "Alvo \u2014 valor antes do '\u00e0'"
+                },
+                "alvo_max": {
+                  "type": "number",
+                  "description": "Alvo \u2014 valor depois do '\u00e0'"
+                },
                 "alvo": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "Alvo \u00fanico (legado)"
                 },
                 "gramatura_1": {
                   "type": "number"

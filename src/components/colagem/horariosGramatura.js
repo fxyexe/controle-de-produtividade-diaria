@@ -15,7 +15,8 @@ export function itemVazio(pass) {
         pedido: '',
         cliente: '',
         bitola: '',
-        alvo: '',
+        alvo_min: '',
+        alvo_max: '',
         gramatura_1: '',
         gramatura_2: '',
     };
