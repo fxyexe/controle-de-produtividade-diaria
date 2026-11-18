@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { verificarSenha, hashSenha, MAX_TENTATIVAS, BLOQUEIO_MS } from '../../shared/hashSenha.ts';
+import { secadorPorUsuario } from '../../shared/secadorUsuario.ts';
 
 // Login público do app (usuário/senha internos).
 // Segurança:
@@ -91,6 +92,15 @@ export default async function(req) {
 
     // Sucesso: rehash (iterações atuais) para hashes legados e zera falhas/bloqueio.
     const updates = {};
+
+    // Vínculo automático do secador pelo nome de usuário (OMECO01/OMECO02/
+    // INDUMEC/FEZER): corrige contas criadas antes da regra e libera o setor.
+    const secadorDerivado = secadorPorUsuario(u.secador_vinculado) || secadorPorUsuario(u.usuario);
+    const setores = Array.isArray(u.setores_permitidos) ? [...u.setores_permitidos] : [];
+    if (secadorDerivado && !setores.includes('secador')) setores.push('secador');
+    if (secadorDerivado && u.secador_vinculado !== secadorDerivado) updates.secador_vinculado = secadorDerivado;
+    if (setores.length !== (u.setores_permitidos || []).length) updates.setores_permitidos = setores;
+
     if (legado) updates.senha = await hashSenha(senha);
     if ((u.tentativas_falhas || 0) > 0 || u.bloqueado_ate || u.primeira_falha_janela) {
       updates.tentativas_falhas = 0;
@@ -122,8 +132,8 @@ export default async function(req) {
       usuario: u.usuario,
       nome_completo: u.nome_completo,
       tipo: u.tipo,
-      setores_permitidos: u.setores_permitidos || [],
-      secador_vinculado: u.secador_vinculado || ''
+      setores_permitidos: setores,
+      secador_vinculado: secadorDerivado
     });
   } catch (error) {
     console.error('Erro autenticar login:', error);

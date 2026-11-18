@@ -8,6 +8,7 @@ import ArquivoMortoSecador from '@/components/secador/ArquivoMortoSecador';
 import SeletorTurnoSecador, { turnoPorHora } from '@/components/secador/SeletorTurnoSecador';
 import PainelControleProducao from '@/components/secador/PainelControleProducao';
 import FolhaProducaoSecador from '@/components/secador/FolhaProducaoSecador';
+import { secadorPorUsuario } from '@/components/secador/secadorUsuario';
 
 const SECADORES = ['INDUMEC', 'OMECO 01', 'OMECO 02', 'FEZER'];
 const EQUIPES = [
@@ -24,7 +25,9 @@ export default function Secador() {
   const isEncarregado = usuarioLogado?.tipo === 'encarregado_producao' || usuarioLogado?.tipo === 'encarregado_qualidade';
 
   // Fluxo de navegação: 'confirmar_turno' | 'escolher_secador' | 'equipes' | 'painel' | 'arquivo'
-  const secadorVinculado = usuarioLogado?.secador_vinculado;
+  // Vínculo pelo secador do cadastro ou, na falta dele, pelo próprio nome de
+  // usuário (OMECO01/OMECO02/INDUMEC/FEZER) — o secador já vem selecionado.
+  const secadorVinculado = secadorPorUsuario(usuarioLogado?.secador_vinculado) || secadorPorUsuario(usuarioLogado?.usuario);
   const telaInicial = secadorVinculado ? 'confirmar_turno' : 'escolher_secador';
   const [tela, setTela] = useState(telaInicial);
   const [secadorAtivo, setSecadorAtivo] = useState(secadorVinculado || null);
@@ -251,6 +254,13 @@ export default function Secador() {
             </div>
           </div>
         </div>
+
+        {secadorVinculado && (
+          <div className="flex items-center justify-center gap-2 px-3 py-2 bg-emerald-600 text-white text-sm font-semibold shadow-sm">
+            <Wind className="w-4 h-4" />
+            Você está no {secadorVinculado} — todos os lançamentos vão para este secador
+          </div>
+        )}
 
         <PainelControleProducao
           secador={secadorAtivo}

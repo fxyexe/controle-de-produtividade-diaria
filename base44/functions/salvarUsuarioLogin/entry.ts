@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { hashSenha, validarForcaSenha } from '../../shared/hashSenha.ts';
+import { secadorPorUsuario } from '../../shared/secadorUsuario.ts';
 
 // Cria ou atualiza um usuário de LoginUsuario com senha hasheada (PBKDF2).
 // Apenas admins da plataforma (base44.auth.me().role === 'admin').
@@ -25,12 +26,18 @@ export default async function(req) {
       if (erro) return Response.json({ error: erro }, { status: 400 });
     }
 
+    // Vínculo automático pelo nome de usuário (OMECO01/OMECO02/INDUMEC/FEZER):
+    // o secador é derivado do login e o setor "secador" é liberado junto.
+    const secadorDerivado = secadorPorUsuario(usuario);
+    const setores = Array.isArray(setores_permitidos) ? [...setores_permitidos] : [];
+    if (secadorDerivado && !setores.includes('secador')) setores.push('secador');
+
     const dados = {
       usuario,
       nome_completo,
       tipo: tipo || 'usuario',
-      setores_permitidos: setores_permitidos || [],
-      secador_vinculado: secador_vinculado || '',
+      setores_permitidos: setores,
+      secador_vinculado: secadorPorUsuario(secador_vinculado) || secadorDerivado || '',
       ativo: ativo !== undefined ? ativo : true
     };
 

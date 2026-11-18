@@ -19,6 +19,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { secadorPorUsuario } from "@/components/secador/secadorUsuario";
 
 export default function GerenciarUsuarios() {
     const queryClient = useQueryClient();
@@ -327,9 +328,21 @@ export default function GerenciarUsuarios() {
                                 <label className="block text-sm font-medium mb-2">Usuário *</label>
                                 <Input
                                     value={form.usuario}
-                                    onChange={(e) => setForm({...form, usuario: e.target.value})}
+                                    onChange={(e) => {
+                                        const valor = e.target.value;
+                                        const secador = secadorPorUsuario(valor);
+                                        setForm(prev => ({
+                                            ...prev,
+                                            usuario: valor,
+                                            secador_vinculado: secador || prev.secador_vinculado,
+                                            setores_permitidos: secador && !prev.setores_permitidos.includes('secador')
+                                                ? [...prev.setores_permitidos, 'secador']
+                                                : prev.setores_permitidos
+                                        }));
+                                    }}
                                     placeholder="Digite o nome de usuário"
                                 />
+                                <p className="text-xs text-gray-500 mt-1">OMECO01, OMECO02, INDUMEC ou FEZER vinculam o secador automaticamente.</p>
                             </div>
                             <div>
                                 <label className="block text-sm font-medium mb-2">{editando ? 'Senha (deixe em branco para manter a atual)' : 'Senha *'}</label>
