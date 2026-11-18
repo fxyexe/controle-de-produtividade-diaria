@@ -20,6 +20,8 @@ const MEDIDAS_CAPA = ['2,57X1,30', '2,52X1,28', '2,32X1,62', '2,91X1,30', '2,57X
 const MEDIDAS_MIOLO_SECO = ['2,57', '2,52', '2,32', '2,91'];
 const QUALIDADES_CAPA = ['AZULADA', 'C', 'CDX', 'A'];
 const ESPESSURAS = ['1,8', '2,2', '3,1', '3,3', '3,8', '4,0'];
+// MIOLO COLA (normal e RW) também trabalha com 3,5 mm.
+const ESPESSURAS_MIOLO_COLA = ['1,8', '2,2', '3,1', '3,3', '3,5', '3,8', '4,0'];
 const MEDIDAS_MIOLO_COLA = ['1,30X1,29', '1,28X1,26', '2,91X1,30'];
 const MEDIDAS_MIOLO_COLA_RW = MEDIDAS_MIOLO_COLA.map(m => `${m.split('X')[0]}X2,44 RW`);
 // EUCALIPTO tem uma única medida (2,57 x 1,27) e só trabalha com CAPA e MIOLO SECO.
@@ -76,7 +78,7 @@ const PRODUTOS = [
     especies: ['pinus'],
     qualidades: [],
     medidas: [...MEDIDAS_MIOLO_COLA, ...MEDIDAS_MIOLO_COLA_RW],
-    espessuras: ESPESSURAS,
+    espessuras: ESPESSURAS_MIOLO_COLA,
     cor: {
       solid: 'bg-green-600 hover:bg-green-700 text-white border-green-700',
       outline: 'border-green-200 bg-white hover:border-green-400 text-green-700',

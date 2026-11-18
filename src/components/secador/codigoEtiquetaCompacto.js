@@ -6,7 +6,7 @@ const PRODUTOS = [
   { nome: 'MIOLO SECO', medidas: ['2,57X1,22', '2,52X1,22', '2,32X1,22', '2,91X1,22', '2,57X1,27'] },
 ];
 const QUALIDADES = ['', 'AZUL', 'C', 'CDX', 'A'];
-const ESPESSURAS = ['1.8', '2.2', '3.1', '3.3', '3.8', '4.0', '2.6', '3.0'];
+const ESPESSURAS = ['1.8', '2.2', '3.1', '3.3', '3.8', '4.0', '2.6', '3.0', '3.5'];
 
 export function criarCodigoCompacto({ produto, qualidade, medida, espessura, m3 }) {
   const p = PRODUTOS.findIndex((item) => item.nome === produto);
