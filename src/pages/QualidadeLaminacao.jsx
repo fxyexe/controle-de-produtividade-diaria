@@ -719,7 +719,7 @@ export default function QualidadeLaminacao() {
     return (
         <div className="min-h-screen bg-background" style={{ touchAction: 'pan-x pan-y', overscrollBehavior: 'auto', overflowY: 'auto' }}>
             {/* Header */}
-            <div className="bg-card/90 backdrop-blur-sm border-b sticky top-0 z-20 print:hidden shadow-sm">
+            <div className="bg-card/90 backdrop-blur-sm border-b sticky top-0 z-40 print:hidden shadow-sm">
                 <div className="px-4 py-3">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex items-center gap-3">
@@ -930,10 +930,10 @@ export default function QualidadeLaminacao() {
 
             {/* Fechar dropdown ao clicar fora */}
             {showNovaFolha && (
-                <div className="fixed inset-0 z-40" onClick={() => setShowNovaFolha(false)} />
+                <div className="fixed inset-0 z-30" onClick={() => setShowNovaFolha(false)} />
             )}
             {tornoEscolha && (
-                <div className="fixed inset-0 z-40" onClick={() => setTornoEscolha(null)} />
+                <div className="fixed inset-0 z-30" onClick={() => setTornoEscolha(null)} />
             )}
 
             {/* Modal confirmar exclusão */}
