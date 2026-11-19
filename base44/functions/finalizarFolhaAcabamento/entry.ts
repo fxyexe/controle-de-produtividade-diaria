@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { getLoginUsuarioDoChamador, ehITDeveloperDoChamador } from '../../shared/loginUsuarioAuth.ts';
+import { getLoginUsuarioComUsuario, ehITDeveloperDoChamador } from '../../shared/loginUsuarioAuth.ts';
 import { CAMPOS_ACABAMENTO } from '../../shared/acabamentoPdfDados.ts';
 
 export default async function(req) {
@@ -8,17 +8,49 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Não autenticado. Entre novamente.' }, { status: 401 });
-    const { folhaId, dados, assinaturaDataUrl, usarAssinaturaPadrao } = await req.json();
+    const { folhaId, dados, assinaturaDataUrl, usarAssinaturaPadrao, loginUsuarioId } = await req.json();
     if (typeof folhaId !== 'string' || !folhaId) return Response.json({ error: 'Selecione uma folha.' }, { status: 400 });
-    const loginChamador = await getLoginUsuarioDoChamador(base44);
-    if (user.role !== 'admin') {
-      const login = loginChamador;
-      if (!login || login.ativo === false || (login.tipo !== 'admin' && !login.setores_permitidos?.includes('acabamento'))) {
-        return Response.json({ error: 'Sua sessão não tem acesso ao Acabamento. Entre novamente.' }, { status: 403 });
+    // Autoriza pelo registro do PRÓPRIO chamador: o id enviado pelo cliente só
+    // é aceito se estiver entre os LoginUsuario vinculados à identidade
+    // autenticada. Antes o id era ignorado e a função usava o primeiro vínculo
+    // da sessão — em tablet compartilhado isso caía na conta do Secador e
+    // bloqueava (403) o fechamento das folhas do Acabamento.
+    const { login } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
+    let loginAutorizado = login && login.ativo !== false ? login : null;
+
+    // Tablets com sessão interna antiga: conta de APONTADOR que ainda não tem
+    // vínculo (base44_user_id) porque nunca refez o login interno depois que o
+    // vínculo passou a ser gravado. Só vale para registro SEM vínculo e do tipo
+    // 'usuario' — conta já vinculada continua aceitando apenas o próprio dono.
+    if (!loginAutorizado && typeof loginUsuarioId === 'string' && loginUsuarioId) {
+      try {
+        const registro = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
+        if (registro && registro.ativo !== false && registro.tipo === 'usuario' && !registro.base44_user_id) {
+          loginAutorizado = registro;
+        }
+      } catch (e) {
+        loginAutorizado = null;
       }
     }
-    const folha = await base44.entities.FolhaQualidadeAcabamento.get(folhaId);
-    if (!folha) return Response.json({ error: 'Folha não encontrada.' }, { status: 404 });
+
+    if (user.role !== 'admin') {
+      const permitido = !!loginAutorizado && (
+        loginAutorizado.tipo === 'admin'
+        || loginAutorizado.tipo === 'encarregado_qualidade'
+        || loginAutorizado.tipo === 'encarregado_producao'
+        || loginAutorizado.setores_permitidos?.includes('acabamento')
+      );
+      if (!permitido) {
+        return Response.json({ error: 'Sua sessão interna não está ligada a este acesso. Saia do sistema e entre novamente para finalizar a folha.' }, { status: 403 });
+      }
+    }
+    let folha = null;
+    try {
+      folha = await base44.entities.FolhaQualidadeAcabamento.get(folhaId);
+    } catch (e) {
+      folha = null;
+    }
+    if (!folha) return Response.json({ error: 'Esta folha não existe mais. Atualize a página e selecione outra folha.' }, { status: 404 });
     if (folha.status === 'finalizada') return Response.json({ success: true, folha });
     // A assinatura padrão é exclusiva do IT Developer. Autoriza pelo vínculo
     // server-side (nunca por id enviado pelo cliente).
