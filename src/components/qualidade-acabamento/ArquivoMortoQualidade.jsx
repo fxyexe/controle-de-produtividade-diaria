@@ -66,6 +66,9 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
 
   const alterarTurno = async (f) => {
     const novoTurno = (f.turno || 'dia') === 'dia' ? 'noite' : 'dia';
+    // Um clique no selo trocava o turno na hora, sem aviso, deixando a folha
+    // com horários do turno anterior. Agora exige confirmação.
+    if (!window.confirm(`Alterar o turno desta folha para ${novoTurno === 'noite' ? 'Noite' : 'Dia'}?\n\nOs horários já lançados não são alterados.`)) return;
     await base44.entities.FolhaQualidadeAcabamento.update(f.id, { turno: novoTurno });
     queryClient.invalidateQueries(['qualidade-acabamento-arquivo']);
   };

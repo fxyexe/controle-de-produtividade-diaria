@@ -198,7 +198,23 @@ export default function QualidadeAcabamento() {
 
   // Altera o turno da folha carregada (em andamento) imediatamente no banco,
   // garantindo que o toggle reflita o turno real que será salvo
+  // Só "hora" e o identificador da linha são estrutura; qualquer outro valor
+  // preenchido indica que a folha já recebeu lançamentos.
+  const temLancamentos = (regs) =>
+    (regs || []).some(r => Object.entries(r || {}).some(([k, v]) =>
+      !['hora', 'n_prensa', 'data_registro'].includes(k) && String(v ?? '').trim() !== ''
+    ));
+
   const handleTurnoChange = async (novoTurno) => {
+    // Trocar o turno de uma folha já preenchida deixava os horários do turno
+    // antigo gravados na folha do turno novo (folha "noite" com horas do dia).
+    if (folhaAtual && folhaAtual.status !== 'finalizada' && folhaAtual.turno !== novoTurno && temLancamentos(registros)) {
+      const confirmar = window.confirm(
+        `Esta folha já tem lançamentos no turno ${folhaAtual.turno === 'noite' ? 'Noite' : 'Dia'}.\n\n` +
+        `Trocar para ${novoTurno === 'noite' ? 'Noite' : 'Dia'}? Os horários já preenchidos continuam como estão.`
+      );
+      if (!confirmar) return;
+    }
     setTurnoAtivo(novoTurno);
     if (folhaAtual && folhaAtual.status !== 'finalizada' && folhaAtual.turno !== novoTurno) {
       try {
