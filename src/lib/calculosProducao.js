@@ -9,17 +9,8 @@ export const META_CAMADAS_DIA = 10000;
 export const HORAS_DIA = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
 export const HORAS_NOITE = ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00'];
 
-// Fim do turno do dia conforme o dia da semana:
-// sexta-feira até 16:00, sábado até 12:00, demais dias até 17:00
-export const getHorasDia = (dataStr) => {
-    if (!dataStr) return HORAS_DIA;
-    const [y, m, d] = String(dataStr).split('-').map(Number);
-    if (!y || !m || !d) return HORAS_DIA;
-    const diaSemana = new Date(y, m - 1, d).getDay(); // 5=sexta, 6=sábado
-    if (diaSemana === 5) return HORAS_DIA.filter(h => h <= '16:00');
-    if (diaSemana === 6) return HORAS_DIA.filter(h => h <= '12:00');
-    return HORAS_DIA;
-};
+// Turno do dia: a folha vai sempre até 17:00, em todos os dias da semana
+export const getHorasDia = () => HORAS_DIA;
 
 const TABELA_VALORES = {
     '800': { rt: 15.1, capa: 22.1 },

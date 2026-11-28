@@ -130,13 +130,24 @@ export default function AAAHome() {
     const carregarFolha = (folha) => {
         setFolhaAtual(folha);
         const turnoFolha = folha.turno || 'dia';
-        // Folhas do dia só vão até o fim do turno do dia da semana (sex 16:00, sáb 12:00)
-        const horasValidas = turnoFolha === 'noite' ? HORAS_NOITE : getHorasDia(folha.data);
+        // Turno do dia vai sempre até 17:00
+        const horasValidas = turnoFolha === 'noite' ? HORAS_NOITE : getHorasDia();
+        const equipesFolha = folha.equipes || criarEquipesVazias(turnoFolha);
+        const existentes = (folha.producao || []).filter(row => horasValidas.includes(row.hora));
+        // Folhas antigas criadas com o turno do dia encurtado (sexta/sábado)
+        // recebem as horas que faltavam, para irem até as 17:00.
+        const faltando = horasValidas
+            .filter(hora => !existentes.some(row => row.hora === hora))
+            .map(hora => {
+                const row = { hora, total: 0 };
+                equipesFolha.forEach(eq => { row[`equipe${eq.numero}`] = null; });
+                return row;
+            });
         setProducao(
-            (folha.producao || criarProducaoVazia(turnoFolha, folha.data))
-                .filter(row => horasValidas.includes(row.hora))
+            [...existentes, ...faltando]
+                .sort((a, b) => horasValidas.indexOf(a.hora) - horasValidas.indexOf(b.hora))
         );
-        setEquipes(folha.equipes || criarEquipesVazias(turnoFolha));
+        setEquipes(equipesFolha);
         setCapa(folha.capa || '');
         setRetalho(folha.retalho || '');
         setObservacoes(folha.observacoes || '');

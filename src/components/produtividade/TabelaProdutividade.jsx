@@ -25,9 +25,9 @@ export default function TabelaProdutividade({
 }) {
     // Detectar horas e equipes do array de produção
     const HORAS = producao.map(row => row.hora);
-    // Fim do turno do dia conforme o dia da semana (sex 16:00, sáb 12:00)
+    // Turno do dia vai sempre até 17:00
     const isNoite = HORAS.includes('18:00') || HORAS.includes('23:00');
-    const HORAS_VALIDAS = isNoite ? HORAS : HORAS.filter(h => getHorasDia(dataFolha).includes(h));
+    const HORAS_VALIDAS = isNoite ? HORAS : HORAS.filter(h => getHorasDia().includes(h));
     const EQUIPES = equipes.map(eq => eq.numero);
     const [editandoEquipe, setEditandoEquipe] = useState(null);
     const [editandoProduto, setEditandoProduto] = useState(null);
