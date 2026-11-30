@@ -25,6 +25,9 @@ export default function GerenciarUsuarios() {
     const queryClient = useQueryClient();
     const [showDialog, setShowDialog] = useState(false);
     const [editando, setEditando] = useState(null);
+    // Valores originais do registro em edição: usados para manter o nome completo
+    // sincronizado quando ele era igual ao login (evita nome antigo na presença).
+    const [origem, setOrigem] = useState({ usuario: '', nome_completo: '' });
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [resetando, setResetando] = useState(null);
     const [novaSenha, setNovaSenha] = useState('');
@@ -149,6 +152,7 @@ export default function GerenciarUsuarios() {
             ativo: true
         });
         setEditando(null);
+        setOrigem({ usuario: '', nome_completo: '' });
         setMostrarSenha(false);
     };
 
@@ -180,6 +184,7 @@ export default function GerenciarUsuarios() {
             ativo: usuario.ativo
         });
         setEditando(usuario.id);
+        setOrigem({ usuario: usuario.usuario || '', nome_completo: usuario.nome_completo || '' });
         setShowDialog(true);
     };
 
@@ -334,6 +339,11 @@ export default function GerenciarUsuarios() {
                                         setForm(prev => ({
                                             ...prev,
                                             usuario: valor,
+                                            // Nome completo igual ao login (ou vazio) acompanha a troca:
+                                            // assim o nome antigo não fica preso na presença online e nas folhas.
+                                            nome_completo: (!prev.nome_completo || prev.nome_completo === origem.nome_completo || prev.nome_completo === origem.usuario)
+                                                ? valor
+                                                : prev.nome_completo,
                                             secador_vinculado: secador || prev.secador_vinculado,
                                             setores_permitidos: secador && !prev.setores_permitidos.includes('secador')
                                                 ? [...prev.setores_permitidos, 'secador']
