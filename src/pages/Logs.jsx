@@ -137,7 +137,7 @@ export default function Logs() {
           <div>
             <h1 className="text-xl font-bold text-foreground">Logs de atividade</h1>
             <p className="text-xs text-muted-foreground">
-              Quem fez o quê, em qual folha e o que foi preenchido, com data e hora.
+              X9 do sistema
             </p>
           </div>
         </div>
