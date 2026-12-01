@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { createPageUrl } from '@/utils';
+import { registrarLog } from '@/lib/logAtividade';
 
 export default function TelaInicial() {
     const navigate = useNavigate();
@@ -50,6 +51,11 @@ export default function TelaInicial() {
                     setores_permitidos: usuarioEncontrado.setores_permitidos || [],
                     secador_vinculado: usuarioEncontrado.secador_vinculado || ''
                 }));
+                registrarLog({
+                    acao: 'login',
+                    entidade: 'Acesso',
+                    resumo: 'Entrou no sistema',
+                });
                 toast.success('Login realizado com sucesso!');
                 navigate(createPageUrl('Produtividade'));
             } else {

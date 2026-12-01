@@ -15,6 +15,7 @@ import TermosDeServico from './pages/TermosDeServico';
 import PoliticaDePrivacidade from './pages/PoliticaDePrivacidade';
 import QualidadeSecador from './pages/QualidadeSecador.jsx';
 import DashboardFabrica from './pages/DashboardFabrica.jsx';
+import Logs from './pages/Logs.jsx';
 
 const { Pages, Layout } = pagesConfig;
 
@@ -50,6 +51,14 @@ const AuthenticatedApp = () => {
         element={
           <LayoutWrapper currentPageName="DashboardFabrica">
             <DashboardFabrica />
+          </LayoutWrapper>
+        }
+      />
+      <Route
+        path="/Logs"
+        element={
+          <LayoutWrapper currentPageName="Logs">
+            <Logs />
           </LayoutWrapper>
         }
       />

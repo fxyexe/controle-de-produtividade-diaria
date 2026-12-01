@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getLoginUsuarioComUsuario, ehITDeveloperDoChamador } from '../../shared/loginUsuarioAuth.ts';
 import { CAMPOS_ACABAMENTO } from '../../shared/acabamentoPdfDados.ts';
+import { registrarLogServidor } from '../../shared/logAtividade.ts';
 
 export default async function(req) {
   let etapa = 'validar acesso';
@@ -96,6 +97,25 @@ export default async function(req) {
     etapa = 'finalizar a folha';
     const updated = await base44.asServiceRole.entities.FolhaQualidadeAcabamento.update(folhaId, updateData);
     if (updated?.status !== 'finalizada') throw new Error('A alteração de status não foi confirmada.');
+
+    await registrarLogServidor(base44, {
+      login: loginAutorizado,
+      acao: 'finalizacao',
+      entidade: 'FolhaQualidadeAcabamento',
+      registroId: folhaId,
+      setor: 'acabamento',
+      resumo: 'Finalizou a folha de qualidade do acabamento',
+      campos: [
+        { campo: 'Situação', valor: 'finalizada' },
+        { campo: 'Turno', valor: updateData.turno },
+        ...(updateData.responsavel ? [{ campo: 'Responsável', valor: updateData.responsavel }] : []),
+        ...(Array.isArray(updateData[campo])
+          ? [{ campo: 'Registros', valor: `${updateData[campo].length} linha(s)` }]
+          : []),
+        ...(updateData.assinatura_url ? [{ campo: 'Assinatura', valor: 'registrada' }] : []),
+      ],
+    });
+
     return Response.json({ success: true, folha: updated });
   } catch (error) {
     console.error('Falha na finalização do Acabamento', { etapa, erro: error.message });

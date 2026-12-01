@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { getLoginUsuarioComUsuario } from '../../shared/loginUsuarioAuth.ts';
+import { registrarLogServidor } from '../../shared/logAtividade.ts';
 
 // Finaliza uma folha de qualidade da laminação em nome do apontador/encarregado.
 // O RLS da entidade só libera update para o criador da folha ou admin — quando a
@@ -88,6 +89,24 @@ export default async function (req) {
 
     // Service role: bypassa o RLS que bloqueia o apontador quando a folha não é dele.
     const updated = await base44.asServiceRole.entities.FolhaQualidadeLaminacao.update(folhaId, updateData);
+
+    await registrarLogServidor(base44, {
+      login: loginAutorizado,
+      acao: 'finalizacao',
+      entidade: 'FolhaQualidadeLaminacao',
+      registroId: folhaId,
+      setor: 'laminadora',
+      resumo: 'Finalizou a folha de qualidade da laminação',
+      campos: [
+        { campo: 'Situação', valor: 'finalizada' },
+        ...(Array.isArray(updateData.registros)
+          ? [{ campo: 'Registros', valor: `${updateData.registros.length} linha(s)` }]
+          : []),
+        ...(updateData.nome_inspector ? [{ campo: 'Inspetor', valor: updateData.nome_inspector }] : []),
+        ...(updateData.assinatura_url ? [{ campo: 'Assinatura', valor: 'registrada' }] : []),
+      ],
+    });
+
     return Response.json({ success: true, folha: updated });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

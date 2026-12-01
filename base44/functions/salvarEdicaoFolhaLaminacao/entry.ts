@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { getLoginUsuarioDoChamador } from '../../shared/loginUsuarioAuth.ts';
+import { registrarLogServidor } from '../../shared/logAtividade.ts';
 
 // Tipos autorizados a editar folhas de qualidade da laminação (inclusive
 // finalizadas — Arquivo Morto). O RLS da entidade só libera update para o
@@ -49,6 +50,29 @@ export default async function(req) {
 
     // Service role: bypassa o RLS que bloqueia não-donos em folhas finalizadas.
     const updated = await base44.asServiceRole.entities.FolhaQualidadeLaminacao.update(folhaId, updateData);
+
+    await registrarLogServidor(base44, {
+      login: loginUsuario,
+      acao: 'edicao',
+      entidade: 'FolhaQualidadeLaminacao',
+      registroId: folhaId,
+      setor: 'laminadora',
+      resumo: 'Editou a folha de qualidade da laminação',
+      campos: [
+        ...(Array.isArray(updateData.registros)
+          ? [{ campo: 'Registros', valor: `${updateData.registros.length} linha(s)` }]
+          : []),
+        ...(Array.isArray(updateData.conferencia_laminas)
+          ? [{ campo: 'Conferência de lâminas', valor: `${updateData.conferencia_laminas.length} linha(s)` }]
+          : []),
+        ...(updateData.nome_inspector ? [{ campo: 'Inspetor', valor: updateData.nome_inspector }] : []),
+        ...(updateData.obs_geral ? [{ campo: 'Observação geral', valor: updateData.obs_geral }] : []),
+        ...(Array.isArray(updateData.celulas_editadas)
+          ? [{ campo: 'Células editadas', valor: String(updateData.celulas_editadas.length) }]
+          : []),
+      ],
+    });
+
     return Response.json({ success: true, folha: updated });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

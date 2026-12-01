@@ -1,0 +1,129 @@
+{
+  "name": "LogAtividade",
+  "type": "object",
+  "properties": {
+    "usuario": {
+      "type": "string",
+      "description": "Login do usu\u00e1rio interno que executou a a\u00e7\u00e3o"
+    },
+    "nome_completo": {
+      "type": "string",
+      "description": "Nome completo do usu\u00e1rio no momento da a\u00e7\u00e3o"
+    },
+    "tipo": {
+      "type": "string",
+      "description": "Perfil do usu\u00e1rio: admin, encarregado_producao, encarregado_qualidade ou usuario"
+    },
+    "setor": {
+      "type": "string",
+      "enum": [
+        "colagem",
+        "acabamento",
+        "secador",
+        "laminadora",
+        "pcp",
+        "rh",
+        "estoque",
+        "laboratorio",
+        "sistema"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "yellow",
+        "pink",
+        "gray",
+        "blue",
+        "purple",
+        "gray"
+      ],
+      "default": "sistema",
+      "description": "Setor de onde veio a a\u00e7\u00e3o"
+    },
+    "acao": {
+      "type": "string",
+      "enum": [
+        "login",
+        "criacao",
+        "edicao",
+        "finalizacao",
+        "exclusao"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "yellow",
+        "green",
+        "red"
+      ],
+      "description": "Tipo de a\u00e7\u00e3o registrada"
+    },
+    "entidade": {
+      "type": "string",
+      "description": "Nome do registro/folha afetado (ex: FolhaSecador)"
+    },
+    "registro_id": {
+      "type": "string",
+      "description": "ID do registro afetado"
+    },
+    "referencia": {
+      "type": "string",
+      "description": "Identifica\u00e7\u00e3o leg\u00edvel do registro (ex: OMECO 01 \u2022 01/12/2026 \u2022 turno 1)"
+    },
+    "resumo": {
+      "type": "string",
+      "description": "Resumo do que o usu\u00e1rio fez"
+    },
+    "campos": {
+      "type": "array",
+      "description": "O que foi preenchido nesta grava\u00e7\u00e3o",
+      "items": {
+        "type": "object",
+        "properties": {
+          "campo": {
+            "type": "string"
+          },
+          "valor": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "data": {
+      "type": "string",
+      "format": "date",
+      "description": "Data da a\u00e7\u00e3o (hor\u00e1rio de Bras\u00edlia)"
+    },
+    "hora": {
+      "type": "string",
+      "description": "Hora da a\u00e7\u00e3o HH:MM:SS (hor\u00e1rio de Bras\u00edlia)"
+    },
+    "pagina": {
+      "type": "string",
+      "description": "Tela em que a a\u00e7\u00e3o foi feita"
+    }
+  },
+  "required": [
+    "acao",
+    "entidade"
+  ],
+  "rls": {
+    "create": null,
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
