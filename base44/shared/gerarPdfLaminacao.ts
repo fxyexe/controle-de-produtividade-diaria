@@ -2,14 +2,24 @@ import { jsPDF } from 'npm:jspdf@2.5.2';
 import { documentoLaminacao, criarCabecalhoLaminacao, tabelaPrincipalLaminacao, tabelaConferenciaLaminacao, LOGO_LAMINACAO } from './laminacaoPdfDados.ts';
 import { criarContexto, desenharTabela, escreverObservacoes, numerarPaginas, carregarImagens, inserirImagem, bytesParaBase64, assinaturaPermitida } from './pdfKit.ts';
 
-export async function gerarPdfLaminacao(folha) {
+// A assinatura fica em arquivo privado (file_uri) e só abre por link assinado.
+async function urlAssinatura(arquivo, base44) {
+  if (String(arquivo).startsWith('https://')) {
+    if (!assinaturaPermitida(arquivo)) throw new Error('A assinatura não está no armazenamento deste aplicativo.');
+    return arquivo;
+  }
+  const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: arquivo, expires_in: 300 });
+  if (!signed_url) throw new Error('Não foi possível acessar a assinatura privada.');
+  return signed_url;
+}
+
+export async function gerarPdfLaminacao(folha, base44) {
   const principal = tabelaPrincipalLaminacao(folha);
   const laminas = tabelaConferenciaLaminacao(folha);
   if (!principal.groups.length && !laminas.groups.length) throw new Error('A folha não contém dados para gerar o relatório.');
   const urls = { logo: LOGO_LAMINACAO };
   if (folha.assinatura_url) {
-    if (!assinaturaPermitida(folha.assinatura_url)) throw new Error('A assinatura não está no armazenamento deste aplicativo.');
-    urls.assinatura = folha.assinatura_url;
+    urls.assinatura = await urlAssinatura(folha.assinatura_url, base44);
   }
   const imgs = await carregarImagens(urls);
   const doc = documentoLaminacao(folha);

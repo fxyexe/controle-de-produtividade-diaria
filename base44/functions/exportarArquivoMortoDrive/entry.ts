@@ -110,6 +110,6 @@ export default async function (req) {
 
 function gerarPdf(setor, folha, base44) {
   if (setor === 'acabamento') return gerarPdfAcabamento(folha, base44);
-  if (setor === 'laminadora') return gerarPdfLaminacao(folha);
+  if (setor === 'laminadora') return gerarPdfLaminacao(folha, base44);
   return gerarPdfProdutividade(folha);
 }

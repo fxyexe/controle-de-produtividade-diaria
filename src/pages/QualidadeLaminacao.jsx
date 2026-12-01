@@ -7,6 +7,7 @@ import { ptBR } from 'date-fns/locale';
 import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas';
 import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
+import AssinaturaFolha from '@/components/qualidade-acabamento/AssinaturaFolha';
 import BotaoGerarPdf from '@/components/BotaoGerarPdf';
 import { toast } from 'sonner';
 
@@ -1202,7 +1203,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
             <div className="mt-6 text-center">
                 {folha.assinatura_url ? (
                     <div className="inline-block">
-                        <img src={folha.assinatura_url} alt="Assinatura" className="h-24 object-contain mx-auto" />
+                        <AssinaturaFolha arquivo={folha.assinatura_url} />
                         <div className="border-t-2 border-slate-400 pt-1 mt-1">
                             <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
                         </div>

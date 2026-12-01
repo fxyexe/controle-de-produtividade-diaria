@@ -8,6 +8,7 @@ import TabConferenciaLaminas from '@/components/laminacao/TabConferenciaLaminas'
 import TabLarguraUmidade from '@/components/secador/TabLarguraUmidade';
 import DropdownEditavel from '@/components/laminacao/DropdownEditavel';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
+import AssinaturaFolha from '@/components/qualidade-acabamento/AssinaturaFolha';
 import BotaoGerarPdf from '@/components/BotaoGerarPdf';
 import CabecalhoPdfSecador from '@/components/secador/CabecalhoPdfSecador.jsx';
 
@@ -1145,7 +1146,7 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
             <div className="mt-6 text-center">
                 {folha.assinatura_url ? (
                     <div className="inline-block">
-                        <img src={folha.assinatura_url} alt="Assinatura" className="h-24 object-contain mx-auto" />
+                        <AssinaturaFolha arquivo={folha.assinatura_url} />
                         <div className="border-t-2 border-slate-400 pt-1 mt-1">
                             <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
                         </div>
@@ -1524,7 +1525,7 @@ function ArquivoMortoSecador({ folhas, folhaAtualId, isAdmin, isEncarregadoQuali
                         <div className="flex justify-end mt-6 pr-8">
                             {folhaSelecionada.assinatura_url ? (
                                 <div className="inline-block">
-                                    <img src={folhaSelecionada.assinatura_url} alt="Assinatura" className="h-20 object-contain mx-auto" />
+                                    <AssinaturaFolha arquivo={folhaSelecionada.assinatura_url} className="h-20" />
                                     <div className="border-t-2 border-slate-500 pt-1 mt-1">
                                         <p className="text-xs text-slate-600">Assinatura responsável do setor</p>
                                     </div>

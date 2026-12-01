@@ -22,7 +22,7 @@ export default async function (req) {
       registros: Array.isArray(dados?.registros) ? dados.registros : original.registros,
       conferencia_laminas: Array.isArray(dados?.conferencia_laminas) ? dados.conferencia_laminas : original.conferencia_laminas,
     };
-    const result = await gerarPdfLaminacao(folha);
+    const result = await gerarPdfLaminacao(folha, base44);
     console.info('PDF de laminação gerado', { torno: folha.torno, paginas: result.paginas, linhas: result.linhas });
     return Response.json(result);
   } catch (error) {
