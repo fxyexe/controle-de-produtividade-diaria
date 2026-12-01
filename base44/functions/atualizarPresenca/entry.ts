@@ -14,11 +14,21 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Não autenticado.' }, { status: 401 });
 
-    const { loginUsuarioId, visualizando } = await req.json().catch(() => ({}));
+    const { loginUsuarioId, visualizando, sessao_iniciada_em } = await req.json().catch(() => ({}));
 
     const { login } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
     if (!login || login.ativo === false) {
       return Response.json({ error: 'Forbidden: usuário inativo ou não vinculado' }, { status: 403 });
+    }
+
+    // Sessão encerrada pelo admin: aparelhos com sessão iniciada antes do
+    // encerramento (ou sem data de início, sessão antiga) devem sair.
+    const encerrada = !!login.sessao_encerrada_em && (
+      !sessao_iniciada_em ||
+      new Date(sessao_iniciada_em).getTime() < new Date(login.sessao_encerrada_em).getTime()
+    );
+    if (encerrada) {
+      return Response.json({ encerrada: true, online: 0, usuarios: [] });
     }
 
     const agora = new Date().toISOString();

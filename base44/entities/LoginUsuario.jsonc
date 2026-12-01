@@ -70,6 +70,11 @@
       "type": "string",
       "description": "Contexto que o usu\u00e1rio est\u00e1 visualizando agora (ex: 'acabamento:<folhaId>')"
     },
+    "sessao_encerrada_em": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Quando o admin encerrou as sess\u00f5es deste usu\u00e1rio: aparelhos com sess\u00e3o iniciada antes deste hor\u00e1rio s\u00e3o desconectados"
+    },
     "base44_user_id": {
       "type": "string",
       "description": "ID do usu\u00e1rio Base44 autenticado vinculado a este login (atualizado no login interno; usado para autoriza\u00e7\u00e3o server-side)"

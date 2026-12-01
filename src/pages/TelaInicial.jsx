@@ -49,7 +49,8 @@ export default function TelaInicial() {
                     nome_completo: usuarioEncontrado.nome_completo,
                     tipo: usuarioEncontrado.tipo,
                     setores_permitidos: usuarioEncontrado.setores_permitidos || [],
-                    secador_vinculado: usuarioEncontrado.secador_vinculado || ''
+                    secador_vinculado: usuarioEncontrado.secador_vinculado || '',
+                    sessao_iniciada_em: new Date().toISOString()
                 }));
                 registrarLog({
                     acao: 'login',

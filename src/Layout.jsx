@@ -136,7 +136,8 @@ export default function Layout({ children, currentPageName }) {
                             nome_completo: usuarioAtualizado.nome_completo,
                             tipo: usuarioAtualizado.tipo,
                             setores_permitidos: usuarioAtualizado.setores_permitidos || [],
-                            secador_vinculado: usuarioAtualizado.secador_vinculado || ''
+                            secador_vinculado: usuarioAtualizado.secador_vinculado || '',
+                            sessao_iniciada_em: userData.sessao_iniciada_em || ''
                         };
                         localStorage.setItem('usuarioLogado', JSON.stringify(dadosAtualizados));
                         setUser(dadosAtualizados);

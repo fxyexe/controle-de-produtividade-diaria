@@ -21,8 +21,15 @@ export default function IndicadorOnline({ collapsed }) {
       if (!usuarioLogado?.id) return;
       const res = await base44.functions.invoke('atualizarPresenca', {
         loginUsuarioId: usuarioLogado.id,
-        visualizando: getContextoVisualizacao()
+        visualizando: getContextoVisualizacao(),
+        sessao_iniciada_em: usuarioLogado.sessao_iniciada_em || ''
       });
+      // Sessão encerrada pelo admin: derruba o acesso deste aparelho
+      if (res.data?.encerrada) {
+        localStorage.removeItem('usuarioLogado');
+        await base44.auth.logout();
+        return;
+      }
       const lista = res.data?.usuarios ?? [];
       setUsuariosOnline(lista);
       // Coloca o próprio usuário sempre no topo (a função indica quem é você)
