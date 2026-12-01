@@ -25,16 +25,17 @@ const SETORES = [
   { valor: 'sistema', rotulo: 'Sistema' },
 ];
 
-const estiloCampo = 'h-10 w-full rounded-md border border-input bg-background px-2 text-sm';
+const estiloCampo = 'h-10 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm';
+const estiloData = 'h-10 w-[150px] min-w-0 rounded-md border border-input bg-background px-2 text-sm';
 
 export default function FiltrosLogs({ filtros, setFiltros, usuarios, total }) {
   const alterar = (campo, valor) => setFiltros({ ...filtros, [campo]: valor });
   const limpar = () => setFiltros({ usuario: '', acao: '', setor: '', de: '', ate: '', busca: '' });
 
   return (
-    <div className="bg-card border border-border rounded-xl p-4 space-y-3">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
-        <div className="relative">
+    <div className="bg-card border border-border rounded-xl p-4 space-y-3 overflow-hidden">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div className="relative min-w-0">
           <Search className="w-4 h-4 text-muted-foreground absolute left-2.5 top-3" />
           <Input
             value={filtros.busca}
@@ -62,34 +63,35 @@ export default function FiltrosLogs({ filtros, setFiltros, usuarios, total }) {
             <option key={s.valor} value={s.valor}>{s.rotulo}</option>
           ))}
         </select>
-
-        <div className="flex items-center gap-2">
-          <input
-            type="date"
-            value={filtros.de}
-            onChange={(e) => alterar('de', e.target.value)}
-            className={estiloCampo}
-            title="Data inicial"
-          />
-          <span className="text-xs text-muted-foreground">até</span>
-          <input
-            type="date"
-            value={filtros.ate}
-            onChange={(e) => alterar('ate', e.target.value)}
-            className={estiloCampo}
-            title="Data final"
-          />
-        </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
-          {total === null ? 'Carregando...' : `${total} registro(s) de atividade encontrados`}
-        </p>
-        <Button variant="ghost" size="sm" onClick={limpar} className="text-muted-foreground">
-          <X className="w-4 h-4 mr-1" />
-          Limpar filtros
-        </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-muted-foreground">Período:</span>
+        <input
+          type="date"
+          value={filtros.de}
+          onChange={(e) => alterar('de', e.target.value)}
+          className={estiloData}
+          title="Data inicial"
+        />
+        <span className="text-xs text-muted-foreground">até</span>
+        <input
+          type="date"
+          value={filtros.ate}
+          onChange={(e) => alterar('ate', e.target.value)}
+          className={estiloData}
+          title="Data final"
+        />
+
+        <div className="ml-auto flex items-center gap-2">
+          <p className="text-xs text-muted-foreground">
+            {total === null ? 'Carregando...' : `${total} registro(s) de atividade encontrados`}
+          </p>
+          <Button variant="ghost" size="sm" onClick={limpar} className="text-muted-foreground">
+            <X className="w-4 h-4 mr-1" />
+            Limpar filtros
+          </Button>
+        </div>
       </div>
     </div>
   );
