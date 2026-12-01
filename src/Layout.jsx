@@ -52,6 +52,7 @@ import NotificacaoFlutuante from '@/components/NotificacaoFlutuante';
 import PainelNotificacoes from '@/components/PainelNotificacoes';
 import IndicadorOnline from '@/components/IndicadorOnline';
 import ModalPreencherNome from '@/components/ModalPreencherNome';
+import { secadorPorUsuario } from '@/components/secador/secadorUsuario';
 
 
 export default function Layout({ children, currentPageName }) {
@@ -72,6 +73,10 @@ export default function Layout({ children, currentPageName }) {
     const [mostrarChat, setMostrarChat] = React.useState(false);
     const [modoTablet, setModoTablet] = React.useState(() => localStorage.getItem('modoTablet') === 'true');
     const [sidebarColapsada, setSidebarColapsada] = React.useState(() => localStorage.getItem('sidebarColapsada') === 'true');
+
+    // Usuário de secador (INDUMEC, OMECO 01/02, FEZER): fica preso na tela de
+    // produção do secador, sem acesso ao restante do sistema.
+    const secadorDoUsuario = secadorPorUsuario(user?.secador_vinculado) || secadorPorUsuario(user?.usuario) || '';
 
     const toggleSidebar = () => {
         const nova = !sidebarColapsada;
@@ -143,6 +148,13 @@ export default function Layout({ children, currentPageName }) {
         };
         carregarUsuario();
     }, []);
+
+    // Secador: sempre na tela de produção do secador
+    React.useEffect(() => {
+        if (secadorDoUsuario && currentPageName !== 'Secador') {
+            navigate(createPageUrl('Secador'), { replace: true });
+        }
+    }, [secadorDoUsuario, currentPageName, navigate]);
 
 
 
@@ -286,6 +298,36 @@ export default function Layout({ children, currentPageName }) {
         }
         handleNavClick();
     };
+
+    // Usuário de secador: tela de produção apenas, sem menu do sistema
+    if (secadorDoUsuario) {
+        return (
+            <div className="min-h-screen bg-background flex flex-col">
+                <div className="bg-card border-b border-border px-4 py-2 flex items-center justify-between gap-3">
+                    <img
+                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6932e02052a59cfe50d4ca00/d5bf03adf_image.png"
+                        alt="Brasnile Industrial LTDA"
+                        className="h-9 w-auto object-contain"
+                    />
+                    <div className="flex items-center gap-3">
+                        <div className="text-right">
+                            <p className="text-xs font-semibold text-foreground leading-none">{user?.nome_completo}</p>
+                            <p className="text-[11px] text-muted-foreground mt-0.5">Secador {secadorDoUsuario}</p>
+                        </div>
+                        <Button variant="outline" size="sm" onClick={handleLogout}>
+                            <LogOut className="w-4 h-4 mr-1" />
+                            Sair
+                        </Button>
+                    </div>
+                </div>
+                <main className="flex-1 select-text">{children}</main>
+
+                <ModalPreencherNome onNomeAtualizado={atualizarUsuarioLocal} />
+                <AtualizacaoOverlay />
+                <NotificacaoFlutuante />
+            </div>
+        );
+    }
 
     // Tela cheia: renderiza só o conteúdo, sem sidebar e sem a borda esquerda
     if (telaCheia) {

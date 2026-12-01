@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Loader2, Lock, Mail, Phone } from 'lucide-react';
+import { secadorPorUsuario } from '@/components/secador/secadorUsuario';
 
 export default function VerificarAcesso({ setor, children }) {
     const [user, setUser] = useState(null);
@@ -21,7 +22,10 @@ export default function VerificarAcesso({ setor, children }) {
                     }
                     // Todos os tipos (apontador, encarregados) usam setores_permitidos
                     const setoresPermitidos = userData.setores_permitidos || [];
-                    if (!setor || setoresPermitidos.includes(setor)) {
+                    // Conta de secador (INDUMEC, OMECO 01/02, FEZER) sempre entra no secador
+                    const secadorDoUsuario = secadorPorUsuario(userData.secador_vinculado) || secadorPorUsuario(userData.usuario);
+                    const liberadoPeloSecador = setor === 'secador' && !!secadorDoUsuario;
+                    if (!setor || setoresPermitidos.includes(setor) || liberadoPeloSecador) {
                         setPermissao({ setores_liberados: setoresPermitidos });
                     } else {
                         setPermissao(null);
