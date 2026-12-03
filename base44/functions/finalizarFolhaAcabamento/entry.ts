@@ -17,7 +17,12 @@ export default async function(req) {
     // da sessão — em tablet compartilhado isso caía na conta do Secador e
     // bloqueava (403) o fechamento das folhas do Acabamento.
     const { login } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
-    let loginAutorizado = login && login.ativo !== false ? login : null;
+    // A resolução vinculada devolve, na falta do registro pedido, o PRIMEIRO
+    // vínculo da identidade — em tablet compartilhado isso é a conta do Secador,
+    // que bloqueava o Acabamento. Aqui só vale o registro pedido; sem ele, cai
+    // no tratamento abaixo (conta interna ainda sem vínculo).
+    const registroDoChamador = !!login && (!loginUsuarioId || login.id === loginUsuarioId);
+    let loginAutorizado = registroDoChamador && login.ativo !== false ? login : null;
 
     // Tablets com sessão interna antiga: conta de APONTADOR que ainda não tem
     // vínculo (base44_user_id) porque nunca refez o login interno depois que o
@@ -98,23 +103,29 @@ export default async function(req) {
     const updated = await base44.asServiceRole.entities.FolhaQualidadeAcabamento.update(folhaId, updateData);
     if (updated?.status !== 'finalizada') throw new Error('A alteração de status não foi confirmada.');
 
-    await registrarLogServidor(base44, {
-      login: loginAutorizado,
-      acao: 'finalizacao',
-      entidade: 'FolhaQualidadeAcabamento',
-      registroId: folhaId,
-      setor: 'acabamento',
-      resumo: 'Finalizou a folha de qualidade do acabamento',
-      campos: [
-        { campo: 'Situação', valor: 'finalizada' },
-        { campo: 'Turno', valor: updateData.turno },
-        ...(updateData.responsavel ? [{ campo: 'Responsável', valor: updateData.responsavel }] : []),
-        ...(Array.isArray(updateData[campo])
-          ? [{ campo: 'Registros', valor: `${updateData[campo].length} linha(s)` }]
-          : []),
-        ...(updateData.assinatura_url ? [{ campo: 'Assinatura', valor: 'registrada' }] : []),
-      ],
-    });
+    // A folha já está finalizada neste ponto: falha de auditoria não pode
+    // devolver erro para a tela (a pessoa tentaria finalizar de novo).
+    try {
+      await registrarLogServidor(base44, {
+        login: loginAutorizado,
+        acao: 'finalizacao',
+        entidade: 'FolhaQualidadeAcabamento',
+        registroId: folhaId,
+        setor: 'acabamento',
+        resumo: 'Finalizou a folha de qualidade do acabamento',
+        campos: [
+          { campo: 'Situação', valor: 'finalizada' },
+          { campo: 'Turno', valor: updateData.turno },
+          ...(updateData.responsavel ? [{ campo: 'Responsável', valor: updateData.responsavel }] : []),
+          ...(Array.isArray(updateData[campo])
+            ? [{ campo: 'Registros', valor: `${updateData[campo].length} linha(s)` }]
+            : []),
+          ...(updateData.assinatura_url ? [{ campo: 'Assinatura', valor: 'registrada' }] : []),
+        ],
+      });
+    } catch (e) {
+      console.error('Falha ao registrar o log da finalização do Acabamento', e.message);
+    }
 
     return Response.json({ success: true, folha: updated });
   } catch (error) {
