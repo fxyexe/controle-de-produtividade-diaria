@@ -50,6 +50,7 @@ export default function TelaInicial() {
                     tipo: usuarioEncontrado.tipo,
                     setores_permitidos: usuarioEncontrado.setores_permitidos || [],
                     secador_vinculado: usuarioEncontrado.secador_vinculado || '',
+                    sessao_token: usuarioEncontrado.sessao_token || '',
                     sessao_iniciada_em: new Date().toISOString()
                 }));
                 registrarLog({

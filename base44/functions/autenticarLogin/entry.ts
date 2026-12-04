@@ -93,6 +93,12 @@ export default async function(req) {
     // Sucesso: rehash (iterações atuais) para hashes legados e zera falhas/bloqueio.
     const updates = {};
 
+    // Credencial da sessão interna: é o que as funções de gravação validam no
+    // servidor. Não depende da conta de plataforma do aparelho (em tablet
+    // compartilhado ela muda e derrubava a finalização das folhas).
+    const sessaoToken = `${crypto.randomUUID().replace(/-/g, '')}${crypto.randomUUID().replace(/-/g, '')}`;
+    updates.sessao_token = sessaoToken;
+
     // Vínculo automático do secador pelo nome de usuário (OMECO01/OMECO02/
     // INDUMEC/FEZER): corrige contas criadas antes da regra e libera o setor.
     const secadorDerivado = secadorPorUsuario(u.secador_vinculado) || secadorPorUsuario(u.usuario);
@@ -133,7 +139,8 @@ export default async function(req) {
       nome_completo: u.nome_completo,
       tipo: u.tipo,
       setores_permitidos: setores,
-      secador_vinculado: secadorDerivado
+      secador_vinculado: secadorDerivado,
+      sessao_token: sessaoToken
     });
   } catch (error) {
     console.error('Erro autenticar login:', error);

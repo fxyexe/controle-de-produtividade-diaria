@@ -256,6 +256,7 @@ export default function QualidadeAcabamento() {
       const response = await base44.functions.invoke('finalizarFolhaAcabamento', {
         folhaId: folha.id,
         loginUsuarioId: user?.id,
+        sessaoToken: user?.sessao_token,
         assinaturaDataUrl: padrao ? undefined : dataUrl,
         usarAssinaturaPadrao: !!padrao,
         dados,
@@ -429,6 +430,7 @@ export default function QualidadeAcabamento() {
           const response = await base44.functions.invoke('finalizarFolhaAcabamento', {
             folhaId: folha.id,
             loginUsuarioId: user?.id,
+            sessaoToken: user?.sessao_token,
             assinaturaDataUrl,
             dados,
           });

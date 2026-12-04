@@ -19,7 +19,53 @@ export async function getLoginUsuarioComUsuario(base44, loginUsuarioId = null) {
   });
   const lista = registros || [];
   const escolhido = loginUsuarioId ? lista.find(r => r.id === loginUsuarioId) : null;
-  return { user, login: escolhido || lista[0] || null };
+  return { user, login: escolhido || lista[0] || null, vinculados: lista };
+}
+
+// Resolve a conta interna que pode assinar/finalizar uma folha de um setor.
+// Ordem de confiança:
+//  1) token da sessão interna (gerado no login por usuário/senha e guardado no
+//     próprio registro) — não depende da conta de plataforma do aparelho, que em
+//     tablet compartilhado muda e não é a mesma que ficou vinculada;
+//  2) registro vinculado à identidade autenticada;
+//  3) conta de apontador ainda sem vínculo (tablet com sessão antiga);
+//  4) outro vínculo da identidade que libere o setor (tablet compartilhado).
+export async function resolverLoginAutorizado(base44, { loginUsuarioId = null, sessaoToken = null, setor = null } = {}) {
+  const { user, login, vinculados } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
+  if (!user) return { user: null, login: null };
+
+  const ativos = (vinculados || []).filter(r => r.ativo !== false);
+  const liberaSetor = (r) => !!r && (
+    r.tipo === 'admin'
+    || r.tipo === 'encarregado_qualidade'
+    || r.tipo === 'encarregado_producao'
+    || (setor ? (r.setores_permitidos || []).includes(setor) : false)
+  );
+
+  const pedido = typeof loginUsuarioId === 'string' && loginUsuarioId
+    ? await buscarRegistro(base44, loginUsuarioId)
+    : null;
+
+  if (sessaoToken && pedido && pedido.ativo !== false && pedido.sessao_token && pedido.sessao_token === sessaoToken) {
+    return { user, login: pedido };
+  }
+  if (login && login.ativo !== false && (!loginUsuarioId || login.id === loginUsuarioId)) {
+    return { user, login };
+  }
+  if (pedido && pedido.ativo !== false && pedido.tipo === 'usuario' && !pedido.base44_user_id) {
+    return { user, login: pedido };
+  }
+  const doSetor = ativos.find(liberaSetor);
+  if (doSetor) return { user, login: doSetor };
+  return { user, login: null };
+}
+
+async function buscarRegistro(base44, id) {
+  try {
+    return await base44.asServiceRole.entities.LoginUsuario.get(id);
+  } catch (e) {
+    return null;
+  }
 }
 
 // Compatibilidade: apenas o registro do chamador.

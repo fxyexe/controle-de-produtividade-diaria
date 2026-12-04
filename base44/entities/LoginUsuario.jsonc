@@ -75,6 +75,10 @@
       "format": "date-time",
       "description": "Quando o admin encerrou as sess\u00f5es deste usu\u00e1rio: aparelhos com sess\u00e3o iniciada antes deste hor\u00e1rio s\u00e3o desconectados"
     },
+    "sessao_token": {
+      "type": "string",
+      "description": "Credencial aleat\u00f3ria da sess\u00e3o interna atual (gerada no login por usu\u00e1rio/senha; validada no servidor pelas fun\u00e7\u00f5es que gravam em nome do usu\u00e1rio)"
+    },
     "base44_user_id": {
       "type": "string",
       "description": "ID do usu\u00e1rio Base44 autenticado vinculado a este login (atualizado no login interno; usado para autoriza\u00e7\u00e3o server-side)"
