@@ -36,8 +36,8 @@ export default async function (req) {
       const configs = await base44.asServiceRole.entities.ConfigSistema.list();
       const atual = configs?.[0];
       const salvo = atual?.id
-        ? await base44.asServiceRole.entities.ConfigSistema.update(atual.id, { assinatura_padrao_url: file_uri })
-        : await base44.asServiceRole.entities.ConfigSistema.create({ assinatura_padrao_url: file_uri });
+        ? await base44.asServiceRole.entities.ConfigSistema.update(atual.id, { assinatura_padrao_url: file_uri, assinatura_padrao_cadastrada: true })
+        : await base44.asServiceRole.entities.ConfigSistema.create({ assinatura_padrao_url: file_uri, assinatura_padrao_cadastrada: true });
       return Response.json({ success: true, assinatura_padrao_url: salvo?.assinatura_padrao_url || file_uri });
     }
 
@@ -49,7 +49,7 @@ export default async function (req) {
       const url = configs?.[0]?.assinatura_padrao_url;
       if (!url) return Response.json({ error: 'Nenhuma assinatura padrão cadastrada.' }, { status: 400 });
       etapa = 'aplicar a assinatura padrão';
-      const folha = await base44.asServiceRole.entities.FolhaQualidadeAcabamento.update(folhaId, { assinatura_url: url });
+      const folha = await base44.asServiceRole.entities.FolhaQualidadeAcabamento.update(folhaId, { assinatura_url: url, assinatura_registrada: true });
       if (!folha?.assinatura_url) throw new Error('A assinatura não foi gravada na folha.');
       return Response.json({ success: true, folha });
     }

@@ -159,7 +159,7 @@ export default function QualidadeAcabamento() {
     queryKey: ['config-sistema'],
     queryFn: () => base44.entities.ConfigSistema.list(),
   });
-  const assinaturaPadraoUrl = configSistema?.[0]?.assinatura_padrao_url || '';
+  const assinaturaPadraoCadastrada = !!configSistema?.[0]?.assinatura_padrao_cadastrada;
 
   const salvarImediato = async (folha, regs, resp, observacao, tipo) => {
     if (!folha || folha.status === 'finalizada') return;
@@ -846,9 +846,9 @@ export default function QualidadeAcabamento() {
 
               {/* Assinatura */}
               <div className="mt-6 text-center">
-                {folhaAtual?.assinatura_url ? (
+                {folhaAtual?.assinatura_registrada ? (
                   <div className="inline-block">
-                    <AssinaturaFolha arquivo={folhaAtual.assinatura_url} />
+                    <AssinaturaFolha entidade="acabamento" registroId={folhaAtual.id} />
                     <div className="border-t-2 border-slate-400 pt-1 mt-1">
                       <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
                     </div>
@@ -894,7 +894,7 @@ export default function QualidadeAcabamento() {
               : fecharMutation.mutateAsync({ dataUrl: assinaturaDataUrl })
           }
           onUsarPadrao={
-            !assinaturaLote && isAdmin && assinaturaPadraoUrl
+            !assinaturaLote && isAdmin && assinaturaPadraoCadastrada
               ? () => fecharMutation.mutateAsync({ padrao: true })
               : undefined
           }

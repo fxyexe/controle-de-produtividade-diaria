@@ -81,6 +81,7 @@ export default async function(req) {
       if (!padrao) return Response.json({ error: 'Nenhuma assinatura padrão cadastrada.' }, { status: 400 });
       updateData.assinatura_url = padrao;
     }
+    if (updateData.assinatura_url) updateData.assinatura_registrada = true;
     etapa = 'finalizar a folha';
     const updated = await base44.asServiceRole.entities.FolhaQualidadeAcabamento.update(folhaId, updateData);
     if (updated?.status !== 'finalizada') throw new Error('A alteração de status não foi confirmada.');

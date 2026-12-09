@@ -25,79 +25,10 @@ export default function ImportarFolhaFoto({ semanaId, semanaAtual, onSemanaAtual
             const { file_url } = await base44.integrations.Core.UploadFile({ file });
             setImagemUrl(file_url);
 
-            // IA extrai os dados da folha
-            const resultado = await base44.integrations.Core.InvokeLLM({
-                prompt: `Analise esta imagem de uma folha de produção de madeira compensada/plywood e extraia:
-
-1. NÚMERO DA SEMANA: Procure no topo da folha o número da semana (ex: "Semana 8", "Semana 09"). Extraia apenas o número.
-
-2. PERÍODO DA SEMANA: Procure no topo da folha o texto da semana (ex: "Semana 08 (16/02 – 20/02)"). Extraia a data de início e fim no formato DD/MM.
-
-3. DATAS INDIVIDUAIS na coluna "Data" (ÚLTIMA COLUNA À DIREITA):
-   CRÍTICO: Para cada linha de pedido, SEMPRE extraia a data da última coluna à direita.
-   
-   REGRA DE RECONHECIMENTO DE TEXTO:
-   - Primeiro, identifique a data no formato DD/MM, DD.MM, ou DD-MM
-   - Depois, OLHE ATENTAMENTE ao lado direito ou embaixo da data
-   - Procure por QUALQUER palavra manuscrita que comece com "P" (maiúsculo ou minúsculo)
-   - Exemplos: "Paranaguá", "Paranagua", "PNG", "Parana", "P", "p", ou qualquer variação
-   - Se encontrar QUALQUER texto começando com P: adicione " PNG" após a data
-   - Se NÃO encontrar texto com P: deixe apenas a data
-   
-   FORMATO FINAL:
-   - COM anotação P: "04/03 PNG", "25/02 PNG", "18/03 PNG"
-   - SEM anotação: "04/03", "25/02", "18/03"
-   
-   NUNCA deixe o campo data vazio - SEMPRE extraia ao menos a data numérica
-
-4. DADOS DOS PEDIDOS: Para cada linha de pedido, extraia os seguintes campos (quando disponíveis):
-   - Cliente
-   - Pedido/OP
-   - Qualidade
-   - Espessura
-   - Camadas
-   - Ch/Cx (chapas por caixa)
-   - N.Cx (número de caixas)
-   - T.Chapa (total de chapas)
-   - Cx/Container
-   - N.Container
-   - Dimensão (ex: 2440x1220mm)
-   - Observações
-   
-   IMPORTANTE: Se algum campo estiver vazio ou ilegível em uma linha, deixe-o como null ou string vazia, mas SEMPRE extraia os outros campos disponíveis. NÃO ignore o pedido inteiro por causa de um campo faltando.
-
-Extraia TODOS os pedidos visíveis na folha.`,
-                file_urls: [file_url],
-                response_json_schema: {
-                    type: "object",
-                    properties: {
-                        numero_semana: { type: "number", description: "Número da semana extraído do topo" },
-                        data_inicio: { type: "string", description: "Data de início da semana no formato DD/MM" },
-                        data_fim: { type: "string", description: "Data de fim da semana no formato DD/MM" },
-                        pedidos: {
-                            type: "array",
-                            items: {
-                                type: "object",
-                                properties: {
-                                    data: { type: "string", description: "Data no formato DD/MM PNG (se houver anotação com P) ou DD/MM (sem anotação)" },
-                                    cliente: { type: "string" },
-                                    pedido: { type: "string" },
-                                    qualidade: { type: "string" },
-                                    dimensao: { type: "string" },
-                                    espessura: { type: "number" },
-                                    camadas: { type: "number" },
-                                    ch_cx: { type: "number" },
-                                    n_cx: { type: "number" },
-                                    t_chapa: { type: "number" },
-                                    cx_por_container: { type: "number" },
-                                    n_container: { type: "string" },
-                                    observacoes: { type: "string" }
-                                }
-                            }
-                        }
-                    }
-                }
-            });
+            // IA extrai os dados da folha (a chamada é feita no servidor)
+            const resposta = await base44.functions.invoke('analisarFolhaFoto', { file_url });
+            if (resposta?.data?.error) throw new Error(resposta.data.error);
+            const resultado = resposta?.data?.resultado || {};
 
             // Processa as datas extraídas
             const anoAtual = new Date().getFullYear();

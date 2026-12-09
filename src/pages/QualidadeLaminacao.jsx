@@ -664,7 +664,7 @@ export default function QualidadeLaminacao() {
         if (existingTimeout) { clearTimeout(existingTimeout); saveTimeouts.current.delete(folhaAtual.id); }
         limparBackup(folhaAtual.id);
         // A assinatura vai em base64 para o backend, que a guarda em armazenamento privado.
-        const atualizada = { ...folhaAtual, status: 'finalizada', assinatura_url: folhaAtual.assinatura_url || '' };
+        const atualizada = { ...folhaAtual, status: 'finalizada', assinatura_url: folhaAtual.assinatura_url || '', assinatura_registrada: true };
         // Finaliza via função backend (service role) — o update direto falha com
         // 403 (RLS) quando a folha foi criada por outro colega, o que congelava
         // a tela de assinatura no certinho. Se falhar, o erro sobe para o modal
@@ -1201,9 +1201,9 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
 
             {/* Assinatura */}
             <div className="mt-6 text-center">
-                {folha.assinatura_url ? (
+                {folha.assinatura_registrada ? (
                     <div className="inline-block">
-                        <AssinaturaFolha arquivo={folha.assinatura_url} />
+                        <AssinaturaFolha entidade="laminacao" registroId={folha.id} />
                         <div className="border-t-2 border-slate-400 pt-1 mt-1">
                             <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
                         </div>

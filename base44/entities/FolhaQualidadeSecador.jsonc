@@ -63,7 +63,26 @@
     },
     "assinatura_url": {
       "type": "string",
-      "description": "URL da imagem da assinatura do respons\u00e1vel"
+      "description": "URL da imagem da assinatura do respons\u00e1vel",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "assinatura_registrada": {
+      "type": "boolean",
+      "default": false,
+      "description": "Indica que a folha j\u00e1 tem assinatura (vis\u00edvel a todos, sem expor o arquivo)"
     },
     "editado_por": {
       "type": "string",

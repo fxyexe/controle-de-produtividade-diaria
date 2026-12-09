@@ -36,7 +36,7 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
     queryKey: ['config-sistema'],
     queryFn: () => base44.entities.ConfigSistema.list(),
   });
-  const temAssinaturaPadrao = !!configs?.[0]?.assinatura_padrao_url;
+  const temAssinaturaPadrao = !!configs?.[0]?.assinatura_padrao_cadastrada;
 
   const toggleTipo = (key) =>
     setTiposExpandidos(prev => ({ ...prev, [key]: !prev[key] }));
@@ -137,7 +137,7 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
   const marcarAssinada = (folhaId, assinaturaUrl) => {
     queryClient.setQueryData(['qualidade-acabamento-arquivo'], (anteriores) =>
       Array.isArray(anteriores)
-        ? anteriores.map(x => (x.id === folhaId ? { ...x, assinatura_url: assinaturaUrl } : x))
+        ? anteriores.map(x => (x.id === folhaId ? { ...x, assinatura_registrada: !!assinaturaUrl } : x))
         : anteriores
     );
     queryClient.invalidateQueries({ queryKey: ['qualidade-acabamento'] });
@@ -278,7 +278,7 @@ export default function ArquivoMortoQualidade({ arquivoMorto = [], isLoading, is
                   <div className="divide-y divide-slate-100">
                     {folhasDoTipo.map(f => {
                       const turno = f.turno || 'dia';
-                      const semAssinatura = !f.assinatura_url;
+                      const semAssinatura = !f.assinatura_registrada;
                       return (
                         <div key={f.id} className={`flex items-center justify-between px-4 py-2.5 transition-colors ${semAssinatura ? 'bg-red-50 hover:bg-red-100' : 'bg-white hover:bg-slate-50'}`}>
                           <div className="flex items-center gap-3">

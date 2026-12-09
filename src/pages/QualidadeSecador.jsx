@@ -647,12 +647,12 @@ export default function QualidadeSecador() {
         try {
             const file = await fetch(assinaturaDataUrl).then(r => r.blob());
             const fileObj = new File([file], 'assinatura_secador.png', { type: 'image/png' });
-            const { file_url } = await base44.integrations.Core.UploadFile({ file: fileObj });
-            assinatura_url = file_url;
+            const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file: fileObj });
+            assinatura_url = file_uri;
         } catch (e) { console.error(e); }
 
-        const atualizada = { ...folhaAtual, status: 'finalizada', assinatura_url };
-        await base44.entities.FolhaQualidadeSecador.update(folhaAtual.id, { status: 'finalizada', assinatura_url });
+        const atualizada = { ...folhaAtual, status: 'finalizada', assinatura_url, assinatura_registrada: !!assinatura_url };
+        await base44.entities.FolhaQualidadeSecador.update(folhaAtual.id, { status: 'finalizada', assinatura_url, assinatura_registrada: !!assinatura_url });
         // Remove do estado local (some da tela principal)
         setFolhas(prev => prev.map(f => f.id === atualizada.id ? atualizada : f));
         setFolhaAtual(null);
@@ -1144,9 +1144,9 @@ function TabelaPrincipal({ folha, onUpdateRegistro, onUpdateFolha, bloqueado, ce
 
             {/* Assinatura */}
             <div className="mt-6 text-center">
-                {folha.assinatura_url ? (
+                {folha.assinatura_registrada ? (
                     <div className="inline-block">
-                        <AssinaturaFolha arquivo={folha.assinatura_url} />
+                        <AssinaturaFolha entidade="secador" registroId={folha.id} />
                         <div className="border-t-2 border-slate-400 pt-1 mt-1">
                             <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
                         </div>
@@ -1523,9 +1523,9 @@ function ArquivoMortoSecador({ folhas, folhaAtualId, isAdmin, isEncarregadoQuali
                         } : () => {}} bloqueado={!modoEdicao} rqInfo={(folhaSelecionada.data || '') >= DATA_NOVOS_RQ ? 'RQ-05 · Revisão: 07 · Data: 24/09/2026 · Aprovado: Tayrine' : 'RQ-05 · Revisão: 06 · Data: 14/08/2024 · Aprovado: Tayrine'} />
 
                         <div className="flex justify-end mt-6 pr-8">
-                            {folhaSelecionada.assinatura_url ? (
+                            {folhaSelecionada.assinatura_registrada ? (
                                 <div className="inline-block">
-                                    <AssinaturaFolha arquivo={folhaSelecionada.assinatura_url} className="h-20" />
+                                    <AssinaturaFolha entidade="secador" registroId={folhaSelecionada.id} className="h-20" />
                                     <div className="border-t-2 border-slate-500 pt-1 mt-1">
                                         <p className="text-xs text-slate-600">Assinatura responsável do setor</p>
                                     </div>

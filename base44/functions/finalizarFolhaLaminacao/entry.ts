@@ -85,6 +85,7 @@ export default async function (req) {
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
       if (!file_uri) return Response.json({ error: 'O armazenamento não confirmou o recebimento da assinatura.' }, { status: 502 });
       updateData.assinatura_url = file_uri;
+      updateData.assinatura_registrada = true;
     }
 
     // Service role: bypassa o RLS que bloqueia o apontador quando a folha não é dele.

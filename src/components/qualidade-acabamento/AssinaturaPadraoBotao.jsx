@@ -20,7 +20,7 @@ export default function AssinaturaPadraoBotao({ loginUsuarioId }) {
     queryKey: ['config-sistema'],
     queryFn: () => base44.entities.ConfigSistema.list(),
   });
-  const cadastrada = !!configs?.[0]?.assinatura_padrao_url;
+  const cadastrada = !!configs?.[0]?.assinatura_padrao_cadastrada;
 
   const abrir = () => {
     setErro('');
