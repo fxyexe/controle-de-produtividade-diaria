@@ -25,9 +25,11 @@ Deno.serve(async (req) => {
 
         const hora = new Date(dataHora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
-        // Procura conversa existente
+        // A conversa é identificada pela conta de plataforma (user.id), nunca pelo
+        // nome de exibição: dois usuários homônimos passariam a dividir a mesma
+        // thread. O nome fica apenas para exibição no painel do admin.
         const conversas = await base44.asServiceRole.entities.Atendimento.filter({
-            nome_usuario: nomeUsuario,
+            usuario_id: user.id,
             setor: setor
         });
 
@@ -43,6 +45,7 @@ Deno.serve(async (req) => {
             const conversa = conversas[0];
             conversaId = conversa.id;
             await base44.asServiceRole.entities.Atendimento.update(conversa.id, {
+                nome_usuario: nomeUsuario,
                 mensagens: [...(conversa.mensagens || []), novaMensagem],
                 lido: false,
                 ultima_mensagem_hora: hora
@@ -51,6 +54,7 @@ Deno.serve(async (req) => {
             // Cria nova conversa
             const novaConversa = await base44.asServiceRole.entities.Atendimento.create({
                 nome_usuario: nomeUsuario,
+                usuario_id: user.id,
                 setor: setor,
                 mensagens: [novaMensagem],
                 lido: false,

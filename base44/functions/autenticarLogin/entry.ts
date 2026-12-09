@@ -217,13 +217,21 @@ async function segundosRestantes(base44, query) {
   }
 }
 
-// IP de origem da requisição (definido pela plataforma, não pelo cliente).
+// IP de origem da requisição: só cabeçalhos definidos pela plataforma/proxy.
+// O PRIMEIRO valor de x-forwarded-for é controlado pelo cliente (spoofável) e
+// permitia contornar o bloqueio por IP e forjar a auditoria; por isso ele é
+// ignorado — usa-se cf-connecting-ip, x-real-ip ou o último salto do
+// x-forwarded-for (acrescentado pelo proxy confiável).
 function extrairIp(req) {
-  const fwd = req.headers.get('x-forwarded-for') || '';
-  return fwd.split(',')[0].trim()
-    || req.headers.get('cf-connecting-ip')
-    || req.headers.get('x-real-ip')
-    || 'desconhecido';
+  const cf = (req.headers.get('cf-connecting-ip') || '').trim();
+  if (cf) return cf;
+  const real = (req.headers.get('x-real-ip') || '').trim();
+  if (real) return real;
+  const saltos = (req.headers.get('x-forwarded-for') || '')
+    .split(',')
+    .map(p => p.trim())
+    .filter(Boolean);
+  return saltos.length ? saltos[saltos.length - 1] : 'desconhecido';
 }
 
 function delay(ms) {

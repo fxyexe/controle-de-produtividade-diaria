@@ -28,10 +28,10 @@ export async function getLoginUsuarioComUsuario(base44, loginUsuarioId = null) {
 //     próprio registro) — não depende da conta de plataforma do aparelho, que em
 //     tablet compartilhado muda e não é a mesma que ficou vinculada;
 //  2) registro vinculado à identidade autenticada;
-//  3) conta de apontador ainda sem vínculo (tablet com sessão antiga);
-//  4) a própria conta pedida, ativa e que libere o setor (tablet compartilhado,
-//     onde o vínculo é reescrito a cada login);
-//  5) outro vínculo da identidade que libere o setor.
+//  3) outro vínculo da identidade que libere o setor.
+// O id enviado pelo cliente NUNCA autoriza sozinho: sem a prova da credencial
+// interna (sessaoToken) ou o vínculo server-side, aceitar o id permitia
+// impersonar contas de apontador sem vínculo e de encarregados (CWE-639).
 export async function resolverLoginAutorizado(base44, { loginUsuarioId = null, sessaoToken = null, setor = null } = {}) {
   const { user, login, vinculados } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
   if (!user) return { user: null, login: null };
@@ -54,16 +54,8 @@ export async function resolverLoginAutorizado(base44, { loginUsuarioId = null, s
   if (login && login.ativo !== false && (!loginUsuarioId || login.id === loginUsuarioId)) {
     return { user, login };
   }
-  if (pedido && pedido.ativo !== false && pedido.tipo === 'usuario' && !pedido.base44_user_id) {
-    return { user, login: pedido };
-  }
-  // 5) Registro pedido, ativo e que libera o setor. Em tablet compartilhado o
-  // vínculo (base44_user_id) é reescrito a cada login interno e não identifica
-  // mais a pessoa; a credencial real é a conta interna (usuário/senha), então o
-  // setor da própria conta prevalece sobre um vínculo que não a represente.
-  if (pedido && pedido.ativo !== false && liberaSetor(pedido)) {
-    return { user, login: pedido };
-  }
+  // Sem token da conta pedida e sem vínculo com a identidade, o pedido é
+  // recusado (o id enviado pelo cliente não é prova de nada).
   const doSetor = ativos.find(liberaSetor);
   if (doSetor) return { user, login: doSetor };
   return { user, login: null };

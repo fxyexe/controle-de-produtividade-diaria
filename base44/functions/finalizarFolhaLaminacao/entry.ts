@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { getLoginUsuarioComUsuario } from '../../shared/loginUsuarioAuth.ts';
+import { resolverLoginAutorizado } from '../../shared/loginUsuarioAuth.ts';
 import { registrarLogServidor } from '../../shared/logAtividade.ts';
 
 // Finaliza uma folha de qualidade da laminação em nome do apontador/encarregado.
@@ -20,6 +20,7 @@ export default async function (req) {
     const {
       folhaId,
       loginUsuarioId,
+      sessaoToken,
       assinaturaDataUrl,
       registros,
       conferencia_laminas,
@@ -32,33 +33,27 @@ export default async function (req) {
       return Response.json({ error: 'folhaId obrigatório' }, { status: 400 });
     }
 
-    // Autoriza apenas o registro vinculado à identidade autenticada — o id
-    // enviado pelo cliente só é aceito se estiver entre os vinculados.
-    // Administrador da plataforma (IT Developer) também pode finalizar.
-    const { login } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
-    let loginAutorizado = login && login.ativo !== false ? login : null;
+    // A conta interna é resolvida no servidor: pela credencial da sessão interna
+    // (sessaoToken) ou pelo vínculo (base44_user_id) com a identidade
+    // autenticada. O id enviado pelo cliente, sozinho, nunca autoriza.
+    const { login: loginAutorizado } = await resolverLoginAutorizado(base44, {
+      loginUsuarioId,
+      sessaoToken,
+      setor: 'laminadora',
+    });
 
-    // Exceção necessária: contas de APONTADOR que ainda não têm vínculo
-    // (base44_user_id) — são os tablets que mantêm a sessão interna antiga e
-    // nunca refizeram o login depois que o vínculo passou a ser gravado. Sem
-    // isso o apontador recebia 403 e a folha continuava aberta mesmo após
-    // assinar. A exceção só vale para registro SEM vínculo e do tipo 'usuario',
-    // ou seja, conta já vinculada continua aceitando apenas o próprio dono.
-    if (!loginAutorizado && typeof loginUsuarioId === 'string' && loginUsuarioId) {
-      try {
-        const registro = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
-        if (registro && registro.ativo !== false && registro.tipo === 'usuario' && !registro.base44_user_id) {
-          loginAutorizado = registro;
-        }
-      } catch (e) {
-        loginAutorizado = null;
+    if (user.role !== 'admin') {
+      const permitido = !!loginAutorizado && (
+        loginAutorizado.tipo === 'admin'
+        || loginAutorizado.tipo === 'encarregado_qualidade'
+        || loginAutorizado.tipo === 'encarregado_producao'
+        || loginAutorizado.setores_permitidos?.includes('laminadora')
+      );
+      if (!permitido) {
+        return Response.json({
+          error: 'Sua sessão interna não está ligada a este acesso. Saia do sistema e entre novamente para finalizar a folha.'
+        }, { status: 403 });
       }
-    }
-
-    if (user.role !== 'admin' && !loginAutorizado) {
-      return Response.json({
-        error: 'Sua sessão interna não está ligada a este acesso. Saia do sistema e entre novamente para finalizar a folha.'
-      }, { status: 403 });
     }
 
     const updateData = { status: 'finalizada' };

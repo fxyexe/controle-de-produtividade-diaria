@@ -1,7 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { enviarPdfParaDrive } from '../../shared/driveArquivo.ts';
 import { SETORES_DRIVE, nomearParaDrive } from '../../shared/driveNomes.ts';
-import { getLoginUsuarioComUsuario } from '../../shared/loginUsuarioAuth.ts';
+import { resolverLoginAutorizado } from '../../shared/loginUsuarioAuth.ts';
+
+// Setor de permissão (LoginUsuario.setores_permitidos) de cada destino do Drive.
+const SETOR_PERMISSAO = { producao: 'colagem' };
 
 // Grava no Google Drive o PDF de uma folha do app (setor + folhaId).
 // Nome do arquivo, pasta e sobrescrita são decididos AQUI, a partir da folha
@@ -15,30 +18,29 @@ export default async function (req) {
     if (!user) return Response.json({ error: 'Não autenticado.' }, { status: 401 });
 
     const body = await req.json();
-    const { setor, folhaId, pdfBase64, loginUsuarioId } = body || {};
-
-    const { login } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
-    let loginAutorizado = login && login.ativo !== false ? login : null;
-
-    // Mesma exceção da finalização: conta de APONTADOR ainda sem vínculo
-    // (base44_user_id) continua podendo gravar o PDF da folha que finalizou.
-    if (!loginAutorizado && typeof loginUsuarioId === 'string' && loginUsuarioId) {
-      try {
-        const registro = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
-        if (registro && registro.ativo !== false && registro.tipo === 'usuario' && !registro.base44_user_id) {
-          loginAutorizado = registro;
-        }
-      } catch (e) {
-        loginAutorizado = null;
-      }
-    }
-
-    if (!loginAutorizado) {
-      return Response.json({ error: 'Sua sessão interna não está ativa. Entre novamente.' }, { status: 403 });
-    }
+    const { setor, folhaId, pdfBase64, loginUsuarioId, sessaoToken } = body || {};
 
     const entidade = SETORES_DRIVE[setor];
     if (!entidade) return Response.json({ error: 'Setor inválido.' }, { status: 400 });
+
+    const setorPermissao = SETOR_PERMISSAO[setor] || setor;
+    // Autoriza pela credencial da sessão interna (sessaoToken) ou pelo vínculo
+    // com a identidade autenticada — o id enviado pelo cliente, sozinho, nunca
+    // autoriza (permitia impersonar contas de apontador sem vínculo).
+    const { login: loginAutorizado } = await resolverLoginAutorizado(base44, {
+      loginUsuarioId,
+      sessaoToken,
+      setor: setorPermissao,
+    });
+    const permitido = !!loginAutorizado && (
+      loginAutorizado.tipo === 'admin'
+      || loginAutorizado.tipo === 'encarregado_qualidade'
+      || loginAutorizado.tipo === 'encarregado_producao'
+      || loginAutorizado.setores_permitidos?.includes(setorPermissao)
+    );
+    if (!permitido) {
+      return Response.json({ error: 'Sua sessão interna não está ativa para este setor. Entre novamente.' }, { status: 403 });
+    }
     if (typeof folhaId !== 'string' || !folhaId) {
       return Response.json({ error: 'folhaId obrigatório' }, { status: 400 });
     }

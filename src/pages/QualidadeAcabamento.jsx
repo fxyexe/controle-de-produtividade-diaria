@@ -499,6 +499,8 @@ export default function QualidadeAcabamento() {
       setor: 'acabamento',
       folhaId: folha.id,
       pdfBase64: base64,
+      loginUsuarioId: user?.id,
+      sessaoToken: user?.sessao_token,
     });
     if (!res?.data?.ok || !res?.data?.arquivo?.id) throw new Error(res?.data?.error || 'O armazenamento não confirmou o recebimento do PDF.');
     return res.data;

@@ -4,7 +4,11 @@
   "properties": {
     "nome_usuario": {
       "type": "string",
-      "description": "Nome do usu\u00e1rio que enviou a mensagem"
+      "description": "Nome do usu\u00e1rio que enviou a mensagem (apenas exibi\u00e7\u00e3o)"
+    },
+    "usuario_id": {
+      "type": "string",
+      "description": "ID da conta de plataforma dona da conversa (chave da conversa \u2014 nomes repetidos n\u00e3o se misturam)"
     },
     "setor": {
       "type": "string",

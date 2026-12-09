@@ -731,10 +731,13 @@ export default function AAAHome() {
         const base64 = gerado?.data?.pdfBase64;
         if (!base64) throw new Error(gerado?.data?.error || 'O PDF não foi gerado. Nenhum arquivo foi enviado.');
         // Nome do arquivo e pasta são definidos pelo backend a partir da folha.
+        const loginInterno = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
         const res = await base44.functions.invoke('salvarPdfNoDrive', {
             setor: 'producao',
             folhaId: folha.id,
             pdfBase64: base64,
+            loginUsuarioId: loginInterno?.id,
+            sessaoToken: loginInterno?.sessao_token,
         });
         if (!res?.data?.ok || !res?.data?.arquivo?.id) throw new Error(res?.data?.error || 'O armazenamento não confirmou o recebimento do PDF.');
         return res.data;

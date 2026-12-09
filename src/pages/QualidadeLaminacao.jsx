@@ -636,6 +636,7 @@ export default function QualidadeLaminacao() {
             folhaId: folha.id,
             pdfBase64: base64,
             loginUsuarioId: user?.id,
+            sessaoToken: user?.sessao_token,
         });
         if (!res?.data?.ok || !res?.data?.arquivo?.id) throw new Error(res?.data?.error || 'O armazenamento não confirmou o recebimento do PDF.');
         setProgressoDrive(100);
@@ -672,6 +673,7 @@ export default function QualidadeLaminacao() {
         await base44.functions.invoke('finalizarFolhaLaminacao', {
             folhaId: folhaAtual.id,
             loginUsuarioId: user?.id,
+            sessaoToken: user?.sessao_token,
             assinaturaDataUrl,
             registros: folhaAtual.registros,
             conferencia_laminas: folhaAtual.conferencia_laminas,
