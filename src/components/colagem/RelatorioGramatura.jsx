@@ -7,6 +7,7 @@ import { CheckCircle2, Loader2, Lock, Save, Unlock } from 'lucide-react';
 import CabecalhoGramatura from './CabecalhoGramatura';
 import TabelaGramatura from './TabelaGramatura';
 import { alvoPorBitola, ALVO_CDX, temCDX } from './alvoBitola';
+import { composicaoPorProduto } from './composicaoProduto';
 import TabelaComposicoes from './TabelaComposicoes';
 import { composicoesVazias, normalizarBlocos } from './horariosGramatura';
 
@@ -74,7 +75,31 @@ export default function RelatorioGramatura() {
         setAlterado(true);
     };
 
+    // Preenche a tabela de baixo (Capa / Enchimento / Miolo / Camadas) com a
+    // composição do produto digitado, sem repetir a mesma composição.
+    const aplicarComposicao = (composicao) => {
+        setComposicoes((prev) => {
+            const jaPreenchida = prev.some(
+                (l) =>
+                    l.capa === composicao.capa
+                    && l.enchimento === composicao.enchimento
+                    && l.miolo === composicao.miolo
+                    && l.camadas === composicao.camadas
+            );
+            if (jaPreenchida) return prev;
+
+            const vazia = prev.findIndex((l) => !l.capa && !l.enchimento && !l.miolo && !l.camadas);
+            if (vazia === -1) return prev;
+
+            return prev.map((l, i) => (i === vazia ? { ...l, ...composicao } : l));
+        });
+    };
+
     const onItem = (bi, ii, campo, valor) => {
+        if (campo === 'produto') {
+            const composicao = composicaoPorProduto(valor);
+            if (composicao) aplicarComposicao(composicao);
+        }
         setBlocos((prev) =>
             prev.map((bloco, b) =>
                 b !== bi
