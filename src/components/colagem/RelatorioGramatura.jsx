@@ -82,40 +82,50 @@ export default function RelatorioGramatura() {
     // composição do produto digitado. Cada linha do produto guarda a sua linha
     // de composição: alterar o produto (ex.: 5cam → 7cam) atualiza a mesma
     // linha, sem criar outra.
-    const aplicarComposicao = (chave, composicao) => {
-        const mesmaComposicao = (linha) =>
-            linha.capa === composicao.capa
-            && linha.enchimento === composicao.enchimento
-            && linha.miolo === composicao.miolo
-            && linha.camadas === composicao.camadas;
+    // Composição + Cliente/Pedido identificam a linha de baixo: mesmo par
+    // reaproveita a linha, par diferente cria uma nova.
+    const aplicarComposicao = (chave, dados) => {
+        const chaveLinha = (linha) =>
+            [linha.capa, linha.enchimento, linha.miolo, linha.camadas, linha.cliente_pedido].join('|');
 
         const atribuida = linhaComposicaoPorItem.current[chave];
         if (atribuida !== undefined && composicoes[atribuida]) {
-            setComposicoes((prev) =>
-                prev.map((l, i) => (i === atribuida ? { ...l, ...composicao } : l))
-            );
+            setComposicoes((prev) => prev.map((l, i) => (i === atribuida ? { ...l, ...dados } : l)));
             setAlterado(true);
             return;
         }
 
-        const jaExiste = composicoes.findIndex(mesmaComposicao);
+        const alvo = chaveLinha(dados);
+        const jaExiste = composicoes.findIndex((l) => chaveLinha(l) === alvo);
         if (jaExiste !== -1) {
             linhaComposicaoPorItem.current[chave] = jaExiste;
             return;
         }
 
-        const vazia = composicoes.findIndex((l) => !l.capa && !l.enchimento && !l.miolo && !l.camadas);
+        const vazia = composicoes.findIndex(
+            (l) => !l.capa && !l.enchimento && !l.miolo && !l.camadas && !l.cliente_pedido
+        );
         if (vazia === -1) return;
 
         linhaComposicaoPorItem.current[chave] = vazia;
-        setComposicoes((prev) => prev.map((l, i) => (i === vazia ? { ...l, ...composicao } : l)));
+        setComposicoes((prev) => prev.map((l, i) => (i === vazia ? { ...l, ...dados } : l)));
         setAlterado(true);
     };
 
     const onItem = (bi, ii, campo, valor) => {
-        if (campo === 'produto') {
-            const composicao = composicaoPorProduto(valor);
-            if (composicao) aplicarComposicao(`${bi}:${ii}`, composicao);
+        if (campo === 'produto' || campo === 'cliente' || campo === 'pedido') {
+            const valores = { ...(blocos[bi]?.itens?.[ii] || {}), [campo]: valor };
+            const composicao = composicaoPorProduto(valores.produto);
+            if (composicao) {
+                const clientePedido = [valores.cliente, valores.pedido]
+                    .map((v) => String(v ?? '').trim())
+                    .filter(Boolean)
+                    .join(' ');
+                aplicarComposicao(
+                    `${bi}:${ii}`,
+                    clientePedido ? { ...composicao, cliente_pedido: clientePedido } : composicao
+                );
+            }
         }
         setBlocos((prev) =>
             prev.map((bloco, b) =>
