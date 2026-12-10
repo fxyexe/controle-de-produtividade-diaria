@@ -121,6 +121,8 @@ export default function RelatorioGramatura() {
                     itens: bloco.itens.map((item) => ({
                         ...item,
                         alvo: numero(item.alvo),
+                        alvo_min: numero(item.alvo_min),
+                        alvo_max: numero(item.alvo_max),
                         gramatura_1: numero(item.gramatura_1),
                         gramatura_2: numero(item.gramatura_2),
                     })),
