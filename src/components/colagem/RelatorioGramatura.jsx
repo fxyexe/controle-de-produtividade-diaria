@@ -85,12 +85,30 @@ export default function RelatorioGramatura() {
     // Composição + Cliente/Pedido identificam a linha de baixo: mesmo par
     // reaproveita a linha, par diferente cria uma nova.
     const aplicarComposicao = (chave, dados) => {
+        const clientePedido = String(dados.cliente_pedido || '').trim();
         const chaveLinha = (linha) =>
             [linha.capa, linha.enchimento, linha.miolo, linha.camadas, linha.cliente_pedido].join('|');
 
-        const atribuida = linhaComposicaoPorItem.current[chave];
-        if (atribuida !== undefined && composicoes[atribuida]) {
-            setComposicoes((prev) => prev.map((l, i) => (i === atribuida ? { ...l, ...dados } : l)));
+        const registro = linhaComposicaoPorItem.current[chave];
+
+        // Mesma linha enquanto o cliente/pedido for o mesmo (ou ainda sendo
+        // digitado). Cliente/pedido diferente → preenche uma linha nova abaixo.
+        const mesmaLinha = (anterior) => {
+            if (!clientePedido || !anterior) return true;
+            if (anterior === clientePedido) return true;
+            const antes = anterior.toLowerCase().split(/\s+/).filter(Boolean);
+            const agora = clientePedido.toLowerCase().split(/\s+/).filter(Boolean);
+            return antes.every((t) => agora.includes(t));
+        };
+
+        if (registro && composicoes[registro.linha] && mesmaLinha(registro.clientePedido)) {
+            setComposicoes((prev) =>
+                prev.map((l, i) => (i === registro.linha ? { ...l, ...dados } : l))
+            );
+            linhaComposicaoPorItem.current[chave] = {
+                linha: registro.linha,
+                clientePedido: clientePedido || registro.clientePedido,
+            };
             setAlterado(true);
             return;
         }
@@ -98,7 +116,7 @@ export default function RelatorioGramatura() {
         const alvo = chaveLinha(dados);
         const jaExiste = composicoes.findIndex((l) => chaveLinha(l) === alvo);
         if (jaExiste !== -1) {
-            linhaComposicaoPorItem.current[chave] = jaExiste;
+            linhaComposicaoPorItem.current[chave] = { linha: jaExiste, clientePedido };
             return;
         }
 
@@ -107,7 +125,7 @@ export default function RelatorioGramatura() {
         );
         if (vazia === -1) return;
 
-        linhaComposicaoPorItem.current[chave] = vazia;
+        linhaComposicaoPorItem.current[chave] = { linha: vazia, clientePedido };
         setComposicoes((prev) => prev.map((l, i) => (i === vazia ? { ...l, ...dados } : l)));
         setAlterado(true);
     };
