@@ -8,6 +8,13 @@ const FAIXAS = [
     { max: 5.4, alvo_min: 400, alvo_max: 450 }, // 4,1mm a 5,4mm
 ];
 
+// Produto CDX: ignora a bitola e usa sempre esta faixa de Alvo.
+export const ALVO_CDX = { alvo_min: 380, alvo_max: 400 };
+
+export function temCDX(produto) {
+    return /cdx/i.test(String(produto ?? ''));
+}
+
 // Aceita "1,2", "1.2", "1,2mm", "3,1 mm" etc.
 export function alvoPorBitola(bitola) {
     const achado = String(bitola ?? '').match(/\d+(?:[.,]\d+)?/);
