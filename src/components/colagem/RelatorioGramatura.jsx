@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, Loader2, Lock, Save, Unlock } from 'lucide-react';
 import CabecalhoGramatura from './CabecalhoGramatura';
 import TabelaGramatura from './TabelaGramatura';
+import { alvoPorBitola } from './alvoBitola';
 import TabelaComposicoes from './TabelaComposicoes';
 import { composicoesVazias, normalizarBlocos } from './horariosGramatura';
 
@@ -80,7 +81,16 @@ export default function RelatorioGramatura() {
                     ? bloco
                     : {
                           ...bloco,
-                          itens: bloco.itens.map((item, i) => (i !== ii ? item : { ...item, [campo]: valor })),
+                          itens: bloco.itens.map((item, i) => {
+                              if (i !== ii) return item;
+                              const atualizado = { ...item, [campo]: valor };
+                              // Bitola preenchida → Alvo (mín. à máx.) pela faixa de espessura
+                              if (campo === 'bitola') {
+                                  const alvo = alvoPorBitola(valor);
+                                  if (alvo) return { ...atualizado, ...alvo };
+                              }
+                              return atualizado;
+                          }),
                       }
             )
         );
