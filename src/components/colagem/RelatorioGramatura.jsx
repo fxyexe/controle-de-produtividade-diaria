@@ -141,7 +141,8 @@ export default function RelatorioGramatura() {
         }
     };
 
-    useAutosave(() => salvar(false), alterado && !bloqueada, 120000);
+    // Salvamento automático: grava tudo o que foi lançado 3s após a última alteração
+    useAutosave(() => salvar(false), alterado && !bloqueada, 3000);
 
     const reabrir = async () => {
         setSalvando(true);

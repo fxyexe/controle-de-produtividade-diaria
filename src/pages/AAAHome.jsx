@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2, Sparkles, BookOpen, Tv, Undo2, Upload } from "lucide-react";
+import { Plus, Save, Archive, Loader2, CheckCircle, FileText, Merge, Trash2, Sparkles, BookOpen, Tv, Undo2, Upload, Beaker } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { format } from "date-fns";
@@ -23,6 +23,7 @@ import CabecalhoFolha from "@/components/produtividade/CabecalhoFolha";
 import RodapeFolha from "@/components/produtividade/RodapeFolha";
 import ResumoProducaoPorEquipe from "@/components/produtividade/ResumoProducaoPorEquipe";
 import ControlePedidos from "@/components/produtividade/ControlePedidos";
+import FolhaGramaturaView from "@/components/colagem/FolhaGramaturaView";
 import PullToRefresh from "@/components/PullToRefresh";
 import VerificarAcesso from "@/components/VerificarAcesso";
 import { useAutosave } from "@/hooks/useAutosave";
@@ -113,10 +114,28 @@ export default function AAAHome() {
         refetchInterval: 15000,
     });
 
+    // Folhas do Controle de Cola (gramatura) finalizadas hoje — aparecem ao lado das folhas
+    const { data: gramaturasFinalizadas = [] } = useQuery({
+        queryKey: ['gramaturas-finalizadas', hoje],
+        queryFn: async () => {
+            const lista = await base44.entities.FolhaGramatura.filter({ data: hoje, status: 'finalizada' });
+            return Array.isArray(lista) ? lista : lista?.items || [];
+        },
+        refetchInterval: 30000,
+    });
+    const [gramaturaAberta, setGramaturaAberta] = useState(null);
+
     // Atualização em tempo real via subscription
     useEffect(() => {
         const unsubscribe = base44.entities.FolhaProdutividade.subscribe(() => {
             queryClient.invalidateQueries({ queryKey: ['folhas-hoje'] });
+        });
+        return () => unsubscribe();
+    }, [queryClient]);
+
+    useEffect(() => {
+        const unsubscribe = base44.entities.FolhaGramatura.subscribe(() => {
+            queryClient.invalidateQueries({ queryKey: ['gramaturas-finalizadas'] });
         });
         return () => unsubscribe();
     }, [queryClient]);
@@ -1096,8 +1115,8 @@ export default function AAAHome() {
                                 </div>
                             </div>
 
-                            {/* Tabs das folhas do dia */}
-                            {folhasHoje.length > 0 && (
+                            {/* Tabs das folhas do dia + folhas do Controle de Cola finalizadas */}
+                            {(folhasHoje.length > 0 || gramaturasFinalizadas.length > 0) && (
                                 <div className="flex gap-2 mt-3 overflow-x-auto pb-2">
                                     {folhasHoje.map(folha => (
                                         <button
@@ -1114,6 +1133,19 @@ export default function AAAHome() {
                                             <FileText className="w-3 h-3" />
                                             {folha.data !== hoje && <span className="text-[10px] opacity-75">{format(new Date(folha.data + 'T12:00:00'), 'dd/MM')} · </span>}
                                             {folha.descricao || `Folha ${folha.numero_folha}`}
+                                        </button>
+                                    ))}
+
+                                    {gramaturasFinalizadas.map(folha => (
+                                        <button
+                                            key={folha.id}
+                                            onClick={() => setGramaturaAberta(folha)}
+                                            title="Folha do Controle de Cola finalizada"
+                                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100"
+                                        >
+                                            <Beaker className="w-3 h-3" />
+                                            Cola · {folha.turno === 'noite' ? 'Noite' : 'Dia'}
+                                            {folha.responsavel ? ` · ${folha.responsavel}` : ''}
                                         </button>
                                     ))}
                                 </div>
@@ -1313,6 +1345,16 @@ export default function AAAHome() {
                             {mesclando ? 'Mesclando...' : `Mesclar ${folhasSelecionadas.length} folhas`}
                         </Button>
                     </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Folha do Controle de Cola finalizada */}
+            <Dialog open={!!gramaturaAberta} onOpenChange={() => setGramaturaAberta(null)}>
+                <DialogContent className="max-w-[96vw] w-[96vw] max-h-[92vh] overflow-auto">
+                    <DialogHeader>
+                        <DialogTitle>Controle de Cola — Folha Finalizada</DialogTitle>
+                    </DialogHeader>
+                    {gramaturaAberta && <FolhaGramaturaView folha={gramaturaAberta} />}
                 </DialogContent>
             </Dialog>
 
