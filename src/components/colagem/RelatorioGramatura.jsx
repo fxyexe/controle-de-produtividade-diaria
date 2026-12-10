@@ -84,30 +84,33 @@ export default function RelatorioGramatura() {
     // linha, sem criar outra.
     // Composição + Cliente/Pedido identificam a linha de baixo: mesmo par
     // reaproveita a linha, par diferente cria uma nova.
-    const aplicarComposicao = (chave, dados) => {
-        const clientePedido = String(dados.cliente_pedido || '').trim();
+    const aplicarComposicao = (chave, dados, identidade) => {
         const chaveLinha = (linha) =>
             [linha.capa, linha.enchimento, linha.miolo, linha.camadas, linha.cliente_pedido].join('|');
 
-        const registro = linhaComposicaoPorItem.current[chave];
-
-        // Mesma linha enquanto o cliente/pedido for o mesmo (ou ainda sendo
-        // digitado). Cliente/pedido diferente → preenche uma linha nova abaixo.
-        const mesmaLinha = (anterior) => {
-            if (!clientePedido || !anterior) return true;
-            if (anterior === clientePedido) return true;
-            const antes = anterior.toLowerCase().split(/\s+/).filter(Boolean);
-            const agora = clientePedido.toLowerCase().split(/\s+/).filter(Boolean);
-            return antes.every((t) => agora.includes(t));
+        // Continua na mesma linha enquanto o valor for o mesmo ou apenas
+        // estiver sendo digitado (ex.: 1 → 17 → 175 → 1755).
+        const mesmoValor = (anterior, atual) => {
+            const a = String(anterior ?? '').trim().toLowerCase().replace(/\s+/g, '');
+            const n = String(atual ?? '').trim().toLowerCase().replace(/\s+/g, '');
+            if (!a || !n) return true;
+            return n.startsWith(a) || a.startsWith(n);
         };
 
-        if (registro && composicoes[registro.linha] && mesmaLinha(registro.clientePedido)) {
+        const registro = linhaComposicaoPorItem.current[chave];
+        const continuamMesmaLinha = registro
+            ? mesmoValor(registro.cliente, identidade.cliente)
+                && mesmoValor(registro.pedido, identidade.pedido)
+            : false;
+
+        if (registro && composicoes[registro.linha] && continuamMesmaLinha) {
             setComposicoes((prev) =>
                 prev.map((l, i) => (i === registro.linha ? { ...l, ...dados } : l))
             );
             linhaComposicaoPorItem.current[chave] = {
-                linha: registro.linha,
-                clientePedido: clientePedido || registro.clientePedido,
+                ...registro,
+                cliente: identidade.cliente || registro.cliente,
+                pedido: identidade.pedido || registro.pedido,
             };
             setAlterado(true);
             return;
@@ -116,7 +119,7 @@ export default function RelatorioGramatura() {
         const alvo = chaveLinha(dados);
         const jaExiste = composicoes.findIndex((l) => chaveLinha(l) === alvo);
         if (jaExiste !== -1) {
-            linhaComposicaoPorItem.current[chave] = { linha: jaExiste, clientePedido };
+            linhaComposicaoPorItem.current[chave] = { linha: jaExiste, ...identidade };
             return;
         }
 
@@ -125,7 +128,7 @@ export default function RelatorioGramatura() {
         );
         if (vazia === -1) return;
 
-        linhaComposicaoPorItem.current[chave] = { linha: vazia, clientePedido };
+        linhaComposicaoPorItem.current[chave] = { linha: vazia, ...identidade };
         setComposicoes((prev) => prev.map((l, i) => (i === vazia ? { ...l, ...dados } : l)));
         setAlterado(true);
     };
@@ -141,7 +144,8 @@ export default function RelatorioGramatura() {
                     .join(' ');
                 aplicarComposicao(
                     `${bi}:${ii}`,
-                    clientePedido ? { ...composicao, cliente_pedido: clientePedido } : composicao
+                    clientePedido ? { ...composicao, cliente_pedido: clientePedido } : composicao,
+                    { cliente: valores.cliente, pedido: valores.pedido }
                 );
             }
         }
