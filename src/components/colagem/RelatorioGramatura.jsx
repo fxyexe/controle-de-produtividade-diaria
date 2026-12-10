@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAutosave } from '@/hooks/useAutosave';
 import { Button } from '@/components/ui/button';
@@ -34,9 +34,12 @@ export default function RelatorioGramatura() {
     const [salvando, setSalvando] = useState(false);
     const [alterado, setAlterado] = useState(false);
     const [salvoEm, setSalvoEm] = useState(null);
+    // Qual linha de composição (tabela de baixo) pertence a cada produto da tabela
+    const linhaComposicaoPorItem = useRef({});
 
     useEffect(() => {
         let ativo = true;
+        linhaComposicaoPorItem.current = {};
         setCarregando(true);
         (async () => {
             const lista = await base44.entities.FolhaGramatura.filter({ data, turno });
@@ -76,29 +79,43 @@ export default function RelatorioGramatura() {
     };
 
     // Preenche a tabela de baixo (Capa / Enchimento / Miolo / Camadas) com a
-    // composição do produto digitado, sem repetir a mesma composição.
-    const aplicarComposicao = (composicao) => {
-        setComposicoes((prev) => {
-            const jaPreenchida = prev.some(
-                (l) =>
-                    l.capa === composicao.capa
-                    && l.enchimento === composicao.enchimento
-                    && l.miolo === composicao.miolo
-                    && l.camadas === composicao.camadas
+    // composição do produto digitado. Cada linha do produto guarda a sua linha
+    // de composição: alterar o produto (ex.: 5cam → 7cam) atualiza a mesma
+    // linha, sem criar outra.
+    const aplicarComposicao = (chave, composicao) => {
+        const mesmaComposicao = (linha) =>
+            linha.capa === composicao.capa
+            && linha.enchimento === composicao.enchimento
+            && linha.miolo === composicao.miolo
+            && linha.camadas === composicao.camadas;
+
+        const atribuida = linhaComposicaoPorItem.current[chave];
+        if (atribuida !== undefined && composicoes[atribuida]) {
+            setComposicoes((prev) =>
+                prev.map((l, i) => (i === atribuida ? { ...l, ...composicao } : l))
             );
-            if (jaPreenchida) return prev;
+            setAlterado(true);
+            return;
+        }
 
-            const vazia = prev.findIndex((l) => !l.capa && !l.enchimento && !l.miolo && !l.camadas);
-            if (vazia === -1) return prev;
+        const jaExiste = composicoes.findIndex(mesmaComposicao);
+        if (jaExiste !== -1) {
+            linhaComposicaoPorItem.current[chave] = jaExiste;
+            return;
+        }
 
-            return prev.map((l, i) => (i === vazia ? { ...l, ...composicao } : l));
-        });
+        const vazia = composicoes.findIndex((l) => !l.capa && !l.enchimento && !l.miolo && !l.camadas);
+        if (vazia === -1) return;
+
+        linhaComposicaoPorItem.current[chave] = vazia;
+        setComposicoes((prev) => prev.map((l, i) => (i === vazia ? { ...l, ...composicao } : l)));
+        setAlterado(true);
     };
 
     const onItem = (bi, ii, campo, valor) => {
         if (campo === 'produto') {
             const composicao = composicaoPorProduto(valor);
-            if (composicao) aplicarComposicao(composicao);
+            if (composicao) aplicarComposicao(`${bi}:${ii}`, composicao);
         }
         setBlocos((prev) =>
             prev.map((bloco, b) =>
