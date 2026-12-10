@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAutosave } from '@/hooks/useAutosave';
 import { Button } from '@/components/ui/button';
@@ -7,7 +7,7 @@ import { CheckCircle2, Loader2, Lock, Save, Unlock } from 'lucide-react';
 import CabecalhoGramatura from './CabecalhoGramatura';
 import TabelaGramatura from './TabelaGramatura';
 import { alvoPorBitola, ALVO_CDX, temCDX } from './alvoBitola';
-import { composicaoPorProduto } from './composicaoProduto';
+import { sincronizarComposicoes } from '@/components/colagem/sincronizarComposicoes';
 import TabelaComposicoes from './TabelaComposicoes';
 import { composicoesVazias, normalizarBlocos } from './horariosGramatura';
 
@@ -34,12 +34,8 @@ export default function RelatorioGramatura() {
     const [salvando, setSalvando] = useState(false);
     const [alterado, setAlterado] = useState(false);
     const [salvoEm, setSalvoEm] = useState(null);
-    // Qual linha de composição (tabela de baixo) pertence a cada produto da tabela
-    const linhaComposicaoPorItem = useRef({});
-
     useEffect(() => {
         let ativo = true;
-        linhaComposicaoPorItem.current = {};
         setCarregando(true);
         (async () => {
             const lista = await base44.entities.FolhaGramatura.filter({ data, turno });
@@ -49,12 +45,9 @@ export default function RelatorioGramatura() {
                 setFolhaId(folha.id);
                 setResponsavel(folha.responsavel || '');
                 setStatus(folha.status || 'em_andamento');
-                setBlocos(normalizarBlocos(folha.blocos, turno));
-                setComposicoes(
-                    folha.composicoes?.length
-                        ? folha.composicoes.map((linha) => ({ ...linha }))
-                        : composicoesVazias()
-                );
+                const blocosCarregados = normalizarBlocos(folha.blocos, turno);
+                setBlocos(blocosCarregados);
+                setComposicoes(sincronizarComposicoes(blocosCarregados, folha.composicoes || []));
             } else {
                 setFolhaId(null);
                 setResponsavel('');
@@ -78,100 +71,32 @@ export default function RelatorioGramatura() {
         setAlterado(true);
     };
 
-    // Preenche a tabela de baixo (Capa / Enchimento / Miolo / Camadas) com a
-    // composição do produto digitado. Cada linha do produto guarda a sua linha
-    // de composição: alterar o produto (ex.: 5cam → 7cam) atualiza a mesma
-    // linha, sem criar outra.
-    // Composição + Cliente/Pedido identificam a linha de baixo: mesmo par
-    // reaproveita a linha, par diferente cria uma nova.
-    const aplicarComposicao = (chave, dados, identidade) => {
-        const chaveLinha = (linha) =>
-            [linha.capa, linha.enchimento, linha.miolo, linha.camadas, linha.cliente_pedido].join('|');
-
-        // Continua na mesma linha enquanto o valor for o mesmo ou apenas
-        // estiver sendo digitado (ex.: 1 → 17 → 175 → 1755).
-        const mesmoValor = (anterior, atual) => {
-            const a = String(anterior ?? '').trim().toLowerCase().replace(/\s+/g, '');
-            const n = String(atual ?? '').trim().toLowerCase().replace(/\s+/g, '');
-            if (!a || !n) return true;
-            return n.startsWith(a) || a.startsWith(n);
-        };
-
-        const registro = linhaComposicaoPorItem.current[chave];
-        const continuamMesmaLinha = registro
-            ? mesmoValor(registro.cliente, identidade.cliente)
-                && mesmoValor(registro.pedido, identidade.pedido)
-            : false;
-
-        if (registro && composicoes[registro.linha] && continuamMesmaLinha) {
-            setComposicoes((prev) =>
-                prev.map((l, i) => (i === registro.linha ? { ...l, ...dados } : l))
-            );
-            linhaComposicaoPorItem.current[chave] = {
-                ...registro,
-                cliente: identidade.cliente || registro.cliente,
-                pedido: identidade.pedido || registro.pedido,
-            };
-            setAlterado(true);
-            return;
-        }
-
-        const alvo = chaveLinha(dados);
-        const jaExiste = composicoes.findIndex((l) => chaveLinha(l) === alvo);
-        if (jaExiste !== -1) {
-            linhaComposicaoPorItem.current[chave] = { linha: jaExiste, ...identidade };
-            return;
-        }
-
-        const vazia = composicoes.findIndex(
-            (l) => !l.capa && !l.enchimento && !l.miolo && !l.camadas && !l.cliente_pedido
-        );
-        if (vazia === -1) return;
-
-        linhaComposicaoPorItem.current[chave] = { linha: vazia, ...identidade };
-        setComposicoes((prev) => prev.map((l, i) => (i === vazia ? { ...l, ...dados } : l)));
-        setAlterado(true);
-    };
-
     const onItem = (bi, ii, campo, valor) => {
-        if (campo === 'produto' || campo === 'cliente' || campo === 'pedido') {
-            const valores = { ...(blocos[bi]?.itens?.[ii] || {}), [campo]: valor };
-            const composicao = composicaoPorProduto(valores.produto);
-            if (composicao) {
-                const clientePedido = [valores.cliente, valores.pedido]
-                    .map((v) => String(v ?? '').trim())
-                    .filter(Boolean)
-                    .join(' ');
-                aplicarComposicao(
-                    `${bi}:${ii}`,
-                    clientePedido ? { ...composicao, cliente_pedido: clientePedido } : composicao,
-                    { cliente: valores.cliente, pedido: valores.pedido }
-                );
-            }
-        }
-        setBlocos((prev) =>
-            prev.map((bloco, b) =>
-                b !== bi
-                    ? bloco
-                    : {
-                          ...bloco,
-                          itens: bloco.itens.map((item, i) => {
-                              if (i !== ii) return item;
-                              const atualizado = { ...item, [campo]: valor };
-                              // Produto CDX → Alvo fixo, ignorando a bitola
-                              if (temCDX(campo === 'produto' ? valor : item.produto)) {
-                                  return { ...atualizado, ...ALVO_CDX };
-                              }
-                              // Bitola preenchida → Alvo (mín. à máx.) pela faixa de espessura
-                              if (campo === 'bitola') {
-                                  const alvo = alvoPorBitola(valor);
-                                  if (alvo) return { ...atualizado, ...alvo };
-                              }
-                              return atualizado;
-                          }),
-                      }
-            )
+        const proximosBlocos = blocos.map((bloco, b) =>
+            b !== bi
+                ? bloco
+                : {
+                      ...bloco,
+                      itens: bloco.itens.map((item, i) => {
+                          if (i !== ii) return item;
+                          const atualizado = { ...item, [campo]: valor };
+                          // Produto CDX → Alvo fixo, ignorando a bitola
+                          if (temCDX(campo === 'produto' ? valor : item.produto)) {
+                              return { ...atualizado, ...ALVO_CDX };
+                          }
+                          // Bitola preenchida → Alvo (mín. à máx.) pela faixa de espessura
+                          if (campo === 'bitola') {
+                              const alvo = alvoPorBitola(valor);
+                              if (alvo) return { ...atualizado, ...alvo };
+                          }
+                          return atualizado;
+                      }),
+                  }
         );
+        setBlocos(proximosBlocos);
+        if (['produto', 'cliente', 'pedido'].includes(campo)) {
+            setComposicoes((anteriores) => sincronizarComposicoes(proximosBlocos, anteriores));
+        }
         setAlterado(true);
     };
 
