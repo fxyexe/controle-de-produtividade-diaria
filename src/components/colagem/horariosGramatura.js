@@ -2,7 +2,7 @@ export const PASSES_POR_HORARIO = 7;
 
 // Horários fixos de coleta por passada
 const HORARIOS_DIA = ['07:30', '09:00', '10:00', '11:00', '13:30', '15:00', '16:00'];
-const HORARIOS_NOITE = ['19:30', '21:00', '22:00', '23:00', '01:30', '03:00', '04:00'];
+const HORARIOS_NOITE = ['17:30', '19:00', '20:00', '22:30', '23:30', '00:30', '01:30'];
 
 export function horariosTurno(turno) {
     return turno === 'noite' ? HORARIOS_NOITE : HORARIOS_DIA;
