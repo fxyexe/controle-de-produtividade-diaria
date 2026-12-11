@@ -180,14 +180,17 @@ export default function RelatorioGramatura() {
         } finally {
             finalizandoRef.current = false;
         }
+        // Volta para a tela inicial (escolha do turno) para começar a próxima folha
         setFolhaId(null);
         setResponsavel('');
         setStatus('em_andamento');
-        setBlocos(normalizarBlocos(null, turno));
+        setBlocos([]);
         setComposicoes(composicoesVazias());
         setObs('');
         setAlterado(false);
         setSalvoEm(null);
+        setCarregando(false);
+        setTurno(null);
         toast.success('Folha finalizada e enviada ao Arquivo Morto.');
     };
 
