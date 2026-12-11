@@ -2,6 +2,7 @@ import React from 'react';
 import CabecalhoGramatura from './CabecalhoGramatura';
 import TabelaGramatura from './TabelaGramatura';
 import TabelaComposicoes from './TabelaComposicoes';
+import ObservacoesGramatura from './ObservacoesGramatura';
 import { normalizarBlocos, composicoesVazias } from './horariosGramatura';
 import AssinaturaFolha from '@/components/qualidade-acabamento/AssinaturaFolha';
 
@@ -24,6 +25,7 @@ export default function FolhaGramaturaView({ folha }) {
             <TabelaGramatura blocos={blocos} onItem={() => {}} bloqueada />
             <div className="border-2 border-t-0 border-slate-800 bg-white">
                 <TabelaComposicoes composicoes={composicoes} onCelula={() => {}} bloqueada />
+                <ObservacoesGramatura valor={folha.obs || ''} onChange={() => {}} bloqueada />
             </div>
             <div className="mt-4 text-center">
                 {folha.assinatura_registrada ? (

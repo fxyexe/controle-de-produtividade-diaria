@@ -49,12 +49,32 @@ export function normalizarBlocos(blocos, turno) {
     });
 }
 
-export function composicoesVazias() {
-    return Array.from({ length: 5 }, () => ({
-        cliente_pedido: '',
-        capa: '',
-        enchimento: '',
-        miolo: '',
-        camadas: '',
-    }));
+const LINHAS_MINIMAS = 5;
+
+const linhaEmBranco = () => ({
+    cliente_pedido: '',
+    capa: '',
+    enchimento: '',
+    miolo: '',
+    camadas: '',
+});
+
+const linhaPreenchida = (linha) => ['cliente_pedido', 'capa', 'enchimento', 'miolo', 'camadas']
+    .some((campo) => String(linha?.[campo] ?? '').trim());
+
+export function composicoesVazias(quantidade = LINHAS_MINIMAS) {
+    return Array.from({ length: quantidade }, linhaEmBranco);
+}
+
+// A tabela de composições cresce sozinha: sempre sobra uma linha em branco no fim,
+// então ao preencher a última (5ª, 6ª, 7ª...) uma nova linha é criada.
+export function ajustarLinhasComposicao(linhas) {
+    let total = linhas.length;
+    while (total > 1 && !linhaPreenchida(linhas[total - 1]) && !linhaPreenchida(linhas[total - 2])) {
+        total -= 1;
+    }
+    const visiveis = linhas.slice(0, total);
+    while (visiveis.length < LINHAS_MINIMAS) visiveis.push(linhaEmBranco());
+    if (linhaPreenchida(visiveis[visiveis.length - 1])) visiveis.push(linhaEmBranco());
+    return visiveis;
 }

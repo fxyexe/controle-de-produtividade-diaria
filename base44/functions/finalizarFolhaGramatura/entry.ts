@@ -63,6 +63,7 @@ export default async function (req) {
       responsavel: typeof dados.responsavel === 'string' ? dados.responsavel : (folha?.responsavel || ''),
       blocos: dados.blocos,
       composicoes: Array.isArray(dados.composicoes) ? dados.composicoes : (folha?.composicoes || []),
+      obs: typeof dados.obs === 'string' ? dados.obs : (folha?.obs || ''),
       status: 'finalizada',
       assinatura_url: file_uri,
       assinatura_registrada: true,

@@ -1,5 +1,5 @@
 import { composicaoPorProduto } from '@/components/colagem/composicaoProduto';
-import { composicoesVazias } from '@/components/colagem/horariosGramatura';
+import { ajustarLinhasComposicao } from '@/components/colagem/horariosGramatura';
 
 const CAMPOS = ['capa', 'enchimento', 'miolo', 'camadas'];
 const texto = (valor) => String(valor ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -61,6 +61,5 @@ export function sincronizarComposicoes(blocos, anteriores = []) {
     // Não descarta linhas preenchidas manualmente que não vieram da tabela superior.
     const manuais = anteriores.filter((linha, i) => !usados.has(i) && !linha._gramatura
         && ['cliente_pedido', ...CAMPOS].some((campo) => texto(linha[campo])));
-    const linhas = [...automaticas, ...manuais];
-    return [...linhas, ...composicoesVazias().slice(0, Math.max(0, 5 - linhas.length))];
+    return ajustarLinhasComposicao([...automaticas, ...manuais]);
 }

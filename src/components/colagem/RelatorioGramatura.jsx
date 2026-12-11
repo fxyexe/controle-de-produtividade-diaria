@@ -9,7 +9,8 @@ import TabelaGramatura from './TabelaGramatura';
 import { alvoPorBitola, ALVO_CDX, temCDX } from './alvoBitola';
 import { sincronizarComposicoes } from '@/components/colagem/sincronizarComposicoes';
 import TabelaComposicoes from './TabelaComposicoes';
-import { composicoesVazias, normalizarBlocos } from './horariosGramatura';
+import ObservacoesGramatura from './ObservacoesGramatura';
+import { ajustarLinhasComposicao, composicoesVazias, normalizarBlocos } from './horariosGramatura';
 import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
 import { toast } from 'sonner';
 
@@ -31,6 +32,7 @@ export default function RelatorioGramatura() {
     const [responsavel, setResponsavel] = useState('');
     const [blocos, setBlocos] = useState([]);
     const [composicoes, setComposicoes] = useState(composicoesVazias);
+    const [obs, setObs] = useState('');
     const [folhaId, setFolhaId] = useState(null);
     const [status, setStatus] = useState('em_andamento');
     const [carregando, setCarregando] = useState(true);
@@ -55,12 +57,14 @@ export default function RelatorioGramatura() {
                 const blocosCarregados = normalizarBlocos(folha.blocos, turno);
                 setBlocos(blocosCarregados);
                 setComposicoes(sincronizarComposicoes(blocosCarregados, folha.composicoes || []));
+                setObs(folha.obs || '');
             } else {
                 setFolhaId(null);
                 setResponsavel('');
                 setStatus('em_andamento');
                 setBlocos(normalizarBlocos(null, turno));
                 setComposicoes(composicoesVazias());
+                setObs('');
             }
             setAlterado(false);
             setCarregando(false);
@@ -109,8 +113,15 @@ export default function RelatorioGramatura() {
 
     const onComposicao = (linha, campo, valor) => {
         setComposicoes((prev) =>
-            prev.map((atual, i) => (i !== linha ? atual : { ...atual, [campo]: valor }))
+            ajustarLinhasComposicao(
+                prev.map((atual, i) => (i !== linha ? atual : { ...atual, [campo]: valor }))
+            )
         );
+        setAlterado(true);
+    };
+
+    const onObs = (valor) => {
+        setObs(valor);
         setAlterado(true);
     };
 
@@ -131,6 +142,7 @@ export default function RelatorioGramatura() {
             })),
         })),
         composicoes,
+        obs,
     });
 
     const salvar = async () => {
@@ -173,6 +185,7 @@ export default function RelatorioGramatura() {
         setStatus('em_andamento');
         setBlocos(normalizarBlocos(null, turno));
         setComposicoes(composicoesVazias());
+        setObs('');
         setAlterado(false);
         setSalvoEm(null);
         toast.success('Folha finalizada e enviada ao Arquivo Morto.');
@@ -321,6 +334,11 @@ export default function RelatorioGramatura() {
                             <TabelaComposicoes
                                 composicoes={composicoes}
                                 onCelula={onComposicao}
+                                bloqueada={bloqueada}
+                            />
+                            <ObservacoesGramatura
+                                valor={obs}
+                                onChange={(e) => onObs(e.target.value)}
                                 bloqueada={bloqueada}
                             />
                         </div>
