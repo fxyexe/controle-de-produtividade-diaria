@@ -5,25 +5,29 @@ const CAMPOS = ['capa', 'enchimento', 'miolo', 'camadas'];
 const texto = (valor) => String(valor ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 const mesmaComposicao = (a, b) => CAMPOS.every((campo) => a[campo] === b[campo]);
 
+// Identidade de uma linha: cliente + contrato + bitola/camada (a composição é
+// consequência da bitola e da camada). Mesmo conjunto = uma única linha.
+const chaveDaLinha = (cliente_pedido, composicao) =>
+    JSON.stringify([texto(cliente_pedido), ...CAMPOS.map((campo) => composicao[campo])]);
+
 function agruparItens(blocos) {
     const grupos = new Map();
     blocos.forEach((bloco, bi) => bloco.itens.forEach((item, ii) => {
         const composicao = composicaoPorProduto(item.produto);
         if (!composicao) return;
-        // A identidade vem sempre dos valores completos atuais, nunca de prefixos digitados.
-        const chave = JSON.stringify([texto(item.cliente), texto(item.pedido), ...CAMPOS.map((c) => composicao[c])]);
+        const cliente_pedido = [item.cliente, item.pedido]
+            .map((valor) => String(valor ?? '').trim()).filter(Boolean).join(' ');
+        const chave = chaveDaLinha(cliente_pedido, composicao);
         if (!grupos.has(chave)) {
-            const cliente_pedido = [item.cliente, item.pedido]
-                .map((valor) => String(valor ?? '').trim()).filter(Boolean).join(' ');
-            grupos.set(chave, { chave, padrao: { ...composicao, cliente_pedido }, origens: [] });
+            grupos.set(chave, { chave, padrao: { ...composicao, cliente_pedido } });
         }
-        grupos.get(chave).origens.push(`${bi}:${ii}`);
     }));
     return [...grupos.values()];
 }
 
-// Recalcula TODAS as linhas na ordem da tabela superior. Uma linha compartilhada
-// nunca pode ser sobrescrita pela digitação de um dos seus itens.
+// Recalcula TODAS as linhas na ordem da tabela superior. A chave fica gravada na
+// própria linha (campo "chave"), então o mesmo contrato digitado em outro horário
+// continua na mesma linha mesmo depois de recarregar a folha.
 export function sincronizarComposicoes(blocos, anteriores = []) {
     const grupos = agruparItens(blocos);
     const usados = new Set();
@@ -36,30 +40,29 @@ export function sincronizarComposicoes(blocos, anteriores = []) {
         }
     });
 
-    // Reserva primeiro os contratos que continuam iguais, antes de tratar edições.
-    associar((linha, grupo) => linha._gramatura?.chave === grupo.chave);
-    associar((linha, grupo) => !linha._gramatura
-        && texto(linha.cliente_pedido) === texto(grupo.padrao.cliente_pedido)
-        && mesmaComposicao(linha, grupo.padrao));
-    associar((linha, grupo) => linha._gramatura?.origens?.some((origem) => grupo.origens.includes(origem)));
-    associar((linha, grupo) => !linha._gramatura
+    associar((linha, grupo) => linha.chave === grupo.chave);
+    // Folhas antigas (sem chave gravada): identifica pela própria linha
+    associar((linha, grupo) => !linha.chave && chaveDaLinha(linha.cliente_pedido, linha) === grupo.chave);
+    associar((linha, grupo) => !linha.chave
         && texto(linha.cliente_pedido) === texto(grupo.padrao.cliente_pedido)
         && Boolean(texto(linha.cliente_pedido)));
 
     const automaticas = grupos.map(({ anterior, ...grupo }) => {
-        const linha = { ...anterior, ...grupo.padrao };
-        const padraoAnterior = anterior?._gramatura?.padrao;
-        // Mantém ajustes manuais, mas uma mudança de produto aplica a nova composição.
-        if (anterior && (!padraoAnterior || mesmaComposicao(padraoAnterior, grupo.padrao))) {
+        const linha = { ...anterior, ...grupo.padrao, chave: grupo.chave };
+        // Mantém ajustes manuais enquanto a composição daquela linha não mudar.
+        if (anterior && anterior.chave === grupo.chave) {
             CAMPOS.forEach((campo) => { linha[campo] = anterior[campo] ?? linha[campo]; });
-        }
-        if (anterior && (!anterior._gramatura || anterior._gramatura.chave === grupo.chave)) {
             linha.cliente_pedido = anterior.cliente_pedido ?? linha.cliente_pedido;
         }
-        return { ...linha, _gramatura: grupo };
+        return linha;
     });
-    // Não descarta linhas preenchidas manualmente que não vieram da tabela superior.
-    const manuais = anteriores.filter((linha, i) => !usados.has(i) && !linha._gramatura
-        && ['cliente_pedido', ...CAMPOS].some((campo) => texto(linha[campo])));
+
+    // Linhas digitadas à mão (sem chave) continuam, mas nunca duplicando uma automática.
+    const chavesAutomaticas = new Set(automaticas.map((linha) => chaveDaLinha(linha.cliente_pedido, linha)));
+    const manuais = anteriores.filter((linha, i) => !usados.has(i)
+        && !linha.chave
+        && Boolean(texto(linha.cliente_pedido))
+        && !chavesAutomaticas.has(chaveDaLinha(linha.cliente_pedido, linha)));
+
     return ajustarLinhasComposicao([...automaticas, ...manuais]);
 }
