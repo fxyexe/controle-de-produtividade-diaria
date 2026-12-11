@@ -3,6 +3,7 @@ import CabecalhoGramatura from './CabecalhoGramatura';
 import TabelaGramatura from './TabelaGramatura';
 import TabelaComposicoes from './TabelaComposicoes';
 import { normalizarBlocos, composicoesVazias } from './horariosGramatura';
+import AssinaturaFolha from '@/components/qualidade-acabamento/AssinaturaFolha';
 
 // Visualização somente leitura de uma folha de gramatura já finalizada
 export default function FolhaGramaturaView({ folha }) {
@@ -23,6 +24,20 @@ export default function FolhaGramaturaView({ folha }) {
             <TabelaGramatura blocos={blocos} onItem={() => {}} bloqueada />
             <div className="border-2 border-t-0 border-slate-800 bg-white">
                 <TabelaComposicoes composicoes={composicoes} onCelula={() => {}} bloqueada />
+            </div>
+            <div className="mt-4 text-center">
+                {folha.assinatura_registrada ? (
+                    <div className="inline-block">
+                        <AssinaturaFolha entidade="colagem" registroId={folha.id} />
+                        <div className="border-t-2 border-slate-400 pt-1 mt-1">
+                            <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="inline-block border-t-2 border-slate-400 pt-1 px-16">
+                        <p className="text-xs text-slate-500">Assinatura responsável do setor</p>
+                    </div>
+                )}
             </div>
         </div>
     );

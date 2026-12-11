@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAutosave } from '@/hooks/useAutosave';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,8 @@ import { alvoPorBitola, ALVO_CDX, temCDX } from './alvoBitola';
 import { sincronizarComposicoes } from '@/components/colagem/sincronizarComposicoes';
 import TabelaComposicoes from './TabelaComposicoes';
 import { composicoesVazias, normalizarBlocos } from './horariosGramatura';
+import AssinaturaModal from '@/components/qualidade-acabamento/AssinaturaModal';
+import { toast } from 'sonner';
 
 function hojeLocal() {
     const agora = new Date();
@@ -35,12 +37,15 @@ export default function RelatorioGramatura() {
     const [salvando, setSalvando] = useState(false);
     const [alterado, setAlterado] = useState(false);
     const [salvoEm, setSalvoEm] = useState(null);
+    const [mostrarAssinatura, setMostrarAssinatura] = useState(false);
+    const finalizandoRef = useRef(false);
     useEffect(() => {
         if (!turno) return;
         let ativo = true;
         setCarregando(true);
         (async () => {
-            const lista = await base44.entities.FolhaGramatura.filter({ data, turno });
+            // Só a folha em andamento aparece aqui: a finalizada fica no Arquivo Morto
+            const lista = await base44.entities.FolhaGramatura.filter({ data, turno, status: 'em_andamento' });
             if (!ativo) return;
             const folha = Array.isArray(lista) ? lista[0] : lista?.items?.[0];
             if (folha) {
@@ -109,40 +114,68 @@ export default function RelatorioGramatura() {
         setAlterado(true);
     };
 
-    const salvar = async (finalizar = false) => {
-        if (salvando) return;
+    const montarPayload = () => ({
+        data,
+        turno,
+        responsavel,
+        status: 'em_andamento',
+        blocos: blocos.map((bloco) => ({
+            hora: bloco.hora,
+            itens: bloco.itens.map((item) => ({
+                ...item,
+                alvo: numero(item.alvo),
+                alvo_min: numero(item.alvo_min),
+                alvo_max: numero(item.alvo_max),
+                gramatura_1: numero(item.gramatura_1),
+                gramatura_2: numero(item.gramatura_2),
+            })),
+        })),
+        composicoes,
+    });
+
+    const salvar = async () => {
+        if (salvando || finalizandoRef.current) return;
         setSalvando(true);
         try {
-            const payload = {
-                data,
-                turno,
-                responsavel,
-                status: finalizar ? 'finalizada' : status,
-                blocos: blocos.map((bloco) => ({
-                    hora: bloco.hora,
-                    itens: bloco.itens.map((item) => ({
-                        ...item,
-                        alvo: numero(item.alvo),
-                        alvo_min: numero(item.alvo_min),
-                        alvo_max: numero(item.alvo_max),
-                        gramatura_1: numero(item.gramatura_1),
-                        gramatura_2: numero(item.gramatura_2),
-                    })),
-                })),
-                composicoes,
-            };
+            const payload = montarPayload();
             if (folhaId) {
                 await base44.entities.FolhaGramatura.update(folhaId, payload);
             } else {
                 const nova = await base44.entities.FolhaGramatura.create(payload);
                 setFolhaId(nova.id);
             }
-            if (finalizar) setStatus('finalizada');
             setAlterado(false);
             setSalvoEm(new Date());
         } finally {
             setSalvando(false);
         }
+    };
+
+    // Finaliza com a assinatura do responsável (como no Acabamento). Depois disso a
+    // folha vai para o Arquivo Morto e a tela volta para uma folha nova em branco.
+    const finalizarComAssinatura = async (assinaturaDataUrl) => {
+        finalizandoRef.current = true;
+        setAlterado(false);
+        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
+        try {
+            await base44.functions.invoke('finalizarFolhaGramatura', {
+                folhaId,
+                dados: montarPayload(),
+                assinaturaDataUrl,
+                loginUsuarioId: usuarioLogado?.id,
+                sessaoToken: usuarioLogado?.sessao_token,
+            });
+        } finally {
+            finalizandoRef.current = false;
+        }
+        setFolhaId(null);
+        setResponsavel('');
+        setStatus('em_andamento');
+        setBlocos(normalizarBlocos(null, turno));
+        setComposicoes(composicoesVazias());
+        setAlterado(false);
+        setSalvoEm(null);
+        toast.success('Folha finalizada e enviada ao Arquivo Morto.');
     };
 
     // Salvamento automático: grava tudo o que foi lançado 3s após a última alteração
@@ -261,7 +294,7 @@ export default function RelatorioGramatura() {
                             <Button
                                 size="sm"
                                 className="bg-slate-900 hover:bg-slate-800 text-white"
-                                onClick={() => salvar(true)}
+                                onClick={() => setMostrarAssinatura(true)}
                                 disabled={salvando}
                             >
                                 <Lock className="w-4 h-4 mr-1" /> Finalizar
@@ -294,6 +327,16 @@ export default function RelatorioGramatura() {
                     </div>
                 )}
             </div>
+
+            {mostrarAssinatura && (
+                <AssinaturaModal
+                    onConfirmar={(assinaturaDataUrl) => finalizarComAssinatura(assinaturaDataUrl)}
+                    onCancelar={() => setMostrarAssinatura(false)}
+                    onConcluido={() => setMostrarAssinatura(false)}
+                    textoCarregando="Salvando assinatura e enviando a folha ao Arquivo Morto..."
+                    textoSucesso="Folha Finalizada!"
+                />
+            )}
         </div>
     );
 }

@@ -23,6 +23,10 @@ export default async function (req) {
       if (!id) return Response.json({ error: 'Folha não informada.' }, { status: 400 });
       const folha = await base44.asServiceRole.entities.FolhaQualidadeLaminacao.get(id);
       arquivo = folha?.assinatura_url || '';
+    } else if (entidade === 'colagem') {
+      if (!id) return Response.json({ error: 'Folha não informada.' }, { status: 400 });
+      const folha = await base44.asServiceRole.entities.FolhaGramatura.get(id);
+      arquivo = folha?.assinatura_url || '';
     } else if (entidade === 'secador') {
       if (!id) return Response.json({ error: 'Folha não informada.' }, { status: 400 });
       const folha = await base44.asServiceRole.entities.FolhaQualidadeSecador.get(id);
