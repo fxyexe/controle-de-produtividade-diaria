@@ -17,16 +17,16 @@ const COMPOSICOES = [
     { mm: 30, camadas: 11, capa: '1,8mm', enchimento: '3,1mm', miolo: '3,1mm' },
 ];
 
-// Lê "15mm 5cam CE2+", "15 mm 7 cam CE" etc. Só preenche quando a formação
-// vem escrita depois do "Ncam" — "15mm 5cam" sozinho não traz composição.
+// Lê "15mm 5cam CE2+". Só preenche quando a formação CE2+ vem escrita depois
+// do "Ncam" — "15mm 5cam" ou "15mm 5cam c" não trazem composição.
 export function composicaoPorProduto(produto) {
     const texto = String(produto ?? '');
     const espessura = texto.match(/(\d+(?:[.,]\d+)?)\s*mm/i);
     const camadas = texto.match(/(\d+)\s*cam/i);
     if (!espessura || !camadas) return null;
 
-    const formacao = texto.slice(camadas.index + camadas[0].length).replace(/[^a-z0-9]/gi, '');
-    if (!formacao) return null;
+    const formacao = texto.slice(camadas.index + camadas[0].length).replace(/\s+/g, '');
+    if (!/ce2\+/i.test(formacao)) return null;
 
     const mm = parseFloat(espessura[1].replace(',', '.'));
     const numCamadas = parseInt(camadas[1], 10);
