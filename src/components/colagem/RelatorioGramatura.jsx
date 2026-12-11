@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useAutosave } from '@/hooks/useAutosave';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, Loader2, Lock, Save, Unlock } from 'lucide-react';
+import { CheckCircle2, Loader2, Lock, Save, Unlock, Sun, Moon } from 'lucide-react';
 import CabecalhoGramatura from './CabecalhoGramatura';
 import TabelaGramatura from './TabelaGramatura';
 import { alvoPorBitola, ALVO_CDX, temCDX } from './alvoBitola';
@@ -24,7 +24,8 @@ function numero(valor) {
 
 export default function RelatorioGramatura() {
     const [data, setData] = useState(hojeLocal());
-    const [turno, setTurno] = useState('dia');
+    // null = turno ainda não escolhido: a folha só é criada/carregada depois da escolha
+    const [turno, setTurno] = useState(null);
     const [responsavel, setResponsavel] = useState('');
     const [blocos, setBlocos] = useState([]);
     const [composicoes, setComposicoes] = useState(composicoesVazias);
@@ -35,6 +36,7 @@ export default function RelatorioGramatura() {
     const [alterado, setAlterado] = useState(false);
     const [salvoEm, setSalvoEm] = useState(null);
     useEffect(() => {
+        if (!turno) return;
         let ativo = true;
         setCarregando(true);
         (async () => {
@@ -155,6 +157,48 @@ export default function RelatorioGramatura() {
             setSalvando(false);
         }
     };
+
+    if (!turno) {
+        return (
+            <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+                <div className="bg-white rounded-xl border border-slate-200 shadow-sm w-full max-w-md p-6 space-y-5">
+                    <div className="text-center space-y-1">
+                        <h2 className="text-lg font-bold text-slate-900">Controle de Cola — Relatório Gramatura</h2>
+                        <p className="text-xs text-slate-500">Escolha o turno para iniciar a folha</p>
+                    </div>
+
+                    <div className="flex items-center justify-center gap-2">
+                        <span className="text-sm font-semibold text-slate-700">Data:</span>
+                        <input
+                            type="date"
+                            value={data}
+                            onChange={(e) => setData(e.target.value)}
+                            className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-700"
+                        />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <button
+                            type="button"
+                            onClick={() => setTurno('dia')}
+                            className="flex flex-col items-center gap-2 rounded-xl border-2 border-amber-300 bg-amber-50 px-4 py-6 font-bold text-amber-800 hover:bg-amber-100 transition-colors"
+                        >
+                            <Sun className="w-7 h-7" />
+                            Dia
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setTurno('noite')}
+                            className="flex flex-col items-center gap-2 rounded-xl border-2 border-indigo-300 bg-indigo-50 px-4 py-6 font-bold text-indigo-800 hover:bg-indigo-100 transition-colors"
+                        >
+                            <Moon className="w-7 h-7" />
+                            Noite
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-slate-100 p-3 md:p-6">

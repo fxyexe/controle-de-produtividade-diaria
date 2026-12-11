@@ -19,7 +19,8 @@ import {
     Moon,
     Pencil,
     Check,
-    X
+    X,
+    Beaker
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -41,6 +42,7 @@ import RodapeFolha from "@/components/produtividade/RodapeFolha";
 import ResumoProducaoPorEquipe from "@/components/produtividade/ResumoProducaoPorEquipe";
 import ControlePedidos from "@/components/produtividade/ControlePedidos";
 import FolhaColagemView from "@/components/colagem/FolhaColagemView";
+import FolhaGramaturaView from "@/components/colagem/FolhaGramaturaView";
 import PdfProdutividadeA4 from "@/components/produtividade/PdfProdutividadeA4";
 import VerificarAcesso from "@/components/VerificarAcesso";
 import PullToRefresh from "@/components/PullToRefresh";
@@ -52,6 +54,7 @@ export default function ArquivoMorto() {
     const [busca, setBusca] = useState('');
     const [folhaSelecionada, setFolhaSelecionada] = useState(null);
     const [folhaColagemAberta, setFolhaColagemAberta] = useState(null);
+    const [folhaColaAberta, setFolhaColaAberta] = useState(null);
 
     const [user, setUser] = useState(null);
     const [editandoData, setEditandoData] = useState(false);
@@ -65,7 +68,16 @@ export default function ArquivoMorto() {
 
     const { data: folhas = [], isLoading, refetch } = useQuery({
         queryKey: ['arquivo-morto'],
-        queryFn: () => base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 100)
+        queryFn: async () => {
+            const [producao, cola] = await Promise.all([
+                base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 100),
+                base44.entities.FolhaGramatura.filter({ status: 'finalizada' }, '-data', 100)
+            ]);
+            return [
+                ...(producao || []).map((f) => ({ ...f, _tipo: 'producao' })),
+                ...(cola || []).map((f) => ({ ...f, _tipo: 'cola' }))
+            ];
+        }
     });
 
     const handleRefresh = async () => {
@@ -528,6 +540,57 @@ export default function ArquivoMorto() {
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                     {folhasDoDia.map(folha => {
+                                        if (folha._tipo === 'cola') {
+                                            const isNoiteCola = folha.turno === 'noite';
+                                            const lancamentos = (folha.blocos || []).reduce(
+                                                (acc, bloco) => acc + (bloco.itens || []).filter((i) => i.produto).length,
+                                                0
+                                            );
+                                            return (
+                                                <Card
+                                                    key={folha.id}
+                                                    className="hover:shadow-lg transition-all duration-200 cursor-pointer border-l-4 border-emerald-300 border-slate-200 hover:border-emerald-400 hover:scale-[1.02]"
+                                                    onClick={() => setFolhaColaAberta(folha)}
+                                                >
+                                                    <CardContent className="p-5">
+                                                        <div className="flex items-start justify-between">
+                                                            <div className="flex items-center gap-3">
+                                                                <div className="w-12 h-12 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-xl flex items-center justify-center">
+                                                                    <Beaker className="w-6 h-6 text-emerald-600" />
+                                                                </div>
+                                                                <div>
+                                                                    <div className="flex items-center gap-2">
+                                                                        <p className="font-bold text-slate-800 text-lg">
+                                                                            {format(parseISO(folha.data), "dd/MM/yyyy", { locale: ptBR })}
+                                                                        </p>
+                                                                        <span className={`inline-flex items-center gap-1 ${isNoiteCola ? 'bg-indigo-500' : 'bg-amber-500'} text-white text-[10px] font-bold px-2 py-0.5 rounded-full`}>
+                                                                            {isNoiteCola ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
+                                                                            {isNoiteCola ? 'Noite' : 'Dia'}
+                                                                        </span>
+                                                                    </div>
+                                                                    <p className="text-sm text-slate-500">Controle de Cola</p>
+                                                                </div>
+                                                            </div>
+                                                            <Button variant="ghost" size="icon" className="text-emerald-600 hover:bg-slate-100">
+                                                                <Eye className="w-4 h-4" />
+                                                            </Button>
+                                                        </div>
+
+                                                        <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                                                            <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-3 border border-slate-200">
+                                                                <p className="text-xs text-slate-500 mb-1">Lançamentos</p>
+                                                                <p className="font-bold text-emerald-600 text-lg">{lancamentos}</p>
+                                                            </div>
+                                                            <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-3 border border-slate-200">
+                                                                <p className="text-xs text-slate-500 mb-1">Responsável</p>
+                                                                <p className="font-bold text-slate-700 text-sm truncate">{folha.responsavel || '—'}</p>
+                                                            </div>
+                                                        </div>
+                                                    </CardContent>
+                                                </Card>
+                                            );
+                                        }
+
                                         const isNoite = folha.turno === 'noite';
                                         const configTurno = isNoite
                                             ? { icon: Moon, cor: 'indigo', bg: 'from-indigo-100 to-indigo-200', borda: 'border-indigo-300', badge: 'bg-indigo-500', sombra: 'hover:border-indigo-400', texto: 'text-indigo-600', label: 'Noite' }
@@ -752,6 +815,24 @@ export default function ArquivoMorto() {
                                 </div>
                         </div>
                     )}
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog Controle de Cola (gramatura) */}
+            <Dialog open={!!folhaColaAberta} onOpenChange={() => setFolhaColaAberta(null)}>
+                <DialogContent className="max-w-[95vw] max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2 flex-wrap">
+                            Controle de Cola — {folhaColaAberta && format(parseISO(folhaColaAberta.data), "dd/MM/yyyy")}
+                            {folhaColaAberta && (
+                                <span className={`inline-flex items-center gap-1 ${folhaColaAberta.turno === 'noite' ? 'bg-indigo-500' : 'bg-amber-500'} text-white text-xs font-bold px-2 py-1 rounded-full`}>
+                                    {folhaColaAberta.turno === 'noite' ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
+                                    {folhaColaAberta.turno === 'noite' ? 'Noite' : 'Dia'}
+                                </span>
+                            )}
+                        </DialogTitle>
+                    </DialogHeader>
+                    {folhaColaAberta && <FolhaGramaturaView folha={folhaColaAberta} />}
                 </DialogContent>
             </Dialog>
 
