@@ -12,8 +12,9 @@ export default function PCP() {
         const carregarGif = async () => {
             try {
                 const configs = await base44.entities.ConfigSistema.list();
-                if (configs.length > 0 && configs[0].gifUrl) {
-                    setGifUrl(configs[0].gifUrl);
+                const comGif = configs.find(c => c.gifUrl);
+                if (comGif) {
+                    setGifUrl(comGif.gifUrl);
                 }
             } catch {
                 setGifUrl('');

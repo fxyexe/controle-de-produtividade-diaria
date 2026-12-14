@@ -98,6 +98,14 @@ export default async function(req) {
     // compartilhado ela muda e derrubava a finalização das folhas).
     const sessaoToken = `${crypto.randomUUID().replace(/-/g, '')}${crypto.randomUUID().replace(/-/g, '')}`;
     updates.sessao_token = sessaoToken;
+    // Cada aparelho guarda a própria credencial: entrar em outro tablet NÃO
+    // derruba a sessão dos que já estavam logados (antes só existia uma por
+    // conta e o segundo login invalidava o primeiro, travando a finalização).
+    const sessoesAnteriores = Array.isArray(u.sessoes_ativas) ? u.sessoes_ativas : [];
+    updates.sessoes_ativas = [
+      ...sessoesAnteriores.filter(s => s && s.credencial),
+      { credencial: sessaoToken, criada_em: new Date().toISOString() }
+    ].slice(-30);
 
     // Vínculo automático do secador pelo nome de usuário (OMECO01/OMECO02/
     // INDUMEC/FEZER): corrige contas criadas antes da regra e libera o setor.

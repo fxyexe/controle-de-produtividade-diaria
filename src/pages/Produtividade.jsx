@@ -40,11 +40,8 @@ export default function Produtividade() {
         const carregarGif = async () => {
             try {
                 const configs = await base44.entities.ConfigSistema.list();
-                if (configs.length > 0 && configs[0].gifUrl) {
-                    setGifUrl(configs[0].gifUrl);
-                } else {
-                    setGifUrl('');
-                }
+                const comGif = configs.find(c => c.gifUrl);
+                setGifUrl(comGif ? comGif.gifUrl : '');
             } catch {
                 setGifUrl('');
             }

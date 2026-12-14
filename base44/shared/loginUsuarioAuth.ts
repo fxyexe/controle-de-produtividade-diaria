@@ -48,7 +48,7 @@ export async function resolverLoginAutorizado(base44, { loginUsuarioId = null, s
     ? await buscarRegistro(base44, loginUsuarioId)
     : null;
 
-  if (sessaoToken && pedido && pedido.ativo !== false && pedido.sessao_token && pedido.sessao_token === sessaoToken) {
+  if (credencialValida(pedido, sessaoToken)) {
     return { user, login: pedido };
   }
   if (login && login.ativo !== false && (!loginUsuarioId || login.id === loginUsuarioId)) {
@@ -59,6 +59,21 @@ export async function resolverLoginAutorizado(base44, { loginUsuarioId = null, s
   const doSetor = ativos.find(liberaSetor);
   if (doSetor) return { user, login: doSetor };
   return { user, login: null };
+}
+
+// A credencial apresentada vale se estiver entre as sessões abertas da conta
+// (uma por aparelho) ou se for a credencial atual (formato antigo). Sessões
+// iniciadas antes de um encerramento feito pelo admin deixam de valer.
+function credencialValida(registro, sessaoToken) {
+  if (!registro || registro.ativo === false || !sessaoToken) return false;
+  if (registro.sessao_token && registro.sessao_token === sessaoToken) return true;
+  const sessoes = Array.isArray(registro.sessoes_ativas) ? registro.sessoes_ativas : [];
+  const achada = sessoes.find(s => s && s.credencial === sessaoToken);
+  if (!achada) return false;
+  if (registro.sessao_encerrada_em && achada.criada_em) {
+    if (new Date(achada.criada_em).getTime() <= new Date(registro.sessao_encerrada_em).getTime()) return false;
+  }
+  return true;
 }
 
 async function buscarRegistro(base44, id) {
