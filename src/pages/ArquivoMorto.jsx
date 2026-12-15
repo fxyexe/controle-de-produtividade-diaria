@@ -219,6 +219,21 @@ export default function ArquivoMorto() {
         }
     });
 
+    const excluirColaMutation = useMutation({
+        mutationFn: async (id) => {
+            await base44.entities.FolhaGramatura.delete(id);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['arquivo-morto']);
+            setFolhaColaAberta(null);
+            toast.success('Folha do Controle de Cola excluída!');
+        },
+        onError: (error) => {
+            console.error('Erro ao excluir folha de cola:', error);
+            toast.error('Não foi possível excluir esta folha.');
+        }
+    });
+
     const processarMudancasMutation = useMutation({
         mutationFn: async () => {
             const todasFolhas = await base44.entities.FolhaProdutividade.filter({ status: 'finalizada' }, '-data', 1000);
@@ -822,13 +837,35 @@ export default function ArquivoMorto() {
             <Dialog open={!!folhaColaAberta} onOpenChange={() => setFolhaColaAberta(null)}>
                 <DialogContent className="max-w-[95vw] max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 flex-wrap">
-                            Controle de Cola — {folhaColaAberta && format(parseISO(folhaColaAberta.data), "dd/MM/yyyy")}
-                            {folhaColaAberta && (
-                                <span className={`inline-flex items-center gap-1 ${folhaColaAberta.turno === 'noite' ? 'bg-indigo-500' : 'bg-amber-500'} text-white text-xs font-bold px-2 py-1 rounded-full`}>
-                                    {folhaColaAberta.turno === 'noite' ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
-                                    {folhaColaAberta.turno === 'noite' ? 'Noite' : 'Dia'}
-                                </span>
+                        <DialogTitle className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="flex items-center gap-2 flex-wrap">
+                                Controle de Cola — {folhaColaAberta && format(parseISO(folhaColaAberta.data), "dd/MM/yyyy")}
+                                {folhaColaAberta && (
+                                    <span className={`inline-flex items-center gap-1 ${folhaColaAberta.turno === 'noite' ? 'bg-indigo-500' : 'bg-amber-500'} text-white text-xs font-bold px-2 py-1 rounded-full`}>
+                                        {folhaColaAberta.turno === 'noite' ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
+                                        {folhaColaAberta.turno === 'noite' ? 'Noite' : 'Dia'}
+                                    </span>
+                                )}
+                            </span>
+                            {folhaColaAberta && (user?.role === 'admin' || JSON.parse(localStorage.getItem('usuarioLogado') || '{}')?.tipo === 'admin') && (
+                                <Button
+                                    onClick={() => {
+                                        if (confirm('ATENÇÃO: Excluir esta folha do Controle de Cola permanentemente? Esta ação não pode ser desfeita!')) {
+                                            excluirColaMutation.mutate(folhaColaAberta.id);
+                                        }
+                                    }}
+                                    variant="outline"
+                                    size="sm"
+                                    className="border-red-300 text-red-700 hover:bg-red-50"
+                                    disabled={excluirColaMutation.isPending}
+                                >
+                                    {excluirColaMutation.isPending ? (
+                                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                    ) : (
+                                        <Trash2 className="w-4 h-4 mr-2" />
+                                    )}
+                                    Excluir Folha
+                                </Button>
                             )}
                         </DialogTitle>
                     </DialogHeader>
