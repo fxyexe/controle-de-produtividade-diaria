@@ -405,27 +405,54 @@ export default function QualidadeLaminacao() {
         }
     }, [tornoAtivo, folhas, turnoAtivo]);
 
+    const criandoFolhaRef = useRef(false);
     const criarNovaFolha = async (torno, turno) => {
-        const hoje = getDataProducaoHoje();
-        const horas = getHorasByTurno(turno);
-        const dataFormatada = format(new Date(), 'dd/MMM', { locale: ptBR });
-        const registros = horas.map(h => criarRegistroVazio(h));
-        const conferencia = horas.map(h => criarLinhaLamina(h, dataFormatada));
-        const nova = await base44.entities.FolhaQualidadeLaminacao.create({
-            data: hoje,
-            torno,
-            turno,
-            nome_inspector: '',
-            status: 'em_andamento',
-            registros,
-            conferencia_laminas: conferencia
-        });
-        const novaCompleta = montarFolha({ ...nova, torno, turno }, turno);
-        setFolhas(prev => [novaCompleta, ...prev]);
-        setTornoAtivo(torno);
-        setTurnoAtivo(turno);
-        setShowNovaFolha(false);
-        setAba('principal');
+        // Trava contra clique repetido / vários aparelhos criando a mesma folha
+        if (criandoFolhaRef.current) return;
+        criandoFolhaRef.current = true;
+        try {
+            const hoje = getDataProducaoHoje();
+            const horas = getHorasByTurno(turno);
+            const dataFormatada = format(new Date(), 'dd/MMM', { locale: ptBR });
+            const registros = horas.map(h => criarRegistroVazio(h));
+            const conferencia = horas.map(h => criarLinhaLamina(h, dataFormatada));
+
+            // Se já existe folha aberta deste torno/turno, reaproveita — nunca duplica
+            const existentes = await base44.entities.FolhaQualidadeLaminacao.filter({
+                data: hoje, torno, turno, status: 'em_andamento'
+            });
+            const lista = Array.isArray(existentes) ? existentes : existentes?.items || [];
+            if (lista.length > 0) {
+                const folhaExistente = lista[0];
+                const completa = montarFolha(folhaExistente, turno);
+                setFolhas(prev => prev.some(f => f.id === folhaExistente.id)
+                    ? prev.map(f => f.id === folhaExistente.id ? completa : f)
+                    : [completa, ...prev]);
+                setTornoAtivo(torno);
+                setTurnoAtivo(turno);
+                setShowNovaFolha(false);
+                setAba('principal');
+                return;
+            }
+
+            const nova = await base44.entities.FolhaQualidadeLaminacao.create({
+                data: hoje,
+                torno,
+                turno,
+                nome_inspector: '',
+                status: 'em_andamento',
+                registros,
+                conferencia_laminas: conferencia
+            });
+            const novaCompleta = montarFolha({ ...nova, torno, turno }, turno);
+            setFolhas(prev => [novaCompleta, ...prev]);
+            setTornoAtivo(torno);
+            setTurnoAtivo(turno);
+            setShowNovaFolha(false);
+            setAba('principal');
+        } finally {
+            criandoFolhaRef.current = false;
+        }
     };
 
     const salvarAuto = useCallback((folhaParaSalvar) => {
