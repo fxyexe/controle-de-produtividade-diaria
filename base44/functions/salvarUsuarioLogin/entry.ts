@@ -37,7 +37,10 @@ export default async function(req) {
       nome_completo,
       tipo: tipo || 'usuario',
       setores_permitidos: setores,
-      secador_vinculado: secadorPorUsuario(secador_vinculado) || secadorDerivado || '',
+      // O vínculo de secador só existe junto do setor Secador
+      secador_vinculado: setores.includes('secador')
+        ? (secadorPorUsuario(secador_vinculado) || secadorDerivado || '')
+        : '',
       ativo: ativo !== undefined ? ativo : true
     };
 

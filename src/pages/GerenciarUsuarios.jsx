@@ -192,7 +192,9 @@ export default function GerenciarUsuarios() {
         if (form.setores_permitidos.includes(setor)) {
             setForm({
                 ...form,
-                setores_permitidos: form.setores_permitidos.filter(s => s !== setor)
+                setores_permitidos: form.setores_permitidos.filter(s => s !== setor),
+                // Sem o setor Secador o vínculo deixa de existir (não fica secador marcado sem acesso)
+                secador_vinculado: setor === 'secador' ? '' : form.secador_vinculado
             });
         } else {
             setForm({
@@ -344,7 +346,9 @@ export default function GerenciarUsuarios() {
                                             nome_completo: (!prev.nome_completo || prev.nome_completo === origem.nome_completo || prev.nome_completo === origem.usuario)
                                                 ? valor
                                                 : prev.nome_completo,
-                                            secador_vinculado: secador || prev.secador_vinculado,
+                                            // Só mantém o vínculo quando o próprio login define o secador:
+                                            // trocar o usuário para um nome comum limpa o secador antigo.
+                                            secador_vinculado: secador,
                                             setores_permitidos: secador && !prev.setores_permitidos.includes('secador')
                                                 ? [...prev.setores_permitidos, 'secador']
                                                 : prev.setores_permitidos
