@@ -51,6 +51,20 @@ export async function resolverLoginAutorizado(base44, { loginUsuarioId = null, s
   if (credencialValida(pedido, sessaoToken)) {
     return { user, login: pedido };
   }
+  // Conta interna ainda SEM vínculo nenhum (tablet com sessão antiga, anterior à
+  // credencial): o aparelho logado assume o vínculo agora e a autorização passa
+  // a ser por vínculo nas próximas chamadas. Conta já vinculada a outra
+  // identidade continua recusada — é o que impede impersonação.
+  // (admin da plataforma não assume vínculo: ele já é liberado pelo papel e
+  // assumiria a conta no lugar do aparelho real, travando o apontador depois)
+  if (pedido && pedido.ativo !== false && !pedido.base44_user_id && user.role !== 'admin') {
+    try {
+      await base44.asServiceRole.entities.LoginUsuario.update(pedido.id, { base44_user_id: user.id });
+    } catch (e) {
+      console.error('Erro ao vincular identidade no finalizar:', e);
+    }
+    return { user, login: { ...pedido, base44_user_id: user.id } };
+  }
   if (login && login.ativo !== false && (!loginUsuarioId || login.id === loginUsuarioId)) {
     return { user, login };
   }
