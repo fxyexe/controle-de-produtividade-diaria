@@ -151,7 +151,10 @@ export default function RelatorioGramatura() {
         try {
             const payload = montarPayload();
             if (folhaId) {
-                await base44.entities.FolhaGramatura.update(folhaId, payload);
+                // Nunca reescreve a situação da folha: um salvamento que chegue
+                // atrasado não pode desfazer a finalização.
+                const { status: _situacao, ...semSituacao } = payload;
+                await base44.entities.FolhaGramatura.update(folhaId, semSituacao);
             } else {
                 const nova = await base44.entities.FolhaGramatura.create(payload);
                 setFolhaId(nova.id);

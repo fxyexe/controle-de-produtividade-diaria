@@ -44,11 +44,28 @@ export default async function (req) {
     }
 
     let folha = null;
-    if (typeof folhaId === 'string' && folhaId) {
+    const veioDoId = typeof folhaId === 'string' && !!folhaId;
+    if (veioDoId) {
       folha = await base44.asServiceRole.entities.FolhaGramatura
         .get(folhaId)
         .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
       if (!folha) return Response.json({ error: 'Esta folha não existe mais. Atualize a página e preencha novamente.' }, { status: 404 });
+    }
+
+    // O aparelho pode estar com a folha ainda sem id (aberta antes de outro
+    // usuário salvá-la): finaliza a folha do mesmo dia/turno em vez de criar uma
+    // segunda folha e deixar a original em andamento, editável.
+    if (!folha) {
+      const dia = typeof dados.data === 'string' ? dados.data : null;
+      const turnoFinal = dados.turno === 'noite' ? 'noite' : 'dia';
+      if (dia) {
+        const achadas = await base44.asServiceRole.entities.FolhaGramatura.filter({ data: dia, turno: turnoFinal });
+        const lista = Array.isArray(achadas) ? achadas : achadas?.items || [];
+        const emAndamento = lista.filter((f) => f.status !== 'finalizada');
+        const candidatas = emAndamento.length ? emAndamento : lista;
+        candidatas.sort((x, y) => String(y.updated_date || '').localeCompare(String(x.updated_date || '')));
+        folha = candidatas[0] || null;
+      }
     }
 
     etapa = 'salvar a assinatura';
@@ -57,13 +74,21 @@ export default async function (req) {
     const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
     if (!file_uri) throw new Error('O armazenamento não confirmou o recebimento da assinatura.');
 
+    // Aparelho que não tinha a folha carregada: preserva o que já estava lançado.
+    const temLancamento = (lista) => (Array.isArray(lista) ? lista : []).some((bl) =>
+      (bl?.itens || []).some((i) => i && (i.produto || i.cliente || i.pedido || i.bitola || i.gramatura_1 || i.gramatura_2))
+    );
+    const preservar = !veioDoId && !!folha;
+
     const dadosFolha = {
       data: typeof dados.data === 'string' ? dados.data : folha?.data,
       turno: dados.turno === 'noite' ? 'noite' : 'dia',
-      responsavel: typeof dados.responsavel === 'string' ? dados.responsavel : (folha?.responsavel || ''),
-      blocos: dados.blocos,
+      responsavel: preservar && !dados.responsavel
+        ? (folha.responsavel || '')
+        : (typeof dados.responsavel === 'string' ? dados.responsavel : (folha?.responsavel || '')),
+      blocos: preservar && !temLancamento(dados.blocos) ? (folha.blocos || []) : dados.blocos,
       composicoes: Array.isArray(dados.composicoes) ? dados.composicoes : (folha?.composicoes || []),
-      obs: typeof dados.obs === 'string' ? dados.obs : (folha?.obs || ''),
+      obs: preservar && !dados.obs ? (folha.obs || '') : (typeof dados.obs === 'string' ? dados.obs : (folha?.obs || '')),
       status: 'finalizada',
       assinatura_url: file_uri,
       assinatura_registrada: true,
