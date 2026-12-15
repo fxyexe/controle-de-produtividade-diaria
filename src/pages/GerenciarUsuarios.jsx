@@ -75,7 +75,7 @@ export default function GerenciarUsuarios() {
     const criarMutation = useMutation({
         mutationFn: (dados) => base44.functions.invoke('salvarUsuarioLogin', dados).then(r => r.data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['login-usuarios']);
+            queryClient.invalidateQueries({ queryKey: ['login-usuarios'] });
             limparForm();
             setShowDialog(false);
             toast.success('Usuário criado com sucesso!');
@@ -86,7 +86,7 @@ export default function GerenciarUsuarios() {
     const atualizarMutation = useMutation({
         mutationFn: ({ id, dados }) => base44.functions.invoke('salvarUsuarioLogin', { id, ...dados }).then(r => r.data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['login-usuarios']);
+            queryClient.invalidateQueries({ queryKey: ['login-usuarios'] });
             limparForm();
             setEditando(null);
             setShowDialog(false);
@@ -98,7 +98,7 @@ export default function GerenciarUsuarios() {
     const removerMutation = useMutation({
         mutationFn: (id) => base44.entities.LoginUsuario.delete(id),
         onSuccess: () => {
-            queryClient.invalidateQueries(['login-usuarios']);
+            queryClient.invalidateQueries({ queryKey: ['login-usuarios'] });
             toast.success('Usuário removido!');
         }
     });
@@ -106,7 +106,7 @@ export default function GerenciarUsuarios() {
     const resetSenhaMutation = useMutation({
         mutationFn: ({ id, dados }) => base44.functions.invoke('salvarUsuarioLogin', { id, ...dados }).then(r => r.data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['login-usuarios']);
+            queryClient.invalidateQueries({ queryKey: ['login-usuarios'] });
             setResetando(null);
             setNovaSenha('');
             setMostrarNovaSenha(false);
@@ -361,7 +361,7 @@ export default function GerenciarUsuarios() {
                                         type={mostrarSenha ? "text" : "password"}
                                         value={form.senha}
                                         onChange={(e) => setForm({...form, senha: e.target.value})}
-                                        placeholder={editando ? "Manter senha atual" : "Digite a senha"}
+                                        placeholder={editando ? "Manter senha atual" : "Mínimo 8 caracteres"}
                                     />
                                     <button
                                         type="button"
