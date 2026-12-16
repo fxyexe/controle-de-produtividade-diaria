@@ -60,10 +60,10 @@ function getBackupTime(folhaId) {
     } catch { return 0; }
 }
 
-// Horas do turno DIA: 07:00 até 16:00 (10 horas)
-const HORAS_DIA = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'];
-// Horas do turno NOITE: 17:00 até 06:00 (14 horas)
-const HORAS_NOITE = ['17:00','18:00','19:00','20:00','21:00','22:00','23:00','00:00','01:00','02:00','03:00','04:00','05:00','06:00'];
+// Horas do turno DIA: 06:00 até 17:00 (12 horas)
+const HORAS_DIA = ['06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
+// Horas do turno NOITE: 18:00 até 05:00 (12 horas)
+const HORAS_NOITE = ['18:00','19:00','20:00','21:00','22:00','23:00','00:00','01:00','02:00','03:00','04:00','05:00'];
 
 function getHorasByTurno(turno) {
     return turno === 'noite' ? HORAS_NOITE : HORAS_DIA;
@@ -84,7 +84,7 @@ function getBrasiliaInfo() {
 // Entre 07:00-23:59 → data de produção é hoje
 function getDataProducaoHoje() {
     const { data, hora } = getBrasiliaInfo();
-    if (hora < 7) {
+    if (hora < 6) {
         // Madrugada: o turno noite do dia anterior ainda está ativo
         const [ano, mes, dia] = data.split('-').map(Number);
         const ontem = new Date(ano, mes - 1, dia - 1);
@@ -98,7 +98,7 @@ function getDataProducaoHoje() {
 // (para capturar folhas do turno noite que cruzaram a meia-noite).
 function getDatasAtivas() {
     const { data, hora } = getBrasiliaInfo();
-    if (hora < 7) {
+    if (hora < 6) {
         const [ano, mes, dia] = data.split('-').map(Number);
         const ontem = new Date(ano, mes - 1, dia - 1);
         return [data, format(ontem, 'yyyy-MM-dd')];
@@ -736,14 +736,14 @@ export default function QualidadeSecador() {
                                                                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                                                                     className="flex-1 px-3 py-2 text-sm text-left hover:bg-amber-50 text-amber-800 font-medium transition-colors"
                                                                 >
-                                                                    ☀️ Turno Dia <span className="text-[11px] text-slate-400 block">07:00–16:00</span>
+                                                                    ☀️ Turno Dia <span className="text-[11px] text-slate-400 block">06:00–17:00</span>
                                                                 </button>
                                                                 <button
                                                                     onClick={() => criarNovaFolha(secador, 'noite')}
                                                                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                                                                     className="flex-1 px-3 py-2 text-sm text-left hover:bg-slate-50 text-slate-700 font-medium transition-colors border-l border-slate-200"
                                                                 >
-                                                                    🌙 Turno Noite <span className="text-[11px] text-slate-400 block">17:00–06:00</span>
+                                                                    🌙 Turno Noite <span className="text-[11px] text-slate-400 block">18:00–05:00</span>
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -887,10 +887,10 @@ export default function QualidadeSecador() {
                     <p className="text-slate-400 text-sm mb-5">Crie uma nova folha para começar o controle de qualidade.</p>
                     <div className="flex gap-3 justify-center">
                         <button onClick={() => criarNovaFolha(secadorAtivo, 'dia')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 rounded-xl text-sm font-bold text-white">
-                            ☀️ Turno Dia (07:00–16:00)
+                            ☀️ Turno Dia (06:00–17:00)
                         </button>
                         <button onClick={() => criarNovaFolha(secadorAtivo, 'noite')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-2.5 bg-slate-700 hover:bg-slate-800 rounded-xl text-sm font-bold text-white">
-                            🌙 Turno Noite (17:00–06:00)
+                            🌙 Turno Noite (18:00–05:00)
                         </button>
                     </div>
                 </div>
