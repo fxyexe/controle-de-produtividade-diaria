@@ -16,7 +16,11 @@
       #app-loading {
         position: fixed;
         inset: 0;
-        background: #343a46;
+        background-color: #000a1c;
+        background-image: url(https://base44.app/api/apps/6932e02052a59cfe50d4ca00/files/mp/public/6932e02052a59cfe50d4ca00/e4ba0ac0b407a37fac0d4535d4e0306c_fundo-carregamento.png);
+        background-size: 100% 100%;
+        background-position: center;
+        background-repeat: no-repeat;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -31,7 +35,7 @@
       }
 
       .loading-logo {
-        width: 200px;
+        width: 300px;
         object-fit: contain;
         margin-bottom: 40px;
         animation: pulse-logo 2s ease-in-out infinite;
@@ -43,9 +47,9 @@
       }
 
       .loading-bar-wrapper {
-        width: 220px;
-        height: 4px;
-        background: #4d5464;
+        width: 300px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.12);
         border-radius: 99px;
         overflow: hidden;
         margin-bottom: 20px;
@@ -54,7 +58,7 @@
       .loading-bar {
         height: 100%;
         width: 40%;
-        background: #5c87e4;
+        background: #2f6fed;
         border-radius: 99px;
         animation: slide 1.4s ease-in-out infinite;
       }
@@ -66,10 +70,11 @@
       }
 
       .loading-text {
-        color: #8c919a;
+        color: #7c8aa5;
         font-family: system-ui, sans-serif;
-        font-size: 12px;
-        letter-spacing: 0.08em;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.25em;
         text-transform: uppercase;
       }
     </style>
@@ -79,8 +84,8 @@
     <div id="app-loading">
       <img
         class="loading-logo"
-        src="https://media.base44.com/images/public/6932e02052a59cfe50d4ca00/11469aac0_image.png"
-        alt="Brasnile"
+        src="https://base44.app/api/apps/6932e02052a59cfe50d4ca00/files/mp/public/6932e02052a59cfe50d4ca00/5139b1454e1f806b3e5582dce4788f74_lintraxprod-logo.gif"
+        alt="LINTRAXPROD"
         onerror="this.style.display='none'"
       />
       <div class="loading-bar-wrapper">
