@@ -671,8 +671,11 @@ export default function ArquivoMorto() {
 
             {/* Modal de visualização */}
             <Dialog open={!!folhaSelecionada} onOpenChange={() => setFolhaSelecionada(null)}>
-                <DialogContent className="max-w-[calc(100vw-300px)] w-[calc(100vw-300px)] max-h-[90vh] overflow-y-auto" style={{ left: 'calc(50% + 128px)', transform: 'translate(-50%, -50%)' }}>
-                    <DialogHeader className="print:hidden">
+                <DialogContent
+                    className="max-w-none w-screen rounded-none sm:rounded-none border-0 p-3 md:p-6 overflow-y-auto"
+                    style={{ left: 0, top: 0, transform: 'none', width: '100vw', height: '100dvh', maxWidth: '100vw', maxHeight: '100dvh', display: 'flex', flexDirection: 'column' }}
+                >
+                    <DialogHeader className="print:hidden sticky top-0 z-20 bg-background -mx-3 md:-mx-6 px-3 md:px-6 pt-1 pb-3 border-b border-slate-200">
                         <DialogTitle className="flex items-center justify-between flex-wrap gap-2">
                             <span className="flex items-center gap-2 flex-wrap">
                                 {editandoData && folhaSelecionada ? (
@@ -835,8 +838,11 @@ export default function ArquivoMorto() {
 
             {/* Dialog Controle de Cola (gramatura) */}
             <Dialog open={!!folhaColaAberta} onOpenChange={() => setFolhaColaAberta(null)}>
-                <DialogContent className="max-w-[95vw] max-h-[90vh] overflow-y-auto">
-                    <DialogHeader>
+                <DialogContent
+                    className="max-w-none w-screen rounded-none sm:rounded-none border-0 p-3 md:p-6 overflow-y-auto"
+                    style={{ left: 0, top: 0, transform: 'none', width: '100vw', height: '100dvh', maxWidth: '100vw', maxHeight: '100dvh', display: 'flex', flexDirection: 'column' }}
+                >
+                    <DialogHeader className="sticky top-0 z-20 bg-background -mx-3 md:-mx-6 px-3 md:px-6 pt-1 pb-3 border-b border-slate-200">
                         <DialogTitle className="flex items-center justify-between gap-2 flex-wrap">
                             <span className="flex items-center gap-2 flex-wrap">
                                 Controle de Cola — {folhaColaAberta && format(parseISO(folhaColaAberta.data), "dd/MM/yyyy")}

@@ -22,7 +22,7 @@ export default function FolhaGramaturaView({ folha }) {
                 onCampo={() => {}}
                 bloqueada
             />
-            <TabelaGramatura blocos={blocos} onItem={() => {}} bloqueada />
+            <TabelaGramatura blocos={blocos} onItem={() => {}} bloqueada expandido />
             <div className="border-2 border-t-0 border-slate-800 bg-white">
                 <TabelaComposicoes composicoes={composicoes} onCelula={() => {}} bloqueada />
                 <ObservacoesGramatura valor={folha.obs || ''} onChange={() => {}} bloqueada />

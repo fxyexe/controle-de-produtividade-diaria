@@ -10,10 +10,10 @@ const COLUNAS = [
     { key: 'gramatura_2', label: 'Gramatura 2', tipo: 'number', classe: 'min-w-[95px]' },
 ];
 
-export default function TabelaGramatura({ blocos, onItem, bloqueada }) {
+export default function TabelaGramatura({ blocos, onItem, bloqueada, expandido }) {
     return (
         <div className="border-2 border-t-0 border-slate-800 bg-white">
-            <div className="overflow-auto max-h-[62vh]">
+            <div className={`overflow-auto ${expandido ? '' : 'max-h-[62vh]'}`}>
                 <table className="w-full border-collapse text-[13px]">
                     <thead className="sticky top-0 z-20 bg-slate-200">
                         <tr className="text-slate-800">
