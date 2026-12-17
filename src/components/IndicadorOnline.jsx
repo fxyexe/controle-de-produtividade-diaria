@@ -22,7 +22,8 @@ export default function IndicadorOnline({ collapsed }) {
       const res = await base44.functions.invoke('atualizarPresenca', {
         loginUsuarioId: usuarioLogado.id,
         visualizando: getContextoVisualizacao(),
-        sessao_iniciada_em: usuarioLogado.sessao_iniciada_em || ''
+        sessao_iniciada_em: usuarioLogado.sessao_iniciada_em || '',
+        sessaoToken: usuarioLogado.sessao_token || ''
       });
       // Sessão encerrada pelo admin: derruba o acesso deste aparelho
       if (res.data?.encerrada) {

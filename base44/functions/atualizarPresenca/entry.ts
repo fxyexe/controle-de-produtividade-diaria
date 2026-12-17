@@ -14,11 +14,50 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Não autenticado.' }, { status: 401 });
 
-    const { loginUsuarioId, visualizando, sessao_iniciada_em } = await req.json().catch(() => ({}));
+    const { loginUsuarioId, visualizando, sessao_iniciada_em, sessaoToken } = await req.json().catch(() => ({}));
 
-    const { login } = await getLoginUsuarioComUsuario(base44, loginUsuarioId);
+    // A conta interna do aparelho é identificada pela credencial da sessão
+    // interna (sessao_token). Em PC/tablet compartilhado a mesma identidade de
+    // plataforma tem várias contas internas, e resolver só pelo vínculo
+    // devolvia outra pessoa (aparecia o nome de outro usuário na presença).
+    let login = null;
+    if (loginUsuarioId) {
+      let pedido = null;
+      try {
+        pedido = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
+      } catch (e) {
+        pedido = null;
+      }
+      if (pedido && pedido.ativo !== false) {
+        const sessoes = Array.isArray(pedido.sessoes_ativas) ? pedido.sessoes_ativas : [];
+        const credencialOk = !!sessaoToken && (
+          pedido.sessao_token === sessaoToken ||
+          sessoes.some(s => s && s.credencial === sessaoToken)
+        );
+        const vinculado = !!pedido.base44_user_id && pedido.base44_user_id === user.id;
+        const semVinculo = !pedido.base44_user_id;
+        if (credencialOk || vinculado || semVinculo) login = pedido;
+      }
+    } else {
+      const resolvido = await getLoginUsuarioComUsuario(base44, null);
+      login = resolvido.login;
+    }
     if (!login || login.ativo === false) {
-      return Response.json({ error: 'Forbidden: usuário inativo ou não vinculado' }, { status: 403 });
+      // Sem prova da conta pedida: não grava presença em nome de ninguém
+      // (era o que fazia a presença aparecer com o nome de outra pessoa) e
+      // devolve só a lista atual, sem destacar ninguém.
+      const limiteLista = new Date(Date.now() - JANELA_MS).toISOString();
+      const listaAtual = await base44.asServiceRole.entities.LoginUsuario.filter({
+        ativo: true,
+        last_seen: { $gte: limiteLista }
+      });
+      const usuariosLista = (listaAtual || []).map(u => ({
+        nome: u.nome_completo || u.usuario,
+        tipo: u.tipo,
+        visualizando: u.visualizando || '',
+        eu: false
+      }));
+      return Response.json({ online: usuariosLista.length, usuarios: usuariosLista });
     }
 
     // Sessão encerrada pelo admin: aparelhos com sessão iniciada antes do
