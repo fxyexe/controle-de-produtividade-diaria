@@ -57,6 +57,9 @@ export default function ArquivoMorto() {
     const [folhaColaAberta, setFolhaColaAberta] = useState(null);
 
     const [user, setUser] = useState(null);
+    // A visualização da folha em tela cheia começa depois da sidebar (que fica
+    // por cima do conteúdo) e o conteúdo é reduzido para caber mais na tela.
+    const [offsetSidebar, setOffsetSidebar] = useState(0);
     const [editandoData, setEditandoData] = useState(false);
     const [novaData, setNovaData] = useState('');
     const [salvandoData, setSalvandoData] = useState(false);
@@ -64,6 +67,18 @@ export default function ArquivoMorto() {
 
     useEffect(() => {
         base44.auth.me().then(setUser).catch(() => setUser(null));
+    }, []);
+
+    useEffect(() => {
+        const calcularOffset = () => {
+            const colapsada = localStorage.getItem('sidebarColapsada') === 'true';
+            const modoTablet = localStorage.getItem('modoTablet') === 'true';
+            const sidebarVisivel = modoTablet || window.innerWidth >= 768;
+            setOffsetSidebar(sidebarVisivel ? (colapsada ? 56 : 256) : 0);
+        };
+        calcularOffset();
+        window.addEventListener('resize', calcularOffset);
+        return () => window.removeEventListener('resize', calcularOffset);
     }, []);
 
     const { data: folhas = [], isLoading, refetch } = useQuery({
@@ -673,7 +688,7 @@ export default function ArquivoMorto() {
             <Dialog open={!!folhaSelecionada} onOpenChange={() => setFolhaSelecionada(null)}>
                 <DialogContent
                     className="max-w-none w-screen rounded-none sm:rounded-none border-0 p-3 md:p-6 overflow-y-auto"
-                    style={{ left: 0, top: 0, transform: 'none', width: '100vw', height: '100dvh', maxWidth: '100vw', maxHeight: '100dvh', display: 'flex', flexDirection: 'column' }}
+                    style={{ left: offsetSidebar, top: 0, transform: 'none', width: `calc(100vw - ${offsetSidebar}px)`, height: '100dvh', maxWidth: `calc(100vw - ${offsetSidebar}px)`, maxHeight: '100dvh', display: 'flex', flexDirection: 'column' }}
                 >
                     <DialogHeader className="print:hidden sticky top-0 z-20 bg-background -mx-3 md:-mx-6 px-3 md:px-6 pt-1 pb-3 border-b border-slate-200">
                         <DialogTitle className="flex items-center justify-between flex-wrap gap-2">
@@ -805,6 +820,7 @@ export default function ArquivoMorto() {
                                 </div>
                             )}
 
+                            <div style={{ zoom: 0.82 }}>
                             <div id="folha-arquivo-print">
                                 <CabecalhoFolha data={folhaSelecionada.data} descricao={folhaSelecionada.descricao}>
                                     <PdfProdutividadeA4 folha={folhaSelecionada} />
@@ -831,6 +847,7 @@ export default function ArquivoMorto() {
                                     dataFolha={folhaSelecionada.data}
                                 />
                                 </div>
+                            </div>
                         </div>
                     )}
                 </DialogContent>
@@ -840,7 +857,7 @@ export default function ArquivoMorto() {
             <Dialog open={!!folhaColaAberta} onOpenChange={() => setFolhaColaAberta(null)}>
                 <DialogContent
                     className="max-w-none w-screen rounded-none sm:rounded-none border-0 p-3 md:p-6 overflow-y-auto"
-                    style={{ left: 0, top: 0, transform: 'none', width: '100vw', height: '100dvh', maxWidth: '100vw', maxHeight: '100dvh', display: 'flex', flexDirection: 'column' }}
+                    style={{ left: offsetSidebar, top: 0, transform: 'none', width: `calc(100vw - ${offsetSidebar}px)`, height: '100dvh', maxWidth: `calc(100vw - ${offsetSidebar}px)`, maxHeight: '100dvh', display: 'flex', flexDirection: 'column' }}
                 >
                     <DialogHeader className="sticky top-0 z-20 bg-background -mx-3 md:-mx-6 px-3 md:px-6 pt-1 pb-3 border-b border-slate-200">
                         <DialogTitle className="flex items-center justify-between gap-2 flex-wrap">
@@ -875,7 +892,11 @@ export default function ArquivoMorto() {
                             )}
                         </DialogTitle>
                     </DialogHeader>
-                    {folhaColaAberta && <FolhaGramaturaView folha={folhaColaAberta} />}
+                    {folhaColaAberta && (
+                        <div style={{ zoom: 0.82 }}>
+                            <FolhaGramaturaView folha={folhaColaAberta} />
+                        </div>
+                    )}
                 </DialogContent>
             </Dialog>
 
