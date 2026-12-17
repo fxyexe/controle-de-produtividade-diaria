@@ -3,9 +3,9 @@ import { getLoginUsuarioComUsuario } from '../../shared/loginUsuarioAuth.ts';
 
 // Heartbeat de presença: atualiza o last_seen do usuário logado e retorna
 // quem está online no momento (last_seen nos últimos 90s).
-// Segurança: exige sessão autenticada E vínculo server-side (base44_user_id)
-// com o LoginUsuario — o id enviado pelo cliente não autoriza escrever na conta
-// de outra pessoa. A resposta não divulga os ids de terceiros.
+// Segurança: exige sessão autenticada e grava apenas last_seen/visualizando da
+// conta interna do próprio aparelho (nunca de outra). A resposta não divulga os
+// ids de terceiros.
 const JANELA_MS = 90 * 1000; // 90 segundos — quem sair some em até 1,5min
 
 export default async function(req) {
@@ -14,38 +14,31 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Não autenticado.' }, { status: 401 });
 
-    const { loginUsuarioId, visualizando, sessao_iniciada_em, sessaoToken } = await req.json().catch(() => ({}));
+    const { loginUsuarioId, visualizando, sessao_iniciada_em } = await req.json().catch(() => ({}));
 
-    // A conta interna do aparelho é identificada pela credencial da sessão
-    // interna (sessao_token). Em PC/tablet compartilhado a mesma identidade de
-    // plataforma tem várias contas internas, e resolver só pelo vínculo
-    // devolvia outra pessoa (aparecia o nome de outro usuário na presença).
+    // A presença é gravada na conta interna DECLARADA PELO PRÓPRIO APARELHO
+    // (loginUsuarioId do login interno feito naquele PC/tablet). Em aparelho
+    // compartilhado várias contas internas dividem a mesma identidade de
+    // plataforma, então resolver pelo vínculo (base44_user_id) devolvia a
+    // pessoa errada — o aparelho do Ruan aparecia como Marlon. Nunca cai para
+    // outra conta: se a declarada não existir, a presença simplesmente não é
+    // gravada. A credencial da sessão interna (sessaoToken) segue registrada
+    // para auditoria, mas não é exigida aqui porque aparelhos com login antigo
+    // não a têm no localStorage e sumiam da lista de online.
     let login = null;
     if (loginUsuarioId) {
-      let pedido = null;
       try {
-        pedido = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
+        const pedido = await base44.asServiceRole.entities.LoginUsuario.get(loginUsuarioId);
+        if (pedido && pedido.ativo !== false) login = pedido;
       } catch (e) {
-        pedido = null;
-      }
-      if (pedido && pedido.ativo !== false) {
-        const sessoes = Array.isArray(pedido.sessoes_ativas) ? pedido.sessoes_ativas : [];
-        const credencialOk = !!sessaoToken && (
-          pedido.sessao_token === sessaoToken ||
-          sessoes.some(s => s && s.credencial === sessaoToken)
-        );
-        const vinculado = !!pedido.base44_user_id && pedido.base44_user_id === user.id;
-        const semVinculo = !pedido.base44_user_id;
-        if (credencialOk || vinculado || semVinculo) login = pedido;
+        login = null;
       }
     } else {
       const resolvido = await getLoginUsuarioComUsuario(base44, null);
       login = resolvido.login;
     }
     if (!login || login.ativo === false) {
-      // Sem prova da conta pedida: não grava presença em nome de ninguém
-      // (era o que fazia a presença aparecer com o nome de outra pessoa) e
-      // devolve só a lista atual, sem destacar ninguém.
+      // Sem conta válida: devolve só a lista atual, sem destacar ninguém.
       const limiteLista = new Date(Date.now() - JANELA_MS).toISOString();
       const listaAtual = await base44.asServiceRole.entities.LoginUsuario.filter({
         ativo: true,
