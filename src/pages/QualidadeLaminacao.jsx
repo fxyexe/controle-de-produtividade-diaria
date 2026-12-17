@@ -59,13 +59,36 @@ function getBackupTime(folhaId) {
     } catch { return 0; }
 }
 
-// Horas do turno DIA: 07:00 até 16:00 (10 horas)
-const HORAS_DIA = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'];
-// Horas do turno NOITE: 17:00 até 06:00 (14 horas)
-const HORAS_NOITE = ['17:00','18:00','19:00','20:00','21:00','22:00','23:00','00:00','01:00','02:00','03:00','04:00','05:00','06:00'];
+// Horas do turno DIA: 07:00 até 17:00
+const HORAS_DIA_17 = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
+// Horas do turno DIA (quarta a sexta): 07:00 até 16:00
+const HORAS_DIA_16 = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'];
+// Horas do turno NOITE: 17:00 até 06:00
+const HORAS_NOITE_17 = ['17:00','18:00','19:00','20:00','21:00','22:00','23:00','00:00','01:00','02:00','03:00','04:00','05:00','06:00'];
+// Horas do turno NOITE (quarta a sexta): 16:00 até 06:00
+const HORAS_NOITE_16 = ['16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00','00:00','01:00','02:00','03:00','04:00','05:00','06:00'];
 
-function getHorasByTurno(turno) {
-    return turno === 'noite' ? HORAS_NOITE : HORAS_DIA;
+// Quarta, quinta e sexta o turno começa/termina uma hora mais cedo
+function isDiaCurto(data) {
+    const referencia = data || getDataProducaoHoje();
+    const d = typeof referencia === 'string'
+        ? new Date(`${referencia}T12:00:00`)
+        : referencia;
+    const dia = d.getDay(); // 3 = quarta, 4 = quinta, 5 = sexta
+    return dia === 3 || dia === 4 || dia === 5;
+}
+
+function getHorasByTurno(turno, data) {
+    const curto = isDiaCurto(data);
+    if (turno === 'noite') return curto ? HORAS_NOITE_16 : HORAS_NOITE_17;
+    return curto ? HORAS_DIA_16 : HORAS_DIA_17;
+}
+
+// Faixa de horário exibida nos botões de criação da folha
+function faixaHorario(turno, data) {
+    const curto = isDiaCurto(data);
+    if (turno === 'noite') return curto ? '16:00–06:00' : '17:00–06:00';
+    return curto ? '07:00–16:00' : '07:00–17:00';
 }
 
 // Helper: retorna [dataBrasilia, horaBrasilia] usando Intl (sempre correto, independente do navegador)
@@ -199,7 +222,7 @@ function mergeConferenciaComDB(localConf, dbConf) {
 const DATA_NOVOS_RQ = '2026-09-24';
 
 function montarFolha(folhaDB, turno) {
-    const horas = getHorasByTurno(turno || 'dia');
+    const horas = getHorasByTurno(turno || 'dia', folhaDB?.data);
     const registros = horas.map(hora => {
         const existente = (folhaDB.registros || []).find(r => r.hora === hora);
         return existente ? normalizarRegistro(existente) : criarRegistroVazio(hora);
@@ -326,7 +349,7 @@ export default function QualidadeLaminacao() {
                         try {
                             const folhaDB = await base44.entities.FolhaQualidadeLaminacao.get(folha.id);
                             if (folhaDB?.registros) {
-                                const horas = getHorasByTurno(folha.turno || 'dia');
+                                const horas = getHorasByTurno(folha.turno || 'dia', folha.data || folhaDB.data);
                                 registrosNorm = horas.map(hora => {
                                     const localReg = folha.registros.find(r => r.hora === hora) || criarRegistroVazio(hora);
                                     const dbReg = folhaDB.registros.find(r => r.hora === hora);
@@ -412,7 +435,7 @@ export default function QualidadeLaminacao() {
         criandoFolhaRef.current = true;
         try {
             const hoje = getDataProducaoHoje();
-            const horas = getHorasByTurno(turno);
+            const horas = getHorasByTurno(turno, hoje);
             const dataFormatada = format(new Date(), 'dd/MMM', { locale: ptBR });
             const registros = horas.map(h => criarRegistroVazio(h));
             const conferencia = horas.map(h => criarLinhaLamina(h, dataFormatada));
@@ -476,7 +499,7 @@ export default function QualidadeLaminacao() {
                 try {
                     const folhaDB = await base44.entities.FolhaQualidadeLaminacao.get(folha.id);
                     if (folhaDB?.registros) {
-                        const horas = getHorasByTurno(folha.turno || 'dia');
+                        const horas = getHorasByTurno(folha.turno || 'dia', folha.data || folhaDB.data);
                         registrosNorm = horas.map(hora => {
                             const localReg = folha.registros.find(r => r.hora === hora) || criarRegistroVazio(hora);
                             const dbReg = folhaDB.registros.find(r => r.hora === hora);
@@ -797,14 +820,14 @@ export default function QualidadeLaminacao() {
                                                                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                                                                     className="flex-1 px-3 py-2 text-sm text-left hover:bg-amber-50 text-amber-800 font-medium transition-colors"
                                                                 >
-                                                                    ☀️ Turno Dia <span className="text-[11px] text-slate-400 block">07:00–16:00</span>
+                                                                    ☀️ Turno Dia <span className="text-[11px] text-slate-400 block">{faixaHorario('dia')}</span>
                                                                 </button>
                                                                 <button
                                                                     onClick={() => criarNovaFolha(torno, 'noite')}
                                                                     style={{ minHeight: 'unset', minWidth: 'unset' }}
                                                                     className="flex-1 px-3 py-2 text-sm text-left hover:bg-slate-50 text-slate-700 font-medium transition-colors border-l border-slate-200"
                                                                 >
-                                                                    🌙 Turno Noite <span className="text-[11px] text-slate-400 block">17:00–06:00</span>
+                                                                    🌙 Turno Noite <span className="text-[11px] text-slate-400 block">{faixaHorario('noite')}</span>
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -998,10 +1021,10 @@ export default function QualidadeLaminacao() {
                     <p className="text-slate-400 text-sm mb-5">Crie uma nova folha para começar o controle de qualidade.</p>
                     <div className="flex gap-3 justify-center">
                         <button onClick={() => criarNovaFolha(tornoAtivo, 'dia')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 rounded-xl text-sm font-bold text-white">
-                            ☀️ Turno Dia (07:00–16:00)
+                            ☀️ Turno Dia ({faixaHorario('dia')})
                         </button>
                         <button onClick={() => criarNovaFolha(tornoAtivo, 'noite')} style={{ minHeight: 'unset', minWidth: 'unset' }} className="flex items-center gap-2 px-5 py-2.5 bg-slate-700 hover:bg-slate-800 rounded-xl text-sm font-bold text-white">
-                            🌙 Turno Noite (17:00–06:00)
+                            🌙 Turno Noite ({faixaHorario('noite')})
                         </button>
                     </div>
                 </div>
