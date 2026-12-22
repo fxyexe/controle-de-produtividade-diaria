@@ -4,7 +4,7 @@ import React from 'react';
  * Tela exibida durante a publicação de uma nova atualização:
  * imagem LINTRAX ao fundo e linha de carregamento (0% → 100%) no rodapé.
  */
-const IMAGEM_URL = 'https://base44.app/api/apps/6932e02052a59cfe50d4ca00/files/mp/public/6932e02052a59cfe50d4ca00/ee8899a3a341ce3d7c09eb4a7bb1572a_lintrax-carregamento.png';
+const IMAGEM_URL = 'https://base44.app/api/apps/6932e02052a59cfe50d4ca00/files/mp/public/6932e02052a59cfe50d4ca00/a8f2b45bb3ed081bb8f8e54a18c85e09_lintrax-carregamento-2.png';
 
 export default function TelaPublicacao({ progresso = 0 }) {
   const pct = Math.max(0, Math.min(100, Math.round(progresso)));
@@ -15,7 +15,7 @@ export default function TelaPublicacao({ progresso = 0 }) {
       style={{
         backgroundColor: '#0c0529',
         backgroundImage: `url(${IMAGEM_URL})`,
-        backgroundSize: 'contain',
+        backgroundSize: 'cover',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',
         padding: '0 24px 48px',
