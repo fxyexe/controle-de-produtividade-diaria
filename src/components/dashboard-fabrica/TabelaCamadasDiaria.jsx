@@ -6,13 +6,14 @@ import { base44 } from '@/api/base44Client';
 import { calcularPeriodoCiclo } from '@/components/dashboard-fabrica/periodoCiclo';
 
 const fmt = (n) => (n || 0).toLocaleString('pt-BR');
+const diaISO = (v) => String(v || '').slice(0, 10);
 
 // Planilha de camadas: uma linha por dia do ciclo 26 → 26 e uma coluna por equipe,
 // com o total do dia e o total do período por equipe.
 export default function TabelaCamadasDiaria() {
     const periodo = useMemo(calcularPeriodoCiclo, []);
 
-    const { data: folhasBrutas = [] } = useQuery({
+    const { data: folhasBrutas = [], isLoading } = useQuery({
         queryKey: ['folhas-camadas-diaria', periodo.inicioISO, periodo.fimISO],
         queryFn: async () => {
             const page = await base44.entities.FolhaProdutividade.filter(
@@ -32,7 +33,9 @@ export default function TabelaCamadasDiaria() {
 
         const acc = {};
         validas.forEach(f => {
-            if (!f.data) return;
+            const dia = diaISO(f.data);
+            if (!dia) return;
+            // Camadas configuradas por equipe nesta folha (3/5/7/9/11/13)
             const camadasPorEquipe = {};
             (f.equipes || []).forEach(c => {
                 const n = Number(c.camadas);
@@ -41,8 +44,8 @@ export default function TabelaCamadasDiaria() {
             Object.entries(camadasPorEquipe).forEach(([eq, camadas]) => {
                 const pecas = (f.producao || []).reduce((s, r) => s + (Number(r[`equipe${eq}`]) || 0), 0);
                 if (!pecas) return;
-                if (!acc[f.data]) acc[f.data] = {};
-                acc[f.data][eq] = (acc[f.data][eq] || 0) + pecas * camadas;
+                if (!acc[dia]) acc[dia] = {};
+                acc[dia][eq] = (acc[dia][eq] || 0) + pecas * camadas;
             });
         });
 
@@ -65,14 +68,19 @@ export default function TabelaCamadasDiaria() {
 
     return (
         <div className="rounded-lg bg-white border border-slate-300 overflow-hidden">
-            <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-300 bg-slate-100">
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Camadas por dia e por equipe</p>
+            <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-300 bg-slate-100 shrink-0">
+                <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                        Camadas por dia e por equipe {isLoading && '• carregando...'}
+                    </p>
+                    <p className="text-[11px] text-slate-400">Peças lançadas na folha × camadas do material de cada equipe</p>
+                </div>
                 <p className="text-sm font-semibold text-slate-700 tabular-nums">
                     {periodo.inicioLabel} a {periodo.fimLabel}
                 </p>
             </div>
 
-            <div className="overflow-auto max-h-[70vh]">
+            <div className="overflow-auto max-h-[68vh]">
                 <table className="border-collapse text-xs tabular-nums">
                     <thead className="sticky top-0 z-20">
                         <tr className="bg-slate-200 text-slate-700">
@@ -87,12 +95,14 @@ export default function TabelaCamadasDiaria() {
                         {dias.map((dia, i) => {
                             const valores = porDia[dia] || {};
                             const totalDia = equipes.reduce((s, eq) => s + (valores[eq] || 0), 0);
+                            const dataDia = new Date(`${dia}T12:00:00`);
+                            const fimDeSemana = [0, 6].includes(dataDia.getDay());
                             return (
                                 <tr key={dia} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
-                                    <td className="sticky left-0 z-10 bg-inherit px-3 py-1.5 font-bold text-slate-800 border border-slate-300 whitespace-nowrap">
-                                        {format(new Date(`${dia}T12:00:00`), 'dd/MM')}
+                                    <td className={`sticky left-0 z-10 px-3 py-1.5 font-bold border border-slate-300 whitespace-nowrap ${fimDeSemana ? 'bg-slate-100 text-slate-500' : 'bg-inherit text-slate-800'}`}>
+                                        {format(dataDia, 'dd/MM')}
                                         <span className="ml-1 text-[10px] font-normal text-slate-400 uppercase">
-                                            {format(new Date(`${dia}T12:00:00`), 'EE', { locale: ptBR })}
+                                            {format(dataDia, 'EE', { locale: ptBR })}
                                         </span>
                                     </td>
                                     {equipes.map(eq => {
@@ -110,9 +120,9 @@ export default function TabelaCamadasDiaria() {
                             );
                         })}
                     </tbody>
-                    <tfoot>
+                    <tfoot className="sticky bottom-0 z-20">
                         <tr className="bg-slate-800 text-white">
-                            <td className="sticky left-0 z-10 bg-slate-800 px-3 py-2 font-bold uppercase border border-slate-700 whitespace-nowrap">Total</td>
+                            <td className="sticky left-0 z-30 bg-slate-800 px-3 py-2 font-bold uppercase border border-slate-700 whitespace-nowrap">Total</td>
                             {equipes.map(eq => (
                                 <td key={eq} className="px-3 py-2 text-right font-bold border border-slate-700 whitespace-nowrap">
                                     {fmt(totalEquipe[eq])}

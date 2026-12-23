@@ -350,7 +350,7 @@ export default function DashboardFabrica() {
                 </div>
 
                 <Dialog open={mensalOpen} onOpenChange={setMensalOpen}>
-                    <DialogContent className="w-[96vw] max-w-[96vw] bg-white">
+                    <DialogContent className="w-[96vw] max-w-[96vw] max-h-[92vh] overflow-y-auto bg-white">
                         <DialogHeader>
                             <DialogTitle>Meta mensal — camadas por dia e por equipe</DialogTitle>
                         </DialogHeader>
