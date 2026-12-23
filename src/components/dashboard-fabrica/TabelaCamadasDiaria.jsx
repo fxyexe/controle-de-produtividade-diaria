@@ -37,7 +37,7 @@ export default function TabelaCamadasDiaria() {
         refetchInterval: 60000,
     });
 
-    const { dias, equipes, porDia, totalEquipe, totalGeral } = useMemo(() => {
+    const { dias, equipes, porDia, totalEquipe, totalGeral, mediaEquipe, mediaGeral } = useMemo(() => {
         // Folhas originais englobadas por uma mesclada não podem ser somadas em dobro
         const cobertas = new Set();
         folhasBrutas.forEach(f => (f.folhas_originais || []).forEach(id => cobertas.add(id)));
@@ -85,7 +85,20 @@ export default function TabelaCamadasDiaria() {
         });
         const geral = listaEquipes.reduce((s, eq) => s + totalEq[eq], 0);
 
-        return { dias: listaDias, equipes: listaEquipes, porDia: acc, totalEquipe: totalEq, totalGeral: geral };
+        // Média do mês: total dividido pelos dias que tiveram lançamento
+        const diasComProducao = listaDias.filter(dia => listaEquipes.some(eq => (acc[dia]?.[eq] || 0) > 0)).length || 1;
+        const mediaEq = {};
+        listaEquipes.forEach(eq => { mediaEq[eq] = totalEq[eq] / diasComProducao; });
+
+        return {
+            dias: listaDias,
+            equipes: listaEquipes,
+            porDia: acc,
+            totalEquipe: totalEq,
+            totalGeral: geral,
+            mediaEquipe: mediaEq,
+            mediaGeral: geral / diasComProducao,
+        };
     }, [folhasBrutas, periodo, turno]);
 
     return (
@@ -183,6 +196,17 @@ export default function TabelaCamadasDiaria() {
                             ))}
                             <td className="px-2 py-2 text-right font-bold border border-slate-700 bg-slate-900 whitespace-nowrap">
                                 {fmt(totalGeral)}
+                            </td>
+                        </tr>
+                        <tr className="bg-slate-100 text-slate-800">
+                            <td className="sticky left-0 z-30 bg-slate-100 px-2 py-2 font-bold uppercase border border-slate-300 whitespace-nowrap">Média</td>
+                            {equipes.map(eq => (
+                                <td key={eq} className="px-1 py-2 text-right font-bold border border-slate-300">
+                                    {fmt(Math.round(mediaEquipe[eq] || 0))}
+                                </td>
+                            ))}
+                            <td className="px-2 py-2 text-right font-bold border border-slate-300 bg-slate-200 whitespace-nowrap">
+                                {fmt(Math.round(mediaGeral || 0))}
                             </td>
                         </tr>
                     </tfoot>
