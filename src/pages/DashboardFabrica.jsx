@@ -15,6 +15,7 @@ import DialogMetas from '@/components/dashboard-fabrica/DialogMetas';
 import StatusAtualizacao from '@/components/dashboard-fabrica/StatusAtualizacao';
 import AjustarTelaTV from '@/components/dashboard-fabrica/AjustarTelaTV';
 import TabelaResumoDia from '@/components/dashboard-fabrica/TabelaResumoDia';
+import TabelaCamadasPeriodo from '@/components/dashboard-fabrica/TabelaCamadasPeriodo';
 import { calcularMetricasFolha, META_CAMADAS_DIA, EQUIPES_DIA, EQUIPES_NOITE, HORAS_DIA, HORAS_NOITE, getHorasDia } from '@/lib/calculosProducao';
 import { META_CAMADAS_HORA } from '@/components/dashboard-fabrica/IndicadorMetaHora';
 
@@ -335,6 +336,9 @@ export default function DashboardFabrica() {
                             />
                         </>
                     )}
+
+                    {/* Camadas produzidas por rolo no ciclo 26 → 26 */}
+                    <TabelaCamadasPeriodo />
 
                     {/* Status de atualização — rodapé centralizado */}
                     <StatusAtualizacao atualizando={isFetching} />
