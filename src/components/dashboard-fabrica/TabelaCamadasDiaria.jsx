@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { format, addDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -11,10 +11,19 @@ const fmt = (n) => (n || 0).toLocaleString('pt-BR');
 const diaISO = (v) => String(v || '').slice(0, 10);
 const DESCRICAO = 'Peças lançadas na folha × camadas do material de cada equipe - PCP';
 
+const TURNOS = [
+    { id: 'ambos', label: 'Dia + Noite' },
+    { id: 'dia', label: 'Folha Dia' },
+    { id: 'noite', label: 'Folha Noite' },
+];
+const turnoLabel = (t) => TURNOS.find(x => x.id === t)?.label || '';
+
 // Planilha de camadas: uma linha por dia do ciclo 26 → 26 e uma coluna por equipe,
 // com o total do dia e o total do período por equipe.
 export default function TabelaCamadasDiaria() {
     const periodo = useMemo(calcularPeriodoCiclo, []);
+    // Folha do dia ou folha da noite (folhas antigas sem turno contam como dia)
+    const [turno, setTurno] = useState('ambos');
 
     const { data: folhasBrutas = [], isLoading } = useQuery({
         queryKey: ['folhas-camadas-diaria', periodo.inicioISO, periodo.fimISO],
@@ -32,7 +41,8 @@ export default function TabelaCamadasDiaria() {
         // Folhas originais englobadas por uma mesclada não podem ser somadas em dobro
         const cobertas = new Set();
         folhasBrutas.forEach(f => (f.folhas_originais || []).forEach(id => cobertas.add(id)));
-        const validas = folhasBrutas.filter(f => !cobertas.has(f.id));
+        const semMescla = folhasBrutas.filter(f => !cobertas.has(f.id));
+        const validas = semMescla.filter(f => turno === 'ambos' || (f.turno || 'dia') === turno);
 
         const acc = {};
         validas.forEach(f => {
@@ -57,7 +67,8 @@ export default function TabelaCamadasDiaria() {
             listaDias.push(format(d, 'yyyy-MM-dd'));
         }
 
-        const listaEquipes = [...new Set(validas.flatMap(f => (f.equipes || []).map(c => c.numero).filter(Boolean)))]
+        // Colunas fixas do período inteiro: trocar de turno não muda o layout da folha
+        const listaEquipes = [...new Set(semMescla.flatMap(f => (f.equipes || []).map(c => c.numero).filter(Boolean)))]
             .sort((a, b) => parseInt(a) - parseInt(b));
 
         const totalEq = {};
@@ -67,7 +78,7 @@ export default function TabelaCamadasDiaria() {
         const geral = listaEquipes.reduce((s, eq) => s + totalEq[eq], 0);
 
         return { dias: listaDias, equipes: listaEquipes, porDia: acc, totalEquipe: totalEq, totalGeral: geral };
-    }, [folhasBrutas, periodo]);
+    }, [folhasBrutas, periodo, turno]);
 
     return (
         <div id="print-camadas" className="flex-1 min-h-0 flex flex-col rounded-lg bg-white border border-slate-300 overflow-hidden">
@@ -77,9 +88,24 @@ export default function TabelaCamadasDiaria() {
                     <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">
                         Camadas por dia e por equipe {isLoading && '• carregando...'}
                     </p>
-                    <p className="text-[11px] text-slate-400">{DESCRICAO}</p>
+                    <p className="text-[11px] text-slate-400">{turnoLabel(turno)} • {DESCRICAO}</p>
                 </div>
                 <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1 rounded-lg border border-slate-300 bg-white p-1">
+                        {TURNOS.map(t => (
+                            <button
+                                key={t.id}
+                                onClick={() => setTurno(t.id)}
+                                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors ${
+                                    turno === t.id
+                                        ? 'bg-slate-900 text-white'
+                                        : 'text-slate-500 hover:bg-slate-100'
+                                }`}
+                            >
+                                {t.label}
+                            </button>
+                        ))}
+                    </div>
                     <p className="text-sm font-semibold text-slate-700 tabular-nums whitespace-nowrap">
                         {periodo.inicioLabel} a {periodo.fimLabel}
                     </p>
@@ -91,7 +117,9 @@ export default function TabelaCamadasDiaria() {
 
             {/* Cabeçalho impresso */}
             <div className="hidden print:block px-1 pb-2">
-                <p className="text-[13pt] font-bold text-black">PRODUTIVIDADE DAS EQUIPES — CAMADAS POR DIA</p>
+                <p className="text-[13pt] font-bold text-black">
+                    PRODUTIVIDADE DAS EQUIPES — CAMADAS POR DIA • {turnoLabel(turno).toUpperCase()}
+                </p>
                 <p className="text-[9pt] text-black">
                     {periodo.inicioLabel} a {periodo.fimLabel} • {DESCRICAO}
                 </p>
