@@ -29,10 +29,24 @@ export default function DashboardFabrica() {
     const [fullscreen, setFullscreen] = useState(false);
     const [metasOpen, setMetasOpen] = useState(false);
     const [mensalOpen, setMensalOpen] = useState(false);
+    // Largura da sidebar: a planilha abre ao lado dela, sem ficar por baixo do menu
+    const [offsetSidebar, setOffsetSidebar] = useState(0);
 
     useEffect(() => {
         const t = setInterval(() => setAgora(new Date()), 1000);
         return () => clearInterval(t);
+    }, []);
+
+    useEffect(() => {
+        const calcularOffset = () => {
+            const colapsada = localStorage.getItem('sidebarColapsada') === 'true';
+            const modoTablet = localStorage.getItem('modoTablet') === 'true';
+            const sidebarVisivel = modoTablet || window.innerWidth >= 768;
+            setOffsetSidebar(sidebarVisivel ? (colapsada ? 56 : 256) : 0);
+        };
+        calcularOffset();
+        window.addEventListener('resize', calcularOffset);
+        return () => window.removeEventListener('resize', calcularOffset);
     }, []);
 
     useEffect(() => {
@@ -350,8 +364,21 @@ export default function DashboardFabrica() {
                 </div>
 
                 <Dialog open={mensalOpen} onOpenChange={setMensalOpen}>
-                    <DialogContent className="w-[96vw] max-w-[96vw] max-h-[92vh] overflow-y-auto bg-white">
-                        <DialogHeader>
+                    <DialogContent
+                        className="max-w-none w-screen rounded-none sm:rounded-none border-0 p-3 md:p-5 overflow-y-auto bg-white"
+                        style={{
+                            left: offsetSidebar,
+                            top: 0,
+                            transform: 'none',
+                            width: `calc(100vw - ${offsetSidebar}px)`,
+                            maxWidth: `calc(100vw - ${offsetSidebar}px)`,
+                            height: '100dvh',
+                            maxHeight: '100dvh',
+                            display: 'flex',
+                            flexDirection: 'column',
+                        }}
+                    >
+                        <DialogHeader className="shrink-0 print:hidden">
                             <DialogTitle>Meta mensal — camadas por dia e por equipe</DialogTitle>
                         </DialogHeader>
                         <TabelaCamadasDiaria />

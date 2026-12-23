@@ -2,11 +2,14 @@ import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { format, addDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { Printer } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { calcularPeriodoCiclo } from '@/components/dashboard-fabrica/periodoCiclo';
 
 const fmt = (n) => (n || 0).toLocaleString('pt-BR');
 const diaISO = (v) => String(v || '').slice(0, 10);
+const DESCRICAO = 'Peças lançadas na folha × camadas do material de cada equipe - PCP';
 
 // Planilha de camadas: uma linha por dia do ciclo 26 → 26 e uma coluna por equipe,
 // com o total do dia e o total do período por equipe.
@@ -67,28 +70,42 @@ export default function TabelaCamadasDiaria() {
     }, [folhasBrutas, periodo]);
 
     return (
-        <div className="rounded-lg bg-white border border-slate-300 overflow-hidden">
-            <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-300 bg-slate-100 shrink-0">
+        <div id="print-camadas" className="flex-1 min-h-0 flex flex-col rounded-lg bg-white border border-slate-300 overflow-hidden">
+            {/* Cabeçalho de tela */}
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-300 bg-slate-100 print:hidden">
                 <div>
                     <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">
                         Camadas por dia e por equipe {isLoading && '• carregando...'}
                     </p>
-                    <p className="text-[11px] text-slate-400">Peças lançadas na folha × camadas do material de cada equipe</p>
+                    <p className="text-[11px] text-slate-400">{DESCRICAO}</p>
                 </div>
-                <p className="text-sm font-semibold text-slate-700 tabular-nums">
-                    {periodo.inicioLabel} a {periodo.fimLabel}
+                <div className="flex items-center gap-3">
+                    <p className="text-sm font-semibold text-slate-700 tabular-nums whitespace-nowrap">
+                        {periodo.inicioLabel} a {periodo.fimLabel}
+                    </p>
+                    <Button onClick={() => window.print()} size="sm" className="bg-sky-600 hover:bg-sky-700 h-9">
+                        <Printer className="w-4 h-4 mr-2" /> Imprimir A4
+                    </Button>
+                </div>
+            </div>
+
+            {/* Cabeçalho impresso */}
+            <div className="hidden print:block px-1 pb-2">
+                <p className="text-[13pt] font-bold text-black">PRODUTIVIDADE DAS EQUIPES — CAMADAS POR DIA</p>
+                <p className="text-[9pt] text-black">
+                    {periodo.inicioLabel} a {periodo.fimLabel} • {DESCRICAO}
                 </p>
             </div>
 
-            <div className="overflow-auto max-h-[68vh]">
-                <table className="border-collapse text-xs tabular-nums">
+            <div className="print-scroll flex-1 min-h-0 overflow-auto">
+                <table className="w-full table-fixed border-collapse text-xs tabular-nums">
                     <thead className="sticky top-0 z-20">
                         <tr className="bg-slate-200 text-slate-700">
-                            <th className="sticky left-0 z-30 bg-slate-200 px-3 py-2 text-left font-bold uppercase border border-slate-300 whitespace-nowrap">Dia</th>
+                            <th className="sticky left-0 z-30 w-[92px] bg-slate-200 px-2 py-2 text-left font-bold uppercase border border-slate-300 whitespace-nowrap">Dia</th>
                             {equipes.map(eq => (
-                                <th key={eq} className="px-3 py-2 text-right font-bold border border-slate-300 whitespace-nowrap">{eq}</th>
+                                <th key={eq} className="px-1 py-2 text-right font-bold border border-slate-300">{eq}</th>
                             ))}
-                            <th className="px-3 py-2 text-right font-bold uppercase border border-slate-300 bg-slate-300 whitespace-nowrap">Total</th>
+                            <th className="w-[92px] px-2 py-2 text-right font-bold uppercase border border-slate-300 bg-slate-300 whitespace-nowrap">Total</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -99,7 +116,7 @@ export default function TabelaCamadasDiaria() {
                             const fimDeSemana = [0, 6].includes(dataDia.getDay());
                             return (
                                 <tr key={dia} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
-                                    <td className={`sticky left-0 z-10 px-3 py-1.5 font-bold border border-slate-300 whitespace-nowrap ${fimDeSemana ? 'bg-slate-100 text-slate-500' : 'bg-inherit text-slate-800'}`}>
+                                    <td className={`sticky left-0 z-10 px-2 py-1.5 font-bold border border-slate-300 whitespace-nowrap ${fimDeSemana ? 'bg-slate-100 text-slate-500' : 'bg-inherit text-slate-800'}`}>
                                         {format(dataDia, 'dd/MM')}
                                         <span className="ml-1 text-[10px] font-normal text-slate-400 uppercase">
                                             {format(dataDia, 'EE', { locale: ptBR })}
@@ -108,12 +125,12 @@ export default function TabelaCamadasDiaria() {
                                     {equipes.map(eq => {
                                         const v = valores[eq] || 0;
                                         return (
-                                            <td key={eq} className={`px-3 py-1.5 text-right border border-slate-300 ${v ? 'text-slate-800 font-semibold' : 'text-slate-300'}`}>
+                                            <td key={eq} className={`px-1 py-1.5 text-right border border-slate-300 ${v ? 'text-slate-800 font-semibold' : 'text-slate-300'}`}>
                                                 {v ? fmt(v) : '–'}
                                             </td>
                                         );
                                     })}
-                                    <td className="px-3 py-1.5 text-right font-bold text-slate-900 border border-slate-300 bg-slate-100">
+                                    <td className="px-2 py-1.5 text-right font-bold text-slate-900 border border-slate-300 bg-slate-100">
                                         {totalDia ? fmt(totalDia) : '–'}
                                     </td>
                                 </tr>
@@ -122,19 +139,66 @@ export default function TabelaCamadasDiaria() {
                     </tbody>
                     <tfoot className="sticky bottom-0 z-20">
                         <tr className="bg-slate-800 text-white">
-                            <td className="sticky left-0 z-30 bg-slate-800 px-3 py-2 font-bold uppercase border border-slate-700 whitespace-nowrap">Total</td>
+                            <td className="sticky left-0 z-30 bg-slate-800 px-2 py-2 font-bold uppercase border border-slate-700 whitespace-nowrap">Total</td>
                             {equipes.map(eq => (
-                                <td key={eq} className="px-3 py-2 text-right font-bold border border-slate-700 whitespace-nowrap">
+                                <td key={eq} className="px-1 py-2 text-right font-bold border border-slate-700">
                                     {fmt(totalEquipe[eq])}
                                 </td>
                             ))}
-                            <td className="px-3 py-2 text-right font-bold border border-slate-700 bg-slate-900 whitespace-nowrap">
+                            <td className="px-2 py-2 text-right font-bold border border-slate-700 bg-slate-900 whitespace-nowrap">
                                 {fmt(totalGeral)}
                             </td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
+
+            <style>{`
+                @media print {
+                    @page { size: A4 landscape; margin: 8mm; }
+                    body * { visibility: hidden !important; }
+                    #print-camadas, #print-camadas * { visibility: visible !important; }
+                    [role="dialog"] {
+                        position: static !important;
+                        transform: none !important;
+                        inset: auto !important;
+                        width: auto !important;
+                        max-width: none !important;
+                        height: auto !important;
+                        max-height: none !important;
+                        overflow: visible !important;
+                        border: 0 !important;
+                        box-shadow: none !important;
+                        padding: 0 !important;
+                        background: #fff !important;
+                    }
+                    #print-camadas {
+                        position: absolute !important;
+                        left: 0 !important;
+                        top: 0 !important;
+                        width: 100% !important;
+                        border: 0 !important;
+                        border-radius: 0 !important;
+                    }
+                    #print-camadas .print-scroll {
+                        overflow: visible !important;
+                        max-height: none !important;
+                    }
+                    #print-camadas table { width: 100% !important; font-size: 7.5pt !important; }
+                    #print-camadas thead { display: table-header-group; }
+                    #print-camadas th, #print-camadas td {
+                        padding: 1px 3px !important;
+                        border: 0.5pt solid #94a3b8 !important;
+                    }
+                    #print-camadas thead tr, #print-camadas tfoot tr {
+                        background: #e2e8f0 !important;
+                        color: #000 !important;
+                        -webkit-print-color-adjust: exact;
+                        print-color-adjust: exact;
+                    }
+                    #print-camadas tfoot td { background: #e2e8f0 !important; color: #000 !important; }
+                }
+            `}</style>
         </div>
     );
 }
