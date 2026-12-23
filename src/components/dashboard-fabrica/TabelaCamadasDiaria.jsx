@@ -67,8 +67,16 @@ export default function TabelaCamadasDiaria() {
             listaDias.push(format(d, 'yyyy-MM-dd'));
         }
 
-        // Colunas fixas do período inteiro: trocar de turno não muda o layout da folha
+        // Equipes por turno: dia = 01 a 14, noite = 15 a 28
+        const daFaixa = (eq) => {
+            const n = parseInt(eq, 10);
+            if (!n) return false;
+            if (turno === 'dia') return n >= 1 && n <= 14;
+            if (turno === 'noite') return n >= 15 && n <= 28;
+            return true;
+        };
         const listaEquipes = [...new Set(semMescla.flatMap(f => (f.equipes || []).map(c => c.numero).filter(Boolean)))]
+            .filter(daFaixa)
             .sort((a, b) => parseInt(a) - parseInt(b));
 
         const totalEq = {};
