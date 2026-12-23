@@ -16,7 +16,7 @@ import DialogMetas from '@/components/dashboard-fabrica/DialogMetas';
 import StatusAtualizacao from '@/components/dashboard-fabrica/StatusAtualizacao';
 import AjustarTelaTV from '@/components/dashboard-fabrica/AjustarTelaTV';
 import TabelaResumoDia from '@/components/dashboard-fabrica/TabelaResumoDia';
-import TabelaCamadasPeriodo from '@/components/dashboard-fabrica/TabelaCamadasPeriodo';
+import TabelaCamadasDiaria from '@/components/dashboard-fabrica/TabelaCamadasDiaria';
 import { calcularMetricasFolha, META_CAMADAS_DIA, EQUIPES_DIA, EQUIPES_NOITE, HORAS_DIA, HORAS_NOITE, getHorasDia } from '@/lib/calculosProducao';
 import { META_CAMADAS_HORA } from '@/components/dashboard-fabrica/IndicadorMetaHora';
 
@@ -350,11 +350,11 @@ export default function DashboardFabrica() {
                 </div>
 
                 <Dialog open={mensalOpen} onOpenChange={setMensalOpen}>
-                    <DialogContent className="max-w-2xl bg-white">
+                    <DialogContent className="w-[96vw] max-w-[96vw] bg-white">
                         <DialogHeader>
-                            <DialogTitle>Meta mensal — camadas por rolo</DialogTitle>
+                            <DialogTitle>Meta mensal — camadas por dia e por equipe</DialogTitle>
                         </DialogHeader>
-                        <TabelaCamadasPeriodo />
+                        <TabelaCamadasDiaria />
                     </DialogContent>
                 </Dialog>
 
