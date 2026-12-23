@@ -6,8 +6,9 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { ArrowLeft, BarChart3, Maximize2, Minimize2, Target, Loader2, Boxes } from 'lucide-react';
+import { ArrowLeft, BarChart3, Maximize2, Minimize2, Target, Loader2, Boxes, CalendarRange } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { createPageUrl } from '@/utils';
 import VerificarAcesso from '@/components/VerificarAcesso';
 import CarrosselEquipes from '@/components/dashboard-fabrica/CarrosselEquipes';
@@ -27,6 +28,7 @@ export default function DashboardFabrica() {
     const [agora, setAgora] = useState(new Date());
     const [fullscreen, setFullscreen] = useState(false);
     const [metasOpen, setMetasOpen] = useState(false);
+    const [mensalOpen, setMensalOpen] = useState(false);
 
     useEffect(() => {
         const t = setInterval(() => setAgora(new Date()), 1000);
@@ -291,6 +293,12 @@ export default function DashboardFabrica() {
                                 <p className="text-sm text-slate-400">{format(agora, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
                             </div>
                             <Button
+                                onClick={() => setMensalOpen(true)}
+                                className="bg-sky-600 hover:bg-sky-700 h-11"
+                            >
+                                <CalendarRange className="w-4 h-4 mr-2" /> Meta Mensal
+                            </Button>
+                            <Button
                                 onClick={() => setMetasOpen(true)}
                                 className="bg-amber-500 hover:bg-amber-600 h-11"
                             >
@@ -337,12 +345,18 @@ export default function DashboardFabrica() {
                         </>
                     )}
 
-                    {/* Camadas produzidas por rolo no ciclo 26 → 26 */}
-                    <TabelaCamadasPeriodo />
-
                     {/* Status de atualização — rodapé centralizado */}
                     <StatusAtualizacao atualizando={isFetching} />
                 </div>
+
+                <Dialog open={mensalOpen} onOpenChange={setMensalOpen}>
+                    <DialogContent className="max-w-2xl bg-white">
+                        <DialogHeader>
+                            <DialogTitle>Meta mensal — camadas por rolo</DialogTitle>
+                        </DialogHeader>
+                        <TabelaCamadasPeriodo />
+                    </DialogContent>
+                </Dialog>
 
                 <DialogMetas
                     open={metasOpen}
