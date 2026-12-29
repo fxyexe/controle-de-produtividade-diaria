@@ -34,7 +34,10 @@ export default async function (req) {
       if (!file_uri) return Response.json({ error: 'O armazenamento não confirmou o recebimento da assinatura.' }, { status: 502 });
 
       const configs = await base44.asServiceRole.entities.ConfigSistema.list();
-      const atual = configs?.[0];
+      // Grava sempre no registro que já tem a assinatura (pode haver mais de um de configuração)
+      const atual = configs.find((c) => c.assinatura_padrao_url)
+        || configs.find((c) => c.assinatura_padrao_cadastrada)
+        || configs[0];
       const salvo = atual?.id
         ? await base44.asServiceRole.entities.ConfigSistema.update(atual.id, { assinatura_padrao_url: file_uri, assinatura_padrao_cadastrada: true })
         : await base44.asServiceRole.entities.ConfigSistema.create({ assinatura_padrao_url: file_uri, assinatura_padrao_cadastrada: true });
@@ -46,7 +49,7 @@ export default async function (req) {
         return Response.json({ error: 'Selecione uma folha.' }, { status: 400 });
       }
       const configs = await base44.asServiceRole.entities.ConfigSistema.list();
-      const url = configs?.[0]?.assinatura_padrao_url;
+      const url = configs.find((c) => c.assinatura_padrao_url)?.assinatura_padrao_url;
       if (!url) return Response.json({ error: 'Nenhuma assinatura padrão cadastrada.' }, { status: 400 });
       etapa = 'aplicar a assinatura padrão';
       const folha = await base44.asServiceRole.entities.FolhaQualidadeAcabamento.update(folhaId, { assinatura_url: url, assinatura_registrada: true });

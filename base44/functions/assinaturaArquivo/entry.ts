@@ -14,7 +14,8 @@ export default async function (req) {
     let arquivo = '';
     if (entidade === 'padrao') {
       const configs = await base44.asServiceRole.entities.ConfigSistema.list();
-      arquivo = configs?.[0]?.assinatura_padrao_url || '';
+      // Pode existir mais de um registro de configuração: usa o que tem a assinatura
+      arquivo = configs.find((c) => c.assinatura_padrao_url)?.assinatura_padrao_url || '';
     } else if (entidade === 'acabamento') {
       if (!id) return Response.json({ error: 'Folha não informada.' }, { status: 400 });
       const folha = await base44.asServiceRole.entities.FolhaQualidadeAcabamento.get(id);

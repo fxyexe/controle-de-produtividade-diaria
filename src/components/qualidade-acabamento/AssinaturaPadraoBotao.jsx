@@ -24,7 +24,9 @@ export default function AssinaturaPadraoBotao({ loginUsuarioId, className }) {
     queryKey: ['config-sistema'],
     queryFn: () => base44.entities.ConfigSistema.list(),
   });
-  const cadastrada = !!configs?.[0]?.assinatura_padrao_cadastrada;
+  // Pode haver mais de um registro de configuração: vale o que tem a assinatura salva
+  const configAssinatura = configs.find((c) => c.assinatura_padrao_url) || configs[0];
+  const cadastrada = !!configAssinatura?.assinatura_padrao_url;
 
   // Visualização: o arquivo é privado, então o link assinado vem do servidor
   useEffect(() => {
