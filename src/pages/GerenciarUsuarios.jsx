@@ -20,6 +20,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { secadorPorUsuario } from "@/components/secador/secadorUsuario";
+import AssinaturaPadraoBotao from "@/components/qualidade-acabamento/AssinaturaPadraoBotao";
 
 export default function GerenciarUsuarios() {
     const queryClient = useQueryClient();
@@ -228,16 +229,22 @@ export default function GerenciarUsuarios() {
             <div className="max-w-7xl mx-auto">
                 <div className="flex justify-between items-center mb-6">
                     <h1 className="text-3xl font-bold text-gray-900">Gerenciar Usuários</h1>
-                    <Button 
-                        onClick={() => {
-                            limparForm();
-                            setShowDialog(true);
-                        }}
-                        className="bg-blue-600 hover:bg-blue-700"
-                    >
-                        <Plus className="w-5 h-5 mr-2" />
-                        Novo Usuário
-                    </Button>
+                    <div className="flex items-center gap-3">
+                        <AssinaturaPadraoBotao
+                            loginUsuarioId={usuarioLogado.id}
+                            className="px-3 py-2 text-sm"
+                        />
+                        <Button 
+                            onClick={() => {
+                                limparForm();
+                                setShowDialog(true);
+                            }}
+                            className="bg-blue-600 hover:bg-blue-700"
+                        >
+                            <Plus className="w-5 h-5 mr-2" />
+                            Novo Usuário
+                        </Button>
+                    </div>
                 </div>
 
                 <div className="bg-white rounded-lg shadow overflow-hidden">
